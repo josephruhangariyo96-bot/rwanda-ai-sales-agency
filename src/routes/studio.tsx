@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { generateStudioContent } from "@/lib/ai.functions";
 import { CalendarDays, Check, Copy, Image, Lightbulb, PenLine, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,6 +30,9 @@ function Studio() {
   const [tone, setTone] = useState("Friendly and professional");
   const [language, setLanguage] = useState("English");
   const [draft, setDraft] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiMessage, setAiMessage] = useState("");
+  const generateContent = useServerFn(generateStudioContent);
   const [imageSubject, setImageSubject] = useState("");
   const [imageStyle, setImageStyle] = useState("Modern, clean commercial photography");
   const [imageRatio, setImageRatio] = useState("1:1");
@@ -39,6 +44,38 @@ function Studio() {
     const template = examples.find((item) => item.title === kind)?.text ?? examples[0].text;
     return `Language: ${language}. Tone: ${tone}. Audience: ${audience || "[define your audience]"}. Brief: ${brief || "[describe your offer]"}. Task: ${template}`;
   }, [audience, brief, kind, language, tone]);
+
+  async function makeAIDraft() {
+    setAiMessage("");
+    if (brief.trim().length < 3) {
+      setAiMessage("Please describe your product or topic in at least 3 characters.");
+      return;
+    }
+    setAiBusy(true);
+    try {
+      const result = await generateContent({
+        data: {
+          kind: kind as "Social media post" | "Product description" | "Advertisement" | "Video script" | "Customer email",
+          brief,
+          audience,
+          tone,
+          language: language as "English" | "French" | "Kinyarwanda",
+        },
+      });
+      if (result.ok) setDraft(result.content);
+      else if (result.error === "not_configured") {
+        setAiMessage("AI is prepared in the code, but the owner must add OPENAI_API_KEY in the hosting server environment before live generation can run.");
+      } else if (result.error === "rate_limited") {
+        setAiMessage("You have reached the current limit of 5 AI requests per minute. Please wait and try again.");
+      } else {
+        setAiMessage("The AI provider could not complete the request. Please try again later.");
+      }
+    } catch {
+      setAiMessage("Sign in is required for AI generation, or the server is not ready. Please sign in and try again.");
+    } finally {
+      setAiBusy(false);
+    }
+  }
 
   function makeDraft() {
     const subject = brief.trim() || "[add your product, service or topic]";
@@ -92,13 +129,13 @@ function Studio() {
               <label className="block text-sm font-medium">Tone<select className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3" value={tone} onChange={(e) => setTone(e.target.value)}>{["Friendly and professional","Confident","Educational","Playful","Luxury"].map((v) => <option key={v}>{v}</option>)}</select></label>
               <label className="block text-sm font-medium">Language<select className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3" value={language} onChange={(e) => setLanguage(e.target.value)}>{["English","French","Kinyarwanda"].map((v) => <option key={v}>{v}</option>)}</select></label>
             </div>
-            <Button className="w-full" onClick={makeDraft}><Lightbulb className="mr-2 size-4" /> Create starter draft</Button>
+            <div className="grid gap-2 sm:grid-cols-2"><Button className="w-full" onClick={makeAIDraft} disabled={aiBusy}><Sparkles className="mr-2 size-4" /> {aiBusy ? "Generating..." : "Generate with AI"}</Button><Button className="w-full" variant="outline" onClick={makeDraft}><Lightbulb className="mr-2 size-4" /> Use starter draft</Button></div>{aiMessage && <p role="status" className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-muted-foreground">{aiMessage}</p>}
           </div>
         </div>
         <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
           <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-bold">Your editable draft</h2>{draft && <Button size="sm" variant="outline" onClick={() => copy(draft)}><Copy className="mr-2 size-4" /> Copy</Button>}</div>
           <Textarea className="mt-4 min-h-64" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Your draft will appear here. Edit it before publishing." />
-          <div className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground"><strong className="text-foreground">AI connection status:</strong> Live generative AI is not connected yet. This release creates a clearly labelled starter draft; it does not claim to call an AI model. Connect a secure server-side AI provider to enable true generation.</div>
+          <div className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground"><strong className="text-foreground">AI connection status:</strong> Secure server-side generation is implemented. It becomes active after the owner configures OPENAI_API_KEY in the hosting environment. Sign-in is required; requests are limited to 5 per minute.</div>
           <div className="mt-4 rounded-xl border border-border p-4"><p className="text-sm font-semibold">Prompt for an AI provider</p><p className="mt-2 whitespace-pre-wrap text-xs text-muted-foreground">{prompt}</p><Button size="sm" variant="outline" className="mt-3" onClick={() => copy(prompt)}><Copy className="mr-2 size-4" /> Copy prompt</Button></div>
         </div>
       </section>}
