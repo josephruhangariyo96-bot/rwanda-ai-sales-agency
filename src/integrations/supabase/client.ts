@@ -52,17 +52,17 @@ function createSupabaseClient() {
   const SUPABASE_URL = import.meta.env['VITE_SUPABASE_URL'] || process.env['SUPABASE_URL'];
   const SUPABASE_PUBLISHABLE_KEY = import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] || process.env['SUPABASE_PUBLISHABLE_KEY'];
 
-  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
-    const missing = [
-      ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
-      ...(!SUPABASE_PUBLISHABLE_KEY ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
-    ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`;
-    console.error(`[Supabase] ${message}`);
-    throw new Error(message);
+  // Keep public pages renderable if hosting credentials have not yet been
+  // configured. Backend requests will fail until the real Supabase values are
+  // added to the hosting environment; never replace these with real secrets.
+  const configured = Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
+  const clientUrl = SUPABASE_URL || 'https://supabase-not-configured.invalid';
+  const clientKey = SUPABASE_PUBLISHABLE_KEY || 'missing-public-key';
+  if (!configured) {
+    console.warn('[Supabase] Missing SUPABASE_URL and/or SUPABASE_PUBLISHABLE_KEY. Public pages remain available; database and authentication features are disabled until configured.');
   }
 
-  return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  return createClient<Database>(clientUrl, clientKey, {
     global: {
       fetch: createSupabaseFetch(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY),
     },
