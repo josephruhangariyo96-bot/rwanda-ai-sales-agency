@@ -45,7 +45,39 @@ function Studio() {
     return `Language: ${language}. Tone: ${tone}. Audience: ${audience || "[define your audience]"}. Brief: ${brief || "[describe your offer]"}. Task: ${template}`;
   }, [audience, brief, kind, language, tone]);
 
-  async function makeAIDraft() {\n    setAiMessage("");\n    if (brief.trim().length < 3) { setAiMessage("Please describe your product or topic in at least 3 characters."); return; }\n    setAiBusy(true);\n    try {\n      const result = await generateContent({ data: { kind: kind as "Social media post" | "Product description" | "Advertisement" | "Video script" | "Customer email", brief, audience, tone, language: language as "English" | "French" | "Kinyarwanda" } });\n      if (result.ok) setDraft(result.content);\n      else if (result.error === "not_configured") setAiMessage("AI is prepared in the code, but the owner must add OPENAI_API_KEY in the hosting server environment before live generation can run.");\n      else if (result.error === "rate_limited") setAiMessage("You have reached the current limit of 5 AI requests per minute. Please wait and try again.");\n      else setAiMessage("The AI provider could not complete the request. Please try again later.");\n    } catch { setAiMessage("Sign in is required for AI generation, or the server is not ready. Please sign in and try again."); }\n    finally { setAiBusy(false); }\n  }\n\n  function makeDraft() {
+  async function makeAIDraft() {
+    setAiMessage("");
+    if (brief.trim().length < 3) {
+      setAiMessage("Please describe your product or topic in at least 3 characters.");
+      return;
+    }
+    setAiBusy(true);
+    try {
+      const result = await generateContent({
+        data: {
+          kind: kind as "Social media post" | "Product description" | "Advertisement" | "Video script" | "Customer email",
+          brief,
+          audience,
+          tone,
+          language: language as "English" | "French" | "Kinyarwanda",
+        },
+      });
+      if (result.ok) setDraft(result.content);
+      else if (result.error === "not_configured") {
+        setAiMessage("AI is prepared in the code, but the owner must add OPENAI_API_KEY in the hosting server environment before live generation can run.");
+      } else if (result.error === "rate_limited") {
+        setAiMessage("You have reached the current limit of 5 AI requests per minute. Please wait and try again.");
+      } else {
+        setAiMessage("The AI provider could not complete the request. Please try again later.");
+      }
+    } catch {
+      setAiMessage("Sign in is required for AI generation, or the server is not ready. Please sign in and try again.");
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
+  function makeDraft() {
     const subject = brief.trim() || "[add your product, service or topic]";
     const target = audience.trim() || "your customers";
     const opening = language === "French" ? "Découvrez" : language === "Kinyarwanda" ? "Menya" : "Discover";
