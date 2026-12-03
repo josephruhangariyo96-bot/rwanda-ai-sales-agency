@@ -31,6 +31,10 @@ bun run build
 
 A GitHub Actions workflow runs these checks on pushes and pull requests to `main`. A failed check means the code must be corrected before treating the repository as production-ready.
 
+## AI World Studio
+
+The public `/studio` workspace provides editable content starter drafts, a browser-session content planner, and an image-prompt builder. These tools are transparent MVP utilities; live generative AI, media generation, credit billing and subscriptions are not enabled until their server-side providers and payment verification are configured. See [AI World Studio implementation and launch plan](docs/AI-WORLD-STUDIO.md).
+
 ## Payments
 
 The intended payment options are MTN Mobile Money and USDT on TRON (TRC20). Crypto payments must remain disabled until the owner configures and verifies a real receiving wallet. A customer-submitted transaction hash is not automatic payment confirmation. Read [USDT TRC20 setup and verification](docs/CRYPTO-PAYMENTS.md).
