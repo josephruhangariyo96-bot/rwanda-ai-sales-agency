@@ -6,27 +6,43 @@ import { getAdmin, ipHash, isRateLimited, publicClient } from "./public.server";
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: "rate_limited" | "server" | "not_found" | "invalid_state" | "crypto_disabled" };
 
 export const getPublicConfig = createServerFn({ method: "GET" }).handler(async () => {
-  const db = publicClient();
-  const [plans, settings] = await Promise.all([
-    db.from("pricing_plans").select("slug, price_usd, billing, sort_order").eq("active", true).order("sort_order"),
-    db.from("site_settings").select("momo_number, momo_account_name, usd_to_rwf_rate, crypto_enabled, crypto_wallet_address, crypto_asset, crypto_network").eq("id", 1).maybeSingle(),
-  ]);
-  const cryptoOn = cryptoAvailable(!!settings.data?.crypto_enabled, settings.data?.crypto_wallet_address);
-  if (plans.error) console.error("plans", plans.error.message);
-  return {
-    plans: (plans.data ?? []).map((p) => ({ slug: p.slug, price: Number(p.price_usd), billing: p.billing })),
-    momo: {
-      number: settings.data?.momo_number ?? null,
-      accountName: settings.data?.momo_account_name ?? null,
-      rate: settings.data?.usd_to_rwf_rate != null ? Number(settings.data.usd_to_rwf_rate) : null,
-    },
-    crypto: {
-      enabled: cryptoOn,
-      wallet: cryptoOn ? settings.data?.crypto_wallet_address ?? null : null,
-      asset: settings.data?.crypto_asset ?? "USDT",
-      network: settings.data?.crypto_network ?? "TRC20",
-    },
+  // Keep public pages usable even before the owner connects the production database.
+  // Writes and admin actions still fail closed until the required server credentials exist.
+  const defaults = {
+    plans: [
+      { slug: "starter", price: 25, billing: "one_time" },
+      { slug: "professional", price: 50, billing: "one_time" },
+      { slug: "monthly", price: 100, billing: "monthly" },
+    ],
+    momo: { number: null as string | null, accountName: null as string | null, rate: null as number | null },
+    crypto: { enabled: false, wallet: null as string | null, asset: "USDT", network: "TRC20" },
   };
+  try {
+    const db = publicClient();
+    const [plans, settings] = await Promise.all([
+      db.from("pricing_plans").select("slug, price_usd, billing, sort_order").eq("active", true).order("sort_order"),
+      db.from("site_settings").select("momo_number, momo_account_name, usd_to_rwf_rate, crypto_enabled, crypto_wallet_address, crypto_asset, crypto_network").eq("id", 1).maybeSingle(),
+    ]);
+    const cryptoOn = cryptoAvailable(!!settings.data?.crypto_enabled, settings.data?.crypto_wallet_address);
+    if (plans.error) console.error("plans", plans.error.message);
+    return {
+      plans: plans.data?.length ? plans.data.map((p) => ({ slug: p.slug, price: Number(p.price_usd), billing: p.billing })) : defaults.plans,
+      momo: {
+        number: settings.data?.momo_number ?? null,
+        accountName: settings.data?.momo_account_name ?? null,
+        rate: settings.data?.usd_to_rwf_rate != null ? Number(settings.data.usd_to_rwf_rate) : null,
+      },
+      crypto: {
+        enabled: cryptoOn,
+        wallet: cryptoOn ? settings.data?.crypto_wallet_address ?? null : null,
+        asset: settings.data?.crypto_asset ?? "USDT",
+        network: settings.data?.crypto_network ?? "TRC20",
+      },
+    };
+  } catch (error) {
+    console.error("Public configuration unavailable; using safe display defaults.", error instanceof Error ? error.message : "unknown error");
+    return defaults;
+  }
 });
 
 export const submitLead = createServerFn({ method: "POST" })
