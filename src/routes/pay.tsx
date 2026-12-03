@@ -11,9 +11,9 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { useI18n } from "@/lib/i18n";
 import { PLAN_KEYS, type PlanKey } from "@/lib/i18n-dict";
-import { createPaymentRequest, lookupPayment, submitPaymentProof } from "@/lib/public.functions";
+import { createPaymentRequest, lookupPayment, submitPaymentProof, submitCryptoProof } from "@/lib/public.functions";
 import { canPayerSubmitProof, type PaymentStatus } from "@/lib/payments";
-import { paymentCreateSchema, paymentProofSchema } from "@/lib/schemas";
+import { cryptoProofSchema, paymentCreateSchema, paymentProofSchema } from "@/lib/schemas";
 import { publicConfigQuery } from "@/lib/queries";
 import { whatsappLink } from "@/lib/contact";
 import { pageHead } from "@/lib/seo";
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/pay")({
   component: PayPage,
 });
 
-type PaymentView = { reference: string; email: string; plan: PlanKey; amountUsd: number; status: PaymentStatus };
+type PaymentView = { reference: string; email: string; plan: PlanKey; amountUsd: number; status: PaymentStatus; method: "momo" | "crypto" };
 const fieldCls = "flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
 
 function PayPage() {
@@ -36,6 +36,7 @@ function PayPage() {
   const createRequest = useServerFn(createPaymentRequest);
   const findPayment = useServerFn(lookupPayment);
   const sendProof = useServerFn(submitPaymentProof);
+  const sendCryptoProof = useServerFn(submitCryptoProof);
   const [view, setView] = useState<PaymentView | null>(null);
   const [busy, setBusy] = useState<"create" | "lookup" | "proof" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -59,7 +60,7 @@ function PayPage() {
         setError(res.error === "rate_limited" ? t.form.rateLimited : t.pay.genericError);
         return;
       }
-      setView({ reference: res.reference, email: parsed.data.email.toLowerCase(), plan: parsed.data.plan, amountUsd: res.amountUsd, status: "awaiting_payment" });
+      setView({ reference: res.reference, email: parsed.data.email.toLowerCase(), plan: parsed.data.plan, amountUsd: res.amountUsd, status: "awaiting_payment", method: parsed.data.method });
       setConsent(false);
     } catch {
       setError(t.pay.genericError);
@@ -97,14 +98,18 @@ function PayPage() {
     if (!view) return;
     setError(null);
     const raw = Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string, string>;
-    const parsed = paymentProofSchema.safeParse({ ...raw, reference: view.reference, email: view.email });
+    const parsed = view.method === "crypto"
+      ? cryptoProofSchema.safeParse({ ...raw, reference: view.reference, email: view.email })
+      : paymentProofSchema.safeParse({ ...raw, reference: view.reference, email: view.email });
     if (!parsed.success) {
       setError(t.pay.invalidProof);
       return;
     }
     setBusy("proof");
     try {
-      const res = await sendProof({ data: parsed.data });
+      const res = view.method === "crypto"
+        ? await sendCryptoProof({ data: parsed.data as { reference: string; email: string; txHash: string } })
+        : await sendProof({ data: parsed.data as { reference: string; email: string; payerMomoNumber: string; transactionId: string } });
       if (!res.ok) {
         setError(res.error === "not_found" ? t.pay.notFound : res.error === "invalid_state" ? t.pay.invalidState : t.pay.genericError);
         return;
@@ -137,6 +142,13 @@ function PayPage() {
               <div className="space-y-1.5"><Label htmlFor="pay-name">{t.form.name}</Label><Input id="pay-name" name="name" autoComplete="name" maxLength={100} required /></div>
               <div className="space-y-1.5"><Label htmlFor="pay-email">{t.form.email}</Label><Input id="pay-email" name="email" type="email" autoComplete="email" maxLength={255} required /></div>
               <div className="space-y-1.5"><Label htmlFor="pay-phone">{t.form.phone}</Label><Input id="pay-phone" name="phone" type="tel" autoComplete="tel" maxLength={40} /></div>
+              <div className="space-y-1.5">
+                <Label htmlFor="pay-method">Payment method</Label>
+                <select id="pay-method" name="method" className={fieldCls} defaultValue="momo">
+                  <option value="momo">MTN Mobile Money</option>
+                  {config.crypto.enabled && <option value="crypto">USDT · TRON (TRC20)</option>}
+                </select>
+              </div>
               <div className="space-y-1.5">
                 <Label htmlFor="pay-plan">{t.pay.plan}</Label>
                 <select id="pay-plan" name="plan" className={fieldCls} defaultValue={search.plan ?? "starter"}>
@@ -173,10 +185,19 @@ function PayPage() {
               <ol className="mt-6 space-y-3">
                 {t.pay.steps.map((step, i) => <li key={step} className="flex gap-3 text-sm"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">{i + 1}</span><span>{step}</span></li>)}
               </ol>
-              <div className="mt-6 rounded-xl border border-primary/40 bg-primary/10 p-4">
-                <div className="flex items-center gap-2"><Smartphone className="size-5 text-primary" /><h3 className="font-semibold">MTN MoMo · {t.pay.sendTo}</h3></div>
-                {config.momo.number ? <><p className="mt-2 font-mono text-2xl font-bold">{config.momo.number}</p><p className="mt-1 text-sm text-muted-foreground">{t.pay.accountName}: {config.momo.accountName}</p></> : <p className="mt-2 text-sm">{t.pay.noMomo}</p>}
-              </div>
+              {view.method === "crypto" ? (
+                <div className="mt-6 rounded-xl border border-primary/40 bg-primary/10 p-4">
+                  <h3 className="font-semibold">Pay with {config.crypto.asset} on TRON (TRC20)</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">Send only USDT using the TRC20 network. Other networks may permanently lose your funds.</p>
+                  <p className="mt-3 break-all rounded-lg bg-background p-3 font-mono text-sm font-bold">{config.crypto.wallet || "Crypto wallet is not configured. Contact the agency."}</p>
+                  <Button type="button" variant="outline" className="mt-2" onClick={() => config.crypto.wallet && navigator.clipboard.writeText(config.crypto.wallet)}>Copy wallet address</Button>
+                </div>
+              ) : (
+                <div className="mt-6 rounded-xl border border-primary/40 bg-primary/10 p-4">
+                  <div className="flex items-center gap-2"><Smartphone className="size-5 text-primary" /><h3 className="font-semibold">MTN MoMo · {t.pay.sendTo}</h3></div>
+                  {config.momo.number ? <><p className="mt-2 font-mono text-2xl font-bold">{config.momo.number}</p><p className="mt-1 text-sm text-muted-foreground">{t.pay.accountName}: {config.momo.accountName}</p></> : <p className="mt-2 text-sm">{t.pay.noMomo}</p>}
+                </div>
+              )}
               <p className="mt-4 text-sm text-muted-foreground">{t.pay.proofHint}</p>
             </section>
 
@@ -187,8 +208,7 @@ function PayPage() {
               <form onSubmit={onProof} noValidate className="space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-6">
                 <h2 className="text-xl font-semibold">{t.pay.submitProof}</h2>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5"><Label htmlFor="payer-number">{t.pay.payerNumber}</Label><Input id="payer-number" name="payerMomoNumber" type="tel" placeholder="+250…" required /></div>
-                  <div className="space-y-1.5"><Label htmlFor="transaction-id">{t.pay.txn}</Label><Input id="transaction-id" name="transactionId" maxLength={40} required /></div>
+                  {view.method === "crypto" ? <div className="space-y-1.5 sm:col-span-2"><Label htmlFor="crypto-hash">USDT transaction hash (64 hexadecimal characters)</Label><Input id="crypto-hash" name="txHash" maxLength={66} placeholder="Paste TRON transaction hash" required /></div> : <><div className="space-y-1.5"><Label htmlFor="payer-number">{t.pay.payerNumber}</Label><Input id="payer-number" name="payerMomoNumber" type="tel" placeholder="+250…" required /></div><div className="space-y-1.5"><Label htmlFor="transaction-id">{t.pay.txn}</Label><Input id="transaction-id" name="transactionId" maxLength={40} required /></div></>}
                 </div>
                 <Button type="submit" disabled={busy !== null}>{busy === "proof" ? t.pay.submitting : t.pay.submitProof}</Button>
               </form>
