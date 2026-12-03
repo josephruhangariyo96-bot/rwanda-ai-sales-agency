@@ -1,3 +1,15 @@
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+.dev.vars
+.wrangler/
+
 # Logs
 logs
 *.log
@@ -7,6 +19,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies and build output
 node_modules
 dist
 dist-ssr
@@ -14,11 +27,9 @@ dist-ssr
 .vinxi
 .tanstack/**
 .nitro
-*.local
 
-# Wrangler / Cloudflare
-.wrangler/
-.dev.vars
+# Local-only files
+*.local
 
 # Editor directories and files
 .vscode/*
