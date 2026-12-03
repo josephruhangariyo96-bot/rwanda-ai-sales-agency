@@ -104,10 +104,14 @@ export const submitPaymentProof = createServerFn({ method: "POST" })
 export const submitCryptoProof = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => cryptoProofSchema.parse(d))
   .handler(async ({ data }): Promise<Result> => {
+    const hash = await ipHash();
+    if (await isRateLimited("crypto_payment_proofs", hash)) return { ok: false, error: "rate_limited" };
     const admin = await getAdmin();
     const { data: row } = await admin.from("payment_requests").select("id, status").eq("reference", data.reference).eq("email", data.email.toLowerCase()).eq("method", "crypto").maybeSingle();
     if (!row) return { ok: false, error: "not_found" };
     if (!canPayerSubmitProof(row.status)) return { ok: false, error: "invalid_state" };
+    const { data: duplicate } = await admin.from("payment_requests").select("id").eq("crypto_tx_hash", data.txHash).neq("id", row.id).maybeSingle();
+    if (duplicate) return { ok: false, error: "invalid_state" };
     const { error } = await admin.from("payment_requests").update({
       crypto_tx_hash: data.txHash, status: "submitted", updated_at: new Date().toISOString(),
     }).eq("id", row.id);
