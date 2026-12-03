@@ -4,6 +4,7 @@ import { Copy, Sparkles, WandSparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/PageHeader";
 import { pageHead } from "@/lib/seo";
+import { generateStudioContent } from "@/lib/ai.functions";
 
 type Mode = "social" | "ad" | "video" | "image" | "translation" | "plan";
 const modes: { id: Mode; label: string; description: string }[] = [
@@ -29,6 +30,9 @@ function AIWorldStudio() {
   const [language, setLanguage] = useState("English");
   const [details, setDetails] = useState("");
   const [copied, setCopied] = useState(false);
+  const [generated, setGenerated] = useState("");
+  const [generating, setGenerating] = useState(false);
+  const [aiError, setAiError] = useState("");
 
   const output = useMemo(() => {
     const name = business.trim() || "[Business name]";
@@ -46,6 +50,22 @@ function AIWorldStudio() {
     };
     return drafts[mode];
   }, [mode, business, audience, offer, tone, language, details]);
+
+  async function runAI() {
+    setGenerating(true);
+    setAiError("");
+    setGenerated("");
+    const kind = mode === "ad" ? "Advertisement" : mode === "video" ? "Video script" : mode === "translation" ? "Customer email" : mode === "image" ? "Product description" : "Social media post";
+    try {
+      const result = await generateStudioContent({ data: { kind, brief: output.slice(0, 3000), audience: audience.trim() || "general customers", tone, language } });
+      if (result.ok) setGenerated(result.content);
+      else if (result.error === "not_configured") setAiError("AI service is not configured yet. The site owner must add OPENAI_API_KEY in Vercel Environment Variables.");
+      else if (result.error === "rate_limited") setAiError("Usage limit reached. Please wait one minute and try again.");
+      else setAiError("AI generation could not be completed. Please try again later.");
+    } catch {
+      setAiError("Please sign in and try again. If the problem continues, contact the site administrator.");
+    } finally { setGenerating(false); }
+  }
 
   async function copyOutput() {
     try {
@@ -105,10 +125,10 @@ function AIWorldStudio() {
         <div className="rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-24 lg:self-start">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-semibold">Your creative brief</h2>
-            <Button size="sm" onClick={copyOutput}><Copy className="mr-2 size-4" />{copied ? "Copied" : "Copy brief"}</Button>
+            <div className="flex gap-2"><Button size="sm" variant="outline" onClick={copyOutput}><Copy className="mr-2 size-4" />{copied ? "Copied" : "Copy brief"}</Button><Button size="sm" onClick={runAI} disabled={generating}><Sparkles className="mr-2 size-4" />{generating ? "Generating..." : "Generate with AI"}</Button></div>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">This is a structured prompt/brief, not a claim that an AI model has generated final content.</p>
-          <pre className="mt-4 max-h-[65vh] overflow-auto whitespace-pre-wrap rounded-xl bg-background p-4 text-sm leading-6 text-foreground">{output}</pre>
+          {aiError && <p role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">{aiError}</p>}{generated && <div className="mt-4"><h3 className="font-semibold">AI-generated result</h3><pre className="mt-2 max-h-[65vh] overflow-auto whitespace-pre-wrap rounded-xl bg-background p-4 text-sm leading-6 text-foreground">{generated}</pre></div>}<pre className="mt-4 max-h-[45vh] overflow-auto whitespace-pre-wrap rounded-xl bg-background p-4 text-sm leading-6 text-foreground">{output}</pre>
           <div className="mt-4 flex items-start gap-2 rounded-xl border border-border p-3 text-xs text-muted-foreground">
             <WandSparkles className="mt-0.5 size-4 shrink-0 text-primary" />
             <span>To enable one-click AI writing, the site owner must add an OpenAI API key as a private server environment variable. Never place secret keys in public browser code.</span>
