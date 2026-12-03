@@ -105,7 +105,7 @@ export const submitCryptoProof = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => cryptoProofSchema.parse(d))
   .handler(async ({ data }): Promise<Result> => {
     const hash = await ipHash();
-    if (await isRateLimited("crypto_payment_proofs", hash)) return { ok: false, error: "rate_limited" };
+    if (await isRateLimited("payment_requests", hash)) return { ok: false, error: "rate_limited" };
     const admin = await getAdmin();
     const { data: row } = await admin.from("payment_requests").select("id, status").eq("reference", data.reference).eq("email", data.email.toLowerCase()).eq("method", "crypto").maybeSingle();
     if (!row) return { ok: false, error: "not_found" };
