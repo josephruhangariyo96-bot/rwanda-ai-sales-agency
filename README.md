@@ -33,7 +33,7 @@ A GitHub Actions workflow runs these checks on pushes and pull requests to `main
 
 ## AI World Studio
 
-The public `/studio` workspace provides editable content starter drafts, a browser-session content planner, and an image-prompt builder. These tools are transparent MVP utilities; live generative AI, media generation, credit billing and subscriptions are not enabled until their server-side providers and payment verification are configured. See [AI World Studio implementation and launch plan](docs/AI-WORLD-STUDIO.md).
+The public `/studio` workspace provides editable content starter drafts, a browser-session content planner, and an image-prompt builder. These tools are transparent MVP utilities; live generative AI, media generation, credit billing and subscriptions are not enabled until their server-side providers and payment verification are configured. See [AI World Studio implementation and launch plan](docs/AI-WORLD-STUDIO.md) and [production integrations checklist](docs/PRODUCTION-INTEGRATIONS.md). Server-side AI generation is implemented but requires the owner's private `OPENAI_API_KEY` in Vercel before it can run.
 
 ## Payments
 
