@@ -1,0 +1,92 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { PageHeader } from "@/components/site/PageHeader";
+import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
+import { pageHead } from "@/lib/seo";
+
+export const Route = createFileRoute("/auth")({
+  validateSearch: (s: Record<string, unknown>): { reset?: boolean; redirect?: string } => ({
+    ...(s["reset"] === true || s["reset"] === "true" ? { reset: true } : {}),
+    ...(typeof s["redirect"] === "string" && s["redirect"].startsWith("/") && !s["redirect"].startsWith("//") ? { redirect: s["redirect"] } : {}),
+  }),
+  head: () => pageHead("Admin sign in", "Secure owner sign-in for Rwanda AI Sales Agency.", { noindex: true }),
+  component: AuthPage,
+});
+
+type Mode = "signin" | "signup" | "forgot" | "update";
+
+function AuthPage() {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const search = Route.useSearch();
+  const [mode, setMode] = useState<Mode>(search.reset ? "update" : "signin");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") setMode("update");
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    const fd = new FormData(e.currentTarget);
+    const email = String(fd.get("email") ?? "").trim();
+    const password = String(fd.get("password") ?? "");
+    try {
+      if (mode === "signin") {
+        const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+        if (err) throw err;
+        await navigate({ to: "/admin" });
+      } else if (mode === "signup") {
+        const { error: err } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/auth` } });
+        if (err) throw err;
+        setMessage(t.auth.checkEmail);
+        setMode("signin");
+      } else if (mode === "forgot") {
+        const { error: err } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth?reset=true` });
+        if (err) throw err;
+        setMessage(t.auth.resetSent);
+      } else {
+        if (password.length < 8) throw new Error(t.auth.passwordLength);
+        const { error: err } = await supabase.auth.updateUser({ password });
+        if (err) throw err;
+        setMessage(t.auth.passwordUpdated);
+        await navigate({ to: "/admin" });
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.form.error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const title = mode === "update" ? t.auth.newPassword : mode === "forgot" ? t.auth.forgot : mode === "signup" ? t.auth.signUp : t.auth.title;
+  return (
+    <>
+      <PageHeader title={title} subtitle={t.auth.subtitle} />
+      <form onSubmit={submit} className="mx-auto my-10 max-w-md space-y-4 rounded-2xl border border-border bg-card p-6 sm:my-16">
+        {mode !== "update" && <div className="space-y-1.5"><Label htmlFor="auth-email">{t.auth.email}</Label><Input id="auth-email" name="email" type="email" autoComplete="email" required /></div>}
+        {mode !== "forgot" && <div className="space-y-1.5"><Label htmlFor="auth-password">{mode === "update" ? t.auth.newPassword : t.auth.password}</Label><Input id="auth-password" name="password" type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={mode === "signin" ? 1 : 8} required /></div>}
+        {message && <p role="status" className="rounded-lg bg-success/10 p-3 text-sm text-success">{message}</p>}
+        {error && <p role="alert" className="rounded-lg bg-destructive/15 p-3 text-sm text-destructive">{error}</p>}
+        <Button type="submit" className="w-full" disabled={busy}>{mode === "signin" ? t.auth.signIn : mode === "signup" ? t.auth.signUp : mode === "forgot" ? t.auth.sendReset : t.auth.setPassword}</Button>
+        <div className="flex flex-col gap-2 text-center text-sm">
+          {mode === "signin" && <><button type="button" className="text-primary hover:underline" onClick={() => { setMode("signup"); setError(null); setMessage(null); }}>{t.auth.toSignUp}</button><button type="button" className="text-muted-foreground hover:underline" onClick={() => { setMode("forgot"); setError(null); setMessage(null); }}>{t.auth.forgot}</button></>}
+          {mode === "signup" && <button type="button" className="text-primary hover:underline" onClick={() => setMode("signin")}>{t.auth.toSignIn}</button>}
+          {(mode === "forgot" || mode === "update") && <button type="button" className="text-primary hover:underline" onClick={() => { setMode("signin"); setError(null); setMessage(null); }}>{t.auth.back}</button>}
+        </div>
+      </form>
+    </>
+  );
+}
