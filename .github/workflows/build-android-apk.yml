@@ -24,8 +24,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: Clear npm cache
+        run: npm cache clean --force
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund --package-lock=false
       - name: Generate Android project
         run: npx cap add android
       - name: Build debug APK
