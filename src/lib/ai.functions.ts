@@ -16,7 +16,7 @@ export const generateStudioContent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((value: unknown) => inputSchema.parse(value))
   .handler(async ({ context, data }) => {
-    const apiKey = process.env["OPENAI_API_KEY"];
+    const apiKey = process.env["AI_GATEWAY_API_KEY"];
     if (!apiKey) return { ok: false as const, error: "not_configured" as const };
 
     const now = Date.now();
@@ -28,14 +28,14 @@ export const generateStudioContent = createServerFn({ method: "POST" })
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 25_000);
     try {
-      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      const response = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: process.env["OPENAI_MODEL"] || "gpt-4o-mini",
+          model: "openai/gpt-4o-mini",
           temperature: 0.7,
           max_tokens: 900,
           messages: [
@@ -52,7 +52,9 @@ export const generateStudioContent = createServerFn({ method: "POST" })
         signal: controller.signal,
       });
       if (!response.ok) {
-        console.error("AI provider request failed", response.status);
+        console.error("AI Gateway content request failed", response.status);
+        if (response.status === 401 || response.status === 403) return { ok: false as const, error: "not_configured" as const };
+        if (response.status === 402) return { ok: false as const, error: "credits" as const };
         return { ok: false as const, error: response.status === 429 ? "provider_busy" as const : "provider_error" as const };
       }
       const payload = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
@@ -60,7 +62,7 @@ export const generateStudioContent = createServerFn({ method: "POST" })
       if (!content) return { ok: false as const, error: "empty_response" as const };
       return { ok: true as const, content };
     } catch (error) {
-      console.error("AI provider request error", error);
+      console.error("AI Gateway content request error", error);
       return { ok: false as const, error: "provider_error" as const };
     } finally {
       clearTimeout(timeout);
