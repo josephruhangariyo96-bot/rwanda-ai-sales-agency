@@ -10,7 +10,7 @@ export const PLAN_KEYS = ["starter", "professional", "monthly"] as const;
 export type PlanKey = (typeof PLAN_KEYS)[number];
 
 const en = {
-  nav: { home: "Home", services: "Services", pricing: "Pricing", how: "How it works", about: "About", contact: "Contact", brief: "Project brief", pay: "Pay with MoMo", admin: "Admin", menu: "Menu", language: "Language" },
+  nav: { home: "Home", services: "Services", pricing: "Pricing", how: "How it works", about: "About", contact: "Contact", brief: "Project brief", pay: "Payment options", admin: "Admin", menu: "Menu", language: "Language" },
   cta: { whatsapp: "Chat on WhatsApp", enquire: "Send an enquiry", brief: "Start a project brief", pricing: "View pricing" },
   home: {
     eyebrow: "Rwanda AI Sales Agency · Kigali & international",
@@ -62,7 +62,7 @@ const en = {
       "We do not promise specific sales, income or growth. Results depend on your business, market and effort.",
     ],
     choose: "Request this package",
-    payMomo: "Pay with MTN MoMo",
+    payMomo: "Choose payment method",
   },
   how: {
     title: "How it works",
@@ -106,7 +106,7 @@ const en = {
     timelines: ["As soon as possible", "Within a month", "In 1–3 months", "Just exploring"],
   },
   pay: {
-    title: "Pay with MTN Mobile Money", subtitle: "Create a payment request, pay by MoMo using your reference, then submit your transaction ID for verification.",
+    title: "Choose how to pay", subtitle: "Choose MTN Mobile Money or USDT on TRON (TRC20), create a payment request, then follow the payment instructions.",
     notLive: "Manual verification: MoMo payments are checked by hand. Automatic MoMo collection is not connected yet. Your payment is only confirmed after we verify it — we will message you.",
     plan: "Package", create: "Create payment request", creating: "Creating…",
     instructionsTitle: "Your payment instructions", reference: "Your payment reference", amount: "Amount",
@@ -170,7 +170,7 @@ const en = {
 export type Dict = typeof en;
 
 const fr: Dict = {
-  nav: { home: "Accueil", services: "Services", pricing: "Tarifs", how: "Fonctionnement", about: "À propos", contact: "Contact", brief: "Brief de projet", pay: "Payer par MoMo", admin: "Admin", menu: "Menu", language: "Langue" },
+  nav: { home: "Accueil", services: "Services", pricing: "Tarifs", how: "Fonctionnement", about: "À propos", contact: "Contact", brief: "Brief de projet", pay: "Options de paiement", admin: "Admin", menu: "Menu", language: "Langue" },
   cta: { whatsapp: "Discuter sur WhatsApp", enquire: "Envoyer une demande", brief: "Démarrer un brief", pricing: "Voir les tarifs" },
   home: {
     eyebrow: "Rwanda AI Sales Agency · Kigali et international",
@@ -222,7 +222,7 @@ const fr: Dict = {
       "Nous ne promettons aucun niveau de ventes, de revenus ou de croissance. Les résultats dépendent de votre activité, de votre marché et de vos efforts.",
     ],
     choose: "Demander cette offre",
-    payMomo: "Payer avec MTN MoMo",
+    payMomo: "Choisir le moyen de paiement",
   },
   how: {
     title: "Comment ça marche",
@@ -266,7 +266,7 @@ const fr: Dict = {
     timelines: ["Dès que possible", "D'ici un mois", "Dans 1 à 3 mois", "Je me renseigne"],
   },
   pay: {
-    title: "Payer avec MTN Mobile Money", subtitle: "Créez une demande de paiement, payez par MoMo avec votre référence, puis envoyez l'identifiant de transaction pour vérification.",
+    title: "Choisir le moyen de paiement", subtitle: "Choisissez MTN Mobile Money ou USDT sur TRON (TRC20), créez une demande puis suivez les instructions.",
     notLive: "Vérification manuelle : les paiements MoMo sont contrôlés à la main. La collecte MoMo automatique n'est pas encore connectée. Votre paiement n'est confirmé qu'après notre vérification — nous vous écrirons.",
     plan: "Offre", create: "Créer la demande de paiement", creating: "Création…",
     instructionsTitle: "Vos instructions de paiement", reference: "Votre référence de paiement", amount: "Montant",
@@ -328,7 +328,7 @@ const fr: Dict = {
 };
 
 const rw: Dict = {
-  nav: { home: "Ahabanza", services: "Serivisi", pricing: "Ibiciro", how: "Uko bikorwa", about: "Abo turi bo", contact: "Twandikire", brief: "Ibisobanuro by'umushinga", pay: "Kwishyura na MoMo", admin: "Ubuyobozi", menu: "Menu", language: "Ururimi" },
+  nav: { home: "Ahabanza", services: "Serivisi", pricing: "Ibiciro", how: "Uko bikorwa", about: "Abo turi bo", contact: "Twandikire", brief: "Ibisobanuro by'umushinga", pay: "Uburyo bwo kwishyura", admin: "Ubuyobozi", menu: "Menu", language: "Ururimi" },
   cta: { whatsapp: "Tuvugane kuri WhatsApp", enquire: "Ohereza ubutumwa", brief: "Tangira ibisobanuro by'umushinga", pricing: "Reba ibiciro" },
   home: {
     eyebrow: "Rwanda AI Sales Agency · Kigali no mu mahanga",
@@ -380,7 +380,7 @@ const rw: Dict = {
       "Ntitwizeza umubare runaka w'ibicuruzwa, inyungu cyangwa iterambere. Ibisubizo biterwa n'ubucuruzi bwawe, isoko n'imbaraga ushyiramo.",
     ],
     choose: "Saba iyi paki",
-    payMomo: "Ishyura na MTN MoMo",
+    payMomo: "Hitamo uburyo bwo kwishyura",
   },
   how: {
     title: "Uko bikorwa",
@@ -424,7 +424,7 @@ const rw: Dict = {
     timelines: ["Vuba bishoboka", "Mu kwezi kumwe", "Mu mezi 1–3", "Ndimo kubaza gusa"],
   },
   pay: {
-    title: "Kwishyura na MTN Mobile Money", subtitle: "Kora icyifuzo cyo kwishyura, wishyure na MoMo ukoresheje indangamwishyuriro yawe, hanyuma utwoherereze nimero y'igikorwa (transaction ID) kugira ngo tuyigenzure.",
+    title: "Hitamo uburyo bwo kwishyura", subtitle: "Hitamo MTN MoMo cyangwa USDT kuri TRON (TRC20), kora icyifuzo cyo kwishyura hanyuma ukurikize amabwiriza.",
     notLive: "Igenzura rikorwa n'umuntu: ubwishyu bwa MoMo busuzumwa n'intoki. Kwakira MoMo mu buryo bwikora ntibirahuzwa. Ubwishyu bwawe bwemezwa gusa nyuma y'uko tubugenzuye — tuzakwandikira.",
     plan: "Paki", create: "Kora icyifuzo cyo kwishyura", creating: "Birimo gukorwa…",
     instructionsTitle: "Amabwiriza yo kwishyura", reference: "Indangamwishyuriro yawe", amount: "Amafaranga",
