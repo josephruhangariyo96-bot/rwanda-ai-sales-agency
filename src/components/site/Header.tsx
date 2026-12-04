@@ -32,19 +32,19 @@ export function Header() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const links = [
-    { to: "/ai-world-studio", label: "AI World Studio" },
     { to: "/services", label: t.nav.services },
     { to: "/pricing", label: t.nav.pricing },
     { to: "/how-it-works", label: t.nav.how },
     { to: "/about", label: t.nav.about },
     { to: "/contact", label: t.nav.contact },
+    { to: "/studio", label: t.nav.studio },
   ] as const;
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
         <Link to="/" className="flex min-w-0 items-center gap-2" onClick={() => setOpen(false)}>
           <LogoMark className="size-8 shrink-0" />
-          <span className="truncate font-display text-sm font-bold sm:text-base">Rwanda AI Agency</span>
+          <span className="truncate font-display text-sm font-bold sm:text-base">Rwanda AI Sales Agency</span>
         </Link>
         <nav aria-label="Main" className="ml-auto hidden items-center gap-1 lg:flex">
           {links.map((l) => (
