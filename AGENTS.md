@@ -28,3 +28,4 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+- AI World Studio (/studio) calls the Lovable AI Gateway only from src/lib/studio.server.ts behind requireSupabaseAuth; why: keeps the key server-side and limits abuse to signed-in users. Failures return typed error codes that the page translates.
