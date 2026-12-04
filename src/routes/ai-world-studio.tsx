@@ -55,12 +55,14 @@ function AIWorldStudio() {
     setGenerating(true);
     setAiError("");
     setGenerated("");
-    const kind = mode === "ad" ? "Advertisement" : mode === "video" ? "Video script" : mode === "translation" ? "Customer email" : mode === "image" ? "Product description" : "Social media post";
+    const kind = mode === "ad" ? "Advertisement" : mode === "video" ? "Video script" : mode === "translation" ? "Translation" : mode === "image" ? "Image generation prompt" : mode === "plan" ? "Seven-day content plan" : "Social media post";
     try {
       const result = await generateStudioContent({ data: { kind, brief: output.slice(0, 3000), audience: audience.trim() || "general customers", tone, language } });
       if (result.ok) setGenerated(result.content);
-      else if (result.error === "not_configured") setAiError("AI service is not configured yet. The site owner must add AI_GATEWAY_API_KEY in Vercel Environment Variables.");
+      else if (result.error === "not_configured") setAiError("AI Gateway could not authenticate. Please contact the site administrator.");
       else if (result.error === "rate_limited") setAiError("Usage limit reached. Please wait one minute and try again.");
+      else if (result.error === "credits") setAiError("The AI service has reached its available usage budget. Please try again later.");
+      else if (result.error === "provider_busy") setAiError("The AI service is busy. Please wait a moment and try again.");
       else setAiError("AI generation could not be completed. Please try again later.");
     } catch {
       setAiError("Please sign in and try again. If the problem continues, contact the site administrator.");
@@ -84,7 +86,7 @@ function AIWorldStudio() {
         <div className="space-y-5">
           <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5">
             <div className="flex items-center gap-2 font-semibold text-primary"><Sparkles className="size-5" /> Studio workspace</div>
-            <p className="mt-2 text-sm text-muted-foreground">Build a detailed creative brief you can copy into your preferred AI tool. Live AI generation becomes available when the owner configures a secure server-side AI key.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Create social posts, ads, video scripts, image prompts, translations and weekly content plans with AI-powered writing.</p>
           </div>
           <div className="rounded-2xl border border-border bg-card p-5">
             <label className="mb-2 block text-sm font-medium" htmlFor="studio-mode">Choose a tool</label>
@@ -131,7 +133,7 @@ function AIWorldStudio() {
           {aiError && <p role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">{aiError}</p>}{generated && <div className="mt-4"><h3 className="font-semibold">AI-generated result</h3><pre className="mt-2 max-h-[65vh] overflow-auto whitespace-pre-wrap rounded-xl bg-background p-4 text-sm leading-6 text-foreground">{generated}</pre></div>}<pre className="mt-4 max-h-[45vh] overflow-auto whitespace-pre-wrap rounded-xl bg-background p-4 text-sm leading-6 text-foreground">{output}</pre>
           <div className="mt-4 flex items-start gap-2 rounded-xl border border-border p-3 text-xs text-muted-foreground">
             <WandSparkles className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span>To enable one-click AI writing, the site owner must add a Vercel AI Gateway API key as a private server environment variable. Never place secret keys in public browser code.</span>
+            <span>AI requests are processed securely on the server. Do not submit passwords, private customer data or other sensitive information.</span>
           </div>
         </div>
       </section>
