@@ -2,16 +2,16 @@
 
 ## What this release adds
 
-- AI Studio now calls an authenticated server-side function. The OpenAI key is read only from `OPENAI_API_KEY`; it is never sent to the browser.
+- AI Studio now calls an authenticated server-side function. The OpenAI key is read only from `AI_GATEWAY_API_KEY`; it is never sent to the browser.
 - AI requests require a signed-in Supabase user, have a 25-second timeout, a 900-token output ceiling, and a best-effort limit of five requests per user per minute.
 - If the key is absent, the UI explains that the owner must configure it. No fake AI result is shown.
 - The existing payment page supports payment requests and manual proof submission for MTN Mobile Money and (when enabled) USDT TRC20. Admin verification remains manual.
 
 ## Owner actions required before live AI
 
-1. Create an OpenAI API account and add a payment method / usage limit there.
+1. Create an Vercel AI Gateway API key is configured server-side; monitor Gateway usage and budgets in Vercel.
 2. In Vercel, open the production project > Settings > Environment Variables.
-3. Add `OPENAI_API_KEY` as a **server-only** secret. Optionally add `OPENAI_MODEL` (default: `gpt-4o-mini`).
+3. Add `AI_GATEWAY_API_KEY` as a **server-only** secret. The current server integration uses Vercel AI Gateway and the model `openai/gpt-4o-mini`.
 4. Add the variables to Production and Preview only as needed, then redeploy.
 5. Sign in to the website and test AI Studio with non-sensitive sample text.
 6. Set a low provider spending limit initially and monitor usage. AI generation has a real per-request cost.
