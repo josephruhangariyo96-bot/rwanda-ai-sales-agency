@@ -16,7 +16,7 @@ export const generateStudioContent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((value: unknown) => inputSchema.parse(value))
   .handler(async ({ context, data }) => {
-    const apiKey = process.env["AI_GATEWAY_API_KEY"];
+    const apiKey = process.env["AI_GATEWAY_API_KEY"] ?? process.env["ai_gateway_api_key"];
     if (!apiKey) return { ok: false as const, error: "not_configured" as const };
 
     const now = Date.now();
