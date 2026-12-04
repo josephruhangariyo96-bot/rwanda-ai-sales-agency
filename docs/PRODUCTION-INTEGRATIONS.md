@@ -9,8 +9,10 @@
 
 ## Owner actions required before live AI
 
+0. Configure both `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for server functions, and `VITE_SUPABASE_URL` plus `VITE_SUPABASE_PUBLISHABLE_KEY` for the browser. Use the URL and publishable key from the same Supabase project. Without the publishable key, authentication and AI Studio sign-in cannot work.
+
 1. A Vercel AI Gateway API key is already configured as a server-only Vercel environment variable. Monitor Gateway usage and budgets in Vercel.
-2. In Vercel, confirm `AI_GATEWAY_API_KEY` is present for the deployment environment.
+2. In Vercel, confirm `AI_GATEWAY_API_KEY` (or the supported lowercase `ai_gateway_api_key`) is present for the deployment environment.
 3. The current server integration uses Vercel AI Gateway and the model `openai/gpt-4o-mini`.
 4. Redeploy after any environment-variable change.
 5. Sign in to the website and test AI Studio with non-sensitive sample text.
