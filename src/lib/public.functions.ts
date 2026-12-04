@@ -5,6 +5,10 @@ import { ipHash, publicClient } from "./public.server";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: "rate_limited" | "server" | "not_found" | "invalid_state" | "crypto_disabled" };
 type RpcResult = Result<{ reference: string; amountUsd: number; plan?: string; status?: PaymentStatus; method?: PaymentMethod }>;
+type PublicRpcClient = {
+  rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+};
+const publicRpcClient = () => publicClient() as unknown as PublicRpcClient;
 
 export const getPublicConfig = createServerFn({ method: "GET" }).handler(async () => {
   const defaults = {
@@ -43,7 +47,7 @@ export const submitLead = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => leadSchema.parse(d))
   .handler(async ({ data }): Promise<Result> => {
     const { website: _hp, ...payload } = data;
-    const db = publicClient() as any;
+    const db = publicRpcClient();
     const { data: result, error } = await db.rpc("submit_lead", { p_payload: payload, p_ip_hash: await ipHash() });
     if (error) {
       console.error("lead submission failed", error.message);
@@ -56,7 +60,7 @@ export const createPaymentRequest = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => paymentCreateSchema.parse(d))
   .handler(async ({ data }): Promise<Result<{ reference: string; amountUsd: number }>> => {
     const { website: _hp, ...payload } = data;
-    const db = publicClient() as any;
+    const db = publicRpcClient();
     const { data: result, error } = await db.rpc("create_payment_request", { p_payload: payload, p_ip_hash: await ipHash() });
     if (error) {
       console.error("payment request creation failed", error.message);
@@ -68,7 +72,7 @@ export const createPaymentRequest = createServerFn({ method: "POST" })
 export const lookupPayment = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => paymentProofSchema.pick({ reference: true, email: true }).parse(d))
   .handler(async ({ data }): Promise<Result<{ reference: string; plan: string; amountUsd: number; status: PaymentStatus; method: PaymentMethod }>> => {
-    const db = publicClient() as any;
+    const db = publicRpcClient();
     const { data: result, error } = await db.rpc("lookup_payment", { p_reference: data.reference, p_email: data.email.toLowerCase() });
     if (error) return { ok: false, error: "server" };
     return result as Result<{ reference: string; plan: string; amountUsd: number; status: PaymentStatus; method: PaymentMethod }>;
@@ -77,7 +81,7 @@ export const lookupPayment = createServerFn({ method: "POST" })
 export const submitPaymentProof = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => paymentProofSchema.parse(d))
   .handler(async ({ data }): Promise<Result> => {
-    const db = publicClient() as any;
+    const db = publicRpcClient();
     const { data: result, error } = await db.rpc("submit_payment_proof", {
       p_reference: data.reference, p_email: data.email.toLowerCase(),
       p_payer_number: data.payerMomoNumber, p_transaction_id: data.transactionId,
@@ -89,7 +93,7 @@ export const submitPaymentProof = createServerFn({ method: "POST" })
 export const submitCryptoProof = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => cryptoProofSchema.parse(d))
   .handler(async ({ data }): Promise<Result> => {
-    const db = publicClient() as any;
+    const db = publicRpcClient();
     const { data: result, error } = await db.rpc("submit_crypto_proof", {
       p_reference: data.reference, p_email: data.email.toLowerCase(), p_tx_hash: data.txHash,
     });
