@@ -59,7 +59,7 @@ function AIWorldStudio() {
     try {
       const result = await generateStudioContent({ data: { kind, brief: output.slice(0, 3000), audience: audience.trim() || "general customers", tone, language } });
       if (result.ok) setGenerated(result.content);
-      else if (result.error === "not_configured") setAiError("AI service is not configured yet. The site owner must add OPENAI_API_KEY in Vercel Environment Variables.");
+      else if (result.error === "not_configured") setAiError("AI service is not configured yet. The site owner must add AI_GATEWAY_API_KEY in Vercel Environment Variables.");
       else if (result.error === "rate_limited") setAiError("Usage limit reached. Please wait one minute and try again.");
       else setAiError("AI generation could not be completed. Please try again later.");
     } catch {
@@ -131,7 +131,7 @@ function AIWorldStudio() {
           {aiError && <p role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">{aiError}</p>}{generated && <div className="mt-4"><h3 className="font-semibold">AI-generated result</h3><pre className="mt-2 max-h-[65vh] overflow-auto whitespace-pre-wrap rounded-xl bg-background p-4 text-sm leading-6 text-foreground">{generated}</pre></div>}<pre className="mt-4 max-h-[45vh] overflow-auto whitespace-pre-wrap rounded-xl bg-background p-4 text-sm leading-6 text-foreground">{output}</pre>
           <div className="mt-4 flex items-start gap-2 rounded-xl border border-border p-3 text-xs text-muted-foreground">
             <WandSparkles className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span>To enable one-click AI writing, the site owner must add an OpenAI API key as a private server environment variable. Never place secret keys in public browser code.</span>
+            <span>To enable one-click AI writing, the site owner must add a Vercel AI Gateway API key as a private server environment variable. Never place secret keys in public browser code.</span>
           </div>
         </div>
       </section>
