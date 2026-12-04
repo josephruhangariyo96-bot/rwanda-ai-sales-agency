@@ -8,6 +8,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { pageHead } from "@/lib/seo";
 
+// Always send confirmation and password-recovery links back to the public production site,
+// not a local Lovable/preview origin.
+const AUTH_REDIRECT_URL = "https://rwanda-ai-sales-agency.vercel.app/auth";
+
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { reset?: boolean; redirect?: string } => ({
     ...(s["reset"] === true || s["reset"] === "true" ? { reset: true } : {}),
@@ -49,12 +53,18 @@ function AuthPage() {
         if (err) throw err;
         await navigate({ to: "/admin" });
       } else if (mode === "signup") {
-        const { error: err } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/auth` } });
+        const { error: err } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: AUTH_REDIRECT_URL },
+        });
         if (err) throw err;
         setMessage(t.auth.checkEmail);
         setMode("signin");
       } else if (mode === "forgot") {
-        const { error: err } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth?reset=true` });
+        const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${AUTH_REDIRECT_URL}?reset=true`,
+        });
         if (err) throw err;
         setMessage(t.auth.resetSent);
       } else {
