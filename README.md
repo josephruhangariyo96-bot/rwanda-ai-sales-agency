@@ -1,16 +1,16 @@
 # Rwanda AI Sales Agency
 
-AI-powered digital sales and marketing agency serving businesses in Rwanda and worldwide.
+AI-powered digital sales and marketing agency serving businesses in Rwanda and worldwide. The creator workspace is branded **AI World Studio**.
 
 ## Project links
 
-- Live website: https://rwandaaiagency.lovable.app
+- Live website: https://rwanda-ai-sales-agency.vercel.app
 - Lovable editor: https://lovable.dev/projects/4a9baf77-db17-4f06-b3d7-655319733525
 - GitHub source: https://github.com/josephruhangariyo96-bot/rwanda-ai-sales-agency
 
 ## Repository status
 
-The application source has been synchronized into this repository. The `.env` file and secrets are intentionally excluded. This repository is the source-code copy; pushing to GitHub does **not** by itself publish changes to the existing Lovable website.
+The application source is synchronized into this repository. The `.env` file and secrets are intentionally excluded. This repository is the source-code copy; pushing to GitHub does **not** by itself publish changes to the separate Lovable-hosted website.
 
 ## Local development
 
@@ -29,24 +29,28 @@ bun run test
 bun run build
 ```
 
-A GitHub Actions workflow runs these checks on pushes and pull requests to `main`. A failed check means the code must be corrected before treating the repository as production-ready.
+A GitHub Actions workflow runs these checks on pushes and pull requests to `main`. A successful workflow and Vercel deployment confirm the code builds and passes configured checks; they do not by themselves verify third-party services end-to-end.
 
 ## AI World Studio
 
-The public `/studio` workspace provides editable content starter drafts, a browser-session content planner, and an image-prompt builder. These tools are transparent MVP utilities; live generative AI, media generation, credit billing and subscriptions are not enabled until their server-side providers and payment verification are configured. See [AI World Studio implementation and launch plan](docs/AI-WORLD-STUDIO.md) and [production integrations checklist](docs/PRODUCTION-INTEGRATIONS.md). Server-side AI generation is implemented but requires the owner's private `OPENAI_API_KEY` in Vercel before it can run.
+The public `/studio` workspace provides editable content starter drafts, a browser-session content planner, and an image-prompt builder. Server-side AI text generation is implemented through **Vercel AI Gateway**, using the server-only `AI_GATEWAY_API_KEY` environment variable and the `openai/gpt-4o-mini` model. The Vercel key is configured for production, preview, and development, but a signed-in live generation request still needs to be tested in the website.
+
+Image/video generation, persistent content history, credit billing, and subscriptions are not enabled. See [AI World Studio implementation and launch plan](docs/AI-WORLD-STUDIO.md) and [production integrations checklist](docs/PRODUCTION-INTEGRATIONS.md).
 
 ## Payments
 
-The intended payment options are MTN Mobile Money and USDT on TRON (TRC20). Crypto payments must remain disabled until the owner configures and verifies a real receiving wallet. A customer-submitted transaction hash is not automatic payment confirmation. Read [USDT TRC20 setup and verification](docs/CRYPTO-PAYMENTS.md).
+The current payment page supports payment requests and manual proof submission for MTN Mobile Money and, when enabled, USDT on TRON (TRC20). Payment review is manual; automatic MTN collection and automatic blockchain verification are not configured. Do not treat a customer-submitted transaction reference or hash as proof of payment.
 
-Never commit wallet seed phrases, private keys, API secrets, or environment files. Configure required environment variables only in the hosting provider's private settings.
+Automatic MTN collection requires an MTN Rwanda merchant account, production API credentials, and a verified HTTPS callback. Automatic USDT verification requires a trusted TRON data provider and server-side transaction validation. See [USDT TRC20 setup and verification](docs/CRYPTO-PAYMENTS.md).
 
-## Before production
+Never commit wallet seed phrases, private keys, API secrets, or environment files. Configure credentials only in private hosting settings.
 
-1. Resolve all lint, test, and build failures.
-2. Configure and verify production environment variables and backend services.
-3. Review payment validation, database migrations, and admin verification.
-4. Deploy through the intended hosting integration.
-5. Verify the published website and payment flow end-to-end.
+## Before full production launch
 
-The current published Lovable website remains the live version until a new deployment is successfully built and published.
+1. Sign in and test AI text generation with non-sensitive sample text.
+2. Verify Supabase authentication, database access, and row-level security using real test accounts.
+3. Complete lint, test, and build checks for each source change.
+4. Obtain and configure MTN merchant credentials before enabling automatic collection.
+5. Independently verify the business TRON receiving address and configure a trusted blockchain verification provider before enabling automatic USDT verification.
+6. Implement and test persistent user content, credit ledger, admin authorization, and payment callbacks before selling subscriptions or AI credits.
+7. Verify all customer-facing flows end-to-end before announcing them as live.
