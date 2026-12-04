@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const inputSchema = z.object({
-  kind: z.enum(["Social media post", "Product description", "Advertisement", "Video script", "Customer email"]),
+  kind: z.enum(["Social media post", "Product description", "Advertisement", "Video script", "Customer email", "Image generation prompt", "Translation", "Seven-day content plan"]),
   brief: z.string().trim().min(3).max(3000),
   audience: z.string().trim().max(300).default("general customers"),
   tone: z.string().trim().max(80),
