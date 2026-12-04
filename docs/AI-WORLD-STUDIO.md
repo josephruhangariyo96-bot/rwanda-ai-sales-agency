@@ -15,7 +15,7 @@ AI World Studio is the creator-workspace direction for Rwanda AI Sales Agency. T
 
 The repository must not imply that the following features work until they are configured and tested:
 
-- Generative text, image and video APIs.
+- Image and video generation APIs (text generation uses Vercel AI Gateway when configured).
 - User credit ledger and paid credit packs.
 - Subscription billing, card checkout and automated MTN Mobile Money collection.
 - Persistent per-user content calendar and generated-content history.
@@ -33,7 +33,7 @@ The repository must not imply that the following features work until they are co
 ## Suggested rollout
 
 1. Publish and test the current public studio page.
-2. Configure a server-side AI text provider and test real generation.
+2. Verify server-side AI text generation through the configured Vercel AI Gateway.
 3. Add authentication-backed saved projects and a persistent calendar.
 4. Add credit ledger, usage limits and admin audit trail.
 5. Integrate payment provider(s), verify webhooks, then enable paid plans.
