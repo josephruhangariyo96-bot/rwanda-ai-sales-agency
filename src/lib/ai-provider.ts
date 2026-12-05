@@ -30,7 +30,7 @@ export async function generateWithGateway(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "openai/gpt-4o-mini",
+        model: "nvidia/nemotron-3.5-lightning-free",
         temperature: 0.45,
         max_tokens: 1600,
         messages: [
