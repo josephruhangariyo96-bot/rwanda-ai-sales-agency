@@ -66,7 +66,7 @@ function Studio() {
       else if (result.error === "not_configured") {
         setAiMessage("AI generation is not configured. The site owner must add AI_GATEWAY_API_KEY to the Vercel server environment and redeploy.");
       } else if (result.error === "gateway_access_denied") {
-        setAiMessage("Vercel AI Gateway rejected the configured key or access. The site owner must check the key and project permissions in Vercel.");
+        setAiMessage("The configured AI provider rejected its key or access. The site owner must check the OpenRouter, Gemini or Vercel AI Gateway credentials and permissions.");
       } else if (result.error === "rate_limited") {
         setAiMessage("You have reached the current limit of 5 AI requests per minute. Please wait and try again.");
       } else if (result.error === "credits") {
