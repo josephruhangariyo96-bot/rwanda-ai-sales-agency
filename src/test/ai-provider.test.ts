@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { generateWithGateway } from "@/lib/ai-provider";
+import { generateWithGateway, generateWithGemini } from "@/lib/ai-provider";
 
 const INPUT = { apiKey: "server-only-test-key", systemPrompt: "Be accurate.", userPrompt: "Write a short post." };
 const successBody = { choices: [{ message: { content: "A polished draft." } }] };
@@ -58,5 +58,30 @@ describe("Vercel AI Gateway content generation", () => {
   it("rejects malformed JSON from the provider", async () => {
     const fetcher = vi.fn(async () => new Response("not-json", { status: 200 }));
     expect(await generateWithGateway(INPUT, fetcher)).toEqual({ ok: false, error: "provider_error" });
+  });
+});
+
+
+describe("Gemini fallback content generation", () => {
+  it("sends the server key and returns generated text", async () => {
+    const fetcher = vi.fn(async (_url: string, _init: RequestInit) =>
+      new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "A Gemini draft." }] } }] }), { status: 200 }),
+    );
+    const result = await generateWithGemini(INPUT, fetcher);
+    expect(result).toEqual({ ok: true, content: "A Gemini draft." });
+    const [url, init] = fetcher.mock.calls[0];
+    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent");
+    expect(new Headers(init.headers).get("x-goog-api-key")).toBe("server-only-test-key");
+  });
+
+  it("does not call Gemini when the fallback key is missing", async () => {
+    const fetcher = vi.fn(async () => new Response("unexpected", { status: 200 }));
+    expect(await generateWithGemini({ ...INPUT, apiKey: " " }, fetcher)).toEqual({ ok: false, error: "not_configured" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("maps rejected Gemini credentials to an access error", async () => {
+    const fetcher = vi.fn(async () => new Response("denied", { status: 403 }));
+    expect(await generateWithGemini(INPUT, fetcher)).toEqual({ ok: false, error: "gateway_access_denied" });
   });
 });
