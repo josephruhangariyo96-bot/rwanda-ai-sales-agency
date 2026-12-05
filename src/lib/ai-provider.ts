@@ -65,3 +65,60 @@ export async function generateWithGateway(
     clearTimeout(timeout);
   }
 }
+
+
+/** Direct Gemini fallback used only when the configured AI Gateway cannot serve a request. */
+export async function generateWithGemini(
+  input: { apiKey: string; systemPrompt: string; userPrompt: string },
+  fetchImpl: GatewayFetch = fetch,
+): Promise<GatewayResult> {
+  const apiKey = input.apiKey.trim();
+  if (!apiKey) return { ok: false, error: "not_configured" };
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 25_000);
+  try {
+    const response = await fetchImpl(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: input.systemPrompt }] },
+          contents: [{ role: "user", parts: [{ text: input.userPrompt }] }],
+          generationConfig: { temperature: 0.45, maxOutputTokens: 1600 },
+        }),
+        signal: controller.signal,
+      },
+    );
+
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 403) return { ok: false, error: "gateway_access_denied" };
+      if (response.status === 402) return { ok: false, error: "credits" };
+      if (response.status === 429) return { ok: false, error: "provider_busy" };
+      return { ok: false, error: "provider_error" };
+    }
+
+    let payload: { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+    try {
+      payload = await response.json() as typeof payload;
+    } catch {
+      return { ok: false, error: "provider_error" };
+    }
+    const content = payload.candidates?.[0]?.content?.parts
+      ?.map((part) => part.text ?? "")
+      .join("\n")
+      .trim();
+    if (!content) return { ok: false, error: "empty_response" };
+    return { ok: true, content };
+  } catch (error) {
+    const errorName = typeof error === "object" && error !== null && "name" in error ? error.name : undefined;
+    if (errorName === "AbortError") return { ok: false, error: "provider_timeout" };
+    return { ok: false, error: "provider_error" };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
