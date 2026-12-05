@@ -17,11 +17,11 @@ export const generateStudioContent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((value: unknown) => inputSchema.parse(value))
   .handler(async ({ context, data }) => {
-    // Vercel deployments should authenticate to AI Gateway with their deployment OIDC token.
-    // Keep the API key as a fallback for local development and non-Vercel runtimes.
-    // Provider credentials and all gateway credentials stay server-side.
-    const gatewayKey = process.env["VERCEL_OIDC_TOKEN"]?.trim() || process.env["AI_GATEWAY_API_KEY"]?.trim();
-    if (!gatewayKey) return { ok: false as const, error: "not_configured" as const };
+    // Prefer Vercel's deployment OIDC token. If it is rejected, retry with the
+    // team AI Gateway API key. Both credentials remain server-side.
+    const oidcToken = process.env["VERCEL_OIDC_TOKEN"]?.trim();
+    const gatewayKey = process.env["AI_GATEWAY_API_KEY"]?.trim();
+    if (!oidcToken && !gatewayKey) return { ok: false as const, error: "not_configured" as const };
 
     const now = Date.now();
     const calls = (recentCalls.get(context.userId) ?? []).filter((time) => now - time < 60_000);
@@ -64,7 +64,12 @@ ${data.brief}
 >>>
 
 Create the requested content using the instructions. Make the result coherent and complete. If the brief contains conflicting or missing facts, do not guess; use a clearly marked placeholder.`;
-    const generated = await generateWithGateway({ apiKey: gatewayKey, systemPrompt, userPrompt });
+    let generated = oidcToken
+      ? await generateWithGateway({ apiKey: oidcToken, systemPrompt, userPrompt })
+      : await generateWithGateway({ apiKey: gatewayKey!, systemPrompt, userPrompt });
+    if (!generated.ok && generated.error === "gateway_access_denied" && oidcToken && gatewayKey && oidcToken !== gatewayKey) {
+      generated = await generateWithGateway({ apiKey: gatewayKey, systemPrompt, userPrompt });
+    }
     if (!generated.ok) {
       console.error("[AI] Vercel AI Gateway request failed", generated.error);
       return { ok: false as const, error: generated.error };
