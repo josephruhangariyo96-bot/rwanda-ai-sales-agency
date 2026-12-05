@@ -26,8 +26,41 @@ export const generateStudioContent = createServerFn({ method: "POST" })
     calls.push(now);
     recentCalls.set(context.userId, calls);
 
-    const systemPrompt = "You are a careful marketing copywriter. Produce useful, original content. Do not invent customer testimonials, certifications, statistics, guarantees, prices, or product facts. If details are missing, use clearly marked placeholders. Return only the requested draft.";
-    const userPrompt = `Create a ${data.kind}. Language: ${data.language}. Tone: ${data.tone}. Target audience: ${data.audience}. Business brief: ${data.brief}. Make it ready to edit and publish, with a clear call to action where appropriate.`;
+    const languageRules: Record<string, string> = {
+      English: "Write natural, correct, fluent English. Check spelling, grammar, punctuation and sentence flow.",
+      French: "Écrivez en français naturel, correct et fluide. Vérifiez l’orthographe, la grammaire, la ponctuation et la formulation.",
+      Kinyarwanda: "Andika mu Kinyarwanda cy'umwimerere, cyumvikana kandi cyubahiriza ikibonezamvugo. Koresha amagambo asanzwe akoreshwa mu Rwanda; irinde guhinduranya indimi, guhindura amagambo mu buryo bw'ijambo ku rindi, interuro zidasobanutse n'amagambo yahimbwe. Ongera usome igisubizo ukosore imyandikire, utwatuzo n'imiterere y'interuro mbere yo kugitanga.",
+    };
+    const taskRules: Record<string, string> = {
+      "Social media post": "Write one polished, ready-to-publish post with a strong opening, clear customer benefit, concise body and one relevant call to action. Add only a few relevant hashtags when suitable.",
+      "Product description": "Write a clear product title, concise description, practical benefits and a call to action. Do not invent specifications, availability, prices or guarantees.",
+      Advertisement: "Write a persuasive but honest advertisement. Make the offer, audience benefit and call to action clear. Never create fake urgency, discounts, testimonials or performance claims.",
+      "Video script": "Write a speakable script with a hook, logically ordered main points, visual/scene cues and a clear closing call to action. Keep spoken language natural.",
+      "Customer email": "Include a useful subject line, polite greeting, clear purpose, concise body, next step and professional sign-off. Do not invent names or facts.",
+      Translation: "Translate faithfully into the requested language. Preserve meaning, names, dates, numbers, prices and formatting. Do not add new claims. If source text is unclear, mark the ambiguity briefly.",
+      "Seven-day content plan": "Create a practical seven-day plan in a readable day-by-day structure. Give each day a distinct topic, format, key message and call to action. Avoid repeating the same idea.",
+      "Image generation prompt": "Write a precise visual prompt describing subject, setting, composition, lighting, style and aspect ratio only when supplied. Do not claim to have generated an image. Avoid invented brand marks or text.",
+    };
+    const systemPrompt = [
+      "You are a senior multilingual editor and practical marketing copywriter serving small businesses in Rwanda and internationally.",
+      languageRules[data.language],
+      "Return the complete answer only in the requested language. Do not mix languages unless the user explicitly requests it.",
+      taskRules[data.kind],
+      "Use only facts supplied in the brief. Never invent testimonials, customer names, certifications, statistics, product specifications, prices, discounts, guarantees, addresses or results. If an essential fact is missing, use a short clearly marked [placeholder] or omit it.",
+      "Be specific, coherent, useful and ready to edit or publish. Avoid filler, repeated ideas, awkward literal translations, excessive emojis and unsupported superlatives.",
+      "Before responding, silently review the entire draft for factual consistency, language accuracy, spelling, grammar, punctuation, natural phrasing and compliance with the requested content type. Correct every issue you find.",
+      "Return only the final polished draft, without explaining your process or adding claims that it has been independently verified.",
+    ].join("\\n");
+    const userPrompt = `Content type: ${data.kind}
+Output language: ${data.language}
+Tone: ${data.tone}
+Target audience: ${data.audience}
+Business brief and source details:
+<<<
+${data.brief}
+>>>
+
+Create the requested content using the instructions. Make the result coherent and complete. If the brief contains conflicting or missing facts, do not guess; use a clearly marked placeholder.`;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 25_000);
     try {
