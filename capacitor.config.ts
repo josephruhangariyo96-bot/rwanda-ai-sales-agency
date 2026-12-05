@@ -2,11 +2,11 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "rw.aiworldstudio.agency",
-  appName: "Rwanda AI Sales Agency",
+  appName: "AI World Studio",
   webDir: "www",
   server: {
-    // The native shell loads the existing production website so that
-    // authentication, AI features and payment flows remain on the same backend.
+    // Load the live production site so authentication, AI and payment features
+    // continue to use the existing backend.
     url: "https://rwanda-ai-sales-agency.vercel.app",
     cleartext: false
   },
