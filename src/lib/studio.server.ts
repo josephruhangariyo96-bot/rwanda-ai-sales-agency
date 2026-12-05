@@ -41,7 +41,7 @@ export async function runStudio(input: StudioInput): Promise<StudioResult> {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "openai/gpt-4o-mini",
+        model: "nvidia/nemotron-3.5-lightning-free",
         temperature: 0.4,
         max_tokens: 1400,
         messages: [
