@@ -64,7 +64,9 @@ function Studio() {
       });
       if (result.ok) setDraft(result.content);
       else if (result.error === "not_configured") {
-        setAiMessage("AI generation requires the AI Gateway key and a working Supabase sign-in connection. Contact the site owner if this message continues.");
+        setAiMessage("The AI Gateway key is missing or invalid. The site owner must check the server-side AI_GATEWAY_API_KEY setting in Vercel.");
+      } else if (result.error === "gateway_access_denied") {
+        setAiMessage("Vercel AI Gateway denied this request (403). Add a payment method in Vercel AI Gateway settings to activate free credits. If a payment method is already attached, ask Vercel to review the account's AI Gateway access.");
       } else if (result.error === "rate_limited") {
         setAiMessage("You have reached the current limit of 5 AI requests per minute. Please wait and try again.");
       } else {
@@ -135,7 +137,7 @@ function Studio() {
         <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
           <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-bold">Your editable draft</h2>{draft && <Button size="sm" variant="outline" onClick={() => copy(draft)}><Copy className="mr-2 size-4" /> Copy</Button>}</div>
           <Textarea className="mt-4 min-h-64" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Your draft will appear here. Edit it before publishing." />
-          <div className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground"><strong className="text-foreground">AI connection status:</strong> Secure server-side generation is implemented. It becomes active after the owner configures AI_GATEWAY_API_KEY in the hosting environment. Sign-in is required; requests are limited to 5 per minute.</div>
+          <div className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground"><strong className="text-foreground">AI connection status:</strong> Generation runs securely on the server and requires Supabase sign-in plus active Vercel AI Gateway access. Requests are limited to 5 per minute.</div>
           <div className="mt-4 rounded-xl border border-border p-4"><p className="text-sm font-semibold">Prompt for an AI provider</p><p className="mt-2 whitespace-pre-wrap text-xs text-muted-foreground">{prompt}</p><Button size="sm" variant="outline" className="mt-3" onClick={() => copy(prompt)}><Copy className="mr-2 size-4" /> Copy prompt</Button></div>
         </div>
       </section>}
