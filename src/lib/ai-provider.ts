@@ -140,7 +140,7 @@ export async function generateWithOpenRouter(
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "HTTP-Referer": "https://rwanda-ai-sales-agency.vercel.app",
+        "HTTP-Referer": "https://rwanda-ai-sales-agency-9vr8.vercel.app",
         "X-Title": "AI World Studio",
       },
       body: JSON.stringify({
