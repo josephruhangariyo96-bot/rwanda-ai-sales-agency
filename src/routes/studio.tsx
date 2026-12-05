@@ -64,13 +64,13 @@ function Studio() {
       });
       if (result.ok) setDraft(result.content);
       else if (result.error === "not_configured") {
-        setAiMessage("The AI Gateway key is missing or invalid. The site owner must check the server-side AI_GATEWAY_API_KEY setting in Vercel.");
+        setAiMessage("The AI service is not configured correctly. The site owner should check the Gemini API key in the Vercel production environment.");
       } else if (result.error === "gateway_access_denied") {
-        setAiMessage("Vercel AI Gateway denied this request (403). Add a payment method in Vercel AI Gateway settings to activate free credits. If a payment method is already attached, ask Vercel to review the account's AI Gateway access.");
+        setAiMessage("The configured AI provider rejected this request. Please check the Gemini API key and its available quota in Google AI Studio.");
       } else if (result.error === "rate_limited") {
         setAiMessage("You have reached the current limit of 5 AI requests per minute. Please wait and try again.");
       } else {
-        setAiMessage("The AI provider could not complete the request. Please try again later.");
+        setAiMessage("The AI provider could not complete the request. Check the API quota and key, then try again.");
       }
     } catch {
       setAiMessage("Sign in is required for AI generation, or the server is not ready. Please sign in and try again.");
@@ -137,7 +137,7 @@ function Studio() {
         <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
           <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-bold">Your editable draft</h2>{draft && <Button size="sm" variant="outline" onClick={() => copy(draft)}><Copy className="mr-2 size-4" /> Copy</Button>}</div>
           <Textarea className="mt-4 min-h-64" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Your draft will appear here. Edit it before publishing." />
-          <div className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground"><strong className="text-foreground">AI connection status:</strong> Generation runs securely on the server and requires Supabase sign-in plus active Vercel AI Gateway access. Requests are limited to 5 per minute.</div>
+          <div className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground"><strong className="text-foreground">AI connection status:</strong> AI generation runs securely on the server using the configured Gemini API provider. You must be signed in, and requests are limited to 5 per minute.</div>
           <div className="mt-4 rounded-xl border border-border p-4"><p className="text-sm font-semibold">Prompt for an AI provider</p><p className="mt-2 whitespace-pre-wrap text-xs text-muted-foreground">{prompt}</p><Button size="sm" variant="outline" className="mt-3" onClick={() => copy(prompt)}><Copy className="mr-2 size-4" /> Copy prompt</Button></div>
         </div>
       </section>}
@@ -149,7 +149,7 @@ function Studio() {
 
       {tool === "image" && <section className="mt-6 grid gap-6 lg:grid-cols-[1fr_1fr]">
         <div className="rounded-2xl border border-border bg-card p-5 sm:p-7"><h2 className="text-xl font-bold">Build an image prompt</h2><label className="mt-5 block text-sm font-medium">What should the image show?<Textarea className="mt-1.5" rows={3} value={imageSubject} onChange={(e) => setImageSubject(e.target.value)} placeholder="e.g. a local coffee brand product on a bright studio table" /></label><label className="mt-4 block text-sm font-medium">Visual style<select className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3" value={imageStyle} onChange={(e) => setImageStyle(e.target.value)}>{["Modern, clean commercial photography","Minimal flat illustration","Premium editorial photography","Bold 3D render","Warm lifestyle photography"].map((v) => <option key={v}>{v}</option>)}</select></label><label className="mt-4 block text-sm font-medium">Aspect ratio<select className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3" value={imageRatio} onChange={(e) => setImageRatio(e.target.value)}>{["1:1","4:5","16:9","9:16"].map((v) => <option key={v}>{v}</option>)}</select></label></div>
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-7"><h2 className="text-xl font-bold">Ready-to-copy prompt</h2><p className="mt-4 rounded-xl bg-muted/60 p-4 text-sm leading-7">{imageSubject.trim() ? `Create an original ${imageRatio} image showing ${imageSubject}. Style: ${imageStyle}. Use balanced composition, clear subject focus, professional lighting, polished details and space for optional marketing text. Do not include fake logos or unreadable text.` : "Describe your image idea to build a prompt."}</p><Button className="mt-4" variant="outline" disabled={!imageSubject.trim()} onClick={() => copy(`Create an original ${imageRatio} image showing ${imageSubject}. Style: ${imageStyle}. Use balanced composition, clear subject focus, professional lighting, polished details and space for optional marketing text. Do not include fake logos or unreadable text.`)}><Copy className="mr-2 size-4" /> Copy image prompt</Button><p className="mt-4 text-xs text-muted-foreground">This tool prepares a prompt only. Image generation will be enabled after a provider is securely configured.</p></div>
+        <div className="rounded-2xl border border-border bg-card p-5 sm:p-7"><h2 className="text-xl font-bold">Ready-to-copy prompt</h2><p className="mt-4 rounded-xl bg-muted/60 p-4 text-sm leading-7">{imageSubject.trim() ? `Create an original ${imageRatio} image showing ${imageSubject}. Style: ${imageStyle}. Use balanced composition, clear subject focus, professional lighting, polished details and space for optional marketing text. Do not include fake logos or unreadable text.` : "Describe your image idea to build a prompt."}</p><Button className="mt-4" variant="outline" disabled={!imageSubject.trim()} onClick={() => copy(`Create an original ${imageRatio} image showing ${imageSubject}. Style: ${imageStyle}. Use balanced composition, clear subject focus, professional lighting, polished details and space for optional marketing text. Do not include fake logos or unreadable text.`)}><Copy className="mr-2 size-4" /> Copy image prompt</Button><p className="mt-4 text-xs text-muted-foreground">This tool prepares a detailed prompt to use in an image-generation service. It does not create the image itself.</p></div>
       </section>}
 
       <p className="mt-8 text-xs text-muted-foreground">Your content should be checked for accuracy, rights and platform rules before publishing. No income or business results are guaranteed.</p>
