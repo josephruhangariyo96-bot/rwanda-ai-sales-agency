@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { generateWithGateway, generateWithGemini } from "@/lib/ai-provider";
+import { generateWithGateway, generateWithGemini, generateWithOpenRouter } from "@/lib/ai-provider";
 
 const INPUT = { apiKey: "server-only-test-key", systemPrompt: "Be accurate.", userPrompt: "Write a short post." };
 const successBody = { choices: [{ message: { content: "A polished draft." } }] };
@@ -83,5 +83,31 @@ describe("Gemini fallback content generation", () => {
   it("maps rejected Gemini credentials to an access error", async () => {
     const fetcher = vi.fn(async () => new Response("denied", { status: 403 }));
     expect(await generateWithGemini(INPUT, fetcher)).toEqual({ ok: false, error: "gateway_access_denied" });
+  });
+});
+
+
+describe("OpenRouter free-model generation", () => {
+  it("sends the server key to OpenRouter's free router", async () => {
+    const fetcher = vi.fn(async (_url: string, _init: RequestInit) =>
+      new Response(JSON.stringify(successBody), { status: 200 }),
+    );
+    const result = await generateWithOpenRouter(INPUT, fetcher);
+    expect(result).toEqual({ ok: true, content: "A polished draft." });
+    const [url, init] = fetcher.mock.calls[0];
+    expect(url).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect(new Headers(init.headers).get("Authorization")).toBe("Bearer server-only-test-key");
+    expect(JSON.parse(String(init.body)).model).toBe("openrouter/free");
+  });
+
+  it("rejects a missing key without calling OpenRouter", async () => {
+    const fetcher = vi.fn(async () => new Response("unexpected", { status: 200 }));
+    expect(await generateWithOpenRouter({ ...INPUT, apiKey: " " }, fetcher)).toEqual({ ok: false, error: "not_configured" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("maps OpenRouter rate limits", async () => {
+    const fetcher = vi.fn(async () => new Response("rate limited", { status: 429 }));
+    expect(await generateWithOpenRouter(INPUT, fetcher)).toEqual({ ok: false, error: "provider_busy" });
   });
 });

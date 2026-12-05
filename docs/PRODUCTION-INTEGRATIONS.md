@@ -2,7 +2,7 @@
 
 ## What this release adds
 
-- AI Studio calls an authenticated server-side function through Vercel AI Gateway. `AI_GATEWAY_API_KEY` is read only on the server and is never sent to the browser.
+- AI Studio calls an authenticated server-side function. It prefers OpenRouter's `openrouter/free` router when `OPENROUTER_API_KEY` is configured, then can use direct Gemini or Vercel AI Gateway as server-side fallbacks. All provider keys remain server-only.
 - AI requests require a signed-in Supabase user, have a 25-second timeout, a 900-token output ceiling, and a best-effort limit of five requests per user per minute.
 - If the key is absent, the UI explains that the owner must configure it. No fake AI result is shown.
 - The existing payment page supports payment requests and manual proof submission for MTN Mobile Money and (when enabled) USDT TRC20. Admin verification remains manual.
@@ -11,9 +11,9 @@
 
 0. Configure both `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for server functions, and `VITE_SUPABASE_URL` plus `VITE_SUPABASE_PUBLISHABLE_KEY` for the browser. Use the URL and publishable key from the same Supabase project. Without the publishable key, authentication and AI Studio sign-in cannot work.
 
-1. A Vercel AI Gateway API key is already configured as a server-only Vercel environment variable. Monitor Gateway usage and budgets in Vercel.
-2. In Vercel, confirm `AI_GATEWAY_API_KEY` (or the supported lowercase `ai_gateway_api_key`) is present for the deployment environment.
-3. The current server integration uses Vercel AI Gateway and the model `openai/gpt-4o-mini`.
+1. Configure `OPENROUTER_API_KEY` as a server-only environment variable to use the free-model router; free accounts currently have a 50-request daily cap and model availability may vary.
+2. Optionally configure `GEMINI_API_KEY` for Google's free-tier Gemini API as a second provider.
+3. Vercel AI Gateway is an optional final fallback and may require a billing method even when the selected model has a $0 token price.
 4. Redeploy after any environment-variable change.
 5. Sign in to the website and test AI Studio with non-sensitive sample text.
 6. Set a low Gateway spending budget initially and monitor usage. AI generation has a real per-request cost.
