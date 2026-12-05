@@ -70,11 +70,11 @@ Create the requested content using the instructions. Make the result coherent an
       ? await generateWithOpenRouter({ apiKey: openRouterKey, systemPrompt, userPrompt })
       : { ok: false as const, error: "not_configured" as const };
 
-    if (!generated.ok && geminiKey && generated.error !== "provider_timeout") {
+    if (!generated.ok && geminiKey) {
       generated = await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt });
     }
 
-    if (!generated.ok && gatewayKey && generated.error !== "provider_timeout") {
+    if (!generated.ok && gatewayKey) {
       generated = await generateWithGateway({ apiKey: gatewayKey, systemPrompt, userPrompt });
     }
 
