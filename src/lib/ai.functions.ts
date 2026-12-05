@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { generateWithGateway, generateWithGemini, generateWithOpenRouter } from "./ai-provider";
+import { generateWithGemini, generateWithOpenRouter } from "./ai-provider";
 
 const inputSchema = z.object({
   kind: z.enum(["Social media post", "Product description", "Advertisement", "Video script", "Customer email", "Image generation prompt", "Translation", "Seven-day content plan"]),
@@ -17,13 +17,10 @@ export const generateStudioContent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((value: unknown) => inputSchema.parse(value))
   .handler(async ({ context, data }) => {
-    // Prefer Vercel's deployment OIDC token. If it is rejected, retry with the
-    // team AI Gateway API key. Both credentials remain server-side.
+    // Use OpenRouter first, then Gemini directly; avoid Gateway billing requirements.
     const openRouterKey = process.env["OPENROUTER_API_KEY"]?.trim();
-    const oidcToken = process.env["VERCEL_OIDC_TOKEN"]?.trim();
-    const gatewayKey = process.env["AI_GATEWAY_API_KEY"]?.trim();
     const geminiKey = process.env["GEMINI_API_KEY"]?.trim();
-    if (!openRouterKey && !oidcToken && !gatewayKey && !geminiKey) return { ok: false as const, error: "not_configured" as const };
+    if (!openRouterKey && !geminiKey) return { ok: false as const, error: "not_configured" as const };
 
     const now = Date.now();
     const calls = (recentCalls.get(context.userId) ?? []).filter((time) => now - time < 60_000);
@@ -74,14 +71,6 @@ Create the requested content using the instructions. Make the result coherent an
     // Direct Gemini API is a free-tier alternative when its server-side key is configured.
     if (!generated.ok && geminiKey && generated.error !== "provider_timeout") {
       generated = await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt });
-    }
-
-    // Vercel AI Gateway is the final fallback; it may require billing setup even for free models.
-    if (!generated.ok && (oidcToken || gatewayKey)) {
-      generated = await generateWithGateway({ apiKey: oidcToken || gatewayKey!, systemPrompt, userPrompt });
-      if (!generated.ok && generated.error === "gateway_access_denied" && oidcToken && gatewayKey && oidcToken !== gatewayKey) {
-        generated = await generateWithGateway({ apiKey: gatewayKey, systemPrompt, userPrompt });
-      }
     }
 
     if (!generated.ok) {
