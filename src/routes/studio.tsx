@@ -64,13 +64,21 @@ function Studio() {
       });
       if (result.ok) setDraft(result.content);
       else if (result.error === "not_configured") {
-        setAiMessage("The AI service is not configured correctly. The site owner should check the Gemini API key in the Vercel production environment.");
+        setAiMessage("AI generation is not configured. The site owner must add AI_GATEWAY_API_KEY to the Vercel server environment and redeploy.");
       } else if (result.error === "gateway_access_denied") {
-        setAiMessage("The configured AI provider rejected this request. Please check the Gemini API key and its available quota in Google AI Studio.");
+        setAiMessage("Vercel AI Gateway rejected the configured key or access. The site owner must check the key and project permissions in Vercel.");
       } else if (result.error === "rate_limited") {
         setAiMessage("You have reached the current limit of 5 AI requests per minute. Please wait and try again.");
+      } else if (result.error === "credits") {
+        setAiMessage("The AI Gateway account has insufficient credits or budget. The site owner must check the Vercel AI Gateway billing and budget.");
+      } else if (result.error === "provider_busy") {
+        setAiMessage("The AI provider is busy or rate-limited. Please wait a moment and try again.");
+      } else if (result.error === "provider_timeout") {
+        setAiMessage("The AI provider took too long to respond. Please try again.");
+      } else if (result.error === "empty_response") {
+        setAiMessage("The AI provider returned an empty response. Please try again.");
       } else {
-        setAiMessage("The AI provider could not complete the request. Check the API quota and key, then try again.");
+        setAiMessage("Vercel AI Gateway could not complete the request. The site owner should check the provider status and project budget.");
       }
     } catch {
       setAiMessage("Sign in is required for AI generation, or the server is not ready. Please sign in and try again.");

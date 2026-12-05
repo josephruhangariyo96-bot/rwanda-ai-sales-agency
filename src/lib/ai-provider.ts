@@ -1,0 +1,66 @@
+export type GatewayFailure =
+  | "not_configured"
+  | "gateway_access_denied"
+  | "credits"
+  | "provider_busy"
+  | "provider_timeout"
+  | "provider_error"
+  | "empty_response";
+
+export type GatewayResult =
+  | { ok: true; content: string }
+  | { ok: false; error: GatewayFailure };
+
+type GatewayFetch = (input: string, init: RequestInit) => Promise<Response>;
+
+export async function generateWithGateway(
+  input: { apiKey: string; systemPrompt: string; userPrompt: string },
+  fetchImpl: GatewayFetch = fetch,
+): Promise<GatewayResult> {
+  const apiKey = input.apiKey.trim();
+  if (!apiKey) return { ok: false, error: "not_configured" };
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 25_000);
+  try {
+    const response = await fetchImpl("https://ai-gateway.vercel.sh/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "openai/gpt-4o-mini",
+        temperature: 0.45,
+        max_tokens: 1600,
+        messages: [
+          { role: "system", content: input.systemPrompt },
+          { role: "user", content: input.userPrompt },
+        ],
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 403) return { ok: false, error: "gateway_access_denied" };
+      if (response.status === 402) return { ok: false, error: "credits" };
+      if (response.status === 429) return { ok: false, error: "provider_busy" };
+      return { ok: false, error: "provider_error" };
+    }
+
+    let payload: { choices?: Array<{ message?: { content?: string | null } }> };
+    try {
+      payload = await response.json() as typeof payload;
+    } catch {
+      return { ok: false, error: "provider_error" };
+    }
+    const content = payload.choices?.[0]?.message?.content?.trim();
+    if (!content) return { ok: false, error: "empty_response" };
+    return { ok: true, content };
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") return { ok: false, error: "provider_timeout" };
+    return { ok: false, error: "provider_error" };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
