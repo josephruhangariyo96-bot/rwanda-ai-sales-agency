@@ -11,6 +11,7 @@ const offers = [
     description: "Automate repetitive customer and sales work so your team can respond faster and follow up consistently.",
     items: ["WhatsApp and website enquiry workflows", "Lead capture and follow-up automation", "Customer-support assistant planning"],
     status: "Available as a custom service",
+    requestService: "automation",
   },
   {
     icon: Clapperboard,
@@ -18,6 +19,7 @@ const offers = [
     description: "Create practical marketing assets for products, services and campaigns across digital channels.",
     items: ["Social media content packages", "Short-form video scripts and concepts", "Campaign copy and product descriptions"],
     status: "Available as a custom service",
+    requestService: "content",
   },
   {
     icon: Code2,
@@ -25,6 +27,7 @@ const offers = [
     description: "Build mobile-friendly websites and focused web applications that help customers discover and contact your business.",
     items: ["Business websites and landing pages", "Booking, enquiry and catalogue experiences", "Prototype and MVP planning"],
     status: "Available as a scoped project",
+    requestService: "other",
   },
   {
     icon: Bot,
@@ -100,6 +103,11 @@ function BusinessHubPage() {
                     {offer.items.map((item) => <li key={item} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />{item}</li>)}
                   </ul>
                   <p className="mt-5 border-t border-border pt-4 text-xs font-semibold text-primary">{offer.status}</p>
+                  {offer.requestService && (
+                    <Button asChild className="mt-4 w-full" variant="outline">
+                      <Link to="/contact" search={{ service: offer.requestService }}>Request this service <ArrowRight className="ml-2 size-4" /></Link>
+                    </Button>
+                  )}
                 </article>
               );
             })}
