@@ -58,7 +58,8 @@ export async function generateWithGateway(
     if (!content) return { ok: false, error: "empty_response" };
     return { ok: true, content };
   } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") return { ok: false, error: "provider_timeout" };
+    const errorName = typeof error === "object" && error !== null && "name" in error ? error.name : undefined;
+    if (errorName === "AbortError") return { ok: false, error: "provider_timeout" };
     return { ok: false, error: "provider_error" };
   } finally {
     clearTimeout(timeout);
