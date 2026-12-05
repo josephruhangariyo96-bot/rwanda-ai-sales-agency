@@ -50,7 +50,7 @@ export const generateStudioContent = createServerFn({ method: "POST" })
       "Be specific, coherent, useful and ready to edit or publish. Avoid filler, repeated ideas, awkward literal translations, excessive emojis and unsupported superlatives.",
       "Before responding, silently review the entire draft for factual consistency, language accuracy, spelling, grammar, punctuation, natural phrasing and compliance with the requested content type. Correct every issue you find.",
       "Return only the final polished draft, without explaining your process or adding claims that it has been independently verified.",
-    ].join("\\n");
+    ].join("\n");
     const userPrompt = `Content type: ${data.kind}
 Output language: ${data.language}
 Tone: ${data.tone}
@@ -77,7 +77,7 @@ Create the requested content using the instructions. Make the result coherent an
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-            generationConfig: { temperature: 0.7, maxOutputTokens: 900 },
+            generationConfig: { temperature: 0.45, maxOutputTokens: 1600 },
           }),
           signal: controller.signal,
         });
@@ -94,8 +94,8 @@ Create the requested content using the instructions. Make the result coherent an
           },
           body: JSON.stringify({
             model: "openai/gpt-4o-mini",
-            temperature: 0.7,
-            max_tokens: 900,
+            temperature: 0.45,
+            max_tokens: 1600,
             messages: [
               { role: "system", content: systemPrompt },
               { role: "user", content: userPrompt },
