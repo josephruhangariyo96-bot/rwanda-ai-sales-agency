@@ -53,7 +53,8 @@ export const generateStudioContent = createServerFn({ method: "POST" })
       });
       if (!response.ok) {
         console.error("AI Gateway content request failed", response.status);
-        if (response.status === 401 || response.status === 403) return { ok: false as const, error: "not_configured" as const };
+        if (response.status === 401) return { ok: false as const, error: "not_configured" as const };
+        if (response.status === 403) return { ok: false as const, error: "gateway_access_denied" as const };
         if (response.status === 402) return { ok: false as const, error: "credits" as const };
         return { ok: false as const, error: response.status === 429 ? "provider_busy" as const : "provider_error" as const };
       }
