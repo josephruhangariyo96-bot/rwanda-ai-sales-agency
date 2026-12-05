@@ -17,8 +17,10 @@ export const generateStudioContent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((value: unknown) => inputSchema.parse(value))
   .handler(async ({ context, data }) => {
-    // Use the Vercel AI Gateway credential only. Provider secrets stay server-side.
-    const gatewayKey = process.env["AI_GATEWAY_API_KEY"]?.trim();
+    // Vercel deployments should authenticate to AI Gateway with their deployment OIDC token.
+    // Keep the API key as a fallback for local development and non-Vercel runtimes.
+    // Provider credentials and all gateway credentials stay server-side.
+    const gatewayKey = process.env["VERCEL_OIDC_TOKEN"]?.trim() || process.env["AI_GATEWAY_API_KEY"]?.trim();
     if (!gatewayKey) return { ok: false as const, error: "not_configured" as const };
 
     const now = Date.now();
