@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { generateWithGateway } from "./ai-provider";
+import { generateWithGateway, generateWithGemini } from "./ai-provider";
 
 const inputSchema = z.object({
   kind: z.enum(["Social media post", "Product description", "Advertisement", "Video script", "Customer email", "Image generation prompt", "Translation", "Seven-day content plan"]),
@@ -21,7 +21,8 @@ export const generateStudioContent = createServerFn({ method: "POST" })
     // team AI Gateway API key. Both credentials remain server-side.
     const oidcToken = process.env["VERCEL_OIDC_TOKEN"]?.trim();
     const gatewayKey = process.env["AI_GATEWAY_API_KEY"]?.trim();
-    if (!oidcToken && !gatewayKey) return { ok: false as const, error: "not_configured" as const };
+    const geminiKey = process.env["GEMINI_API_KEY"]?.trim();
+    if (!oidcToken && !gatewayKey && !geminiKey) return { ok: false as const, error: "not_configured" as const };
 
     const now = Date.now();
     const calls = (recentCalls.get(context.userId) ?? []).filter((time) => now - time < 60_000);
@@ -66,9 +67,16 @@ ${data.brief}
 Create the requested content using the instructions. Make the result coherent and complete. If the brief contains conflicting or missing facts, do not guess; use a clearly marked placeholder.`;
     let generated = oidcToken
       ? await generateWithGateway({ apiKey: oidcToken, systemPrompt, userPrompt })
-      : await generateWithGateway({ apiKey: gatewayKey!, systemPrompt, userPrompt });
+      : gatewayKey
+        ? await generateWithGateway({ apiKey: gatewayKey, systemPrompt, userPrompt })
+        : { ok: false as const, error: "not_configured" as const };
     if (!generated.ok && generated.error === "gateway_access_denied" && oidcToken && gatewayKey && oidcToken !== gatewayKey) {
       generated = await generateWithGateway({ apiKey: gatewayKey, systemPrompt, userPrompt });
+    }
+    // Keep AI Studio usable if the Gateway credential or project access is rejected.
+    // Gemini is a server-side fallback; its key is never exposed to the browser.
+    if (!generated.ok && geminiKey && generated.error !== "provider_timeout") {
+      generated = await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt });
     }
     if (!generated.ok) {
       console.error("[AI] Vercel AI Gateway request failed", generated.error);
