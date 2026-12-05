@@ -78,7 +78,7 @@ function Studio() {
       } else if (result.error === "empty_response") {
         setAiMessage("The AI provider returned an empty response. Please try again.");
       } else {
-        setAiMessage("Vercel AI Gateway could not complete the request. The site owner should check the provider status and project budget.");
+        setAiMessage("The configured AI providers could not complete the request. The site owner should check the API key, provider access, usage limits and account budget.");
       }
     } catch {
       setAiMessage("Sign in is required for AI generation, or the server is not ready. Please sign in and try again.");
@@ -145,7 +145,7 @@ function Studio() {
         <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
           <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-bold">Your editable draft</h2>{draft && <Button size="sm" variant="outline" onClick={() => copy(draft)}><Copy className="mr-2 size-4" /> Copy</Button>}</div>
           <Textarea className="mt-4 min-h-64" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Your draft will appear here. Edit it before publishing." />
-          <div className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground"><strong className="text-foreground">AI connection status:</strong> AI generation runs securely on the server using the configured Gemini API provider. You must be signed in, and requests are limited to 5 per minute.</div>
+          <div className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground"><strong className="text-foreground">AI connection status:</strong> AI generation runs securely on the server. It tries OpenRouter first, then Gemini, and finally Vercel AI Gateway when configured. You must be signed in, and requests are limited to 5 per minute.</div>
           <div className="mt-4 rounded-xl border border-border p-4"><p className="text-sm font-semibold">Prompt for an AI provider</p><p className="mt-2 whitespace-pre-wrap text-xs text-muted-foreground">{prompt}</p><Button size="sm" variant="outline" className="mt-3" onClick={() => copy(prompt)}><Copy className="mr-2 size-4" /> Copy prompt</Button></div>
         </div>
       </section>}
