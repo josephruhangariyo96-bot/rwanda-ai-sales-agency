@@ -1,0 +1,127 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, Bot, CheckCircle2, Clapperboard, Code2, Globe2, Workflow } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/site/PageHeader";
+import { pageHead } from "@/lib/seo";
+
+const offers = [
+  {
+    icon: Workflow,
+    title: "AI automation and business agents",
+    description: "Automate repetitive customer and sales work so your team can respond faster and follow up consistently.",
+    items: ["WhatsApp and website enquiry workflows", "Lead capture and follow-up automation", "Customer-support assistant planning"],
+    status: "Available as a custom service",
+  },
+  {
+    icon: Clapperboard,
+    title: "AI content and video marketing",
+    description: "Create practical marketing assets for products, services and campaigns across digital channels.",
+    items: ["Social media content packages", "Short-form video scripts and concepts", "Campaign copy and product descriptions"],
+    status: "Available as a custom service",
+  },
+  {
+    icon: Code2,
+    title: "Websites and business applications",
+    description: "Build mobile-friendly websites and focused web applications that help customers discover and contact your business.",
+    items: ["Business websites and landing pages", "Booking, enquiry and catalogue experiences", "Prototype and MVP planning"],
+    status: "Available as a scoped project",
+  },
+  {
+    icon: Bot,
+    title: "AI tools and SaaS products",
+    description: "Turn repeated business needs into focused software products, starting with a validated use case.",
+    items: ["Workflow and feature discovery", "Prototype and MVP development", "Usage, support and cost planning"],
+    status: "Roadmap — built after customer validation",
+  },
+  {
+    icon: Globe2,
+    title: "Global digital services network",
+    description: "A future service marketplace connecting international customers with vetted digital delivery partners.",
+    items: ["Partner onboarding and quality standards", "Service catalogue and project matching", "Transparent delivery and support process"],
+    status: "Roadmap — not yet open for marketplace orders",
+  },
+];
+
+function BusinessHubPage() {
+  return (
+    <>
+      <PageHeader
+        title="AI Africa Business Hub"
+        subtitle="A global-facing business growth hub from Rwanda AI Sales Agency — combining practical AI services, digital marketing and software delivery."
+      />
+
+      <section className="mx-auto grid max-w-6xl gap-8 px-4 py-12 lg:grid-cols-[1.4fr_0.6fr]">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">Built in Rwanda. Serving the world.</p>
+          <h2 className="mt-4 max-w-3xl text-3xl font-bold leading-tight sm:text-5xl">
+            Make your business easier to find, serve and grow.
+          </h2>
+          <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
+            We help small and growing businesses use automation, content and practical software to improve customer experience and sales operations.
+          </p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <Button asChild size="lg" className="bg-gradient-brand">
+              <Link to="/brief">Tell us about your project <ArrowRight className="ml-2 size-4" /></Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link to="/services">Explore existing services</Link>
+            </Button>
+          </div>
+        </div>
+
+        <aside className="rounded-3xl border border-border bg-card p-6">
+          <h3 className="text-lg font-semibold">One connected business</h3>
+          <p className="mt-2 text-sm text-muted-foreground">AI Africa Business Hub is an expansion of Rwanda AI Sales Agency, not a separate website or duplicate customer system.</p>
+          <ul className="mt-5 space-y-3 text-sm">
+            {["One website and customer enquiry flow", "Existing leads and accounts remain in place", "Services first; software products follow validated demand"].map((item) => (
+              <li key={item} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />{item}</li>
+            ))}
+          </ul>
+        </aside>
+      </section>
+
+      <section className="border-y border-border bg-card/40">
+        <div className="mx-auto max-w-6xl px-4 py-14">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl font-bold sm:text-3xl">What the hub delivers</h2>
+            <p className="mt-3 text-muted-foreground">Start with services customers can buy now. Build larger products only after real demand and delivery costs are understood.</p>
+          </div>
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            {offers.map((offer) => {
+              const Icon = offer.icon;
+              return (
+                <article key={offer.title} className="rounded-2xl border border-border bg-background p-6">
+                  <div className="flex items-center gap-3">
+                    <span className="rounded-xl bg-primary/10 p-3 text-primary"><Icon className="size-6" /></span>
+                    <h3 className="text-lg font-semibold">{offer.title}</h3>
+                  </div>
+                  <p className="mt-4 text-sm text-muted-foreground">{offer.description}</p>
+                  <ul className="mt-4 space-y-2 text-sm">
+                    {offer.items.map((item) => <li key={item} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />{item}</li>)}
+                  </ul>
+                  <p className="mt-5 border-t border-border pt-4 text-xs font-semibold text-primary">{offer.status}</p>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-14">
+        <div className="rounded-3xl bg-gradient-brand p-8 text-primary-foreground sm:p-12">
+          <h2 className="text-2xl font-bold sm:text-3xl">Have a business problem we can help solve?</h2>
+          <p className="mt-3 max-w-2xl opacity-90">Share your goals, budget range and timeline. We will review the brief and respond with a practical scope before any work begins.</p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <Button asChild size="lg" variant="secondary"><Link to="/brief">Start a project brief</Link></Button>
+            <Button asChild size="lg" variant="outline" className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10"><Link to="/contact">Contact the team</Link></Button>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+export const Route = createFileRoute("/business-hub")({
+  head: () => pageHead("AI Africa Business Hub", "AI automation, digital marketing, websites and software services for businesses in Rwanda and worldwide."),
+  component: BusinessHubPage,
+});
