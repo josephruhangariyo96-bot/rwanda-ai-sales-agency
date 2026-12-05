@@ -16,7 +16,7 @@ describe("Vercel AI Gateway content generation", () => {
     expect(url).toBe("https://ai-gateway.vercel.sh/v1/chat/completions");
     expect(new Headers(init.headers).get("Authorization")).toBe("Bearer server-only-test-key");
     const body = JSON.parse(String(init.body));
-    expect(body.model).toBe("openai/gpt-4o-mini");
+    expect(body.model).toBe("nvidia/nemotron-3.5-lightning-free");
   });
 
   it("rejects a missing key without calling the provider", async () => {
