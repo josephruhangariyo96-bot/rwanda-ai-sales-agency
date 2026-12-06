@@ -81,7 +81,7 @@ export const updateCryptoWithdrawal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({
     id: z.string().uuid(),
-    status: z.enum(["recorded", "reviewing", "rejected", "paid"]),
+    status: z.enum(["reviewing", "rejected", "paid"]),
     tx_hash: z.string().trim().max(200).optional(),
     provider_reference: z.string().trim().max(200).optional(),
   }).refine((v) => v.status !== "paid" || !!v.tx_hash, "A blockchain transaction hash is required to record a payout as paid.").parse(d))
@@ -90,11 +90,12 @@ export const updateCryptoWithdrawal = createServerFn({ method: "POST" })
     // This records an externally completed transfer; it does not send funds or prove settlement by itself.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = context.supabase as any;
-    const { error } = await db.from("crypto_withdrawal_records").update({
-      status: data.status,
-      tx_hash: data.tx_hash || null,
-      provider_reference: data.provider_reference || null,
-    }).eq("id", data.id);
+    const { error } = await context.supabase.rpc("admin_update_crypto_withdrawal", {
+      p_id: data.id,
+      p_status: data.status,
+      p_tx_hash: data.tx_hash || null,
+      p_provider_reference: data.provider_reference || null,
+    });
     if (error) throw new Error(error.message);
     return { ok: true };
   });
