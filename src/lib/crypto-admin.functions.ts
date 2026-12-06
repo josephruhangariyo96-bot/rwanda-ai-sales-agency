@@ -43,7 +43,9 @@ const opportunitySchema = z.object({
   .refine((v) => v.verification_status !== "verified" || !["native_coin", "token"].includes(v.asset_kind) || v.asset_identity_status === "verified",
     "You cannot publish a coin/token opportunity until its identity is verified.")
   .refine((v) => v.asset_kind !== "prelaunch_unknown" || v.asset_identity_status === "prelaunch",
-    "A not-yet-issued coin must be marked as pre-launch, not verified.");
+    "A not-yet-issued coin must be marked as pre-launch, not verified.")
+  .refine((v) => v.verification_status !== "verified" || !(v.reward_asset || v.asset_symbol) || v.asset_kind !== "unknown",
+    "Classify the reward as a native coin, token, points, or pre-launch asset before publishing.");
 
 export const listCryptoAdminData = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
