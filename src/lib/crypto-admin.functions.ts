@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { getAdmin } from "@/lib/public.server";
 
 type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 async function assertCryptoAdmin(ctx: Ctx) {
@@ -198,7 +199,9 @@ export const reviewCryptoRewardClaim = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => rewardClaimReviewSchema.parse(d))
   .handler(async ({ context, data }) => {
     await assertCryptoAdmin(context);
-    const { error } = await context.supabase.rpc("admin_review_crypto_reward_claim", {
+    const admin = await getAdmin();
+    const { error } = await admin.rpc("admin_review_crypto_reward_claim", {
+      p_actor_user_id: context.userId,
       p_claim_id: data.id,
       p_status: data.status,
       p_verified_amount: data.verified_amount ?? null,
