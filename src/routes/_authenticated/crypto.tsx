@@ -15,7 +15,8 @@ export const Route = createFileRoute("/_authenticated/crypto")({
 
 type Opportunity = { id: string; title: string; category: string; network: string | null; official_url: string; eligibility: string | null; geography: string | null; deadline: string | null; fees_note: string | null; payout_conditions: string | null; risk_level: string; verification_status: string };
 type WalletRow = { id: string; label: string; asset: string; network: string; public_address: string; is_default: boolean };
-type Commission = { id: string; source_provider: string; gross_verified_amount: number; commission_rate: number; commission_amount: number; asset: string; status: string; created_at: string };\ntype Withdrawal = { id: string; asset: string; network: string; amount: number; destination_address: string; status: string; created_at: string };
+type Commission = { id: string; source_provider: string; gross_verified_amount: number; commission_rate: number; commission_amount: number; asset: string; status: string; created_at: string };
+type Withdrawal = { id: string; asset: string; network: string; amount: number; destination_address: string; status: string; created_at: string };
 
 const categories: Record<string, string> = { mining_pool: "Mining pool", airdrop: "Airdrop", testnet: "Testnet", faucet: "Faucet", learn_earn: "Learn & earn", staking: "Staking" };
 
@@ -23,7 +24,8 @@ function CryptoHubPage() {
   const [userId, setUserId] = useState("");
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [wallets, setWallets] = useState<WalletRow[]>([]);
-  const [commissions, setCommissions] = useState<Commission[]>([]);\n  const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
+  const [commissions, setCommissions] = useState<Commission[]>([]);
+  const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
   const [referralCode, setReferralCode] = useState("");
   const [referralCount, setReferralCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -40,19 +42,22 @@ function CryptoHubPage() {
     const [o, w, c, withdrawalRows, code, referrals] = await Promise.all([
       db.from("crypto_opportunities").select("id,title,category,network,official_url,eligibility,geography,deadline,fees_note,payout_conditions,risk_level,verification_status").eq("verification_status", "verified").order("created_at", { ascending: false }),
       db.from("crypto_wallet_addresses").select("id,label,asset,network,public_address,is_default").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
-      db.from("crypto_referral_commissions").select("id,source_provider,gross_verified_amount,commission_rate,commission_amount,asset,status,created_at").eq("referrer_user_id", auth.user.id).order("created_at", { ascending: false }),\n      db.from("crypto_withdrawal_records").select("id,asset,network,amount,destination_address,status,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
+      db.from("crypto_referral_commissions").select("id,source_provider,gross_verified_amount,commission_rate,commission_amount,asset,status,created_at").eq("referrer_user_id", auth.user.id).order("created_at", { ascending: false }),
+      db.from("crypto_withdrawal_records").select("id,asset,network,amount,destination_address,status,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
       db.from("crypto_referral_codes").select("referral_code").eq("user_id", auth.user.id).maybeSingle(),
       db.from("crypto_referral_attributions").select("referred_user_id", { count: "exact", head: true }).eq("referrer_user_id", auth.user.id),
     ]);
     if (o.error) toast.error("Opportunities ntizibashije kwinjira.");
     if (w.error) toast.error("Wallet addresses ntizibashije kwinjira.");
-    if (c.error) toast.error("Commissions ntizibashije kwinjira.");\n    if (withdrawalRows.error) toast.error("Withdrawal requests ntizibashije kwinjira.");
+    if (c.error) toast.error("Commissions ntizibashije kwinjira.");
+    if (withdrawalRows.error) toast.error("Withdrawal requests ntizibashije kwinjira.");
     if (code.error) toast.error("Referral code ntishoboye kwinjira.");
     setReferralCode(code.data?.referral_code ?? "");
     setReferralCount(referrals.count ?? 0);
     setOpportunities(o.data ?? []);
     setWallets(w.data ?? []);
-    setCommissions(c.data ?? []);\n    setWithdrawals(withdrawalRows.data ?? []);
+    setCommissions(c.data ?? []);
+    setWithdrawals(withdrawalRows.data ?? []);
     setLoading(false);
   }
 
