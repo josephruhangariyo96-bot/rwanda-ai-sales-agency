@@ -1,73 +1,79 @@
 # Crypto Harvest Hub — Desktop Mining Worker
 
 ## Purpose
-
 Provide an optional, user-controlled desktop companion for Windows, Linux and macOS. The companion must never pretend that a browser session mines cryptocurrency. Mining is performed by a miner selected and installed by the computer owner; the Hub displays provider-confirmed telemetry.
 
 ## Non-negotiable safety requirements
-
 - No hidden mining, stealth persistence, browser-based CPU mining, cryptojacking, or mining on a device without the owner's informed opt-in.
 - No bundled third-party miner binaries in the web app or installer. Users obtain miners from the project's official source and verify signatures/checksums when published.
 - No administrator/root requirement for ordinary operation.
 - No seed phrases, private keys, exchange passwords, or wallet signing. Pool worker credentials are distinct from wallet keys; store only the minimum pool credentials needed, locally using the OS credential vault.
 - Clear pause/stop control, visible process status, resource limits, temperature warnings where supported, and uninstall instructions.
 - No automatic startup/background operation unless the user explicitly enables it in the desktop app. Show a persistent visible indicator while mining.
-- The Hub must not receive raw pool passwords or miner configuration secrets. Desktop-to-Hub authentication uses a short-lived, revocable device token, stored hashed server-side.
+- The Hub must not receive raw pool passwords or miner configuration secrets. Desktop-to-Hub authentication uses a short-lived, revocable device credential, stored hashed server-side.
 - Enforce per-user device limits, token rotation/revocation, request authentication, rate limiting, and audit events.
 - Do not advertise expected profits as guaranteed income. Show pool-reported balances and hashrate with source and timestamp; unknown values remain unavailable.
 
 ## Proposed architecture
 
-1. **Desktop companion (Tauri, preferred after dependency/security review)**
-   - Windows x64, macOS and Linux builds.
-   - First release is a visible controller and telemetry client, not a miner binary distributor.
-   - Detect OS/CPU/GPU metadata locally with user consent; never upload serial numbers or unrelated files.
-   - Let the user select an installed compatible miner and review the exact command/configuration before launch.
-   - Launch only an explicitly selected, allowlisted executable; no arbitrary shell command input from the website.
-   - Stop the process cleanly and enforce user-configured CPU/GPU limits where the miner supports them.
-   - Display worker state, logs with secrets redacted, pause/stop and temperature/resource warnings.
+### 1. Desktop companion (Tauri, preferred after dependency/security review)
+- Windows x64, macOS and Linux builds.
+- First release is a visible controller and telemetry client, not a miner binary distributor.
+- Detect OS/CPU/GPU metadata locally with user consent; never upload serial numbers or unrelated files.
+- Let the user select an installed compatible miner and review the exact command/configuration before launch.
+- Launch only an explicitly selected, allowlisted executable; no arbitrary shell command input from the website.
+- Stop the process cleanly and enforce user-configured CPU/GPU limits where the miner supports them.
+- Display worker state, logs with secrets redacted, pause/stop and temperature/resource warnings.
 
-2. **Mining provider adapters**
-   - Initial adapter: F2Pool account/worker telemetry using its documented API and server-side credentials only where applicable.
-   - Future adapters require official API documentation and an explicit provider integration review.
-   - Pool API keys remain server-side; desktop clients never receive F2Pool admin API secrets.
-   - Member-owned pool accounts should use per-user provider authorization or a provider-supported read-only key. Do not reuse the site owner's admin token to expose member balances.
+### 2. Secure device-pairing protocol (implementation contract)
+1. The desktop app starts pairing only after the user presses **Connect device**. It requests a pairing challenge from the Hub over HTTPS.
+2. The server returns a random, single-use user code with at least 8 decimal digits and a 5-minute expiry. The code is shown in the desktop app; it is not a bearer token.
+3. The user signs in to the Hub in a normal browser session, opens **Devices**, enters the code, reviews the device label and operating system, and explicitly approves it.
+4. The server stores only a hash of the pairing code, binds it to the authenticated user and challenge, and consumes it atomically once. Expired, used and unknown codes return indistinguishable errors.
+5. After approval, the desktop exchanges the challenge for a random high-entropy device credential. The server stores only its cryptographic hash; the raw credential is shown once and stored locally in the OS credential vault.
+6. Device credential scopes are limited to device heartbeat and that device's own telemetry. They cannot read account data, change pool settings, withdraw funds, or approve another device.
+7. Device requests use HTTPS, bearer authentication, strict schema validation, rate limits and replay-resistant timestamps/nonces where needed. Access tokens for API calls should be short-lived; device credentials are revocable.
+8. The dashboard shows device name, OS, creation time, last-seen time and status. The owner can revoke any device immediately; revoked credentials must fail on the next request.
+9. Pairing approval must be an authenticated, user-initiated action. Never accept a pairing code sent by email/chat from an unknown person or auto-approve a request.
 
-3. **Authenticated device API**
-   - Device registration requires an authenticated Hub user and explicit confirmation.
-   - Issue one-time pairing code; exchange for a revocable, short-lived device token.
-   - Store token hash, owner, device label, OS, created/last-seen/revoked timestamps.
-   - Endpoints (to be implemented after schema and RLS review):
-     - register/pair device
-     - heartbeat/status
-     - submit signed/validated telemetry
-     - revoke device
-   - Never trust client-submitted earnings as payable rewards. Earnings must be independently confirmed by the pool/provider.
+### 3. API contract (planned; not live yet)
+- `POST /api/devices/pair-challenge` — authenticated desktop requests a challenge; server rate-limits and returns code/challenge expiry.
+- `POST /api/devices/approve-pairing` — authenticated web session approves a challenge after showing device details.
+- `POST /api/devices/exchange` — desktop exchanges an approved challenge for its one-time device credential.
+- `POST /api/devices/heartbeat` — device reports app version, OS and local running/paused state.
+- `POST /api/devices/telemetry` — submits schema-validated operational metrics; client-reported earnings are never treated as payable rewards.
+- `GET /api/devices` — authenticated owner lists only their own devices.
+- `DELETE /api/devices/:id` — owner revokes only their own device.
+- Every endpoint must verify the authenticated owner or device credential server-side. Never trust a user_id supplied by the client.
 
-4. **Web dashboard**
-   - Show connected devices, OS, last seen, active/paused/offline state, provider, pool-reported hashrate and worker status.
-   - Distinguish local miner process status from provider-confirmed pool telemetry.
-   - Show "Not connected" rather than zero when no source is connected.
-   - Provide device revocation and clear troubleshooting.
+### 4. Mining provider adapters
+- Initial adapter: F2Pool account/worker telemetry using its documented API and server-side credentials only where applicable.
+- Future adapters require official API documentation and an explicit provider integration review.
+- Pool API keys remain server-side; desktop clients never receive F2Pool admin API secrets.
+- Member-owned pool accounts should use per-user provider authorization or a provider-supported read-only key. Do not reuse the site owner's admin token to expose member balances.
+
+### 5. Web dashboard
+- Show connected devices, OS, last seen, active/paused/offline state, provider, pool-reported hashrate and worker status.
+- Distinguish local miner process status from provider-confirmed pool telemetry.
+- Show "Not connected" rather than zero when no source is connected.
+- Provide device revocation and clear troubleshooting.
 
 ## Delivery phases
-
 - Phase 0 — completed: document platform distinctions and warn that a phone/browser session is not real PoW mining.
-- Phase 1 — next: design and migrate device registry with RLS, token hashes, revocation and audit events; add authenticated pairing endpoints.
-- Phase 2: build desktop companion shell and pairing UX; no mining process launch yet.
-- Phase 3: implement one reviewed miner adapter per supported OS/algorithm and explicit local consent, visible status and resource limits.
-- Phase 4: connect official pool telemetry and test on real user-owned hardware.
-- Phase 5: signed installers, release checksums, update channel, security review and public rollout.
+- Phase 1 — design contract: secure pairing flow, endpoint contract and permission boundaries specified here. Database migration and endpoints are still pending.
+- Phase 2: create and test device registry with RLS, hashed credentials, atomic one-time pairing, revocation and audit events; add authenticated pairing endpoints.
+- Phase 3: build desktop companion shell and pairing UX; no mining process launch yet.
+- Phase 4: implement one reviewed miner adapter per supported OS/algorithm and explicit local consent, visible status and resource limits.
+- Phase 5: connect official pool telemetry and test on real user-owned hardware.
+- Phase 6: signed installers, release checksums, update channel, security review and public rollout.
 
 ## Current project status
-
 - Existing F2Pool integration is admin-only and reads the site's configured mining account. It is not a per-member desktop connection.
 - The current F2Pool v2 integration exposes balance/income for its allowlisted currencies; hashrate and worker metrics are currently supported only for BTC, BCH and LTC.
 - No desktop worker, device pairing API, per-member pool authorization, miner installer, or automatic mining process is implemented yet.
 - Production deployment of recent GitHub commits must be separately verified before claiming a feature is live.
 
 ## Acceptance criteria before enabling mining
-
 - Tests prove a device cannot pair to another user's account or submit telemetry after revocation.
 - RLS and server authorization tests cover every device endpoint.
 - No API secret appears in client bundles, logs, crash reports or desktop settings exports.
