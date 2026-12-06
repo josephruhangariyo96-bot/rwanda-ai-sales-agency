@@ -32,6 +32,11 @@ function Pricing() {
               <p className="mt-1 text-sm text-muted-foreground">{p.desc}</p>
               <p className="mt-4 text-xs uppercase text-muted-foreground">{t.pricing.indicative}</p>
               <p className="text-4xl font-bold">${prices[k]}<span className="text-sm font-normal text-muted-foreground"> {k === "monthly" ? t.pricing.perMonth : t.pricing.oneTime}</span></p>
+              {data.momo.rate ? (
+                <p className="text-sm text-muted-foreground">
+                  Approx. {new Intl.NumberFormat("en-RW", { style: "currency", currency: "RWF", maximumFractionDigits: 0 }).format(prices[k] * data.momo.rate)} at the configured exchange rate
+                </p>
+              ) : null}
               <ul className="mt-4 flex-1 space-y-2 text-sm">{p.features.map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{f}</li>)}</ul>
               <Button asChild className="mt-6"><Link to="/contact">{t.pricing.choose}</Link></Button>
               <Button asChild variant="outline" className="mt-2"><Link to="/pay" search={{ plan: k }}>{t.pricing.payMomo}</Link></Button>
