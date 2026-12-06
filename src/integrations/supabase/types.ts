@@ -238,6 +238,105 @@ export type Database = {
         }
         Relationships: []
       }
+      crypto_opportunities: {
+        Row: {
+          id: string
+          title: string
+          category: string
+          network: string | null
+          official_url: string
+          eligibility: string | null
+          geography: string | null
+          deadline: string | null
+          fees_note: string | null
+          payout_conditions: string | null
+          risk_level: string
+          verification_status: string
+          verified_at: string | null
+          verified_by: string | null
+          created_by: string | null
+          created_at: string
+          updated_at: string
+          access_model: string | null
+          reward_asset: string | null
+          reward_details: string | null
+          supported_devices: string | null
+          last_verified_at: string | null
+          asset_kind: string | null
+          asset_symbol: string | null
+          asset_network: string | null
+          asset_contract_address: string | null
+          asset_explorer_url: string | null
+          market_listing_url: string | null
+          asset_identity_status: string | null
+          asset_official_reference_url: string | null
+        }
+        Insert: {
+          id?: string
+          title: string
+          category: string
+          network?: string | null
+          official_url: string
+          eligibility?: string | null
+          geography?: string | null
+          deadline?: string | null
+          fees_note?: string | null
+          payout_conditions?: string | null
+          risk_level?: string
+          verification_status?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+          access_model?: string | null
+          reward_asset?: string | null
+          reward_details?: string | null
+          supported_devices?: string | null
+          last_verified_at?: string | null
+          asset_kind?: string | null
+          asset_symbol?: string | null
+          asset_network?: string | null
+          asset_contract_address?: string | null
+          asset_explorer_url?: string | null
+          market_listing_url?: string | null
+          asset_identity_status?: string | null
+          asset_official_reference_url?: string | null
+        }
+        Update: {
+          id?: string
+          title?: string
+          category?: string
+          network?: string | null
+          official_url?: string
+          eligibility?: string | null
+          geography?: string | null
+          deadline?: string | null
+          fees_note?: string | null
+          payout_conditions?: string | null
+          risk_level?: string
+          verification_status?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+          access_model?: string | null
+          reward_asset?: string | null
+          reward_details?: string | null
+          supported_devices?: string | null
+          last_verified_at?: string | null
+          asset_kind?: string | null
+          asset_symbol?: string | null
+          asset_network?: string | null
+          asset_contract_address?: string | null
+          asset_explorer_url?: string | null
+          market_listing_url?: string | null
+          asset_identity_status?: string | null
+          asset_official_reference_url?: string | null
+        }
+        Relationships: []
+      }
       pricing_plans: {
         Row: {
           active: boolean
