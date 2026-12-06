@@ -17,6 +17,7 @@ import { deleteLead, getAdminSettings, getMyAccess, listLeads, listPayments, set
 import { canAdminSet, type PaymentStatus } from "@/lib/payments";
 import { downloadCsv } from "@/lib/csv";
 import { pageHead } from "@/lib/seo";
+import { F2PoolReadOnlyPanel } from "@/components/admin/F2PoolReadOnlyPanel";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => pageHead("Agency admin", "Private lead, payment and settings administration.", { noindex: true }),
@@ -133,7 +134,7 @@ function AdminPage() {
           {paymentsQuery.isPending ? <p>Loading payments…</p> : paymentsQuery.isError ? <p role="alert" className="text-destructive">Payments could not be loaded.</p> : <div className="space-y-4">{payments.map((payment) => <PaymentCard key={payment.id} payment={payment} saving={saving} onSubmit={onPayment} />)}{!payments.length && <p className="rounded-xl border bg-card p-8 text-center text-muted-foreground">No payment requests yet.</p>}</div>}
         </TabsContent>
         <TabsContent value="orders" className="mt-6"><OrdersPanel /></TabsContent>
-        <TabsContent value="crypto" className="mt-6"><CryptoProvidersPanel /></TabsContent>
+        <TabsContent value="crypto" className="mt-6 space-y-6"><F2PoolReadOnlyPanel /><CryptoProvidersPanel /></TabsContent>
         <TabsContent value="settings" className="mt-6">
           {settingsQuery.isPending ? <p>Loading settings…</p> : settingsQuery.isError ? <p role="alert" className="text-destructive">Settings could not be loaded.</p> : settingsQuery.data && <SettingsPanel settings={settingsQuery.data} saving={saving} onPlan={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); const slug = String(fd.get("slug")); void run(slug, () => savePlan({ data: { slug, price_usd: Number(fd.get("price_usd")), active: fd.get("active") === "on" } }), "admin-settings", "Package updated."); }} onSettings={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); void run("momo-settings", () => saveSettings({ data: { momo_number: String(fd.get("momo_number") ?? ""), momo_account_name: String(fd.get("momo_account_name") ?? ""), usd_to_rwf_rate: String(fd.get("usd_to_rwf_rate") ?? "") } }), "admin-settings", "MoMo settings updated."); }} onCrypto={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); void run("crypto-settings", () => saveCrypto({ data: { enabled: fd.get("crypto_enabled") === "on", wallet: String(fd.get("crypto_wallet") ?? "") } }), "admin-settings", "Crypto payment settings updated."); }} />}
         </TabsContent>
