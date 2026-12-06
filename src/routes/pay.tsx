@@ -157,7 +157,7 @@ function PayPage() {
               </div>
               <div aria-hidden="true" className="absolute -left-[9999px] size-0 overflow-hidden"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
               <div className="flex items-start gap-3">
-                <Checkbox id="pay-consent" checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-0.5" />
+                <Checkbox id="pay-consent" aria-label={t.form.consent} checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-0.5" />
                 <Label htmlFor="pay-consent" className="text-sm font-normal leading-snug text-muted-foreground">{t.form.consent} {t.form.consentLink}.</Label>
               </div>
               <Button type="submit" disabled={busy !== null} className="w-full">{busy === "create" ? t.pay.creating : t.pay.create}</Button>
