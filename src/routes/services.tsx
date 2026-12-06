@@ -13,9 +13,51 @@ export const Route = createFileRoute("/services")({
 });
 
 function Services() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const siteUrl = "https://rwanda-ai-sales-agency.vercel.app";
+  const servicesStructuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${siteUrl}/services#webpage`,
+        url: `${siteUrl}/services`,
+        name: t.services.title,
+        description: t.services.subtitle,
+        inLanguage: lang,
+        breadcrumb: { "@id": `${siteUrl}/services#breadcrumb` },
+        mainEntity: SERVICE_KEYS.map((key) => ({ "@id": `${siteUrl}/services#${key}` })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${siteUrl}/services#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+          { "@type": "ListItem", position: 2, name: t.services.title, item: `${siteUrl}/services` },
+        ],
+      },
+      ...SERVICE_KEYS.map((key) => {
+        const service = t.services.items[key];
+        return {
+          "@type": "Service",
+          "@id": `${siteUrl}/services#${key}`,
+          name: service.t,
+          description: service.d,
+          provider: { "@id": `${siteUrl}/#organization` },
+          areaServed: [
+            { "@type": "Country", name: "Rwanda" },
+            { "@type": "Continent", name: "Africa" },
+            { "@type": "Place", name: "Worldwide" },
+          ],
+          availableLanguage: ["English", "French", "Kinyarwanda"],
+        };
+      }),
+    ],
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesStructuredData) }} />
       <PageHeader title={t.services.title} subtitle={t.services.subtitle} />
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-14 md:grid-cols-2">
         {SERVICE_KEYS.map((k) => {
