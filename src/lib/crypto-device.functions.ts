@@ -4,19 +4,14 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { cryptoDeviceClientAuth } from "@/lib/crypto-device-auth-middleware";
-
-type OperatingSystem = "windows" | "macos" | "linux";
-type DeviceInput = { deviceName: string; operatingSystem: OperatingSystem };
-
-function cleanDeviceInput(data: DeviceInput): DeviceInput {
-  if (!data || typeof data.deviceName !== "string" || data.deviceName.trim().length < 1 || data.deviceName.trim().length > 80) {
-    throw new Error("Device name must contain 1–80 characters.");
-  }
-  if (!["windows", "macos", "linux"].includes(data.operatingSystem)) {
-    throw new Error("Unsupported desktop operating system.");
-  }
-  return { deviceName: data.deviceName.trim(), operatingSystem: data.operatingSystem };
-}
+import {
+  cleanDeviceInput,
+  validateChallengeSecret,
+  validateDeviceCredential,
+  validateDeviceId,
+  validatePairingCode,
+  type DeviceInput,
+} from "@/lib/crypto-device.validation";
 
 function adminClient() {
   const url = process.env.SUPABASE_URL;
@@ -89,10 +84,7 @@ export const startCryptoDevicePairing = createServerFn({ method: "POST" })
 
 export const approveCryptoDevicePairing = createServerFn({ method: "POST" })
   .inputValidator((data: { code: string }) => {
-    if (!data || typeof data.code !== "string" || !/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$/.test(data.code)) {
-      throw new Error("Enter the 8-character pairing code shown on your desktop.");
-    }
-    return { code: data.code };
+    return { code: validatePairingCode(data?.code) };
   })
   .middleware([cryptoDeviceClientAuth, requireSupabaseAuth])
   .handler(async ({ data, context }) => {
@@ -125,13 +117,10 @@ export const approveCryptoDevicePairing = createServerFn({ method: "POST" })
 
 export const getCryptoDevicePairingStatus = createServerFn({ method: "POST" })
   .inputValidator((data: { code: string; challengeSecret: string }) => {
-    if (!data || typeof data.code !== "string" || !/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$/.test(data.code)) {
-      throw new Error("Invalid pairing code.");
-    }
-    if (typeof data.challengeSecret !== "string" || data.challengeSecret.length < 40 || data.challengeSecret.length > 100) {
-      throw new Error("Invalid device challenge secret.");
-    }
-    return data;
+    return {
+      code: validatePairingCode(data?.code),
+      challengeSecret: validateChallengeSecret(data?.challengeSecret),
+    };
   })
   .handler(async ({ data }) => {
     const db = adminClient();
@@ -154,14 +143,10 @@ export const getCryptoDevicePairingStatus = createServerFn({ method: "POST" })
 
 export const exchangeCryptoDevicePairing = createServerFn({ method: "POST" })
   .inputValidator((data: { code: string; challengeSecret: string; appVersion?: string }) => {
-    if (!data || typeof data.code !== "string" || !/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$/.test(data.code)) {
-      throw new Error("Invalid pairing code.");
-    }
-    if (typeof data.challengeSecret !== "string" || data.challengeSecret.length < 40 || data.challengeSecret.length > 100) {
-      throw new Error("Invalid device challenge secret.");
-    }
+    const code = validatePairingCode(data?.code);
+    const challengeSecret = validateChallengeSecret(data?.challengeSecret);
     const appVersion = typeof data.appVersion === "string" ? data.appVersion.slice(0, 40) : null;
-    return { code: data.code, challengeSecret: data.challengeSecret, appVersion };
+    return { code, challengeSecret, appVersion };
   })
   .handler(async ({ data }) => {
     const db = adminClient();
@@ -217,10 +202,7 @@ export const listMyCryptoDevices = createServerFn({ method: "GET" })
 
 export const revokeMyCryptoDevice = createServerFn({ method: "POST" })
   .inputValidator((data: { deviceId: string }) => {
-    if (!data || typeof data.deviceId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(data.deviceId)) {
-      throw new Error("Invalid device identifier.");
-    }
-    return data;
+    return { deviceId: validateDeviceId(data?.deviceId) };
   })
   .middleware([cryptoDeviceClientAuth, requireSupabaseAuth])
   .handler(async ({ data, context }) => {
@@ -240,11 +222,8 @@ export const revokeMyCryptoDevice = createServerFn({ method: "POST" })
 
 export const heartbeatCryptoDevice = createServerFn({ method: "POST" })
   .inputValidator((data: { deviceCredential: string; appVersion?: string }) => {
-    if (!data || typeof data.deviceCredential !== "string" || data.deviceCredential.length < 40 || data.deviceCredential.length > 100) {
-      throw new Error("Invalid device credential.");
-    }
     return {
-      deviceCredential: data.deviceCredential,
+      deviceCredential: validateDeviceCredential(data?.deviceCredential),
       appVersion: typeof data.appVersion === "string" ? data.appVersion.slice(0, 40) : null,
     };
   })
