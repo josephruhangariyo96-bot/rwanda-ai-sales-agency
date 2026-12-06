@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { cryptoDeviceClientAuth } from "@/lib/crypto-device-auth-middleware";
 
@@ -26,6 +27,21 @@ function adminClient() {
   });
 }
 
+
+async function enforcePairingRateLimit(db: ReturnType<typeof adminClient>) {
+  const requestIp = getRequestHeader("x-real-ip")?.trim();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASESERVICEROLEKEY;
+  if (!requestIp || requestIp.length > 128 || !serviceKey) {
+    throw new Error("Pairing security check is unavailable. Please try again from the official website.");
+  }
+  const ipHash = createHmac("sha256", serviceKey).update(requestIp).digest("hex");
+  // The RPC is private to service_role. Fail closed if the rate-limit service is unavailable.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data, error } = await (db as any).rpc("consume_crypto_pairing_rate_limit", { p_ip_hash: ipHash });
+  if (error) throw new Error("Pairing security check failed. Please try again later.");
+  if (data !== true) throw new Error("Too many pairing attempts. Wait 10 minutes before trying again.");
+}
+
 function sha256(value: string) {
   return createHash("sha256").update(value, "utf8").digest("hex");
 }
@@ -47,6 +63,7 @@ export const startCryptoDevicePairing = createServerFn({ method: "POST" })
   .inputValidator((data: DeviceInput) => cleanDeviceInput(data))
   .handler(async ({ data }) => {
     const db = adminClient();
+    await enforcePairingRateLimit(db);
     const code = randomCode();
     const challengeSecret = randomBytes(32).toString("base64url");
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
@@ -80,6 +97,7 @@ export const approveCryptoDevicePairing = createServerFn({ method: "POST" })
   .middleware([cryptoDeviceClientAuth, requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     const db = adminClient();
+    await enforcePairingRateLimit(db);
     const now = new Date().toISOString();
     const { data: challenge, error: lookupError } = await db
       .from("crypto_device_pairing_challenges")
