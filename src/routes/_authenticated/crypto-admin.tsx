@@ -44,7 +44,7 @@ function CryptoAdminPage() {
       await saveOpportunity({ data: {
         ...(editingId ? { id: editingId } : {}),
         title: String(fd.get("title")),
-        category: String(fd.get("category")) as "mining_pool" | "airdrop" | "testnet" | "faucet" | "learn_earn" | "staking" | "other",
+        category: String(fd.get("category")) as "pow_mining" | "cloud_mining" | "staking" | "node" | "airdrop" | "testnet" | "faucet" | "learn_earn" | "prelaunch" | "other",
         network: String(fd.get("network") ?? ""),
         official_url: String(fd.get("official_url")),
         eligibility: String(fd.get("eligibility") ?? ""),
