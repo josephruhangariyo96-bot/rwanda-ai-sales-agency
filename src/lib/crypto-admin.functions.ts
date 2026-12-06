@@ -55,7 +55,7 @@ export const listCryptoAdminData = createServerFn({ method: "GET" })
     // The generated client types may predate the crypto tables; RLS remains enabled as a second boundary.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = context.supabase as any;
-    const [opportunities, wallets, withdrawals, commissions, referralCodes, referralAttributions, auditEvents] = await Promise.all([
+    const [opportunities, wallets, withdrawals, commissions, referralCodes, referralAttributions, auditEvents, rewardClaims] = await Promise.all([
       db.from("crypto_opportunities").select("*").order("created_at", { ascending: false }).limit(300),
       db.from("crypto_wallet_addresses").select("id,user_id,label,asset,network,public_address,is_default,created_at").order("created_at", { ascending: false }).limit(500),
       db.from("crypto_withdrawal_records").select("*").order("created_at", { ascending: false }).limit(300),
@@ -63,11 +63,12 @@ export const listCryptoAdminData = createServerFn({ method: "GET" })
       db.from("crypto_referral_codes").select("user_id,referral_code,created_at").order("created_at", { ascending: false }).limit(1000),
       db.from("crypto_referral_attributions").select("referred_user_id,referrer_user_id,referral_code,created_at").order("created_at", { ascending: false }).limit(2000),
       db.from("crypto_audit_events").select("id,actor_user_id,action,target_type,target_id,metadata,created_at").order("created_at", { ascending: false }).limit(500),
+      db.from("crypto_opportunity_claims").select("*").order("created_at", { ascending: false }).limit(500),
     ]);
-    for (const result of [opportunities, wallets, withdrawals, commissions, referralCodes, referralAttributions, auditEvents]) {
+    for (const result of [opportunities, wallets, withdrawals, commissions, referralCodes, referralAttributions, auditEvents, rewardClaims]) {
       if (result.error) throw new Error(result.error.message);
     }
-    return { opportunities: opportunities.data ?? [], wallets: wallets.data ?? [], withdrawals: withdrawals.data ?? [], commissions: commissions.data ?? [], referralCodes: referralCodes.data ?? [], referralAttributions: referralAttributions.data ?? [], auditEvents: auditEvents.data ?? [] };
+    return { opportunities: opportunities.data ?? [], wallets: wallets.data ?? [], withdrawals: withdrawals.data ?? [], commissions: commissions.data ?? [], referralCodes: referralCodes.data ?? [], referralAttributions: referralAttributions.data ?? [], auditEvents: auditEvents.data ?? [], rewardClaims: rewardClaims.data ?? [] };
   });
 
 export const saveCryptoOpportunity = createServerFn({ method: "POST" })
@@ -177,6 +178,32 @@ export const updateReferralCommission = createServerFn({ method: "POST" })
       p_id: data.id,
       p_status: data.status,
       p_payout_reference: data.payout_reference || null,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+
+const rewardClaimReviewSchema = z.object({
+  id: z.string().uuid(),
+  status: z.enum(["reviewing", "confirmed", "rejected"]),
+  verified_amount: z.coerce.number().positive().max(1_000_000_000).optional(),
+  verified_asset_symbol: z.string().trim().max(20).optional(),
+  admin_note: z.string().trim().max(1000).optional(),
+}).refine((v) => v.status !== "confirmed" || (!!v.verified_amount && !!v.verified_asset_symbol),
+  "Confirmed claims require the verified amount and asset symbol.");
+
+export const reviewCryptoRewardClaim = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => rewardClaimReviewSchema.parse(d))
+  .handler(async ({ context, data }) => {
+    await assertCryptoAdmin(context);
+    const { error } = await context.supabase.rpc("admin_review_crypto_reward_claim", {
+      p_claim_id: data.id,
+      p_status: data.status,
+      p_verified_amount: data.verified_amount ?? null,
+      p_verified_asset_symbol: data.verified_asset_symbol ?? null,
+      p_admin_note: data.admin_note ?? null,
     });
     if (error) throw new Error(error.message);
     return { ok: true };
