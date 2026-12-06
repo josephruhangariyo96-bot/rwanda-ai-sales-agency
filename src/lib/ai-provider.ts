@@ -99,6 +99,8 @@ export async function generateWithGemini(
     );
 
     if (!response.ok) {
+      // Log provider identity and HTTP status only; never log keys, prompts, or response bodies.
+      console.warn("[AI][Gemini] provider response rejected", { status: response.status });
       if (response.status === 401 || response.status === 403) return { ok: false, error: "gemini_access_denied" };
       if (response.status === 402) return { ok: false, error: "credits" };
       if (response.status === 429) return { ok: false, error: "provider_busy" };
@@ -159,6 +161,8 @@ export async function generateWithOpenRouter(
     });
 
     if (!response.ok) {
+      // Log provider identity and HTTP status only; never log keys, prompts, or response bodies.
+      console.warn("[AI][OpenRouter] provider response rejected", { status: response.status });
       if (response.status === 401 || response.status === 403) return { ok: false, error: "openrouter_access_denied" };
       if (response.status === 402) return { ok: false, error: "credits" };
       if (response.status === 429) return { ok: false, error: "provider_busy" };
