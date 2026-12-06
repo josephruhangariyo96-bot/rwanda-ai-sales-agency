@@ -70,7 +70,7 @@ describe("Gemini fallback content generation", () => {
     const result = await generateWithGemini(INPUT, fetcher);
     expect(result).toEqual({ ok: true, content: "A Gemini draft." });
     const [url, init] = fetcher.mock.calls[0];
-    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent");
+    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent");
     expect(new Headers(init.headers).get("x-goog-api-key")).toBe("server-only-test-key");
   });
 
