@@ -18,6 +18,8 @@ type WalletRow = { id: string; label: string; asset: string; network: string; pu
 type Commission = { id: string; source_provider: string; gross_verified_amount: number; commission_rate: number; commission_amount: number; asset: string; status: string; payout_reference: string | null; paid_at: string | null; created_at: string };
 type Withdrawal = { id: string; asset: string; network: string; amount: number; destination_address: string; tx_hash: string | null; provider_reference: string | null; status: string; created_at: string };
 type Referral = { referred_user_id: string; referral_code: string; created_at: string };
+type Participation = { id: string; opportunity_id: string; activity_date: string; activity_type: string; member_note: string | null; created_at: string };
+type RewardClaim = { id: string; participation_id: string; opportunity_id: string; claimed_amount: number; asset_symbol: string; asset_network: string | null; provider_event_id: string | null; transaction_hash: string | null; evidence_url: string; member_note: string | null; status: string; verified_amount: number | null; verified_asset_symbol: string | null; admin_note: string | null; reviewed_at: string | null; created_at: string };
 
 const categories: Record<string, string> = { pow_mining: "Proof-of-work mining", cloud_mining: "Cloud mining", staking: "Staking", node: "Nodes & validators", airdrop: "Airdrops", testnet: "Testnets", faucet: "Faucets", learn_earn: "Learn & earn", prelaunch: "Upcoming / pre-launch", other: "Other rewards" };
 
@@ -32,6 +34,8 @@ function CryptoHubPage() {
   const [referralCode, setReferralCode] = useState("");
   const [referralCount, setReferralCount] = useState(0);
   const [referrals, setReferrals] = useState<Referral[]>([]);
+  const [participations, setParticipations] = useState<Participation[]>([]);
+  const [rewardClaims, setRewardClaims] = useState<RewardClaim[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -43,22 +47,28 @@ function CryptoHubPage() {
     // The generated Supabase types predate the Crypto Hub migration.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = supabase as any;
-    const [o, w, c, withdrawalRows, code, referrals] = await Promise.all([
+    const [o, w, c, withdrawalRows, code, referrals, participationRows, claimRows] = await Promise.all([
       db.from("crypto_opportunities").select("id,title,category,access_model,reward_asset,asset_kind,asset_symbol,asset_network,asset_contract_address,asset_explorer_url,asset_official_reference_url,market_listing_url,asset_identity_status,reward_details,supported_devices,last_verified_at,network,official_url,eligibility,geography,deadline,fees_note,payout_conditions,risk_level,verification_status").eq("verification_status", "verified").order("last_verified_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }),
       db.from("crypto_wallet_addresses").select("id,label,asset,network,public_address,is_default").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
       db.from("crypto_referral_commissions").select("id,source_provider,gross_verified_amount,commission_rate,commission_amount,asset,status,payout_reference,paid_at,created_at").eq("referrer_user_id", auth.user.id).order("created_at", { ascending: false }),
       db.from("crypto_withdrawal_records").select("id,asset,network,amount,destination_address,tx_hash,provider_reference,status,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
       db.from("crypto_referral_codes").select("referral_code").eq("user_id", auth.user.id).maybeSingle(),
       db.from("crypto_referral_attributions").select("referred_user_id,referral_code,created_at").eq("referrer_user_id", auth.user.id).order("created_at", { ascending: false }).limit(200),
+      db.from("crypto_opportunity_participations").select("id,opportunity_id,activity_date,activity_type,member_note,created_at").eq("user_id", auth.user.id).order("activity_date", { ascending: false }).limit(200),
+      db.from("crypto_opportunity_claims").select("id,participation_id,opportunity_id,claimed_amount,asset_symbol,asset_network,provider_event_id,transaction_hash,evidence_url,member_note,status,verified_amount,verified_asset_symbol,admin_note,reviewed_at,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }).limit(200),
     ]);
     if (o.error) toast.error("Opportunities ntizibashije kwinjira.");
     if (w.error) toast.error("Wallet addresses ntizibashije kwinjira.");
     if (c.error) toast.error("Commissions ntizibashije kwinjira.");
     if (withdrawalRows.error) toast.error("Withdrawal requests ntizibashije kwinjira.");
     if (code.error) toast.error("Referral code ntishoboye kwinjira.");
+    if (participationRows.error) toast.error("Daily activity ntishoboye kwinjira.");
+    if (claimRows.error) toast.error("Reward claims ntizashoboye kwinjira.");
     setReferralCode(code.data?.referral_code ?? "");
     setReferralCount(referrals.data?.length ?? 0);
     setReferrals(referrals.data ?? []);
+    setParticipations(participationRows.data ?? []);
+    setRewardClaims(claimRows.data ?? []);
     setOpportunities(o.data ?? []);
     setWallets(w.data ?? []);
     setCommissions(c.data ?? []);
@@ -114,6 +124,50 @@ function CryptoHubPage() {
     setSaving(false);
     if (error) { toast.error(error.message); return; }
     toast.success("Wallet address yabitswe.");
+    form.reset();
+    await load();
+  }
+
+  async function logDailyActivity(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!userId) return;
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    setSaving(true);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase as any).from("crypto_opportunity_participations").insert({
+      user_id: userId, opportunity_id: String(fd.get("opportunity_id")),
+      activity_type: String(fd.get("activity_type")),
+      member_note: String(fd.get("member_note") ?? "").trim() || null,
+    });
+    setSaving(false);
+    if (error) { toast.error(error.code === "23505" ? "Wamaze kwandika ibikorwa by'uyu munsi kuri uyu mushinga." : error.message); return; }
+    toast.success("Igikorwa cyawe cya buri munsi cyanditswe. Ntabwo gihita gitanga amafaranga.");
+    form.reset();
+    await load();
+  }
+
+  async function submitRewardClaim(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!userId) return;
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const participation = participations.find((p) => p.id === String(fd.get("participation_id")));
+    if (!participation) { toast.error("Banza wandike igikorwa cya buri munsi kuri opportunity."); return; }
+    setSaving(true);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase as any).from("crypto_opportunity_claims").insert({
+      participation_id: participation.id, user_id: userId, opportunity_id: participation.opportunity_id,
+      claimed_amount: Number(fd.get("claimed_amount")), asset_symbol: String(fd.get("asset_symbol")).trim().toUpperCase(),
+      asset_network: String(fd.get("asset_network") ?? "").trim() || null,
+      provider_event_id: String(fd.get("provider_event_id") ?? "").trim() || null,
+      transaction_hash: String(fd.get("transaction_hash") ?? "").trim() || null,
+      evidence_url: String(fd.get("evidence_url")).trim(),
+      member_note: String(fd.get("member_note") ?? "").trim() || null,
+    });
+    setSaving(false);
+    if (error) { toast.error(error.code === "23505" ? "Iyi provider event ID yamaze gukoreshwa." : error.message); return; }
+    toast.success("Reward claim yoherejwe ku igenzura. Nta mafaranga yemejwe cyangwa yoherejwe ubu.");
     form.reset();
     await load();
   }
@@ -177,6 +231,16 @@ function CryptoHubPage() {
       <p className="mb-4 max-w-3xl text-sm text-muted-foreground">Browse verified proof-of-work and cloud mining, nodes, staking, free rewards, testnets and pre-launch opportunities. Listings are reviewed manually; availability and payouts depend on each provider and country.</p>
       <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_220px]"><Input value={opportunitySearch} onChange={(e) => setOpportunitySearch(e.target.value)} placeholder="Search project, network, asset or reward…" aria-label="Search opportunities"/><select value={opportunityCategory} onChange={(e) => setOpportunityCategory(e.target.value)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" aria-label="Filter opportunity category"><option value="all">All categories</option>{Object.entries(categories).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></div>
       {loading ? <p className="text-sm text-muted-foreground">Loading...</p> : opportunities.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">Nta mahirwe yemejwe arashyirwaho ubu. Umuyobozi agomba kubanza kugenzura official source, ibihugu byemerewe, fees n'uburyo bwo kwishyura. Ntituzashyiraho imishinga tutagenzuye.</div> : filteredOpportunities.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">Nta mahirwe ahuye n'ibyo washakishije.</div> : <div className="grid gap-4 md:grid-cols-2">{filteredOpportunities.map(o => <article key={o.id} className="rounded-2xl border bg-card p-5"><div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{categories[o.category] ?? o.category}</span><span className="text-xs text-muted-foreground">Risk: {o.risk_level}</span></div><h3 className="mt-3 text-lg font-bold">{o.title}</h3><p className="mt-1 text-sm text-muted-foreground">{o.network ?? "Network not specified"} · {o.geography ?? "Geography not specified"}</p><div className="mt-2 rounded-lg bg-muted/50 p-3 text-xs"><p className="font-semibold">Reward asset: {o.asset_symbol || o.reward_asset || "Not specified"} · {o.asset_kind === "native_coin" ? "Native coin" : o.asset_kind === "token" ? "Token" : o.asset_kind === "points" ? "Points (not crypto)" : o.asset_kind === "prelaunch_unknown" ? "Pre-launch token not issued" : "Asset type unconfirmed"}</p><p className="mt-1">Identity status: {o.asset_identity_status === "verified" ? "Verified against official source and blockchain explorer" : o.asset_identity_status === "prelaunch" ? "Pre-launch; no issued token yet" : o.asset_identity_status === "not_applicable" ? "Not applicable" : "Unverified"}</p>{o.asset_network && <p className="mt-1">Asset network: {o.asset_network}</p>}{o.asset_contract_address && <p className="mt-1 break-all">Contract / mint: {o.asset_contract_address}</p>}{o.asset_official_reference_url && <a className="mt-2 mr-3 inline-flex items-center gap-1 text-primary underline" href={o.asset_official_reference_url} target="_blank" rel="noopener noreferrer">Official asset source <ExternalLink className="size-3"/></a>}{o.asset_explorer_url && <a className="mt-2 inline-flex items-center gap-1 text-primary underline" href={o.asset_explorer_url} target="_blank" rel="noopener noreferrer">Verify on explorer <ExternalLink className="size-3"/></a>}{o.market_listing_url && <a className="ml-3 inline-flex items-center gap-1 text-primary underline" href={o.market_listing_url} target="_blank" rel="noopener noreferrer">Market listing <ExternalLink className="size-3"/></a>}</div><p className="mt-2 text-xs font-medium text-muted-foreground">Access: {o.access_model === "free" ? "Free" : o.access_model === "paid" ? "Paid" : o.access_model === "hardware" ? "Hardware required" : "Varies"}{o.reward_asset ? " · Reward: " + o.reward_asset : ""}{o.supported_devices ? " · Devices: " + o.supported_devices : ""}</p>{o.reward_details && <p className="mt-3 text-sm">{o.reward_details}</p>}{o.eligibility && <p className="mt-2 text-sm">{o.eligibility}</p>}{o.payout_conditions && <p className="mt-2 text-sm text-muted-foreground">Payout: {o.payout_conditions}</p>}{o.fees_note && <p className="mt-2 text-sm text-muted-foreground">Fees: {o.fees_note}</p>}<p className="mt-2 text-xs text-muted-foreground">Last checked: {o.last_verified_at ? new Date(o.last_verified_at).toLocaleDateString() : "Not recorded"}</p><a className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" href={o.official_url} target="_blank" rel="noopener noreferrer">Official website <ExternalLink className="size-4"/></a></article>)}</div>}
+    </section>
+    <section className="mt-10 grid gap-6 lg:grid-cols-2">
+      <div className="rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Daily mining & rewards activity</h2><p className="mt-1 text-sm text-muted-foreground">Andika ibikorwa wakoze kuri opportunity yemejwe. Iyi ni activity tracker gusa; gukanda cyangwa kwandika activity ntibihita bitanga coin.</p>
+        <form onSubmit={logDailyActivity} className="mt-4 grid gap-3"><div><Label htmlFor="daily-opportunity">Verified opportunity</Label><select id="daily-opportunity" name="opportunity_id" required className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"><option value="">Hitamo opportunity</option>{opportunities.map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}</select></div><div><Label htmlFor="daily-activity-type">Activity</Label><select id="daily-activity-type" name="activity_type" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"><option value="daily_checkin">Daily check-in / work log</option><option value="started">Started participation</option><option value="completed">Completed task</option></select></div><div><Label htmlFor="daily-note">What did you do? (optional)</Label><Input id="daily-note" name="member_note" maxLength={500} placeholder="Describe the task you completed" /></div><Button type="submit" disabled={saving || loading || opportunities.length === 0}>Save today's activity</Button></form>
+        <div className="mt-5 space-y-2"><h3 className="font-semibold">Your activity history</h3>{participations.length === 0 ? <p className="text-sm text-muted-foreground">Nta gikorwa urandika kugeza ubu.</p> : participations.slice(0, 12).map((p) => <div key={p.id} className="rounded-lg bg-muted/50 p-3"><p className="text-sm font-semibold">{opportunities.find((o) => o.id === p.opportunity_id)?.title || "Crypto opportunity"} · {p.activity_type.replaceAll("_", " ")}</p><p className="text-xs text-muted-foreground">{p.activity_date}{p.member_note ? " · " + p.member_note : ""}</p></div>)}</div>
+      </div>
+      <div className="rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Submit a reward claim</h2><p className="mt-1 text-sm text-muted-foreground">Tanga gihamya ya provider cyangwa blockchain transaction. Ntushyiremo seed phrase, private key cyangwa password. Admin agomba kubanza kugenzura.</p>
+        <form onSubmit={submitRewardClaim} className="mt-4 grid gap-3"><div><Label htmlFor="claim-participation">Related activity</Label><select id="claim-participation" name="participation_id" required className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"><option value="">Hitamo activity wanditse</option>{participations.map((p) => <option key={p.id} value={p.id}>{opportunities.find((o) => o.id === p.opportunity_id)?.title || "Opportunity"} · {p.activity_date}</option>)}</select></div><div className="grid grid-cols-2 gap-3"><div><Label htmlFor="claim-amount">Claimed amount</Label><Input id="claim-amount" name="claimed_amount" type="number" min="0.00000001" step="any" required /></div><div><Label htmlFor="claim-asset">Asset symbol</Label><Input id="claim-asset" name="asset_symbol" maxLength={20} required placeholder="BTC, ETH…" /></div></div><div><Label htmlFor="claim-network">Asset network</Label><Input id="claim-network" name="asset_network" maxLength={60} placeholder="Bitcoin, Ethereum, TRON…" /></div><div><Label htmlFor="claim-provider-event">Provider event / reward ID (if available)</Label><Input id="claim-provider-event" name="provider_event_id" maxLength={200} /></div><div><Label htmlFor="claim-tx">Blockchain transaction hash (if available)</Label><Input id="claim-tx" name="transaction_hash" maxLength={200} /></div><div><Label htmlFor="claim-evidence">HTTPS evidence URL</Label><Input id="claim-evidence" name="evidence_url" type="url" required placeholder="https://provider.com/reward-proof/…" /></div><div><Label htmlFor="claim-note">Additional note (optional)</Label><Input id="claim-note" name="member_note" maxLength={500} /></div><Button type="submit" disabled={saving || loading || participations.length === 0}>Submit reward for review</Button></form>
+        <div className="mt-5 space-y-2"><h3 className="font-semibold">Your submitted claims</h3>{rewardClaims.length === 0 ? <p className="text-sm text-muted-foreground">Nta reward claim uratanga kugeza ubu.</p> : rewardClaims.map((c) => <article key={c.id} className="rounded-lg bg-muted/50 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold">{c.claimed_amount} {c.asset_symbol}</p><span className="text-xs font-semibold">{c.status}</span></div><p className="text-xs text-muted-foreground">{opportunities.find((o) => o.id === c.opportunity_id)?.title || "Opportunity"} · {new Date(c.created_at).toLocaleDateString()}</p>{c.status === "confirmed" && <p className="mt-1 text-sm text-primary">Confirmed reward: {c.verified_amount} {c.verified_asset_symbol}</p>}{c.admin_note && <p className="mt-1 text-xs text-muted-foreground">Admin note: {c.admin_note}</p>}</article>)}</div>
+      </div>
     </section>
     <section className="mt-10 grid gap-6 lg:grid-cols-2">
       <div className="rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Public wallet address book</h2><p className="mt-1 text-sm text-muted-foreground">Andika receive address rusange gusa. Ntushyiremo seed phrase, private key cyangwa password.</p>
