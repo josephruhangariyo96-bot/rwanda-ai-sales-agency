@@ -8,7 +8,7 @@ import { pageHead } from "@/lib/seo";
 import { SERVICE_ICONS } from "./index";
 
 export const Route = createFileRoute("/services")({
-  head: () => pageHead("Services", "WhatsApp Business setup, AI chatbot setup, digital marketing, AI content creation, online sales support and workflow automation reviews."),
+  head: () => pageHead("AI & Digital Business Services in Rwanda", "Explore AI chatbot setup, WhatsApp Business, digital marketing, AI content creation, online sales support and workflow automation from a Rwanda-based agency serving clients worldwide.", { path: "/services" }),
   component: Services,
 });
 
