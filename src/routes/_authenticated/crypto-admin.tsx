@@ -36,7 +36,8 @@ function CryptoAdminPage() {
   const data = dataQuery.data;
 
   const refresh = async () => queryClient.invalidateQueries({ queryKey: ["crypto-admin-data"] });
-  const onRunAiScan = async () => {\n    setSaving(true);
+  const onRunAiScan = async () => {
+    setSaving(true);
     try {
       const result = await runAiScan();
       if (result.skipped) toast.info("Uyu munsi AI scan yamaze kurangira; nta scan isubiwemo.");
