@@ -1,3 +1,4 @@
+drop function if exists public.admin_review_crypto_reward_claim(uuid,text,numeric,text,text);
 create or replace function public.admin_review_crypto_reward_claim(
   p_actor_user_id uuid,p_claim_id uuid,p_status text,p_verified_amount numeric default null,p_verified_asset_symbol text default null,p_admin_note text default null
 ) returns void language plpgsql security definer set search_path = public as $$
