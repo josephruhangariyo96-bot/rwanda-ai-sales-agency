@@ -10,7 +10,7 @@ import { pageHead } from "@/lib/seo";
 
 // Always send confirmation and password-recovery links back to the public production site,
 // not a local Lovable/preview origin.
-const AUTH_REDIRECT_URL = "https://rwanda-ai-sales-agency-9vr8.vercel.app/auth";
+const AUTH_REDIRECT_URL = "https://rwanda-ai-sales-agency.vercel.app/auth";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { reset?: boolean; redirect?: string } => ({
