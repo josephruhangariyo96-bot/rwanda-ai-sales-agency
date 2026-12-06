@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/studio")({
-  head: () => pageHead("AI World Studio", "Practical content tools for creators and small businesses. Plan posts, draft marketing copy and build image prompts."),
+  head: () => pageHead("AI World Studio", "Practical content tools for creators and small businesses. Plan posts, draft marketing copy and build image prompts.", { path: "/studio" }),
   component: Studio,
 });
 
