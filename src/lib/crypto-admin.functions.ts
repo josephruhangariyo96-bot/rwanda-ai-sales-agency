@@ -1,0 +1,98 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+
+type Ctx = { supabase: SupabaseClient<Database>; userId: string };
+async function assertCryptoAdmin(ctx: Ctx) {
+  const { data, error } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
+  if (error || !data) throw new Error("Forbidden: administrator access required.");
+}
+
+const opportunitySchema = z.object({
+  id: z.string().uuid().optional(),
+  title: z.string().trim().min(3).max(140),
+  category: z.enum(["mining_pool", "airdrop", "testnet", "faucet", "learn_earn", "staking", "other"]),
+  network: z.string().trim().max(60).optional(),
+  official_url: z.string().url().refine((v) => new URL(v).protocol === "https:", "Use an official HTTPS URL."),
+  eligibility: z.string().trim().max(2000).optional(),
+  geography: z.string().trim().max(200).optional(),
+  deadline: z.string().datetime().nullable().optional(),
+  fees_note: z.string().trim().max(1000).optional(),
+  payout_conditions: z.string().trim().max(2000).optional(),
+  risk_level: z.enum(["low", "medium", "high", "unverified"]),
+  verification_status: z.enum(["pending", "verified", "rejected"]),
+});
+
+export const listCryptoAdminData = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertCryptoAdmin(context);
+    // The generated client types may predate the crypto tables; RLS remains enabled as a second boundary.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = context.supabase as any;
+    const [opportunities, wallets, withdrawals, commissions] = await Promise.all([
+      db.from("crypto_opportunities").select("*").order("created_at", { ascending: false }).limit(300),
+      db.from("crypto_wallet_addresses").select("id,user_id,label,asset,network,public_address,is_default,created_at").order("created_at", { ascending: false }).limit(500),
+      db.from("crypto_withdrawal_records").select("*").order("created_at", { ascending: false }).limit(300),
+      db.from("crypto_referral_commissions").select("*").order("created_at", { ascending: false }).limit(500),
+    ]);
+    for (const result of [opportunities, wallets, withdrawals, commissions]) {
+      if (result.error) throw new Error(result.error.message);
+    }
+    return { opportunities: opportunities.data ?? [], wallets: wallets.data ?? [], withdrawals: withdrawals.data ?? [], commissions: commissions.data ?? [] };
+  });
+
+export const saveCryptoOpportunity = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => opportunitySchema.parse(d))
+  .handler(async ({ context, data }) => {
+    await assertCryptoAdmin(context);
+    const now = new Date().toISOString();
+    const payload = {
+      title: data.title,
+      category: data.category,
+      network: data.network || null,
+      official_url: data.official_url,
+      eligibility: data.eligibility || null,
+      geography: data.geography || null,
+      deadline: data.deadline ?? null,
+      fees_note: data.fees_note || null,
+      payout_conditions: data.payout_conditions || null,
+      risk_level: data.risk_level,
+      verification_status: data.verification_status,
+      verified_at: data.verification_status === "verified" ? now : null,
+      verified_by: data.verification_status === "verified" ? context.userId : null,
+      updated_at: now,
+    };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = context.supabase as any;
+    const result = data.id
+      ? await db.from("crypto_opportunities").update(payload).eq("id", data.id).select("id").single()
+      : await db.from("crypto_opportunities").insert({ ...payload, created_by: context.userId }).select("id").single();
+    if (result.error) throw new Error(result.error.message);
+    return { ok: true, id: result.data.id };
+  });
+
+export const updateCryptoWithdrawal = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    id: z.string().uuid(),
+    status: z.enum(["recorded", "reviewing", "rejected", "paid"]),
+    tx_hash: z.string().trim().max(200).optional(),
+    provider_reference: z.string().trim().max(200).optional(),
+  }).refine((v) => v.status !== "paid" || !!v.tx_hash, "A blockchain transaction hash is required to record a payout as paid.").parse(d))
+  .handler(async ({ context, data }) => {
+    await assertCryptoAdmin(context);
+    // This records an externally completed transfer; it does not send funds or prove settlement by itself.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = context.supabase as any;
+    const { error } = await db.from("crypto_withdrawal_records").update({
+      status: data.status,
+      tx_hash: data.tx_hash || null,
+      provider_reference: data.provider_reference || null,
+    }).eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
