@@ -59,7 +59,10 @@ function AIWorldStudio() {
     try {
       const result = await generateStudioContent({ data: { kind, brief: output.slice(0, 3000), audience: audience.trim() || "general customers", tone, language } });
       if (result.ok) setGenerated(result.content);
-      else if (result.error === "not_configured") setAiError("AI generation is not configured yet. The administrator must add the OpenRouter and Gemini API keys in the server environment.");
+      else if (result.error === "not_configured") setAiError("AI generation is not configured. The site administrator must configure at least one server-side provider: OpenRouter or Gemini.");
+      else if (result.error === "openrouter_access_denied") setAiError("OpenRouter rejected its API key or account access. The administrator should check the OpenRouter key, account limits and model access.");
+      else if (result.error === "gemini_access_denied") setAiError("Google Gemini rejected its API key or project access. The administrator should check the Gemini API key, enabled API and project restrictions.");
+      else if (result.error === "openai_access_denied" || result.error === "gateway_access_denied") setAiError("The configured AI provider rejected authentication. The administrator should check the credentials for the provider in use.");
       else if (result.error === "rate_limited") setAiError("Usage limit reached. Please wait one minute and try again.");
       else if (result.error === "credits") setAiError("The AI service has reached its available usage budget. Please try again later.");
       else if (result.error === "provider_busy") setAiError("The AI service is busy. Please wait a moment and try again.");
