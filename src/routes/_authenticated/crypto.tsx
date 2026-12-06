@@ -58,15 +58,35 @@ function CryptoHubPage() {
 
   useEffect(() => { void load(); }, []);
 
+  function getInviteLink() {
+    return `${window.location.origin}/auth?ref=${encodeURIComponent(referralCode)}`;
+  }
+
   async function copyInviteLink() {
     if (!userId) return;
     if (!referralCode) { toast.error("Referral code ntiraboneka. Ongera ukore refresh."); return; }
-    const invite = `${window.location.origin}/auth?ref=${encodeURIComponent(referralCode)}`;
     try {
-      await navigator.clipboard.writeText(invite);
+      await navigator.clipboard.writeText(getInviteLink());
       toast.success("Invite link yakopowe. Referral ibarwa iyo umuntu yiyandikishije akoresheje iyi code.");
     } catch {
       toast.error("Copy yanze. Gerageza kongera gufungura urupapuro cyangwa gukoporora link muri browser.");
+    }
+  }
+
+  async function shareInviteLink() {
+    if (!userId || !referralCode) return;
+    const url = getInviteLink();
+    const shareData = { title: "Crypto Harvest Hub", text: "Injira muri Crypto Harvest Hub ukoresheje iyi link y'ubutumire:", url };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success("Telefoni yawe ntiyemeye direct share; link yakopowe.");
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      toast.error("Gusangiza link ntibyashobotse. Gerageza Copy invite link.");
     }
   }
 
@@ -110,7 +130,7 @@ function CryptoHubPage() {
     <section className="mt-8 rounded-2xl border bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div><h2 className="text-xl font-bold">Invite friends</h2><p className="mt-1 max-w-2xl text-sm text-muted-foreground">Sangiza abandi Crypto Harvest Hub. Referral ibarwa iyo umuntu mushya yiyandikishije akoresheje code yawe; nta commission ihita yishyurwa.</p></div>
-        <div className="flex flex-wrap items-center gap-3"><span className="rounded-lg bg-muted px-3 py-2 font-mono text-sm">{referralCode || "Loading code…"}</span><span className="text-sm text-muted-foreground">Invited signups: {referralCount}</span><Button type="button" variant="outline" onClick={() => void copyInviteLink()} disabled={!userId || !referralCode}>Copy invite link</Button></div>
+        <div className="flex flex-wrap items-center gap-3"><span className="rounded-lg bg-muted px-3 py-2 font-mono text-sm">{referralCode || "Loading code…"}</span><span className="text-sm text-muted-foreground">Invited signups: {referralCount}</span><Button type="button" variant="outline" onClick={() => void copyInviteLink()} disabled={!userId || !referralCode}>Copy invite link</Button><Button type="button" onClick={() => void shareInviteLink()} disabled={!userId || !referralCode}>Share invite</Button></div>
       </div>
     </section>
     <section className="mt-10"><div className="mb-4 flex items-center gap-2"><ShieldCheck className="size-5 text-primary"/><h2 className="text-xl font-bold">Verified opportunities</h2></div>
