@@ -1,0 +1,32 @@
+name: Verify Windows desktop host
+
+on:
+  pull_request:
+    paths:
+      - "src-tauri/**"
+      - ".github/workflows/windows-desktop.yml"
+      - "src/lib/windows-credential-vault.ts"
+      - "src/test/windows-credential-vault.test.ts"
+      - "package.json"
+      - "bun.lock*"
+  push:
+    branches: [main]
+    paths:
+      - "src-tauri/**"
+      - ".github/workflows/windows-desktop.yml"
+
+jobs:
+  windows-check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          target: x86_64-pc-windows-msvc
+      - name: Install frontend dependencies
+        run: bun install --no-save
+      - name: Build frontend assets
+        run: bun run build
+      - name: Check Windows native host
+        run: cargo check --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc
