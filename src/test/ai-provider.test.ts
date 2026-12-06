@@ -62,7 +62,7 @@ describe("Vercel AI Gateway content generation", () => {
 });
 
 
-describe("Gemini fallback content generation", () => {
+describe("Gemini content generation", () => {
   it("sends the server key and returns generated text", async () => {
     const fetcher = vi.fn(async (_url: string, _init: RequestInit) =>
       new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "A Gemini draft." }] } }] }), { status: 200 }),
@@ -70,7 +70,7 @@ describe("Gemini fallback content generation", () => {
     const result = await generateWithGemini(INPUT, fetcher);
     expect(result).toEqual({ ok: true, content: "A Gemini draft." });
     const [url, init] = fetcher.mock.calls[0];
-    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent");
+    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent");
     expect(new Headers(init.headers).get("x-goog-api-key")).toBe("server-only-test-key");
   });
 
