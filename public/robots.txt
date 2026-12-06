@@ -2,7 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /auth
-Disallow: /crypto
+Disallow: /crypto$
 Disallow: /crypto-admin
 Disallow: /_authenticated
 
