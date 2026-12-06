@@ -69,6 +69,14 @@ function CryptoHubPage() {
     await load();
   }
 
+  async function deleteWallet(id: string) {
+    if (!userId || !window.confirm("Urashaka gusiba iyi public wallet address?")) return;
+    const { error } = await (supabase as any).from("crypto_wallet_addresses").delete().eq("id", id).eq("user_id", userId);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Public wallet address yasibwe.");
+    await load();
+  }
+
   const paidCommissionCount = commissions.filter(x => x.status === "paid").length;
   return <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
     <div className="flex flex-wrap items-start justify-between gap-4">
@@ -86,7 +94,7 @@ function CryptoHubPage() {
     <section className="mt-10 grid gap-6 lg:grid-cols-2">
       <div className="rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Public wallet address book</h2><p className="mt-1 text-sm text-muted-foreground">Andika receive address rusange gusa. Ntushyiremo seed phrase, private key cyangwa password.</p>
         <form onSubmit={addWallet} className="mt-5 grid gap-3"><div><Label htmlFor="wallet-label">Label</Label><Input id="wallet-label" name="label" placeholder="My USDT wallet" required maxLength={60}/></div><div className="grid grid-cols-2 gap-3"><div><Label htmlFor="wallet-asset">Asset</Label><Input id="wallet-asset" name="asset" defaultValue="USDT" required maxLength={12}/></div><div><Label htmlFor="wallet-network">Network</Label><Input id="wallet-network" name="network" defaultValue="TRC20" required maxLength={30}/></div></div><div><Label htmlFor="wallet-address">Public receive address</Label><Input id="wallet-address" name="address" placeholder="Paste public address" required maxLength={180}/></div><Button type="submit" disabled={saving || loading}>{saving ? "Saving..." : "Save public address"}</Button></form>
-        <div className="mt-5 space-y-2">{wallets.map(w => <div key={w.id} className="rounded-xl bg-muted/50 p-3"><div className="flex justify-between gap-2 text-sm font-semibold"><span>{w.label} · {w.asset} ({w.network})</span>{w.is_default && <span className="text-xs text-primary">Default</span>}</div><p className="mt-1 break-all font-mono text-xs text-muted-foreground">{w.public_address}</p></div>)}</div>
+        <div className="mt-5 space-y-2">{wallets.map(w => <div key={w.id} className="rounded-xl bg-muted/50 p-3"><div className="flex items-center justify-between gap-2 text-sm font-semibold"><span>{w.label} · {w.asset} ({w.network})</span><div className="flex items-center gap-2">{w.is_default && <span className="text-xs text-primary">Default</span>}<Button type="button" size="sm" variant="ghost" onClick={() => void deleteWallet(w.id)}>Delete</Button></div></div><p className="mt-1 break-all font-mono text-xs text-muted-foreground">{w.public_address}</p></div>)}</div>
       </div>
       <div className="rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Your referral commissions</h2><p className="mt-1 text-sm text-muted-foreground">Zigaragara hano ari uko provider yemeje ko amafaranga yishyuwe. Iyi sisitemu ntihimba balances.</p>{commissions.length === 0 ? <p className="mt-5 rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">Nta commission yemejwe iraboneka kuri konti yawe.</p> : <div className="mt-4 space-y-3">{commissions.map(c => <div key={c.id} className="rounded-xl bg-muted/50 p-3"><div className="flex justify-between gap-2 text-sm font-semibold"><span>{c.source_provider}</span><span>{c.commission_amount} {c.asset}</span></div><p className="mt-1 text-xs text-muted-foreground">Rate: {c.commission_rate}% · Verified gross: {c.gross_verified_amount} {c.asset} · Status: {c.status}</p><p className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleDateString()}</p></div>)}</div>}</div>
     </section>
