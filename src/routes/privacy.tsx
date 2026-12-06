@@ -21,6 +21,6 @@ function PrivacyPage() {
 }
 
 export const Route = createFileRoute("/privacy")({
-  head: () => pageHead("Privacy", "Rwanda AI Sales Agency privacy information."),
+  head: () => pageHead("Privacy Policy", "Read the privacy policy for Rwanda AI Sales Agency and learn how enquiry and customer information is handled.", { path: "/privacy" }),
   component: PrivacyPage,
 });
