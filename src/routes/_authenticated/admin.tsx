@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import { deleteLead, getAdminSettings, getMyAccess, listLeads, listPayments, setPaymentStatus, updateLead, updatePlan, updateSettings, updateCryptoSettings } from "@/lib/admin.functions";
 import { canAdminSet, type PaymentStatus } from "@/lib/payments";
 import { downloadCsv } from "@/lib/csv";
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 type Access = "loading" | "denied" | "admin";
 type Lead = Awaited<ReturnType<typeof listLeads>>[number];
 type Payment = Awaited<ReturnType<typeof listPayments>>[number];
+type AdminOrder = Tables<"orders"> & { order_items: Tables<"order_items">[] };
 const dateFmt = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
 const selectCls = "flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
 
@@ -144,19 +146,27 @@ function OrdersPanel() {
   const [savingOrder, setSavingOrder] = useState<string | null>(null);
   const [filter, setFilter] = useState("all");
   // Admin RLS policies remain the authority; this panel uses the signed-in Supabase session.
-  const db = supabase as any;
   const ordersQuery = useQuery({
     queryKey: ["admin-orders"],
-    queryFn: async () => {
-      const { data, error } = await db.from("orders").select("*, order_items(*)").order("created_at", { ascending: false }).limit(500);
+    queryFn: async (): Promise<AdminOrder[]> => {
+      const { data, error } = await supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(500);
       if (error) throw error;
-      return data ?? [];
+      const orders = data ?? [];
+      const orderIds = orders.map((order) => order.id);
+      const { data: items, error: itemsError } = orderIds.length
+        ? await supabase.from("order_items").select("*").in("order_id", orderIds)
+        : { data: [], error: null };
+      if (itemsError) throw itemsError;
+      return orders.map((order) => ({
+        ...order,
+        order_items: (items ?? []).filter((item) => item.order_id === order.id),
+      }));
     },
   });
   const updateOrder = async (id: string, status: string, notes: string) => {
     setSavingOrder(id);
     try {
-      const { error } = await db.from("orders").update({ status, admin_notes: notes, updated_at: new Date().toISOString() }).eq("id", id);
+      const { error } = await supabase.from("orders").update({ status, admin_notes: notes, updated_at: new Date().toISOString() }).eq("id", id);
       if (error) throw error;
       await queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
       toast.success("Order updated.");
@@ -166,7 +176,7 @@ function OrdersPanel() {
       setSavingOrder(null);
     }
   };
-  const orders = (ordersQuery.data ?? []).filter((o: any) => filter === "all" || o.status === filter);
+  const orders = (ordersQuery.data ?? []).filter((o) => filter === "all" || o.status === filter);
   return <section className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h2 className="text-xl font-semibold">Customer orders</h2><p className="text-sm text-muted-foreground">Orders are loaded using the signed-in admin session and protected by Supabase RLS.</p></div>
@@ -174,11 +184,11 @@ function OrdersPanel() {
         <option value="all">All orders</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option>
       </select>
     </div>
-    {ordersQuery.isPending ? <p>Loading orders…</p> : ordersQuery.isError ? <p role="alert" className="text-destructive">Orders could not be loaded. Check the admin role and Supabase policies.</p> : orders.map((order: any) => <article key={order.id} className="rounded-2xl border bg-card p-5 space-y-3">
+    {ordersQuery.isPending ? <p>Loading orders…</p> : ordersQuery.isError ? <p role="alert" className="text-destructive">Orders could not be loaded. Check the admin role and Supabase policies.</p> : orders.map((order) => <article key={order.id} className="rounded-2xl border bg-card p-5 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-mono font-bold text-primary">{order.order_number}</h3><p className="text-sm text-muted-foreground">{dateFmt.format(new Date(order.created_at))}</p></div><Badge variant="secondary">{String(order.status).replaceAll("_", " ")}</Badge></div>
       <div className="grid gap-2 text-sm sm:grid-cols-2"><p><strong>Customer:</strong> {order.customer_name}</p><p><strong>Email:</strong> {order.customer_email || "—"}</p><p><strong>Phone:</strong> {order.customer_phone || "—"}</p><p><strong>Service:</strong> {order.service}</p><p><strong>Total:</strong> {order.currency || "USD"} {Number(order.total_amount || 0).toFixed(2)}</p><p><strong>Quantity:</strong> {order.quantity}</p></div>
       {order.description && <p className="rounded-lg bg-background p-3 text-sm whitespace-pre-wrap">{order.description}</p>}
-      {Array.isArray(order.order_items) && order.order_items.length > 0 && <div className="text-sm"><strong>Items</strong><ul className="mt-1 list-disc pl-5">{order.order_items.map((item: any) => <li key={item.id}>{item.item_name} × {item.quantity} — {Number(item.line_total || 0).toFixed(2)}</li>)}</ul></div>}
+      {Array.isArray(order.order_items) && order.order_items.length > 0 && <div className="text-sm"><strong>Items</strong><ul className="mt-1 list-disc pl-5">{order.order_items.map((item) => <li key={item.id}>{item.item_name} × {item.quantity} — {Number(item.line_total || 0).toFixed(2)}</li>)}</ul></div>}
       <form className="grid gap-3 sm:grid-cols-[180px_1fr_auto]" onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); void updateOrder(order.id, String(fd.get("status")), String(fd.get("admin_notes") ?? "")); }}>
         <select name="status" defaultValue={order.status} aria-label={`Order status for ${order.order_number}`} className={selectCls}><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>
         <Input name="admin_notes" defaultValue={order.admin_notes ?? ""} placeholder="Private admin notes" maxLength={2000} />
