@@ -1,0 +1,91 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState, type FormEvent } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { pageHead } from "@/lib/seo";
+import { toast } from "sonner";
+import { ExternalLink, Wallet, ShieldCheck, CircleDollarSign, Pickaxe } from "lucide-react";
+
+export const Route = createFileRoute("/_authenticated/crypto")({
+  head: () => pageHead("Crypto Harvest Hub", "Track verified crypto opportunities, public wallet addresses and provider-confirmed rewards.", { noindex: true }),
+  component: CryptoHubPage,
+});
+
+type Opportunity = { id: string; title: string; category: string; network: string | null; official_url: string; eligibility: string | null; geography: string | null; deadline: string | null; fees_note: string | null; payout_conditions: string | null; risk_level: string; verification_status: string };
+type WalletRow = { id: string; label: string; asset: string; network: string; public_address: string; is_default: boolean };
+type Commission = { id: string; source_provider: string; gross_verified_amount: number; commission_rate: number; commission_amount: number; asset: string; status: string; created_at: string };
+
+const categories: Record<string, string> = { pow_mining: "Proof-of-work mining", airdrop: "Airdrop", testnet: "Testnet", faucet: "Faucet", learn_earn: "Learn & earn", staking: "Staking" };
+
+function CryptoHubPage() {
+  const [userId, setUserId] = useState("");
+  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const [wallets, setWallets] = useState<WalletRow[]>([]);
+  const [commissions, setCommissions] = useState<Commission[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  async function load() {
+    setLoading(true);
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) { setLoading(false); return; }
+    setUserId(auth.user.id);
+    const db = supabase as any;
+    const [o, w, c] = await Promise.all([
+      db.from("crypto_opportunities").select("id,title,category,network,official_url,eligibility,geography,deadline,fees_note,payout_conditions,risk_level,verification_status").eq("verification_status", "verified").order("created_at", { ascending: false }),
+      db.from("crypto_wallet_addresses").select("id,label,asset,network,public_address,is_default").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
+      db.from("crypto_referral_commissions").select("id,source_provider,gross_verified_amount,commission_rate,commission_amount,asset,status,created_at").eq("referrer_user_id", auth.user.id).order("created_at", { ascending: false }),
+    ]);
+    if (o.error) toast.error("Opportunities ntizibashije kwinjira.");
+    if (w.error) toast.error("Wallet addresses ntizibashije kwinjira.");
+    if (c.error) toast.error("Commissions ntizibashije kwinjira.");
+    setOpportunities(o.data ?? []);
+    setWallets(w.data ?? []);
+    setCommissions(c.data ?? []);
+    setLoading(false);
+  }
+
+  useEffect(() => { void load(); }, []);
+
+  async function addWallet(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!userId) return;
+    setSaving(true);
+    const fd = new FormData(e.currentTarget);
+    const { error } = await (supabase as any).from("crypto_wallet_addresses").insert({
+      user_id: userId, label: String(fd.get("label")).trim(), asset: String(fd.get("asset")).trim().toUpperCase(),
+      network: String(fd.get("network")).trim(), public_address: String(fd.get("address")).trim(), is_default: wallets.length === 0,
+    });
+    setSaving(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Wallet address yabitswe.");
+    e.currentTarget.reset();
+    await load();
+  }
+
+  const earned = commissions.filter(x => x.status === "paid").reduce((n, x) => n + Number(x.commission_amount), 0);
+  return <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+    <div className="flex flex-wrap items-start justify-between gap-4">
+      <div><p className="text-xs font-bold uppercase tracking-[.18em] text-primary">Member workspace</p><h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">Crypto Harvest Hub</h1><p className="mt-3 max-w-2xl text-muted-foreground">Ahantu ho gukurikirana amahirwe yemejwe, public wallet addresses na commissions zemejwe n’abatanga serivisi.</p></div>
+      <Button variant="outline" onClick={() => void load()}>Refresh</Button>
+    </div>
+    <div className="mt-8 grid gap-4 sm:grid-cols-3">
+      <div className="rounded-2xl border bg-card p-5"><Pickaxe className="size-5 text-primary"/><p className="mt-3 text-sm text-muted-foreground">Verified opportunities</p><p className="mt-1 text-3xl font-bold">{opportunities.length}</p></div>
+      <div className="rounded-2xl border bg-card p-5"><Wallet className="size-5 text-primary"/><p className="mt-3 text-sm text-muted-foreground">Your public wallets</p><p className="mt-1 text-3xl font-bold">{wallets.length}</p></div>
+      <div className="rounded-2xl border bg-card p-5"><CircleDollarSign className="size-5 text-primary"/><p className="mt-3 text-sm text-muted-foreground">Commissions paid</p><p className="mt-1 text-3xl font-bold">{earned.toFixed(4)}</p><p className="text-xs text-muted-foreground">Asset amounts are shown in their original currencies below.</p></div>
+    </div>
+    <section className="mt-10"><div className="mb-4 flex items-center gap-2"><ShieldCheck className="size-5 text-primary"/><h2 className="text-xl font-bold">Verified opportunities</h2></div>
+      {loading ? <p className="text-sm text-muted-foreground">Loading...</p> : opportunities.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">Nta mahirwe yemejwe arashyirwaho ubu. Hazajya hagaragara gusa amahirwe afite official source n’amakuru yagenzuwe.</div> : <div className="grid gap-4 md:grid-cols-2">{opportunities.map(o => <article key={o.id} className="rounded-2xl border bg-card p-5"><div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{categories[o.category] ?? o.category}</span><span className="text-xs text-muted-foreground">Risk: {o.risk_level}</span></div><h3 className="mt-3 text-lg font-bold">{o.title}</h3><p className="mt-1 text-sm text-muted-foreground">{o.network ?? "Network not specified"} · {o.geography ?? "Geography not specified"}</p>{o.eligibility && <p className="mt-3 text-sm">{o.eligibility}</p>}{o.payout_conditions && <p className="mt-2 text-sm text-muted-foreground">Payout: {o.payout_conditions}</p>}{o.fees_note && <p className="mt-2 text-sm text-muted-foreground">Fees: {o.fees_note}</p>}<a className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" href={o.official_url} target="_blank" rel="noopener noreferrer">Official website <ExternalLink className="size-4"/></a></article>)}</div>}
+    </section>
+    <section className="mt-10 grid gap-6 lg:grid-cols-2">
+      <div className="rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Public wallet address book</h2><p className="mt-1 text-sm text-muted-foreground">Andika receive address rusange gusa. Ntushyiremo seed phrase, private key cyangwa password.</p>
+        <form onSubmit={addWallet} className="mt-5 grid gap-3"><div><Label htmlFor="wallet-label">Label</Label><Input id="wallet-label" name="label" placeholder="My USDT wallet" required maxLength={60}/></div><div className="grid grid-cols-2 gap-3"><div><Label htmlFor="wallet-asset">Asset</Label><Input id="wallet-asset" name="asset" defaultValue="USDT" required maxLength={12}/></div><div><Label htmlFor="wallet-network">Network</Label><Input id="wallet-network" name="network" defaultValue="TRC20" required maxLength={30}/></div></div><div><Label htmlFor="wallet-address">Public receive address</Label><Input id="wallet-address" name="address" placeholder="Paste public address" required maxLength={180}/></div><Button type="submit" disabled={saving || loading}>{saving ? "Saving..." : "Save public address"}</Button></form>
+        <div className="mt-5 space-y-2">{wallets.map(w => <div key={w.id} className="rounded-xl bg-muted/50 p-3"><div className="flex justify-between gap-2 text-sm font-semibold"><span>{w.label} · {w.asset} ({w.network})</span>{w.is_default && <span className="text-xs text-primary">Default</span>}</div><p className="mt-1 break-all font-mono text-xs text-muted-foreground">{w.public_address}</p></div>)}</div>
+      </div>
+      <div className="rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Your referral commissions</h2><p className="mt-1 text-sm text-muted-foreground">Zigaragara hano ari uko provider yemeje ko amafaranga yishyuwe. Iyi sisitemu ntihimba balances.</p>{commissions.length === 0 ? <p className="mt-5 rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">Nta commission yemejwe iraboneka kuri konti yawe.</p> : <div className="mt-4 space-y-3">{commissions.map(c => <div key={c.id} className="rounded-xl bg-muted/50 p-3"><div className="flex justify-between gap-2 text-sm font-semibold"><span>{c.source_provider}</span><span>{c.commission_amount} {c.asset}</span></div><p className="mt-1 text-xs text-muted-foreground">Rate: {c.commission_rate}% · Verified gross: {c.gross_verified_amount} {c.asset} · Status: {c.status}</p><p className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleDateString()}</p></div>)}</div>}</div>
+    </section>
+    <div className="mt-8 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-muted-foreground"><strong className="text-foreground">Icyitonderwa cy’umutekano:</strong> Crypto Harvest Hub ntabwo icukura coin kuri telefoni kandi ntabwo ikora withdrawals cyangwa wallet signing. Gukora mining bisaba hardware/provider ibishyigikira. Ntuzigere wohereza seed phrase cyangwa private key ku muntu cyangwa kuri uru rubuga.</div>
+  </main>;
+}
