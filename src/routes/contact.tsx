@@ -7,7 +7,7 @@ import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
   validateSearch: (s: Record<string, unknown>): { service?: string } => (typeof s["service"] === "string" ? { service: s["service"] } : {}),
-  head: () => pageHead("Contact", "Send an enquiry to Rwanda AI Sales Agency or chat on WhatsApp."),
+  head: () => pageHead("Contact Rwanda AI Sales Agency", "Contact our Rwanda-based AI agency for chatbots, AI automation, WhatsApp Business, digital marketing and online sales support. Enquire by email or WhatsApp.", { path: "/contact" }),
   component: Contact,
 });
 
