@@ -32,16 +32,18 @@ export const listCryptoAdminData = createServerFn({ method: "GET" })
     // The generated client types may predate the crypto tables; RLS remains enabled as a second boundary.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = context.supabase as any;
-    const [opportunities, wallets, withdrawals, commissions] = await Promise.all([
+    const [opportunities, wallets, withdrawals, commissions, referralCodes, referralAttributions] = await Promise.all([
       db.from("crypto_opportunities").select("*").order("created_at", { ascending: false }).limit(300),
       db.from("crypto_wallet_addresses").select("id,user_id,label,asset,network,public_address,is_default,created_at").order("created_at", { ascending: false }).limit(500),
       db.from("crypto_withdrawal_records").select("*").order("created_at", { ascending: false }).limit(300),
       db.from("crypto_referral_commissions").select("*").order("created_at", { ascending: false }).limit(500),
+      db.from("crypto_referral_codes").select("user_id,referral_code,created_at").order("created_at", { ascending: false }).limit(1000),
+      db.from("crypto_referral_attributions").select("referred_user_id,referrer_user_id,referral_code,created_at").order("created_at", { ascending: false }).limit(2000),
     ]);
-    for (const result of [opportunities, wallets, withdrawals, commissions]) {
+    for (const result of [opportunities, wallets, withdrawals, commissions, referralCodes, referralAttributions]) {
       if (result.error) throw new Error(result.error.message);
     }
-    return { opportunities: opportunities.data ?? [], wallets: wallets.data ?? [], withdrawals: withdrawals.data ?? [], commissions: commissions.data ?? [] };
+    return { opportunities: opportunities.data ?? [], wallets: wallets.data ?? [], withdrawals: withdrawals.data ?? [], commissions: commissions.data ?? [], referralCodes: referralCodes.data ?? [], referralAttributions: referralAttributions.data ?? [] };
   });
 
 export const saveCryptoOpportunity = createServerFn({ method: "POST" })
