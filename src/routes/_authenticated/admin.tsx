@@ -150,7 +150,7 @@ function CryptoProvidersPanel() {
   const providersQuery = useQuery({
     queryKey: ["admin-crypto-providers"],
     queryFn: async (): Promise<CryptoProvider[]> => {
-      const { data, error } = await (supabase as any).from("crypto_opportunities")
+      const { data, error } = await supabase.from("crypto_opportunities")
         .select("id,title,category,official_url,geography,eligibility,fees_note,payout_conditions,supported_devices,reward_details,risk_level,verification_status")
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -189,7 +189,7 @@ function CryptoProvidersPanel() {
         update.verified_at = null;
         update.verified_by = null;
       }
-      const { error } = await (supabase as any).from("crypto_opportunities").update(update).eq("id", id);
+      const { error } = await supabase.from("crypto_opportunities").update(update).eq("id", id);
       if (error) throw error;
       await queryClient.invalidateQueries({ queryKey: ["admin-crypto-providers"] });
       toast.success(status === "verified" ? "Provider verified and published." : "Provider review saved.");
