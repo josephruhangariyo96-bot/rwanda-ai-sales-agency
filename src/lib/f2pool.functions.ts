@@ -29,7 +29,8 @@ async function f2poolRead(endpoint: string, body: JsonRecord, token: string): Pr
 function numeric(source: unknown, key: string): number | null {
   if (!source || typeof source !== "object") return null;
   const value = (source as JsonRecord)[key];
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
+  const parsed = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : NaN;
+  return Number.isFinite(parsed) ? parsed : null;
 }
 
 export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
@@ -67,7 +68,7 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
     const workers = Array.isArray(workersData) ? workersData : [];
     const onlineWorkers = workers.filter((worker) =>
       !!worker && typeof worker === "object" &&
-      (worker as JsonRecord).status === 0
+      ((worker as JsonRecord).status === 0 || (worker as JsonRecord).status === "0")
     ).length;
     const connectionStatus = {
       balance: balanceResult.status === "fulfilled",
@@ -90,7 +91,9 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       yesterdayIncome: numeric(balanceData, "yesterday_income"),
       immatureBalance: numeric(balanceData, "immature_balance"),
       currentHashrate: numeric(hashData, "hash_rate"),
+      average1hHashrate: numeric(hashData, "h1_hash_rate"),
       average24hHashrate: numeric(hashData, "h24_hash_rate"),
+      stale24hHashrate: numeric(hashData, "h24_stale_hash_rate"),
       workerCount: connectionStatus.workers ? workers.length : null,
       onlineWorkers: connectionStatus.workers ? onlineWorkers : null,
       source: "F2Pool API v2",
