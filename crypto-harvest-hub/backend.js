@@ -1,4 +1,4 @@
-const SUPABASE_URL = "https://aqyeyeernsybazldhuaj";
+const SUPABASE_URL = "https://aqyeyeernsybazldhuaj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_bwrrs3cWgGAiLcWvtJUh6g_lU-2wNKx";
 const SESSION_KEY = "chh_supabase_session";
 let chhSession = null;
