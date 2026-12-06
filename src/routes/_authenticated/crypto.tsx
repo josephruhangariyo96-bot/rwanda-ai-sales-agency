@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { pageHead } from "@/lib/seo";
+import { approveCryptoDevicePairing, listMyCryptoDevices, revokeMyCryptoDevice } from "@/lib/crypto-device.functions";
 import { toast } from "sonner";
 import { ExternalLink, Wallet, ShieldCheck, CircleDollarSign, Pickaxe } from "lucide-react";
 
@@ -20,6 +21,7 @@ type Withdrawal = { id: string; asset: string; network: string; amount: number; 
 type Referral = { referred_user_id: string; referral_code: string; created_at: string };
 type Participation = { id: string; opportunity_id: string; activity_date: string; activity_type: string; member_note: string | null; created_at: string };
 type RewardClaim = { id: string; participation_id: string; opportunity_id: string; claimed_amount: number; asset_symbol: string; asset_network: string | null; provider_event_id: string | null; transaction_hash: string | null; evidence_url: string; member_note: string | null; status: string; verified_amount: number | null; verified_asset_symbol: string | null; admin_note: string | null; reviewed_at: string | null; created_at: string };
+type CryptoDevice = { id: string; device_name: string; operating_system: "windows" | "macos" | "linux"; app_version: string | null; status: "pending" | "paired" | "revoked"; created_at: string; last_seen_at: string | null; revoked_at: string | null };
 type PowNetwork = { coingecko_id: string; name: string; symbol: string; consensus_type: string; mining_algorithm: string; mining_hardware: string; official_url: string; protocol_reference_url: string; explorer_url: string; mining_notes: string; verification_status: string; last_verified_at: string };
 
 const categories: Record<string, string> = { pow_mining: "Proof-of-work mining", cloud_mining: "Cloud mining", staking: "Staking", node: "Nodes & validators", airdrop: "Airdrops", testnet: "Testnets", faucet: "Faucets", learn_earn: "Learn & earn", prelaunch: "Upcoming / pre-launch", other: "Other rewards" };
@@ -38,6 +40,8 @@ function CryptoHubPage() {
   const [participations, setParticipations] = useState<Participation[]>([]);
   const [rewardClaims, setRewardClaims] = useState<RewardClaim[]>([]);
   const [powNetworks, setPowNetworks] = useState<PowNetwork[]>([]);
+  const [pairedDevices, setPairedDevices] = useState<CryptoDevice[]>([]);
+  const [pairingCode, setPairingCode] = useState("");
   const [powNetworkSearch, setPowNetworkSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -47,6 +51,11 @@ function CryptoHubPage() {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) { setLoading(false); return; }
     setUserId(auth.user.id);
+    try {
+      setPairedDevices(await listMyCryptoDevices() as CryptoDevice[]);
+    } catch {
+      toast.error("Paired devices ntizashoboye kwinjira. Ongera winjire muri konti yawe.");
+    }
     // The generated Supabase types predate the Crypto Hub migration.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = supabase as any;
@@ -113,6 +122,40 @@ function CryptoHubPage() {
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
       toast.error("Gusangiza link ntibyashobotse. Gerageza Copy invite link.");
+    }
+  }
+
+  async function approveDesktopPairing(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const code = pairingCode.trim().toUpperCase();
+    if (!/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$/.test(code)) {
+      toast.error("Andika pairing code y'inyuguti n'imibare 8 igaragara kuri desktop.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const result = await approveCryptoDevicePairing({ data: { code } });
+      toast.success(`Wemeje ${result.deviceName}. Desktop igomba kurangiza pairing mu minota 5.`);
+      setPairingCode("");
+      setPairedDevices(await listMyCryptoDevices() as CryptoDevice[]);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Kwemeza desktop pairing byanze.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function revokeDesktopDevice(deviceId: string) {
+    if (!window.confirm("Urashaka guhagarika burundu uburenganzira bw'iki gikoresho?")) return;
+    setSaving(true);
+    try {
+      await revokeMyCryptoDevice({ data: { deviceId } });
+      toast.success("Igikoresho cyahagaritswe. Credential yacyo ntizongera kwemerwa.");
+      setPairedDevices(await listMyCryptoDevices() as CryptoDevice[]);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Guhagarika igikoresho byanze.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -272,6 +315,22 @@ function CryptoHubPage() {
       <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl font-bold">Verified Proof-of-Work networks</h2><p className="mt-1 max-w-3xl text-sm text-muted-foreground">Shakisha coin ukurikije izina, algorithm cyangwa ibikoresho bisabwa. Protocol identity yagenzuwe ntihamya profitability cyangwa ko provider runaka yizewe.</p></div><div className="w-full sm:max-w-xs"><Label htmlFor="pow-network-search">Search coin / algorithm / hardware</Label><Input id="pow-network-search" value={powNetworkSearch} onChange={(event) => setPowNetworkSearch(event.target.value)} placeholder="BTC, SHA-256, ASIC..." /></div></div>
       {powNetworks.length === 0 ? <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">Verified network registry ntiraboneka.</p> : filteredPowNetworks.length === 0 ? <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">Nta network ihuye n'ibyo washakishije.</p> : <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{filteredPowNetworks.map((network) => <article key={network.coingecko_id} className="rounded-2xl border bg-card p-5"><div className="flex items-center justify-between gap-2"><h3 className="text-lg font-bold">{network.name}</h3><span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">{network.symbol}</span></div><p className="mt-2 text-sm font-semibold">{network.consensus_type} · {network.mining_algorithm}</p><p className="mt-2 text-sm text-muted-foreground">{network.mining_hardware}</p><p className="mt-3 text-sm">{network.mining_notes}</p><p className="mt-3 text-xs text-muted-foreground">Protocol identity checked: {new Date(network.last_verified_at).toLocaleDateString()}</p><div className="mt-4 flex flex-wrap gap-3 text-sm"><a className="text-primary underline" href={network.official_url} target="_blank" rel="noopener noreferrer">Official site <ExternalLink className="inline size-3"/></a><a className="text-primary underline" href={network.protocol_reference_url} target="_blank" rel="noopener noreferrer">Protocol source <ExternalLink className="inline size-3"/></a><a className="text-primary underline" href={network.explorer_url} target="_blank" rel="noopener noreferrer">Explorer <ExternalLink className="inline size-3"/></a></div></article>)}</div>}
       <p className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-muted-foreground">Icyitonderwa: telefone isanzwe nticukura izi coins. Mining nyayo isaba ASIC, GPU cyangwa CPU ijyanye na algorithm, electricity na pool/provider account. Iyi registry yerekana protocol/hardware gusa; ntabwo iguha mining power cyangwa amafaranga.</p>
+    </section>
+    <section className="mt-8 rounded-2xl border bg-card p-5">
+      <div className="flex items-center gap-2"><ShieldCheck className="size-5 text-primary"/><h2 className="text-xl font-bold">Secure desktop device management</h2></div>
+      <p className="mt-2 max-w-3xl text-sm text-muted-foreground">Kuri desktop app, code y'iminota 5 igomba kwemezwa hano winjiye muri konti yawe. Nyuma yo kwemezwa, desktop ni yo ibika credential muri operating system secure vault. Ntuzigere uyisangiza undi muntu.</p>
+      <form onSubmit={approveDesktopPairing} className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="w-full sm:max-w-xs"><Label htmlFor="desktop-pairing-code">Desktop pairing code (8 characters)</Label><Input id="desktop-pairing-code" value={pairingCode} onChange={(event) => setPairingCode(event.target.value.toUpperCase().replace(/[^23456789ABCDEFGHJKLMNPQRSTUVWXYZ]/g, "").slice(0, 8))} placeholder="AB12CD34" autoComplete="off" maxLength={8} className="font-mono uppercase tracking-widest"/></div>
+        <Button type="submit" disabled={saving || pairingCode.length !== 8}>Approve this desktop</Button>
+      </form>
+      <div className="mt-5 space-y-2">
+        <h3 className="font-semibold">Your paired devices</h3>
+        {pairedDevices.length === 0 ? <p className="rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">Nta desktop irahuzwa na konti yawe.</p> : pairedDevices.map((device) => <div key={device.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/50 p-3">
+          <div><p className="text-sm font-semibold">{device.device_name} · {device.operating_system}</p><p className="text-xs text-muted-foreground">Status: {device.status} · Version: {device.app_version || "Not reported"} · Last seen: {device.last_seen_at ? new Date(device.last_seen_at).toLocaleString() : "Not connected yet"}</p></div>
+          {device.status === "paired" && <Button type="button" size="sm" variant="destructive" disabled={saving} onClick={() => void revokeDesktopDevice(device.id)}>Revoke device</Button>}
+        </div>)}
+      </div>
+      <p className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-muted-foreground">Pairing igenzura ownership ya konti n'uburenganzira bw'igikoresho gusa. Ntabwo itangiza miner, mining sessions cyangwa payouts. Desktop worker na secure OS credential vault biracyategurwa.</p>
     </section>
     <section className="mt-8 grid gap-4 md:grid-cols-2">
       <article className="rounded-2xl border bg-card p-5">
