@@ -21,6 +21,7 @@ const opportunitySchema = z.object({
   asset_network: z.string().trim().max(60).optional(),
   asset_contract_address: z.string().trim().max(160).optional(),
   asset_explorer_url: z.string().trim().max(500).optional().refine((v) => !v || /^https:\/\//i.test(v), "Explorer URL must use HTTPS."),
+  asset_official_reference_url: z.string().trim().max(500).optional().refine((v) => !v || /^https:\/\//i.test(v), "Official asset source must use HTTPS."),
   market_listing_url: z.string().trim().max(500).optional().refine((v) => !v || /^https:\/\//i.test(v), "Market URL must use HTTPS."),
   asset_identity_status: z.enum(["unverified", "verified", "prelaunch", "not_applicable"]),
   reward_details: z.string().trim().max(2000).optional(),
@@ -36,8 +37,8 @@ const opportunitySchema = z.object({
   verification_status: z.enum(["pending", "verified", "rejected"]),
 }).refine((v) => {
   if (v.asset_identity_status !== "verified") return true;
-  if (v.asset_kind === "native_coin") return !!v.asset_symbol && !!v.asset_network && !!v.asset_explorer_url;
-  if (v.asset_kind === "token") return !!v.asset_symbol && !!v.asset_network && !!v.asset_contract_address && !!v.asset_explorer_url;
+  if (v.asset_kind === "native_coin") return !!v.asset_symbol && !!v.asset_network && !!v.asset_explorer_url && !!v.asset_official_reference_url;
+  if (v.asset_kind === "token") return !!v.asset_symbol && !!v.asset_network && !!v.asset_contract_address && !!v.asset_explorer_url && !!v.asset_official_reference_url;
   return v.asset_kind === "points" && !!v.asset_symbol;
 }, "A verified coin/token needs its symbol, network, explorer, and token contract address where applicable.")
   .refine((v) => v.verification_status !== "verified" || !["native_coin", "token"].includes(v.asset_kind) || v.asset_identity_status === "verified",
@@ -85,6 +86,7 @@ export const saveCryptoOpportunity = createServerFn({ method: "POST" })
       asset_network: data.asset_network || null,
       asset_contract_address: data.asset_contract_address || null,
       asset_explorer_url: data.asset_explorer_url || null,
+      asset_official_reference_url: data.asset_official_reference_url || null,
       market_listing_url: data.market_listing_url || null,
       asset_identity_status: data.asset_identity_status,
       reward_details: data.reward_details || null,
