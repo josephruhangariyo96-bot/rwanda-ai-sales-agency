@@ -17,7 +17,7 @@ type Opportunity = { id: string; title: string; category: string; network: strin
 type WalletRow = { id: string; label: string; asset: string; network: string; public_address: string; is_default: boolean };
 type Commission = { id: string; source_provider: string; gross_verified_amount: number; commission_rate: number; commission_amount: number; asset: string; status: string; created_at: string };
 
-const categories: Record<string, string> = { pow_mining: "Proof-of-work mining", airdrop: "Airdrop", testnet: "Testnet", faucet: "Faucet", learn_earn: "Learn & earn", staking: "Staking" };
+const categories: Record<string, string> = { mining_pool: "Mining pool", airdrop: "Airdrop", testnet: "Testnet", faucet: "Faucet", learn_earn: "Learn & earn", staking: "Staking" };
 
 function CryptoHubPage() {
   const [userId, setUserId] = useState("");
