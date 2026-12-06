@@ -70,7 +70,7 @@ export const listCryptoAdminData = createServerFn({ method: "GET" })
     for (const result of [opportunities, wallets, withdrawals, commissions, referralCodes, referralAttributions, auditEvents, rewardClaims, aiRuns]) {
       if (result.error) throw new Error(result.error.message);
     }
-    return { opportunities: opportunities.data ?? [], wallets: wallets.data ?? [], withdrawals: withdrawals.data ?? [], commissions: commissions.data ?? [], referralCodes: referralCodes.data ?? [], referralAttributions: referralAttributions.data ?? [], auditEvents: auditEvents.data ?? [], rewardClaims: rewardClaims.data ?? [], aiRuns: aiRuns.data ?? [] };
+    return { opportunities: opportunities.data ?? [], wallets: wallets.data ?? [], withdrawals: withdrawals.data ?? [], commissions: commissions.data ?? [], referralCodes: referralCodes.data ?? [], referralAttributions: referralAttributions.data ?? [], auditEvents: auditEvents.data ?? [], rewardClaims: rewardClaims.data ?? [], aiRuns: aiRuns.data ?? [], aiConfiguration: { gatewayConfigured: Boolean(process.env.AI_GATEWAY_API_KEY), coinGeckoConfigured: Boolean(process.env.COINGECKO_DEMO_API_KEY), cronSecretConfigured: Boolean(process.env.CRON_SECRET) } };
   });
 
 export const saveCryptoOpportunity = createServerFn({ method: "POST" })
