@@ -26,7 +26,8 @@ function CryptoAdminPage() {
   const saveWithdrawal = useServerFn(updateCryptoWithdrawal);
   const createCommission = useServerFn(createVerifiedReferralCommission);
   const saveCommissionStatus = useServerFn(updateReferralCommission);
-  const saveRewardClaimReview = useServerFn(reviewCryptoRewardClaim);\n  const runAiScan = useServerFn(triggerCryptoAiScan);
+  const saveRewardClaimReview = useServerFn(reviewCryptoRewardClaim);
+  const runAiScan = useServerFn(triggerCryptoAiScan);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState("");
   const [message, setMessage] = useState("");
@@ -34,7 +35,17 @@ function CryptoAdminPage() {
   const dataQuery = useQuery<AdminData>({ queryKey: ["crypto-admin-data"], queryFn: () => fetchData(), retry: false });
   const data = dataQuery.data;
 
-  const refresh = async () => queryClient.invalidateQueries({ queryKey: ["crypto-admin-data"] });\n  const onRunAiScan = async () => {\n    setSaving(true);\n    try {\n      const result = await runAiScan();\n      if (result.skipped) toast.info("Uyu munsi AI scan yamaze kurangira; nta scan isubiwemo.");\n      else if (result.status === "partial") toast.warning(`Market assets: ${result.assets_synced ?? 0}; AI summaries: ${result.summaries_generated ?? 0}. ${result.ai_note ?? "Hari igice kitagenze neza."}`);\n      else toast.success(`AI scan yarangiye. Assets: ${result.assets_synced ?? 0}; AI summaries: ${result.summaries_generated ?? 0}.`);\n      await refresh();\n    } catch (error) { toast.error(error instanceof Error ? error.message : "AI scan ntiyashoboye gutangira."); }\n    finally { setSaving(false); }\n  };
+  const refresh = async () => queryClient.invalidateQueries({ queryKey: ["crypto-admin-data"] });
+  const onRunAiScan = async () => {\n    setSaving(true);
+    try {
+      const result = await runAiScan();
+      if (result.skipped) toast.info("Uyu munsi AI scan yamaze kurangira; nta scan isubiwemo.");
+      else if (result.status === "partial") toast.warning(`Market assets: ${result.assets_synced ?? 0}; AI summaries: ${result.summaries_generated ?? 0}. ${result.ai_note ?? "Hari igice kitagenze neza."}`);
+      else toast.success(`AI scan yarangiye. Assets: ${result.assets_synced ?? 0}; AI summaries: ${result.summaries_generated ?? 0}.`);
+      await refresh();
+    } catch (error) { toast.error(error instanceof Error ? error.message : "AI scan ntiyashoboye gutangira."); }
+    finally { setSaving(false); }
+  };
   const onOpportunitySubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
