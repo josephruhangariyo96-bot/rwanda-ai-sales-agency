@@ -1,11 +1,12 @@
 import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { getF2PoolReadOnlyStatus } from "@/lib/f2pool.functions";
 
-function formatBtc(value: number | null) {
-  return value === null ? "—" : value.toFixed(8) + " BTC";
+function formatAsset(value: number | null, symbol: string) {
+  return value === null ? "—" : value.toFixed(8) + " " + symbol;
 }
 function formatHashrate(value: number | null) {
   if (value === null) return "—";
@@ -16,10 +17,12 @@ function formatHashrate(value: number | null) {
 }
 
 export function F2PoolReadOnlyPanel() {
+  const [currency, setCurrency] = useState("bitcoin");
+  const symbol = currency === "bitcoin" ? "BTC" : currency === "bitcoin-cash" ? "BCH" : "LTC";
   const getStatus = useServerFn(getF2PoolReadOnlyStatus);
   const status = useQuery({
-    queryKey: ["admin-f2pool-readonly"],
-    queryFn: () => getStatus(),
+    queryKey: ["admin-f2pool-readonly", currency],
+    queryFn: () => getStatus({ data: { currency } }),
     enabled: false,
     retry: false,
   });
@@ -27,8 +30,12 @@ export function F2PoolReadOnlyPanel() {
   return <section className="space-y-4 rounded-2xl border bg-card p-5">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h2 className="text-xl font-semibold">F2Pool · Bitcoin read-only connection</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Reads pool balance, hashrate and worker status. This panel only calls read endpoints; it cannot withdraw funds, change wallets or alter mining settings.</p>
+        <h2 className="text-xl font-semibold">F2Pool · Multi-coin read-only connection</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Select BTC, BCH or LTC to read the corresponding pool balance, hashrate and worker status. This panel only calls read endpoints.</p>
+        <label className="mt-3 block text-sm font-medium" htmlFor="f2pool-currency">Mining coin</label>
+        <select id="f2pool-currency" value={currency} onChange={(event) => setCurrency(event.target.value)} className="mt-1 rounded-md border border-input bg-background px-3 py-2 text-sm">
+          <option value="bitcoin">Bitcoin (BTC)</option><option value="bitcoin-cash">Bitcoin Cash (BCH)</option><option value="litecoin">Litecoin (LTC)</option>
+        </select>
       </div>
       <Button onClick={() => void status.refetch()} disabled={status.isFetching}>
         {status.isFetching ? "Checking…" : "Check F2Pool"}
@@ -41,8 +48,8 @@ export function F2PoolReadOnlyPanel() {
       <div className="flex flex-wrap items-center gap-2"><Badge variant="secondary">{Object.values(data.connectionStatus).every(Boolean) ? "Connected · read-only" : "Partially connected"}</Badge><span className="text-sm text-muted-foreground">Account: {data.account}</span></div>
       {!Object.values(data.connectionStatus).every(Boolean) && <p role="status" className="text-sm text-warning">Some F2Pool data endpoints did not respond. Missing values are shown as —; retry later or check API permissions.</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Available balance</p><p className="mt-1 font-semibold tabular-nums">{formatBtc(data.balance)}</p></div>
-        <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Total mining income</p><p className="mt-1 font-semibold tabular-nums">{formatBtc(data.totalIncome)}</p></div>
+        <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Available balance</p><p className="mt-1 font-semibold tabular-nums">{formatAsset(data.balance, symbol)}</p></div>
+        <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Total mining income</p><p className="mt-1 font-semibold tabular-nums">{formatAsset(data.totalIncome, symbol)}</p></div>
         <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Current hashrate</p><p className="mt-1 font-semibold tabular-nums">{formatHashrate(data.currentHashrate)}</p></div>
         <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Workers online</p><p className="mt-1 font-semibold tabular-nums">{data.onlineWorkers === null ? "—" : data.onlineWorkers}/{data.workerCount === null ? "—" : data.workerCount}</p></div>
       </div>
@@ -50,8 +57,8 @@ export function F2PoolReadOnlyPanel() {
         <p>1h average: <strong>{formatHashrate(data.average1hHashrate)}</strong></p>
         <p>24h average: <strong>{formatHashrate(data.average24hHashrate)}</strong></p>
         <p>24h rejected: <strong>{formatHashrate(data.stale24hHashrate)}</strong></p>
-        <p>Paid: <strong>{formatBtc(data.paid)}</strong></p>
-        <p>Yesterday: <strong>{formatBtc(data.yesterdayIncome)}</strong></p>
+        <p>Paid: <strong>{formatAsset(data.paid, symbol)}</strong></p>
+        <p>Yesterday: <strong>{formatAsset(data.yesterdayIncome, symbol)}</strong></p>
       </div>
       <p className="text-xs text-muted-foreground">{data.note} Last checked: {new Date(data.checkedAt).toLocaleString()}</p>
     </div>}
