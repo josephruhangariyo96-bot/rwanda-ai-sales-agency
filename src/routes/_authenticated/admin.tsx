@@ -123,7 +123,7 @@ function AdminPage() {
       <SetupChecklist />
       <div className="mb-6 grid gap-3 sm:grid-cols-3"><div className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Leads</p><p className="mt-1 text-2xl font-bold">{leads.length}</p></div><div className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Awaiting verification</p><p className="mt-1 text-2xl font-bold">{payments.filter((p) => p.status === "submitted").length}</p></div><div className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Verified payments</p><p className="mt-1 text-2xl font-bold">{payments.filter((p) => p.status === "verified").length}</p></div></div>
       <Tabs defaultValue="leads">
-        <TabsList className="grid h-auto w-full grid-cols-4"><TabsTrigger value="leads">Leads</TabsTrigger><TabsTrigger value="orders">Orders</TabsTrigger><TabsTrigger value="payments">Payments</TabsTrigger><TabsTrigger value="settings">Settings</TabsTrigger></TabsList>
+        <TabsList className="grid h-auto w-full grid-cols-5"><TabsTrigger value="leads">Leads</TabsTrigger><TabsTrigger value="orders">Orders</TabsTrigger><TabsTrigger value="payments">Payments</TabsTrigger><TabsTrigger value="crypto">Crypto providers</TabsTrigger><TabsTrigger value="settings">Settings</TabsTrigger></TabsList>
         <TabsContent value="leads" className="mt-6">
           <div className="mb-5 flex flex-col gap-3 md:flex-row"><div className="relative flex-1"><Search className="absolute left-3 top-3 size-4 text-muted-foreground" /><Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, contact, service or message" className="pl-9" /></div><select aria-label="Filter lead status" value={leadStatus} onChange={(e) => setLeadStatus(e.target.value)} className={`${selectCls} md:w-44`}><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="qualified">Qualified</option><option value="closed">Closed</option></select><Button variant="outline" onClick={exportLeads} disabled={!filteredLeads.length}><Download />Export CSV</Button></div>
           {leadsQuery.isPending ? <p>Loading leads…</p> : leadsQuery.isError ? <p role="alert" className="text-destructive">Leads could not be loaded.</p> : <div className="space-y-4">{filteredLeads.map((lead) => <LeadCard key={lead.id} lead={lead} saving={saving} onSave={onLeadSave} onDelete={(id) => { if (window.confirm("Permanently delete this lead?")) void run(id, () => removeLead({ data: { id } }), "admin-leads", "Lead deleted."); }} />)}{!filteredLeads.length && <p className="rounded-xl border bg-card p-8 text-center text-muted-foreground">No matching leads.</p>}</div>}
@@ -133,12 +133,100 @@ function AdminPage() {
           {paymentsQuery.isPending ? <p>Loading payments…</p> : paymentsQuery.isError ? <p role="alert" className="text-destructive">Payments could not be loaded.</p> : <div className="space-y-4">{payments.map((payment) => <PaymentCard key={payment.id} payment={payment} saving={saving} onSubmit={onPayment} />)}{!payments.length && <p className="rounded-xl border bg-card p-8 text-center text-muted-foreground">No payment requests yet.</p>}</div>}
         </TabsContent>
         <TabsContent value="orders" className="mt-6"><OrdersPanel /></TabsContent>
+        <TabsContent value="crypto" className="mt-6"><CryptoProvidersPanel /></TabsContent>
         <TabsContent value="settings" className="mt-6">
           {settingsQuery.isPending ? <p>Loading settings…</p> : settingsQuery.isError ? <p role="alert" className="text-destructive">Settings could not be loaded.</p> : settingsQuery.data && <SettingsPanel settings={settingsQuery.data} saving={saving} onPlan={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); const slug = String(fd.get("slug")); void run(slug, () => savePlan({ data: { slug, price_usd: Number(fd.get("price_usd")), active: fd.get("active") === "on" } }), "admin-settings", "Package updated."); }} onSettings={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); void run("momo-settings", () => saveSettings({ data: { momo_number: String(fd.get("momo_number") ?? ""), momo_account_name: String(fd.get("momo_account_name") ?? ""), usd_to_rwf_rate: String(fd.get("usd_to_rwf_rate") ?? "") } }), "admin-settings", "MoMo settings updated."); }} onCrypto={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); void run("crypto-settings", () => saveCrypto({ data: { enabled: fd.get("crypto_enabled") === "on", wallet: String(fd.get("crypto_wallet") ?? "") } }), "admin-settings", "Crypto payment settings updated."); }} />}
         </TabsContent>
       </Tabs>
     </div>
   );
+}
+
+
+type CryptoProvider = { id: string; title: string; category: string; official_url: string; geography: string | null; eligibility: string | null; fees_note: string | null; payout_conditions: string | null; supported_devices: string | null; reward_details: string | null; risk_level: string; verification_status: string };
+
+function CryptoProvidersPanel() {
+  const queryClient = useQueryClient();
+  const providersQuery = useQuery({
+    queryKey: ["admin-crypto-providers"],
+    queryFn: async (): Promise<CryptoProvider[]> => {
+      const { data, error } = await (supabase as any).from("crypto_opportunities")
+        .select("id,title,category,official_url,geography,eligibility,fees_note,payout_conditions,supported_devices,reward_details,risk_level,verification_status")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const [savingProvider, setSavingProvider] = useState<string | null>(null);
+
+  const saveProvider = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fd = new FormData(form);
+    const id = String(fd.get("id"));
+    const status = String(fd.get("verification_status"));
+    const risk = String(fd.get("risk_level"));
+    setSavingProvider(id);
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) throw new Error("Admin session expired. Sign in again.");
+      const update: Record<string, unknown> = {
+        verification_status: status,
+        risk_level: risk,
+        eligibility: String(fd.get("eligibility") ?? "").trim() || null,
+        geography: String(fd.get("geography") ?? "").trim() || null,
+        fees_note: String(fd.get("fees_note") ?? "").trim() || null,
+        payout_conditions: String(fd.get("payout_conditions") ?? "").trim() || null,
+        supported_devices: String(fd.get("supported_devices") ?? "").trim() || null,
+        reward_details: String(fd.get("reward_details") ?? "").trim() || null,
+        updated_at: new Date().toISOString(),
+      };
+      if (status === "verified") {
+        update.verified_at = new Date().toISOString();
+        update.last_verified_at = new Date().toISOString();
+        update.verified_by = auth.user.id;
+      } else {
+        update.verified_at = null;
+        update.verified_by = null;
+      }
+      const { error } = await (supabase as any).from("crypto_opportunities").update(update).eq("id", id);
+      if (error) throw error;
+      await queryClient.invalidateQueries({ queryKey: ["admin-crypto-providers"] });
+      toast.success(status === "verified" ? "Provider verified and published." : "Provider review saved.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Provider could not be updated.");
+    } finally {
+      setSavingProvider(null);
+    }
+  };
+
+  const providers = providersQuery.data ?? [];
+  return <section className="space-y-4">
+    <div>
+      <h2 className="text-xl font-semibold">Crypto provider verification</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Only providers marked verified are visible to members. Confirm official terms, Rwanda eligibility, hardware, fees and payout rules before publishing. A verified provider is not a guarantee of profit or payment.</p>
+      <p className="mt-2 text-sm">Total: <strong>{providers.length}</strong> · Pending: <strong>{providers.filter((p) => p.verification_status === "pending").length}</strong> · Published: <strong>{providers.filter((p) => p.verification_status === "verified").length}</strong></p>
+    </div>
+    {providersQuery.isPending ? <p>Loading providers…</p> : providersQuery.isError ? <p role="alert" className="text-destructive">Providers could not be loaded. Check admin role and RLS policies.</p> : providers.map((provider) => <form key={provider.id} onSubmit={saveProvider} className="space-y-3 rounded-2xl border bg-card p-5">
+      <input type="hidden" name="id" value={provider.id} />
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div><h3 className="font-semibold">{provider.title}</h3><a href={provider.official_url} target="_blank" rel="noreferrer" className="text-sm text-primary underline">{provider.official_url}</a><p className="mt-1 text-xs text-muted-foreground">{provider.category.replaceAll("_", " ")}</p></div>
+        <Badge variant={provider.verification_status === "verified" ? "default" : "secondary"}>{provider.verification_status}</Badge>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1"><Label>Verification status</Label><select name="verification_status" defaultValue={provider.verification_status} className={selectCls}><option value="pending">Pending review</option><option value="verified">Verified / publish</option><option value="rejected">Rejected</option><option value="expired">Expired</option></select></div>
+        <div className="space-y-1"><Label>Risk level</Label><select name="risk_level" defaultValue={provider.risk_level} className={selectCls}><option value="unverified">Unverified</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+        <div className="space-y-1 sm:col-span-2"><Label>Eligibility</Label><Textarea name="eligibility" defaultValue={provider.eligibility ?? ""} rows={2} maxLength={3000} /></div>
+        <div className="space-y-1 sm:col-span-2"><Label>Geography / Rwanda availability</Label><Textarea name="geography" defaultValue={provider.geography ?? ""} rows={2} maxLength={3000} /></div>
+        <div className="space-y-1 sm:col-span-2"><Label>Fees</Label><Textarea name="fees_note" defaultValue={provider.fees_note ?? ""} rows={2} maxLength={3000} /></div>
+        <div className="space-y-1 sm:col-span-2"><Label>Payout conditions</Label><Textarea name="payout_conditions" defaultValue={provider.payout_conditions ?? ""} rows={2} maxLength={3000} /></div>
+        <div className="space-y-1 sm:col-span-2"><Label>Required devices / hardware</Label><Input name="supported_devices" defaultValue={provider.supported_devices ?? ""} maxLength={1000} /></div>
+        <div className="space-y-1 sm:col-span-2"><Label>Integration / API notes</Label><Textarea name="reward_details" defaultValue={provider.reward_details ?? ""} rows={2} maxLength={3000} /></div>
+      </div>
+      <Button type="submit" disabled={savingProvider === provider.id}>{savingProvider === provider.id ? "Saving…" : "Save provider review"}</Button>
+    </form>)}
+    {!providersQuery.isPending && !providersQuery.isError && providers.length === 0 && <p className="rounded-xl border bg-card p-8 text-center text-muted-foreground">No providers have been added yet.</p>}
+  </section>;
 }
 
 function OrdersPanel() {
