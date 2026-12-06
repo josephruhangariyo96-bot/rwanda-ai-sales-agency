@@ -17,8 +17,8 @@ export const generateStudioContent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((value: unknown) => inputSchema.parse(value))
   .handler(async ({ context, data }) => {
-    // Providers run server-side only. This project intentionally uses OpenRouter
-    // first and Gemini as fallback; no Vercel AI Gateway or OpenAI billing is required.
+    // Providers run server-side only. Prefer configured Gemini; use OpenRouter only as a fallback.
+    // This prevents a rejected OpenRouter key from blocking a valid Gemini configuration.
     const openRouterKey = (process.env["OPENROUTER_API_KEY"] ?? process.env["OPENROUTERAPIKEY"])?.trim();
     const geminiKey = process.env["GEMINI_API_KEY"]?.trim();
     console.info("[AI] Provider configuration", { openRouterConfigured: Boolean(openRouterKey), geminiConfigured: Boolean(geminiKey) });
@@ -66,12 +66,12 @@ ${data.brief}
 
 Create the requested content using the instructions. Make the result coherent and complete. If the brief contains conflicting or missing facts, do not guess; use a clearly marked placeholder.`;
 
-    let generated = openRouterKey
-      ? await generateWithOpenRouter({ apiKey: openRouterKey, systemPrompt, userPrompt })
+    let generated = geminiKey
+      ? await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt })
       : { ok: false as const, error: "not_configured" as const };
 
-    if (!generated.ok && geminiKey) {
-      generated = await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt });
+    if (!generated.ok && openRouterKey) {
+      generated = await generateWithOpenRouter({ apiKey: openRouterKey, systemPrompt, userPrompt });
     }
 
     if (!generated.ok) {
