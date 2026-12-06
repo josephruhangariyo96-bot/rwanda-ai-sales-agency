@@ -18,7 +18,21 @@ function formatHashrate(value: number | null) {
 
 export function F2PoolReadOnlyPanel() {
   const [currency, setCurrency] = useState("bitcoin");
-  const symbol = currency === "bitcoin" ? "BTC" : currency === "bitcoin-cash" ? "BCH" : "LTC";
+  const currencyOptions = [
+    { value: "bitcoin", label: "Bitcoin (BTC)" },
+    { value: "bitcoin-cash", label: "Bitcoin Cash (BCH)" },
+    { value: "litecoin", label: "Litecoin (LTC)" },
+    { value: "dogecoin", label: "Dogecoin (DOGE) · balance only" },
+    { value: "ethereum-classic", label: "Ethereum Classic (ETC) · balance only" },
+    { value: "zcash", label: "Zcash (ZEC) · balance only" },
+    { value: "dash", label: "Dash (DASH) · balance only" },
+    { value: "conflux", label: "Conflux (CFX) · balance only" },
+    { value: "decred", label: "Decred (DCR) · balance only" },
+    { value: "handshake", label: "Handshake (HNS) · balance only" },
+    { value: "kadena", label: "Kadena (KDA) · balance only" },
+    { value: "nervos", label: "Nervos (CKB) · balance only" },
+  ];
+  const symbol = currencyOptions.find((option) => option.value === currency)?.label.match(/\\(([^)]+)\\)/)?.[1] ?? "COIN";
   const getStatus = useServerFn(getF2PoolReadOnlyStatus);
   const status = useQuery({
     queryKey: ["admin-f2pool-readonly", currency],
@@ -31,10 +45,10 @@ export function F2PoolReadOnlyPanel() {
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h2 className="text-xl font-semibold">F2Pool · Multi-coin read-only connection</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Select BTC, BCH or LTC to read the corresponding pool balance, hashrate and worker status. This panel only calls read endpoints.</p>
+        <p className="mt-1 text-sm text-muted-foreground">BTC, BCH and LTC include balance, hashrate and worker metrics. Other listed coins use balance-only mode in this API integration.</p>
         <label className="mt-3 block text-sm font-medium" htmlFor="f2pool-currency">Mining coin</label>
         <select id="f2pool-currency" value={currency} onChange={(event) => setCurrency(event.target.value)} className="mt-1 rounded-md border border-input bg-background px-3 py-2 text-sm">
-          <option value="bitcoin">Bitcoin (BTC)</option><option value="bitcoin-cash">Bitcoin Cash (BCH)</option><option value="litecoin">Litecoin (LTC)</option>
+          {currencyOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       </div>
       <Button onClick={() => void status.refetch()} disabled={status.isFetching}>
@@ -45,18 +59,18 @@ export function F2PoolReadOnlyPanel() {
     {data && !data.configured && <div className="rounded-xl border border-warning/40 bg-warning/5 p-3 text-sm">{data.message}</div>}
     {status.isError && <p role="alert" className="text-sm text-destructive">{status.error instanceof Error ? status.error.message : "F2Pool could not be checked."}</p>}
     {data?.configured && <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2"><Badge variant="secondary">{Object.values(data.connectionStatus).every(Boolean) ? "Connected · read-only" : "Partially connected"}</Badge><span className="text-sm text-muted-foreground">Account: {data.account}</span></div>
-      {!Object.values(data.connectionStatus).every(Boolean) && <p role="status" className="text-sm text-warning">Some F2Pool data endpoints did not respond. Missing values are shown as —; retry later or check API permissions.</p>}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="flex flex-wrap items-center gap-2"><Badge variant="secondary">{data.connectionStatus.balance && (!data.supportsHashrate || (data.connectionStatus.hashrate && data.connectionStatus.workers)) ? (data.supportsHashrate ? "Connected · read-only" : "Balance connected · read-only") : "Partially connected"}</Badge><span className="text-sm text-muted-foreground">Account: {data.account}</span></div>
+      {data.supportsHashrate && (!data.connectionStatus.balance || !data.connectionStatus.hashrate || !data.connectionStatus.workers) && <p role="status" className="text-sm text-warning">Some F2Pool data endpoints did not respond. Missing values are shown as —; retry later or check API permissions.</p>}
+      {data.supportsHashrate && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Available balance</p><p className="mt-1 font-semibold tabular-nums">{formatAsset(data.balance, symbol)}</p></div>
         <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Total mining income</p><p className="mt-1 font-semibold tabular-nums">{formatAsset(data.totalIncome, symbol)}</p></div>
         <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Current hashrate</p><p className="mt-1 font-semibold tabular-nums">{formatHashrate(data.currentHashrate)}</p></div>
         <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Workers online</p><p className="mt-1 font-semibold tabular-nums">{data.onlineWorkers === null ? "—" : data.onlineWorkers}/{data.workerCount === null ? "—" : data.workerCount}</p></div>
-      </div>
+      </div>}
       <div className="grid gap-2 text-sm sm:grid-cols-3">
-        <p>1h average: <strong>{formatHashrate(data.average1hHashrate)}</strong></p>
+        {data.supportsHashrate && <><p>1h average: <strong>{formatHashrate(data.average1hHashrate)}</strong></p>
         <p>24h average: <strong>{formatHashrate(data.average24hHashrate)}</strong></p>
-        <p>24h rejected: <strong>{formatHashrate(data.stale24hHashrate)}</strong></p>
+        <p>24h rejected: <strong>{formatHashrate(data.stale24hHashrate)}</strong></p></>}
         <p>Paid: <strong>{formatAsset(data.paid, symbol)}</strong></p>
         <p>Yesterday: <strong>{formatAsset(data.yesterdayIncome, symbol)}</strong></p>
       </div>
