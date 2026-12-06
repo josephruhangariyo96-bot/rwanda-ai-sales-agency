@@ -33,6 +33,7 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const links = [
     { to: "/business-hub", label: "AI Africa Hub" },
+    { to: "/crypto", label: "Crypto Harvest Hub" },
     { to: "/services", label: t.nav.services },
     { to: "/pricing", label: t.nav.pricing },
     { to: "/how-it-works", label: t.nav.how },
