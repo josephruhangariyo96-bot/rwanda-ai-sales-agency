@@ -1,0 +1,122 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { pageHead } from "@/lib/seo";
+import { listCryptoAdminData, saveCryptoOpportunity, updateCryptoWithdrawal } from "@/lib/crypto-admin.functions";
+
+export const Route = createFileRoute("/_authenticated/crypto-admin")({
+  head: () => pageHead("Crypto Hub administration", "Private administrator tools for crypto opportunities and withdrawal records.", { noindex: true }),
+  component: CryptoAdminPage,
+});
+
+type AdminData = Awaited<ReturnType<typeof listCryptoAdminData>>;
+const inputClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
+
+function CryptoAdminPage() {
+  const queryClient = useQueryClient();
+  const fetchData = useServerFn(listCryptoAdminData);
+  const saveOpportunity = useServerFn(saveCryptoOpportunity);
+  const saveWithdrawal = useServerFn(updateCryptoWithdrawal);
+  const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState("");
+  const [message, setMessage] = useState("");
+  const [tab, setTab] = useState<"opportunities" | "withdrawals" | "wallets" | "commissions">("opportunities");
+  const dataQuery = useQuery<AdminData>({ queryKey: ["crypto-admin-data"], queryFn: () => fetchData(), retry: false });
+  const data = dataQuery.data;
+
+  const refresh = async () => queryClient.invalidateQueries({ queryKey: ["crypto-admin-data"] });
+  const onOpportunitySubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fd = new FormData(form);
+    setSaving(true);
+    try {
+      const deadlineText = String(fd.get("deadline") ?? "");
+      await saveOpportunity({ data: {
+        ...(editingId ? { id: editingId } : {}),
+        title: String(fd.get("title")),
+        category: String(fd.get("category")) as "mining_pool" | "airdrop" | "testnet" | "faucet" | "learn_earn" | "staking" | "other",
+        network: String(fd.get("network") ?? ""),
+        official_url: String(fd.get("official_url")),
+        eligibility: String(fd.get("eligibility") ?? ""),
+        geography: String(fd.get("geography") ?? ""),
+        deadline: deadlineText ? new Date(deadlineText).toISOString() : null,
+        fees_note: String(fd.get("fees_note") ?? ""),
+        payout_conditions: String(fd.get("payout_conditions") ?? ""),
+        risk_level: String(fd.get("risk_level")) as "low" | "medium" | "high" | "unverified",
+        verification_status: String(fd.get("verification_status")) as "pending" | "verified" | "rejected",
+      }});
+      form.reset();
+      setEditingId("");
+      toast.success("Opportunity saved.");
+      await refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not save opportunity.");
+    } finally { setSaving(false); }
+  };
+
+  const editOpportunity = (item: AdminData["opportunities"][number]) => {
+    setEditingId(item.id);
+    const form = document.getElementById("crypto-opportunity-form") as HTMLFormElement | null;
+    if (!form) return;
+    for (const [key, value] of Object.entries(item)) {
+      const field = form.elements.namedItem(key) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+      if (field && typeof value === "string") field.value = key === "deadline" ? value.slice(0, 16) : value;
+    }
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const updateWithdrawal = async (id: string, status: "recorded" | "reviewing" | "rejected" | "paid", txHash: string) => {
+    if (status === "paid" && !txHash.trim()) { toast.error("Enter and verify the real transaction hash first."); return; }
+    setSaving(true);
+    try {
+      await saveWithdrawal({ data: { id, status, tx_hash: txHash.trim() } });
+      toast.success("Withdrawal record updated.");
+      await refresh();
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Update failed."); }
+    finally { setSaving(false); }
+  };
+
+  if (dataQuery.isPending) return <main className="mx-auto max-w-5xl px-4 py-16">Checking administrator permissions…</main>;
+  if (dataQuery.isError) return <main className="mx-auto max-w-xl px-4 py-16"><h1 className="text-2xl font-bold">Crypto Hub admin access required</h1><p className="mt-2 text-muted-foreground">Access was denied or secure data could not be loaded. Sign in with the account assigned the admin role.</p></main>;
+
+  return <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">
+    <header><h1 className="text-3xl font-bold">Crypto Harvest Hub — Owner Admin</h1><p className="mt-2 text-sm text-muted-foreground">Manage listings, review withdrawal records and inspect public wallet addresses. Every action is checked again on the server.</p></header>
+    <div className="grid gap-3 sm:grid-cols-4">
+      {([["Opportunities", data.opportunities.length], ["Withdrawal records", data.withdrawals.length], ["Wallet addresses", data.wallets.length], ["Commissions", data.commissions.length]] as const).map(([label, count]) => <div key={label} className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">{label}</p><p className="text-2xl font-bold">{count}</p></div>)}
+    </div>
+    <nav className="flex flex-wrap gap-2" aria-label="Crypto admin sections">
+      {(["opportunities", "withdrawals", "wallets", "commissions"] as const).map((value) => <Button key={value} size="sm" variant={tab === value ? "default" : "outline"} onClick={() => setTab(value)}>{value[0].toUpperCase() + value.slice(1)}</Button>)}
+    </nav>
+    {tab === "opportunities" && <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <form id="crypto-opportunity-form" onSubmit={onOpportunitySubmit} className="space-y-3 rounded-2xl border bg-card p-5">
+        <h2 className="text-xl font-semibold">{editingId ? "Edit opportunity" : "Add opportunity"}</h2>
+        <p className="text-sm text-muted-foreground">Only publish after checking the provider's official website, terms, supported countries, fees and payout conditions.</p>
+        <div><Label>Title</Label><Input name="title" required minLength={3} maxLength={140} /></div>
+        <div><Label>Category</Label><select name="category" className={inputClass}><option value="airdrop">Airdrop</option><option value="testnet">Testnet</option><option value="mining_pool">Mining pool</option><option value="faucet">Faucet</option><option value="learn_earn">Learn and earn</option><option value="staking">Staking</option><option value="other">Other</option></select></div>
+        <div><Label>Network</Label><Input name="network" maxLength={60} placeholder="TRON, Ethereum, Bitcoin…" /></div>
+        <div><Label>Official HTTPS URL</Label><Input name="official_url" type="url" required placeholder="https://…" /></div>
+        <div><Label>Eligibility</Label><Textarea name="eligibility" maxLength={2000} /></div>
+        <div><Label>Geography / supported countries</Label><Input name="geography" maxLength={200} placeholder="Worldwide; Rwanda excluded; etc." /></div>
+        <div><Label>Deadline (optional)</Label><Input name="deadline" type="datetime-local" /></div>
+        <div><Label>Fees / costs</Label><Textarea name="fees_note" maxLength={1000} /></div>
+        <div><Label>Payout conditions</Label><Textarea name="payout_conditions" maxLength={2000} /></div>
+        <div><Label>Risk level</Label><select name="risk_level" className={inputClass}><option value="unverified">Unverified</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+        <div><Label>Publication status</Label><select name="verification_status" className={inputClass}><option value="pending">Pending review</option><option value="verified">Verified and publish</option><option value="rejected">Rejected</option></select></div>
+        <div className="flex flex-wrap gap-2"><Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save opportunity"}</Button><Button type="button" variant="outline" onClick={() => { (document.getElementById("crypto-opportunity-form") as HTMLFormElement)?.reset(); setEditingId(""); }}>Clear</Button></div>
+      </form>
+      <div className="space-y-3"><h2 className="text-xl font-semibold">All opportunities</h2>{data.opportunities.map((item) => <article key={item.id} className="space-y-2 rounded-xl border bg-card p-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-semibold">{item.title}</h3><p className="text-xs text-muted-foreground">{item.category} · {item.network || "Network not specified"}</p></div><Badge variant={item.verification_status === "verified" ? "default" : "secondary"}>{item.verification_status}</Badge></div><a className="break-all text-sm text-primary underline" href={item.official_url} target="_blank" rel="noreferrer">{item.official_url}</a><p className="text-sm text-muted-foreground">{item.eligibility || "No eligibility notes."}</p><Button size="sm" variant="outline" onClick={() => editOpportunity(item)}>Edit</Button></article>)}{!data.opportunities.length && <p className="rounded-xl border p-6 text-sm text-muted-foreground">No opportunities added yet.</p>}</div>
+    </section>}
+    {tab === "withdrawals" && <section className="space-y-3"><h2 className="text-xl font-semibold">Member withdrawal records</h2><p className="text-sm text-muted-foreground">This dashboard does not send funds. Mark a record paid only after completing the transfer externally and independently checking the transaction on the correct network explorer.</p>{data.withdrawals.map((item) => <article key={item.id} className="space-y-3 rounded-xl border bg-card p-4"><div className="flex flex-wrap justify-between gap-2"><strong>{item.amount} {item.asset} · {item.network}</strong><Badge variant="secondary">{item.status}</Badge></div><p className="break-all text-sm">Destination: {item.destination_address}</p><p className="text-xs text-muted-foreground">Member ID: {item.user_id} · {new Date(item.created_at).toLocaleString()}</p><div className="grid gap-2 sm:grid-cols-[1fr_auto]"><Input id={"tx-" + item.id} placeholder="Verified transaction hash (required for paid)" defaultValue={item.tx_hash ?? ""} /><div className="flex flex-wrap gap-2">{(["reviewing", "rejected", "paid"] as const).map((status) => <Button key={status} size="sm" variant={status === "paid" ? "default" : "outline"} disabled={saving} onClick={() => updateWithdrawal(item.id, status, (document.getElementById("tx-" + item.id) as HTMLInputElement)?.value ?? "")}>{status}</Button>)}</div></div></article>)}{!data.withdrawals.length && <p className="rounded-xl border p-6 text-sm text-muted-foreground">No withdrawal records yet.</p>}</section>}
+    {tab === "wallets" && <section className="space-y-3"><h2 className="text-xl font-semibold">Public wallet address book</h2>{data.wallets.map((wallet) => <article key={wallet.id} className="rounded-xl border bg-card p-4"><p className="font-semibold">{wallet.label} · {wallet.asset} ({wallet.network})</p><p className="break-all font-mono text-sm">{wallet.public_address}</p><p className="mt-1 text-xs text-muted-foreground">Member ID: {wallet.user_id} {wallet.is_default ? "· Default" : ""}</p></article>)}{!data.wallets.length && <p className="rounded-xl border p-6 text-sm text-muted-foreground">No wallet addresses.</p>}</section>}
+    {tab === "commissions" && <section className="space-y-3"><h2 className="text-xl font-semibold">Referral commissions</h2><p className="text-sm text-muted-foreground">Commission records are read-only here. Add or pay commissions only after receiving verifiable provider settlement data through a trusted server-side integration.</p>{data.commissions.map((item) => <article key={item.id} className="rounded-xl border bg-card p-4"><p className="font-semibold">{item.commission_amount} {item.asset} · {item.status}</p><p className="text-sm text-muted-foreground">Provider: {item.source_provider} · Referrer: {item.referrer_user_id} · Referred: {item.referred_user_id}</p><p className="text-xs text-muted-foreground">Provider event: {item.provider_event_id} · Rate: {item.commission_rate}</p></article>)}{!data.commissions.length && <p className="rounded-xl border p-6 text-sm text-muted-foreground">No commission records.</p>}</section>}
+    <aside className="rounded-xl border border-warning/50 bg-warning/10 p-4 text-sm"><strong>Security reminder:</strong> Never ask members for seed phrases, private keys, wallet passwords or remote access. A transaction hash typed into this form is only a record; verify it independently before treating a payout as complete.</aside>
+  </main>;
+}
