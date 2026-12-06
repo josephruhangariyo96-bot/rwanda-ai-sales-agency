@@ -30,4 +30,4 @@ After publishing on HTTPS with a stable domain:
 The repository currently contains a PWA shell, not a signed APK.
 
 ## Deployment
-Deploy the `crypto-harvest-hub` folder as the root directory of a separate static-site project. Keep it separate from the existing Rwanda AI Sales Agency project.
+Deploy this folder as the root directory of the separate `crypto-harvest-hub` Vercel project. Use the `Other` framework preset (or automatic detection), no build command, and no output-directory override so Vercel serves `index.html` and the PWA assets directly. Keep it separate from the existing Rwanda AI Sales Agency project.
