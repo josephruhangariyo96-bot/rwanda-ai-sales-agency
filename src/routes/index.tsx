@@ -20,8 +20,24 @@ export const SERVICE_ICONS: Record<ServiceKey, typeof Bot> = {
 function Index() {
   const { t } = useI18n();
   const h = t.home;
+  const organizationStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": "https://rwanda-ai-sales-agency.vercel.app/#organization",
+    name: "Rwanda AI Sales Agency",
+    url: "https://rwanda-ai-sales-agency.vercel.app/",
+    description: "Rwanda-based AI and digital business agency offering AI chatbots, WhatsApp Business, digital marketing, AI content and workflow automation.",
+    areaServed: [
+      { "@type": "Country", name: "Rwanda" },
+      { "@type": "Continent", name: "Africa" },
+      { "@type": "Place", name: "Worldwide" },
+    ],
+    knowsLanguage: ["English", "French", "Kinyarwanda"],
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationStructuredData) }} />
       <section className="bg-hero">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:py-28">
           <p className="inline-flex rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{h.eyebrow}</p>
