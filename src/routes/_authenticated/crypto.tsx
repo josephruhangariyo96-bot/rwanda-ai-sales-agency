@@ -13,17 +13,19 @@ export const Route = createFileRoute("/_authenticated/crypto")({
   component: CryptoHubPage,
 });
 
-type Opportunity = { id: string; title: string; category: string; network: string | null; official_url: string; eligibility: string | null; geography: string | null; deadline: string | null; fees_note: string | null; payout_conditions: string | null; risk_level: string; verification_status: string };
+type Opportunity = { id: string; title: string; category: string; access_model: string; reward_asset: string | null; reward_details: string | null; supported_devices: string | null; last_verified_at: string | null; network: string | null; official_url: string; eligibility: string | null; geography: string | null; deadline: string | null; fees_note: string | null; payout_conditions: string | null; risk_level: string; verification_status: string };
 type WalletRow = { id: string; label: string; asset: string; network: string; public_address: string; is_default: boolean };
 type Commission = { id: string; source_provider: string; gross_verified_amount: number; commission_rate: number; commission_amount: number; asset: string; status: string; payout_reference: string | null; paid_at: string | null; created_at: string };
 type Withdrawal = { id: string; asset: string; network: string; amount: number; destination_address: string; tx_hash: string | null; provider_reference: string | null; status: string; created_at: string };
 type Referral = { referred_user_id: string; referral_code: string; created_at: string };
 
-const categories: Record<string, string> = { mining_pool: "Mining pool", airdrop: "Airdrop", testnet: "Testnet", faucet: "Faucet", learn_earn: "Learn & earn", staking: "Staking" };
+const categories: Record<string, string> = { pow_mining: "Proof-of-work mining", cloud_mining: "Cloud mining", staking: "Staking", node: "Nodes & validators", airdrop: "Airdrops", testnet: "Testnets", faucet: "Faucets", learn_earn: "Learn & earn", prelaunch: "Upcoming / pre-launch", other: "Other rewards" };
 
 function CryptoHubPage() {
   const [userId, setUserId] = useState("");
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const [opportunitySearch, setOpportunitySearch] = useState("");
+  const [opportunityCategory, setOpportunityCategory] = useState("all");
   const [wallets, setWallets] = useState<WalletRow[]>([]);
   const [commissions, setCommissions] = useState<Commission[]>([]);
   const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
@@ -42,7 +44,7 @@ function CryptoHubPage() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = supabase as any;
     const [o, w, c, withdrawalRows, code, referrals] = await Promise.all([
-      db.from("crypto_opportunities").select("id,title,category,network,official_url,eligibility,geography,deadline,fees_note,payout_conditions,risk_level,verification_status").eq("verification_status", "verified").order("created_at", { ascending: false }),
+      db.from("crypto_opportunities").select("id,title,category,access_model,reward_asset,reward_details,supported_devices,last_verified_at,network,official_url,eligibility,geography,deadline,fees_note,payout_conditions,risk_level,verification_status").eq("verification_status", "verified").order("last_verified_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }),
       db.from("crypto_wallet_addresses").select("id,label,asset,network,public_address,is_default").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
       db.from("crypto_referral_commissions").select("id,source_provider,gross_verified_amount,commission_rate,commission_amount,asset,status,payout_reference,paid_at,created_at").eq("referrer_user_id", auth.user.id).order("created_at", { ascending: false }),
       db.from("crypto_withdrawal_records").select("id,asset,network,amount,destination_address,tx_hash,provider_reference,status,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
@@ -148,6 +150,12 @@ function CryptoHubPage() {
   }
 
   const paidCommissionCount = commissions.filter(x => x.status === "paid").length;
+  const filteredOpportunities = opportunities.filter((item) => {
+    const matchesCategory = opportunityCategory === "all" || item.category === opportunityCategory;
+    const needle = opportunitySearch.trim().toLowerCase();
+    const matchesSearch = !needle || [item.title, item.network, item.reward_asset, item.reward_details, item.eligibility, item.geography].some((value) => value?.toLowerCase().includes(needle));
+    return matchesCategory && matchesSearch;
+  });
   return <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div><p className="text-xs font-bold uppercase tracking-[.18em] text-primary">Member workspace</p><h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">Crypto Harvest Hub</h1><p className="mt-3 max-w-2xl text-muted-foreground">Ahantu ho gukurikirana amahirwe yemejwe, public wallet addresses na commissions zemejwe n’abatanga serivisi.</p></div>
@@ -165,8 +173,10 @@ function CryptoHubPage() {
       </div>
     </section>
     <section className="mt-8 rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Your invited members</h2><p className="mt-1 text-sm text-muted-foreground">Aha hagaragara abantu biyandikishije bakoresheje referral code yawe. Amakuru yihariye y’abandi banyamuryango aragirwa ibanga.</p>{referrals.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Nta muntu uriyandikisha akoresheje link yawe kugeza ubu.</p> : <div className="mt-4 space-y-2">{referrals.map((r) => <div key={r.referred_user_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 p-3"><span className="font-mono text-xs">{r.referred_user_id.slice(0, 8)}…{r.referred_user_id.slice(-4)}</span><span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString()} · {r.referral_code}</span></div>)}</div>}</section>
-    <section className="mt-10"><div className="mb-4 flex items-center gap-2"><ShieldCheck className="size-5 text-primary"/><h2 className="text-xl font-bold">Verified opportunities</h2></div>
-      {loading ? <p className="text-sm text-muted-foreground">Loading...</p> : opportunities.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">Nta mahirwe yemejwe arashyirwaho ubu. Hazajya hagaragara gusa amahirwe afite official source n’amakuru yagenzuwe.</div> : <div className="grid gap-4 md:grid-cols-2">{opportunities.map(o => <article key={o.id} className="rounded-2xl border bg-card p-5"><div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{categories[o.category] ?? o.category}</span><span className="text-xs text-muted-foreground">Risk: {o.risk_level}</span></div><h3 className="mt-3 text-lg font-bold">{o.title}</h3><p className="mt-1 text-sm text-muted-foreground">{o.network ?? "Network not specified"} · {o.geography ?? "Geography not specified"}</p>{o.eligibility && <p className="mt-3 text-sm">{o.eligibility}</p>}{o.payout_conditions && <p className="mt-2 text-sm text-muted-foreground">Payout: {o.payout_conditions}</p>}{o.fees_note && <p className="mt-2 text-sm text-muted-foreground">Fees: {o.fees_note}</p>}<a className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" href={o.official_url} target="_blank" rel="noopener noreferrer">Official website <ExternalLink className="size-4"/></a></article>)}</div>}
+    <section className="mt-10"><div className="mb-4 flex items-center gap-2"><ShieldCheck className="size-5 text-primary"/><h2 className="text-xl font-bold">Global mining & rewards directory</h2></div>
+      <p className="mb-4 max-w-3xl text-sm text-muted-foreground">Browse verified proof-of-work and cloud mining, nodes, staking, free rewards, testnets and pre-launch opportunities. Listings are reviewed manually; availability and payouts depend on each provider and country.</p>
+      <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_220px]"><Input value={opportunitySearch} onChange={(e) => setOpportunitySearch(e.target.value)} placeholder="Search project, network, asset or reward…" aria-label="Search opportunities"/><select value={opportunityCategory} onChange={(e) => setOpportunityCategory(e.target.value)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" aria-label="Filter opportunity category"><option value="all">All categories</option>{Object.entries(categories).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></div>
+      {loading ? <p className="text-sm text-muted-foreground">Loading...</p> : opportunities.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">Nta mahirwe yemejwe arashyirwaho ubu. Umuyobozi agomba kubanza kugenzura official source, ibihugu byemerewe, fees n'uburyo bwo kwishyura. Ntituzashyiraho imishinga tutagenzuye.</div> : filteredOpportunities.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">Nta mahirwe ahuye n'ibyo washakishije.</div> : <div className="grid gap-4 md:grid-cols-2">{filteredOpportunities.map(o => <article key={o.id} className="rounded-2xl border bg-card p-5"><div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{categories[o.category] ?? o.category}</span><span className="text-xs text-muted-foreground">Risk: {o.risk_level}</span></div><h3 className="mt-3 text-lg font-bold">{o.title}</h3><p className="mt-1 text-sm text-muted-foreground">{o.network ?? "Network not specified"} · {o.geography ?? "Geography not specified"}</p><p className="mt-2 text-xs font-medium text-muted-foreground">Access: {o.access_model === "free" ? "Free" : o.access_model === "paid" ? "Paid" : o.access_model === "hardware" ? "Hardware required" : "Varies"}{o.reward_asset ? " · Reward: " + o.reward_asset : ""}{o.supported_devices ? " · Devices: " + o.supported_devices : ""}</p>{o.reward_details && <p className="mt-3 text-sm">{o.reward_details}</p>}{o.eligibility && <p className="mt-2 text-sm">{o.eligibility}</p>}{o.payout_conditions && <p className="mt-2 text-sm text-muted-foreground">Payout: {o.payout_conditions}</p>}{o.fees_note && <p className="mt-2 text-sm text-muted-foreground">Fees: {o.fees_note}</p>}<p className="mt-2 text-xs text-muted-foreground">Last checked: {o.last_verified_at ? new Date(o.last_verified_at).toLocaleDateString() : "Not recorded"}</p><a className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" href={o.official_url} target="_blank" rel="noopener noreferrer">Official website <ExternalLink className="size-4"/></a></article>)}</div>}
     </section>
     <section className="mt-10 grid gap-6 lg:grid-cols-2">
       <div className="rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Public wallet address book</h2><p className="mt-1 text-sm text-muted-foreground">Andika receive address rusange gusa. Ntushyiremo seed phrase, private key cyangwa password.</p>
