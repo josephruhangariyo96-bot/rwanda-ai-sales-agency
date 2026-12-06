@@ -9,7 +9,7 @@ import { pageHead, SITE_NAME } from "@/lib/seo";
 
 // The home route ships no og:image, so serve-time hosting can inject the project's social preview.
 export const Route = createFileRoute("/")({
-  head: () => pageHead(SITE_NAME, "Practical AI and digital sales setup — WhatsApp Business, chatbots, digital marketing and automation — for businesses in Rwanda and internationally. English, French and Kinyarwanda."),
+  head: () => pageHead("Rwanda AI Agency | AI Automation & Digital Marketing", "Rwanda AI Sales Agency helps businesses in Rwanda and worldwide grow with AI automation, chatbots, WhatsApp Business, digital marketing, AI content and online sales support. English, French and Kinyarwanda.", { path: "/" }),
   component: Index,
 });
 
