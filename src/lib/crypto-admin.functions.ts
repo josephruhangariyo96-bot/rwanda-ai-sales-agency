@@ -98,3 +98,31 @@ export const updateCryptoWithdrawal = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+const verifiedCommissionSchema = z.object({
+  referred_user_id: z.string().uuid(),
+  source_provider: z.string().trim().min(2).max(100),
+  provider_event_id: z.string().trim().min(3).max(200),
+  gross_verified_amount: z.coerce.number().finite().positive().max(1_000_000_000),
+  commission_rate: z.coerce.number().finite().min(0).max(100),
+  asset: z.string().trim().min(2).max(20),
+  evidence_url: z.string().url().refine((v) => new URL(v).protocol === "https:", "Evidence must use HTTPS."),
+});
+
+export const createVerifiedReferralCommission = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => verifiedCommissionSchema.parse(d))
+  .handler(async ({ context, data }) => {
+    await assertCryptoAdmin(context);
+    const { data: id, error } = await context.supabase.rpc("create_verified_referral_commission", {
+      p_referred_user_id: data.referred_user_id,
+      p_source_provider: data.source_provider,
+      p_provider_event_id: data.provider_event_id,
+      p_gross_verified_amount: data.gross_verified_amount,
+      p_commission_rate: data.commission_rate,
+      p_asset: data.asset,
+      p_evidence_url: data.evidence_url,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true, id };
+  });
