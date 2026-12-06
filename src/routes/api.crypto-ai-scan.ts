@@ -70,6 +70,7 @@ async function runScan(request: Request) {
   }
 
   const admin = await getAdmin();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: run, error: runInsertError } = await (admin as any)
     .from("crypto_ai_generation_runs")
     .insert({ task_name: "daily_coin_market_and_ai_enrichment", status: "running", model: MODEL })
@@ -125,6 +126,7 @@ async function runScan(request: Request) {
         is_listed: true,
       }));
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error: upsertError } = await (admin as any)
       .from("crypto_market_assets")
       .upsert(rows, { onConflict: "coingecko_id" });
@@ -134,6 +136,7 @@ async function runScan(request: Request) {
     let aiError: string | null = null;
     const gatewayKey = process.env.AI_GATEWAY_API_KEY;
     if (gatewayKey) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data: storedCoins, error: selectError } = await (admin as any)
         .from("crypto_market_assets")
         .select("id,coingecko_id,name,symbol,current_price_usd,market_cap_usd,market_cap_rank,price_change_percentage_24h,last_ai_generated_at")
@@ -153,6 +156,7 @@ async function runScan(request: Request) {
       for (const coin of due) {
         try {
           const summary = await generateSummary(gatewayKey, coin);
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const { error: updateError } = await (admin as any)
             .from("crypto_market_assets")
             .update({ ai_summary: summary, ai_model: MODEL, last_ai_generated_at: new Date().toISOString(), updated_at: new Date().toISOString() })
@@ -170,6 +174,7 @@ async function runScan(request: Request) {
     }
 
     const status = aiError ? "partial" : "completed";
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (admin as any)
       .from("crypto_ai_generation_runs")
       .update({
@@ -192,6 +197,7 @@ async function runScan(request: Request) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown crypto AI scan error.";
     console.error("Crypto AI market scan failed", message);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (admin as any)
       .from("crypto_ai_generation_runs")
       .update({ status: "failed", error_message: message.slice(0, 500), finished_at: new Date().toISOString() })
