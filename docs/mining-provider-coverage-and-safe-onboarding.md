@@ -14,14 +14,16 @@ Official references:
 
 ## Current application integration
 
-The Admin read-only integration supports the following API hashrate metrics selector:
-- BTC (Bitcoin / SHA-256d)
-- BCH (Bitcoin Cash / SHA-256)
-- LTC (Litecoin / Scrypt)
+The Admin read-only integration currently exposes 12 currencies for account balance/income queries:
+- BTC, BCH, LTC
+- DOGE, ETC, ZEC, DASH, CFX
+- DCR, HNS, KDA, CKB
 
-It reads available account balance, income, hashrate and worker data. A missing endpoint or metric is displayed as unavailable; it must never be replaced with a fabricated zero or estimated payout.
+Only BTC, BCH and LTC have hashrate and worker metrics in this API v2 integration. For the other nine currencies, the panel explicitly uses balance-only mode and hides hashrate/worker metrics rather than showing false zeros.
 
-The public F2Pool pool directory includes more coins than the current hashrate integration. Do not claim that KAS, ETC, ZEC, DASH, CFX, ETHW, CKB, ALEO, ALPH, SC or NEXA are integrated into the Admin hashrate API until each endpoint is implemented and tested against a real account. For these, direct users to the provider's own dashboard until a supported read API is confirmed.
+F2Pool API v2 documentation lists a wider set of accepted currency values for the assets balance endpoint, but explicitly limits the hashrate module to bitcoin, bitcoin-cash and litecoin. This app's 12-currency selector is an allowlist, not a claim that every F2Pool pool or every API endpoint is integrated. A missing endpoint or metric is displayed as unavailable; it must never be replaced with a fabricated zero or estimated payout.
+
+Other F2Pool coins such as KAS, ETHW, ALEO, ALPH, SC and NEXA are not currently enabled in this app's selector. Direct users to the provider's own dashboard until the relevant read API and a test account have been verified.
 
 ## Hardware compatibility
 
