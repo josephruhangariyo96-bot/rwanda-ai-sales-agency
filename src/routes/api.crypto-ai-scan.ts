@@ -15,7 +15,7 @@ type CoinMarket = {
 
 const MODEL = "zai/glm-5.3-flash";
 const MARKET_LIMIT = 20;
-const AI_SUMMARIES_PER_RUN = 2;
+const AI_SUMMARIES_PER_RUN = 1;
 const SUMMARY_REFRESH_DAYS = 7;
 
 function json(body: unknown, status = 200) {
@@ -48,7 +48,7 @@ async function generateSummary(apiKey: string, coin: Record<string, unknown>) {
         },
       ],
     }),
-    signal: AbortSignal.timeout(20_000),
+    signal: AbortSignal.timeout(8_000),
   });
   if (!response.ok) {
     throw new Error(`AI Gateway returned HTTP ${response.status}`);
