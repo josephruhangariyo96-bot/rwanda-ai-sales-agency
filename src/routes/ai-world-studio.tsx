@@ -17,7 +17,7 @@ const modes: { id: Mode; label: string; description: string }[] = [
 ];
 
 export const Route = createFileRoute("/ai-world-studio")({
-  head: () => pageHead("AI World Studio", "A practical workspace for content ideas, marketing drafts, image prompts and content planning."),
+  head: () => pageHead("AI World Studio | AI Content Tools", "Explore AI World Studio for content ideas, marketing drafts, image prompts and content planning from Rwanda AI Sales Agency.", { path: "/ai-world-studio" }),
   component: AIWorldStudio,
 });
 
