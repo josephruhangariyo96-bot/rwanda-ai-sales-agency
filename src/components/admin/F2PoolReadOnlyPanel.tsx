@@ -47,7 +47,9 @@ export function F2PoolReadOnlyPanel() {
         <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Workers online</p><p className="mt-1 font-semibold tabular-nums">{data.onlineWorkers === null ? "—" : data.onlineWorkers}/{data.workerCount === null ? "—" : data.workerCount}</p></div>
       </div>
       <div className="grid gap-2 text-sm sm:grid-cols-3">
+        <p>1h average: <strong>{formatHashrate(data.average1hHashrate)}</strong></p>
         <p>24h average: <strong>{formatHashrate(data.average24hHashrate)}</strong></p>
+        <p>24h rejected: <strong>{formatHashrate(data.stale24hHashrate)}</strong></p>
         <p>Paid: <strong>{formatBtc(data.paid)}</strong></p>
         <p>Yesterday: <strong>{formatBtc(data.yesterdayIncome)}</strong></p>
       </div>
