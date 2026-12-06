@@ -32,7 +32,7 @@ export function F2PoolReadOnlyPanel() {
     { value: "kadena", label: "Kadena (KDA) · balance only" },
     { value: "nervos", label: "Nervos (CKB) · balance only" },
   ];
-  const symbol = currencyOptions.find((option) => option.value === currency)?.label.match(/\\(([^)]+)\\)/)?.[1] ?? "COIN";
+  const symbol = currencyOptions.find((option) => option.value === currency)?.label.match(/\(([^)]+)\)/)?.[1] ?? "COIN";
   const getStatus = useServerFn(getF2PoolReadOnlyStatus);
   const status = useQuery({
     queryKey: ["admin-f2pool-readonly", currency],
@@ -61,12 +61,12 @@ export function F2PoolReadOnlyPanel() {
     {data?.configured && <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2"><Badge variant="secondary">{data.connectionStatus.balance && (!data.supportsHashrate || (data.connectionStatus.hashrate && data.connectionStatus.workers)) ? (data.supportsHashrate ? "Connected · read-only" : "Balance connected · read-only") : "Partially connected"}</Badge><span className="text-sm text-muted-foreground">Account: {data.account}</span></div>
       {data.supportsHashrate && (!data.connectionStatus.balance || !data.connectionStatus.hashrate || !data.connectionStatus.workers) && <p role="status" className="text-sm text-warning">Some F2Pool data endpoints did not respond. Missing values are shown as —; retry later or check API permissions.</p>}
-      {data.supportsHashrate && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Available balance</p><p className="mt-1 font-semibold tabular-nums">{formatAsset(data.balance, symbol)}</p></div>
         <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Total mining income</p><p className="mt-1 font-semibold tabular-nums">{formatAsset(data.totalIncome, symbol)}</p></div>
-        <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Current hashrate</p><p className="mt-1 font-semibold tabular-nums">{formatHashrate(data.currentHashrate)}</p></div>
-        <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Workers online</p><p className="mt-1 font-semibold tabular-nums">{data.onlineWorkers === null ? "—" : data.onlineWorkers}/{data.workerCount === null ? "—" : data.workerCount}</p></div>
-      </div>}
+        {data.supportsHashrate && <><div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Current hashrate</p><p className="mt-1 font-semibold tabular-nums">{formatHashrate(data.currentHashrate)}</p></div>
+        <div className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">Workers online</p><p className="mt-1 font-semibold tabular-nums">{data.onlineWorkers === null ? "—" : data.onlineWorkers}/{data.workerCount === null ? "—" : data.workerCount}</p></div></>}
+      </div>
       <div className="grid gap-2 text-sm sm:grid-cols-3">
         {data.supportsHashrate && <><p>1h average: <strong>{formatHashrate(data.average1hHashrate)}</strong></p>
         <p>24h average: <strong>{formatHashrate(data.average24hHashrate)}</strong></p>
