@@ -24,6 +24,8 @@ function CryptoHubPage() {
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [wallets, setWallets] = useState<WalletRow[]>([]);
   const [commissions, setCommissions] = useState<Commission[]>([]);
+  const [referralCode, setReferralCode] = useState("");
+  const [referralCount, setReferralCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -35,14 +37,19 @@ function CryptoHubPage() {
     // The generated Supabase types predate the Crypto Hub migration.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = supabase as any;
-    const [o, w, c] = await Promise.all([
+    const [o, w, c, code, referrals] = await Promise.all([
       db.from("crypto_opportunities").select("id,title,category,network,official_url,eligibility,geography,deadline,fees_note,payout_conditions,risk_level,verification_status").eq("verification_status", "verified").order("created_at", { ascending: false }),
       db.from("crypto_wallet_addresses").select("id,label,asset,network,public_address,is_default").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
       db.from("crypto_referral_commissions").select("id,source_provider,gross_verified_amount,commission_rate,commission_amount,asset,status,created_at").eq("referrer_user_id", auth.user.id).order("created_at", { ascending: false }),
+      db.from("crypto_referral_codes").select("referral_code").eq("user_id", auth.user.id).maybeSingle(),
+      db.from("crypto_referral_attributions").select("referred_user_id", { count: "exact", head: true }).eq("referrer_user_id", auth.user.id),
     ]);
     if (o.error) toast.error("Opportunities ntizibashije kwinjira.");
     if (w.error) toast.error("Wallet addresses ntizibashije kwinjira.");
     if (c.error) toast.error("Commissions ntizibashije kwinjira.");
+    if (code.error) toast.error("Referral code ntishoboye kwinjira.");
+    setReferralCode(code.data?.referral_code ?? "");
+    setReferralCount(referrals.count ?? 0);
     setOpportunities(o.data ?? []);
     setWallets(w.data ?? []);
     setCommissions(c.data ?? []);
@@ -53,10 +60,11 @@ function CryptoHubPage() {
 
   async function copyInviteLink() {
     if (!userId) return;
-    const invite = `${window.location.origin}/auth?ref=${encodeURIComponent(userId)}`;
+    if (!referralCode) { toast.error("Referral code ntiraboneka. Ongera ukore refresh."); return; }
+    const invite = `${window.location.origin}/auth?ref=${encodeURIComponent(referralCode)}`;
     try {
       await navigator.clipboard.writeText(invite);
-      toast.success("Invite link yakopowe. Referral izabarwa gusa nibamara gushyirwaho tracking ya signup.");
+      toast.success("Invite link yakopowe. Referral ibarwa iyo umuntu yiyandikishije akoresheje iyi code.");
     } catch {
       toast.error("Copy yanze. Gerageza kongera gufungura urupapuro cyangwa gukoporora link muri browser.");
     }
@@ -101,8 +109,8 @@ function CryptoHubPage() {
     </div>
     <section className="mt-8 rounded-2xl border bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div><h2 className="text-xl font-bold">Invite friends</h2><p className="mt-1 max-w-2xl text-sm text-muted-foreground">Sangiza abandi Crypto Harvest Hub. Iyi link ni iy'ubutumire gusa; commission cyangwa referral reward ntibibarwa kugeza signup tracking na provider settlement byemejwe.</p></div>
-        <Button type="button" variant="outline" onClick={() => void copyInviteLink()} disabled={!userId}>Copy invite link</Button>
+        <div><h2 className="text-xl font-bold">Invite friends</h2><p className="mt-1 max-w-2xl text-sm text-muted-foreground">Sangiza abandi Crypto Harvest Hub. Referral ibarwa iyo umuntu mushya yiyandikishije akoresheje code yawe; nta commission ihita yishyurwa.</p></div>
+        <div className="flex flex-wrap items-center gap-3"><span className="rounded-lg bg-muted px-3 py-2 font-mono text-sm">{referralCode || "Loading code…"}</span><span className="text-sm text-muted-foreground">Invited signups: {referralCount}</span><Button type="button" variant="outline" onClick={() => void copyInviteLink()} disabled={!userId || !referralCode}>Copy invite link</Button></div>
       </div>
     </section>
     <section className="mt-10"><div className="mb-4 flex items-center gap-2"><ShieldCheck className="size-5 text-primary"/><h2 className="text-xl font-bold">Verified opportunities</h2></div>
