@@ -23,7 +23,8 @@ function CryptoAdminPage() {
   const queryClient = useQueryClient();
   const fetchData = useServerFn(listCryptoAdminData);
   const saveOpportunity = useServerFn(saveCryptoOpportunity);
-  const saveWithdrawal = useServerFn(updateCryptoWithdrawal);\n  const createCommission = useServerFn(createVerifiedReferralCommission);
+  const saveWithdrawal = useServerFn(updateCryptoWithdrawal);
+  const createCommission = useServerFn(createVerifiedReferralCommission);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState("");
   const [message, setMessage] = useState("");
