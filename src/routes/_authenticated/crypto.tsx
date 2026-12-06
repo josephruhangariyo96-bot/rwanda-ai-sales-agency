@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/crypto")({
 
 type Opportunity = { id: string; title: string; category: string; network: string | null; official_url: string; eligibility: string | null; geography: string | null; deadline: string | null; fees_note: string | null; payout_conditions: string | null; risk_level: string; verification_status: string };
 type WalletRow = { id: string; label: string; asset: string; network: string; public_address: string; is_default: boolean };
-type Commission = { id: string; source_provider: string; gross_verified_amount: number; commission_rate: number; commission_amount: number; asset: string; status: string; created_at: string };
+type Commission = { id: string; source_provider: string; gross_verified_amount: number; commission_rate: number; commission_amount: number; asset: string; status: string; created_at: string };\ntype Withdrawal = { id: string; asset: string; network: string; amount: number; destination_address: string; status: string; created_at: string };
 
 const categories: Record<string, string> = { mining_pool: "Mining pool", airdrop: "Airdrop", testnet: "Testnet", faucet: "Faucet", learn_earn: "Learn & earn", staking: "Staking" };
 
@@ -23,7 +23,7 @@ function CryptoHubPage() {
   const [userId, setUserId] = useState("");
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [wallets, setWallets] = useState<WalletRow[]>([]);
-  const [commissions, setCommissions] = useState<Commission[]>([]);
+  const [commissions, setCommissions] = useState<Commission[]>([]);\n  const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
   const [referralCode, setReferralCode] = useState("");
   const [referralCount, setReferralCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -37,22 +37,22 @@ function CryptoHubPage() {
     // The generated Supabase types predate the Crypto Hub migration.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = supabase as any;
-    const [o, w, c, code, referrals] = await Promise.all([
+    const [o, w, c, withdrawalRows, code, referrals] = await Promise.all([
       db.from("crypto_opportunities").select("id,title,category,network,official_url,eligibility,geography,deadline,fees_note,payout_conditions,risk_level,verification_status").eq("verification_status", "verified").order("created_at", { ascending: false }),
       db.from("crypto_wallet_addresses").select("id,label,asset,network,public_address,is_default").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
-      db.from("crypto_referral_commissions").select("id,source_provider,gross_verified_amount,commission_rate,commission_amount,asset,status,created_at").eq("referrer_user_id", auth.user.id).order("created_at", { ascending: false }),
+      db.from("crypto_referral_commissions").select("id,source_provider,gross_verified_amount,commission_rate,commission_amount,asset,status,created_at").eq("referrer_user_id", auth.user.id).order("created_at", { ascending: false }),\n      db.from("crypto_withdrawal_records").select("id,asset,network,amount,destination_address,status,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
       db.from("crypto_referral_codes").select("referral_code").eq("user_id", auth.user.id).maybeSingle(),
       db.from("crypto_referral_attributions").select("referred_user_id", { count: "exact", head: true }).eq("referrer_user_id", auth.user.id),
     ]);
     if (o.error) toast.error("Opportunities ntizibashije kwinjira.");
     if (w.error) toast.error("Wallet addresses ntizibashije kwinjira.");
-    if (c.error) toast.error("Commissions ntizibashije kwinjira.");
+    if (c.error) toast.error("Commissions ntizibashije kwinjira.");\n    if (withdrawalRows.error) toast.error("Withdrawal requests ntizibashije kwinjira.");
     if (code.error) toast.error("Referral code ntishoboye kwinjira.");
     setReferralCode(code.data?.referral_code ?? "");
     setReferralCount(referrals.count ?? 0);
     setOpportunities(o.data ?? []);
     setWallets(w.data ?? []);
-    setCommissions(c.data ?? []);
+    setCommissions(c.data ?? []);\n    setWithdrawals(withdrawalRows.data ?? []);
     setLoading(false);
   }
 
@@ -108,6 +108,27 @@ function CryptoHubPage() {
     await load();
   }
 
+  async function requestWithdrawal(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!userId) return;
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    setSaving(true);
+    const { error } = await (supabase as any).from("crypto_withdrawal_records").insert({
+      user_id: userId,
+      asset: String(fd.get("asset")).trim().toUpperCase(),
+      network: String(fd.get("network")).trim(),
+      amount: Number(fd.get("amount")),
+      destination_address: String(fd.get("destination_address")).trim(),
+      status: "pending",
+    });
+    setSaving(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Withdrawal request yakiriwe kugira ngo isuzumwe. Nta mafaranga yoherejwe.");
+    form.reset();
+    await load();
+  }
+
   async function deleteWallet(id: string) {
     if (!userId || !window.confirm("Urashaka gusiba iyi public wallet address?")) return;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- generated Supabase types predate this migration table.
@@ -143,6 +164,19 @@ function CryptoHubPage() {
         <div className="mt-5 space-y-2">{wallets.map(w => <div key={w.id} className="rounded-xl bg-muted/50 p-3"><div className="flex items-center justify-between gap-2 text-sm font-semibold"><span>{w.label} · {w.asset} ({w.network})</span><div className="flex items-center gap-2">{w.is_default && <span className="text-xs text-primary">Default</span>}<Button type="button" size="sm" variant="ghost" onClick={() => void deleteWallet(w.id)}>Delete</Button></div></div><p className="mt-1 break-all font-mono text-xs text-muted-foreground">{w.public_address}</p></div>)}</div>
       </div>
       <div className="rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Your referral commissions</h2><p className="mt-1 text-sm text-muted-foreground">Zigaragara hano ari uko provider yemeje ko amafaranga yishyuwe. Iyi sisitemu ntihimba balances.</p>{commissions.length === 0 ? <p className="mt-5 rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">Nta commission yemejwe iraboneka kuri konti yawe.</p> : <div className="mt-4 space-y-3">{commissions.map(c => <div key={c.id} className="rounded-xl bg-muted/50 p-3"><div className="flex justify-between gap-2 text-sm font-semibold"><span>{c.source_provider}</span><span>{c.commission_amount} {c.asset}</span></div><p className="mt-1 text-xs text-muted-foreground">Rate: {c.commission_rate}% · Verified gross: {c.gross_verified_amount} {c.asset} · Status: {c.status}</p><p className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleDateString()}</p></div>)}</div>}</div>
+    </section>
+    <section className="mt-8 grid gap-6 lg:grid-cols-2">
+      <div className="rounded-2xl border bg-card p-5">
+        <h2 className="text-xl font-bold">Request a withdrawal</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Ohereza ubusabe bwo kubikuza. Ubusabe busuzumwa n'umuyobozi; kohereza amafaranga bikorwa hanze y'uru rubuga nyuma yo kugenzura.</p>
+        <form onSubmit={requestWithdrawal} className="mt-4 grid gap-3">
+          <div className="grid grid-cols-2 gap-3"><div><Label htmlFor="withdraw-asset">Asset</Label><Input id="withdraw-asset" name="asset" defaultValue="USDT" required maxLength={20}/></div><div><Label htmlFor="withdraw-network">Network</Label><Input id="withdraw-network" name="network" defaultValue="TRC20" required maxLength={40}/></div></div>
+          <div><Label htmlFor="withdraw-amount">Amount</Label><Input id="withdraw-amount" name="amount" type="number" min="0.00000001" step="any" required/></div>
+          <div><Label htmlFor="withdraw-address">Destination public address</Label><Input id="withdraw-address" name="destination_address" required maxLength={200} placeholder="Paste public receive address"/></div>
+          <Button type="submit" disabled={saving || loading}>{saving ? "Submitting…" : "Submit withdrawal request"}</Button>
+        </form>
+      </div>
+      <div className="rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Your withdrawal requests</h2>{withdrawals.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Nta busabe bwo kubikuza urasaba kugeza ubu.</p> : <div className="mt-4 space-y-3">{withdrawals.map(w => <article key={w.id} className="rounded-xl bg-muted/50 p-3"><div className="flex justify-between gap-2 text-sm font-semibold"><span>{w.amount} {w.asset} · {w.network}</span><span>{w.status}</span></div><p className="mt-1 break-all font-mono text-xs text-muted-foreground">{w.destination_address}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(w.created_at).toLocaleString()}</p></article>)}</div>}</div>
     </section>
     <div className="mt-8 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-muted-foreground"><strong className="text-foreground">Icyitonderwa cy’umutekano:</strong> Crypto Harvest Hub ntabwo icukura coin kuri telefoni kandi ntabwo ikora withdrawals cyangwa wallet signing. Gukora mining bisaba hardware/provider ibishyigikira. Ntuzigere wohereza seed phrase cyangwa private key ku muntu cyangwa kuri uru rubuga.</div>
   </main>;
