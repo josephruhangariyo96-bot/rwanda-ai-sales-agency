@@ -21,6 +21,6 @@ function TermsPage() {
 }
 
 export const Route = createFileRoute("/terms")({
-  head: () => pageHead("Terms", "Rwanda AI Sales Agency terms information."),
+  head: () => pageHead("Terms of Service", "Read the terms and conditions for using Rwanda AI Sales Agency services and website.", { path: "/terms" }),
   component: TermsPage,
 });
