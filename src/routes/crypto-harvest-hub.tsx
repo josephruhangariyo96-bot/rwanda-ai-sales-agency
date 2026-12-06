@@ -18,6 +18,7 @@ const features = [
   { icon: BookOpen, title: "Kwiga no kwinjiza ubumenyi", text: "Shakisha learn-and-earn na faucets, usome amabwiriza n'ibihugu byemerewe mbere yo kwitabira." },
   { icon: Wallet, title: "Public wallet address book", text: "Bika receive addresses rusange gusa. Ntuzigere utanga seed phrase, private key cyangwa wallet password." },
   { icon: Users, title: "Abanyamuryango na referrals", text: "Reba referrals na commissions zemejwe gusa n'amakuru y'uwatanze serivisi; nta balance y'ibihimbano." },
+  { icon: ShieldCheck, title: "Igihe cya session n'ibihembo", text: "Session ibika ibikorwa byo kwitabira gusa; ntabwo icukura crypto cyangwa ngo yongere balance. Reward yandikwa ari uko provider yigenga yemeje amafaranga yinjiye n'ikimenyetso gishobora kugenzurwa." },
 ];
 
 function CryptoHarvestLanding() {
@@ -54,6 +55,17 @@ function CryptoHarvestLanding() {
           <p className="mt-2 text-sm leading-6 text-muted-foreground">{text}</p>
         </article>)}
       </div>
+    </section>
+    <section className="mt-14 rounded-3xl border border-primary/30 bg-primary/5 p-6 sm:p-8">
+      <h2 className="text-xl font-bold">Uko sessions na rewards bikora</h2>
+      <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
+        <li>Hitamo opportunity kandi usome official provider, eligibility, fees, risk n'ibihugu yemera.</li>
+        <li>Session ibika igihe n'ibikorwa wakoze; ntihinduka mining hashrate kandi nta mafaranga yikora.</li>
+        <li>Ohereza claim ifite provider reference cyangwa transaction evidence; admin ayisuzuma.</li>
+        <li>Reward yemezwa gusa iyo provider payment cyangwa blockchain transaction byagenzuwe. Claim itaragenzurwa iguma kuri pending, ntijye muri withdrawable balance.</li>
+        <li>Withdrawal iba request gusa kugeza igihe ubwishyu bwoherejwe kandi reference/transaction hash byanditswe.</li>
+      </ol>
+      <p className="mt-4 text-xs leading-5 text-muted-foreground">Ubu Hub ni directory n'igikoresho cyo gukurikirana ibikorwa, si mining pool cyangwa cloud-mining operator. Nta hashrate, mining revenue, cyangwa automatic payout byemejwe muri iyi platform. Ibi bizahinduka gusa nyuma yo kubona provider contract, infrastructure, verifiable revenue feed na payment integration byemewe.</p>
     </section>
     <section className="mt-14 rounded-3xl bg-muted/50 p-6 sm:p-8">
       <h2 className="text-xl font-bold">Tangira neza</h2>
