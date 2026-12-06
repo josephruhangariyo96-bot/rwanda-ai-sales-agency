@@ -13,9 +13,10 @@ import { pageHead } from "@/lib/seo";
 const AUTH_REDIRECT_URL = "https://rwanda-ai-sales-agency.vercel.app/auth";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { reset?: boolean; redirect?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { reset?: boolean; redirect?: string; ref?: string } => ({
     ...(s["reset"] === true || s["reset"] === "true" ? { reset: true } : {}),
     ...(typeof s["redirect"] === "string" && s["redirect"].startsWith("/") && !s["redirect"].startsWith("//") ? { redirect: s["redirect"] } : {}),
+    ...(typeof s["ref"] === "string" && /^[A-Z0-9]{10}$/.test(s["ref"].toUpperCase()) ? { ref: s["ref"].toUpperCase() } : {}),
   }),
   head: () => pageHead("Admin sign in", "Secure owner sign-in for Rwanda AI Sales Agency.", { noindex: true }),
   component: AuthPage,
@@ -56,7 +57,7 @@ function AuthPage() {
         const { error: err } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: AUTH_REDIRECT_URL },
+          options: { emailRedirectTo: AUTH_REDIRECT_URL, data: search.ref ? { referral_code: search.ref } : {} },
         });
         if (err) throw err;
         setMessage(t.auth.checkEmail);
