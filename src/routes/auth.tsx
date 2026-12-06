@@ -24,6 +24,15 @@ export const Route = createFileRoute("/auth")({
 
 type Mode = "signin" | "signup" | "forgot" | "update";
 
+function getPasswordStrengthError(password: string): string | null {
+  if (password.length < 12) return "Use at least 12 characters for your password.";
+  if (!/[a-z]/.test(password)) return "Add at least one lowercase letter.";
+  if (!/[A-Z]/.test(password)) return "Add at least one uppercase letter.";
+  if (!/[0-9]/.test(password)) return "Add at least one number.";
+  if (!/[^A-Za-z0-9]/.test(password)) return "Add at least one special character.";
+  return null;
+}
+
 function AuthPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -49,6 +58,10 @@ function AuthPage() {
     const email = String(fd.get("email") ?? "").trim();
     const password = String(fd.get("password") ?? "");
     try {
+      if (mode === "signup" || mode === "update") {
+        const passwordIssue = getPasswordStrengthError(password);
+        if (passwordIssue) throw new Error(passwordIssue);
+      }
       if (mode === "signin") {
         const { error: err } = await supabase.auth.signInWithPassword({ email, password });
         if (err) throw err;
@@ -88,7 +101,7 @@ function AuthPage() {
       <PageHeader title={title} subtitle={t.auth.subtitle} />
       <form onSubmit={submit} className="mx-auto my-10 max-w-md space-y-4 rounded-2xl border border-border bg-card p-6 sm:my-16">
         {mode !== "update" && <div className="space-y-1.5"><Label htmlFor="auth-email">{t.auth.email}</Label><Input id="auth-email" name="email" type="email" autoComplete="email" required /></div>}
-        {mode !== "forgot" && <div className="space-y-1.5"><Label htmlFor="auth-password">{mode === "update" ? t.auth.newPassword : t.auth.password}</Label><Input id="auth-password" name="password" type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={mode === "signin" ? 1 : 8} required /></div>}
+        {mode !== "forgot" && <div className="space-y-1.5"><Label htmlFor="auth-password">{mode === "update" ? t.auth.newPassword : t.auth.password}</Label><Input id="auth-password" name="password" type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={mode === "signin" ? 1 : 12} required /></div>}
         {message && <p role="status" className="rounded-lg bg-success/10 p-3 text-sm text-success">{message}</p>}
         {error && <p role="alert" className="rounded-lg bg-destructive/15 p-3 text-sm text-destructive">{error}</p>}
         <Button type="submit" className="w-full" disabled={busy}>{mode === "signin" ? t.auth.signIn : mode === "signup" ? t.auth.signUp : mode === "forgot" ? t.auth.sendReset : t.auth.setPassword}</Button>
