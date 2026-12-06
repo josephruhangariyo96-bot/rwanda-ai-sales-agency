@@ -213,3 +213,28 @@ export const reviewCryptoRewardClaim = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export const triggerCryptoAiScan = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertCryptoAdmin(context);
+    const cronSecret = process.env.CRON_SECRET;
+    if (!cronSecret) throw new Error("CRON_SECRET is not configured on the server.");
+    const host = process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : process.env.APP_URL || "http://127.0.0.1:3000";
+    const response = await fetch(new URL("/api/crypto-ai-scan", host), {
+      method: "POST",
+      headers: { Authorization: `Bearer ${cronSecret}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ requested_by: context.userId }),
+      signal: AbortSignal.timeout(60_000),
+    });
+    const result = await response.json().catch(() => ({})) as {
+      ok?: boolean; status?: string; skipped?: boolean; assets_synced?: number;
+      summaries_generated?: number; ai_note?: string; error?: string;
+    };
+    if (!response.ok && response.status !== 207) {
+      throw new Error(result.error || `AI scan endpoint returned HTTP ${response.status}.`);
+    }
+    return { ...result, http_status: response.status };
+  });
