@@ -79,6 +79,7 @@ function CryptoAdminPage() {
     setEditingId(item.id);
     const form = document.getElementById("crypto-opportunity-form") as HTMLFormElement | null;
     if (!form) return;
+    form.reset();
     for (const [key, value] of Object.entries(item)) {
       const field = form.elements.namedItem(key) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
       if (field && typeof value === "string") field.value = key === "deadline" ? value.slice(0, 16) : value;
