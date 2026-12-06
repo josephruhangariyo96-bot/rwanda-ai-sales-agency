@@ -16,6 +16,13 @@ const opportunitySchema = z.object({
   category: z.enum(["pow_mining", "cloud_mining", "staking", "node", "airdrop", "testnet", "faucet", "learn_earn", "prelaunch", "other"]),
   access_model: z.enum(["free", "paid", "hardware", "varies"]),
   reward_asset: z.string().trim().max(40).optional(),
+  asset_kind: z.enum(["native_coin", "token", "points", "prelaunch_unknown", "unknown"]),
+  asset_symbol: z.string().trim().max(20).optional(),
+  asset_network: z.string().trim().max(60).optional(),
+  asset_contract_address: z.string().trim().max(160).optional(),
+  asset_explorer_url: z.string().url().refine((v) => new URL(v).protocol === "https:", "Explorer URL must use HTTPS.").optional(),
+  market_listing_url: z.string().url().refine((v) => new URL(v).protocol === "https:", "Market URL must use HTTPS.").optional(),
+  asset_identity_status: z.enum(["unverified", "verified", "prelaunch", "not_applicable"]),
   reward_details: z.string().trim().max(2000).optional(),
   supported_devices: z.string().trim().max(300).optional(),
   network: z.string().trim().max(60).optional(),
@@ -27,7 +34,16 @@ const opportunitySchema = z.object({
   payout_conditions: z.string().trim().max(2000).optional(),
   risk_level: z.enum(["low", "medium", "high", "unverified"]),
   verification_status: z.enum(["pending", "verified", "rejected"]),
-});
+}).refine((v) => {
+  if (v.asset_identity_status !== "verified") return true;
+  if (v.asset_kind === "native_coin") return !!v.asset_symbol && !!v.asset_network && !!v.asset_explorer_url;
+  if (v.asset_kind === "token") return !!v.asset_symbol && !!v.asset_network && !!v.asset_contract_address && !!v.asset_explorer_url;
+  return v.asset_kind === "points" && !!v.asset_symbol;
+}, "A verified coin/token needs its symbol, network, explorer, and token contract address where applicable.")
+  .refine((v) => v.verification_status !== "verified" || !["native_coin", "token"].includes(v.asset_kind) || v.asset_identity_status === "verified",
+    "You cannot publish a coin/token opportunity until its identity is verified.")
+  .refine((v) => v.asset_kind !== "prelaunch_unknown" || v.asset_identity_status === "prelaunch",
+    "A not-yet-issued coin must be marked as pre-launch, not verified.");
 
 export const listCryptoAdminData = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -62,6 +78,13 @@ export const saveCryptoOpportunity = createServerFn({ method: "POST" })
       category: data.category,
       access_model: data.access_model,
       reward_asset: data.reward_asset || null,
+      asset_kind: data.asset_kind,
+      asset_symbol: data.asset_symbol || null,
+      asset_network: data.asset_network || null,
+      asset_contract_address: data.asset_contract_address || null,
+      asset_explorer_url: data.asset_explorer_url || null,
+      market_listing_url: data.market_listing_url || null,
+      asset_identity_status: data.asset_identity_status,
       reward_details: data.reward_details || null,
       supported_devices: data.supported_devices || null,
       network: data.network || null,
