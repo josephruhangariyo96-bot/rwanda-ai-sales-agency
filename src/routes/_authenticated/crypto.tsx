@@ -32,7 +32,9 @@ function CryptoHubPage() {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) { setLoading(false); return; }
     setUserId(auth.user.id);
-    // The generated Supabase types predate the Crypto Hub migration.\n    // eslint-disable-next-line @typescript-eslint/no-explicit-any\n    const db = supabase as any;
+    // The generated Supabase types predate the Crypto Hub migration.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = supabase as any;
     const [o, w, c] = await Promise.all([
       db.from("crypto_opportunities").select("id,title,category,network,official_url,eligibility,geography,deadline,fees_note,payout_conditions,risk_level,verification_status").eq("verification_status", "verified").order("created_at", { ascending: false }),
       db.from("crypto_wallet_addresses").select("id,label,asset,network,public_address,is_default").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
@@ -55,7 +57,8 @@ function CryptoHubPage() {
     if (!userId) return;
     setSaving(true);
     const fd = new FormData(e.currentTarget);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any\n    const { error } = await (supabase as any).from("crypto_wallet_addresses").insert({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase as any).from("crypto_wallet_addresses").insert({
       user_id: userId, label: String(fd.get("label")).trim(), asset: String(fd.get("asset")).trim().toUpperCase(),
       network: String(fd.get("network")).trim(), public_address: String(fd.get("address")).trim(), is_default: wallets.length === 0,
     });
