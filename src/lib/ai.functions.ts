@@ -18,10 +18,11 @@ export const generateStudioContent = createServerFn({ method: "POST" })
   .inputValidator((value: unknown) => inputSchema.parse(value))
   .handler(async ({ context, data }) => {
     // Providers are called only on the server. Prefer OpenRouter, then Gemini,
-    // then direct OpenAI, and finally Vercel AI Gateway.
-    const openRouterKey = process.env["OPENROUTER_API_KEY"]?.trim();
+    // then direct OpenAI, and finally Vercel AI Gateway. Accept legacy env names
+    // created before the canonical *_API_KEY names were standardized.
+    const openRouterKey = (process.env["OPENROUTER_API_KEY"] ?? process.env["OPENROUTERAPIKEY"])?.trim();
     const geminiKey = process.env["GEMINI_API_KEY"]?.trim();
-    const openAIKey = process.env["OPENAI_API_KEY"]?.trim();
+    const openAIKey = (process.env["OPENAI_API_KEY"] ?? process.env["OPENAIAPIKEY"])?.trim();
     const openAIModel = process.env["OPENAI_MODEL"]?.trim() || "gpt-4o-mini";
     const gatewayKey = process.env["AI_GATEWAY_API_KEY"]?.trim();
     if (!openRouterKey && !geminiKey && !openAIKey && !gatewayKey) return { ok: false as const, error: "not_configured" as const };
