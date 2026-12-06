@@ -5,7 +5,6 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 type OperatingSystem = "windows" | "macos" | "linux";
 type DeviceInput = { deviceName: string; operatingSystem: OperatingSystem };
-type JsonRecord = Record<string, unknown>;
 
 function cleanDeviceInput(data: DeviceInput): DeviceInput {
   if (!data || typeof data.deviceName !== "string" || data.deviceName.trim().length < 1 || data.deviceName.trim().length > 80) {
@@ -19,7 +18,7 @@ function cleanDeviceInput(data: DeviceInput): DeviceInput {
 
 function adminClient() {
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASESERVICEROLEKEY;
   if (!url || !key) throw new Error("Secure device pairing is not configured on the server.");
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
@@ -102,6 +101,36 @@ export const approveCryptoDevicePairing = createServerFn({ method: "POST" })
 
     if (error || !approved) throw new Error("This pairing code was already approved or expired. Generate a new code.");
     return { approved: true, deviceName: challenge.device_name, operatingSystem: challenge.operating_system };
+  });
+
+
+export const getCryptoDevicePairingStatus = createServerFn({ method: "POST" })
+  .inputValidator((data: { code: string; challengeSecret: string }) => {
+    if (!data || typeof data.code !== "string" || !/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$/.test(data.code)) {
+      throw new Error("Invalid pairing code.");
+    }
+    if (typeof data.challengeSecret !== "string" || data.challengeSecret.length < 40 || data.challengeSecret.length > 100) {
+      throw new Error("Invalid device challenge secret.");
+    }
+    return data;
+  })
+  .handler(async ({ data }) => {
+    const db = adminClient();
+    const { data: challenge, error } = await db
+      .from("crypto_device_pairing_challenges")
+      .select("status,expires_at,challenge_secret_hash")
+      .eq("code_hash", sha256(data.code))
+      .maybeSingle();
+    if (error || !challenge || !safeHashEqual(challenge.challenge_secret_hash, sha256(data.challengeSecret))) {
+      throw new Error("Pairing request not found or device proof is invalid.");
+    }
+    if (challenge.status === "pending" && new Date(challenge.expires_at).getTime() <= Date.now()) {
+      return { status: "expired" as const, canExchange: false };
+    }
+    return {
+      status: challenge.status as "pending" | "approved" | "consumed" | "expired" | "revoked",
+      canExchange: challenge.status === "approved" && new Date(challenge.expires_at).getTime() > Date.now(),
+    };
   });
 
 export const exchangeCryptoDevicePairing = createServerFn({ method: "POST" })
