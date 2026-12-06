@@ -20,7 +20,7 @@ async function f2poolRead(endpoint: string, body: JsonRecord, token: string): Pr
     throw new Error("F2Pool returned an unexpected response.");
   }
   const data = payload as JsonRecord;
-  if (typeof data.code === "number" && data.code !== 0) {
+  if (data.code !== undefined && data.code !== 0 && data.code !== "0") {
     throw new Error("F2Pool rejected the read-only request. Check token permissions and account name.");
   }
   return data;
