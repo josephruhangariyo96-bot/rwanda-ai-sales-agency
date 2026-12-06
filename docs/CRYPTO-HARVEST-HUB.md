@@ -36,3 +36,13 @@ The Supabase Security Advisor reports five existing SECURITY DEFINER RPC functio
 - No “unlock withdrawal” fees or guaranteed returns.
 - A commission is credited only from provider-confirmed revenue and with clear member disclosure.
 - Do not claim that all coins can be mined or automatically converted to USDT.
+
+
+## Member route implementation (2026-12-06)
+
+- Added `src/routes/_authenticated/crypto.tsx` as a signed-in member workspace.
+- The existing `_authenticated` layout checks Supabase Auth before rendering this route.
+- Members can view only verified opportunities, their own public wallet address records, and their own commission rows under the existing RLS policies.
+- The page does not initiate transfers, sign transactions, mine on visitors' devices, or request secrets.
+- CI follow-up: lint errors from stale generated Supabase types were addressed with narrowly scoped lint suppressions. Android build encountered Maven Central HTTP 429 rate limiting; retry after dependency repository throttling clears.
+- Still required before production: successful lint/test/build, deployment verification, provider integrations and admin curation workflow, schema type regeneration, end-to-end RLS tests, and a signed/release APK.
