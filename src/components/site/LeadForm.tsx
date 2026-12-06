@@ -117,7 +117,7 @@ export function LeadForm({ kind, defaultService }: { kind: "enquiry" | "brief"; 
         <label>Website<input name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></label>
       </div>
       <div className="flex items-start gap-3">
-        <Checkbox id={`${kind}-consent`} checked={consent} onCheckedChange={(v) => setConsent(v === true)} aria-invalid={!!errors["consent"]} className="mt-0.5" />
+        <Checkbox id={`${kind}-consent`} aria-label={f.consent} checked={consent} onCheckedChange={(v) => setConsent(v === true)} aria-invalid={!!errors["consent"]} className="mt-0.5" />
         <Label htmlFor={`${kind}-consent`} className="text-sm font-normal leading-snug text-muted-foreground">
           {f.consent} <Link to="/privacy" className="text-primary underline">{f.consentLink}</Link>.
         </Label>
