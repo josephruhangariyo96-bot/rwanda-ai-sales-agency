@@ -51,7 +51,7 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
     }
 
     const request = { currency: "bitcoin", mining_user_name: username };
-    const [balanceResult, hashrateResult, workersResult] = await Promise.all([
+    const [balanceResult, hashrateResult, workersResult] = await Promise.allSettled([
       f2poolRead("assets/balance", {
         ...request,
         calculate_estimated_income: false,
@@ -61,28 +61,38 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       f2poolRead("hash_rate/worker/list", request, token),
     ]);
 
-    const balanceInfo = balanceResult.balance_info;
-    const hashInfo = hashrateResult.info;
-    const workers = Array.isArray(workersResult.workers) ? workersResult.workers : [];
+    const balanceData = balanceResult.status === "fulfilled" ? balanceResult.value.balance_info : null;
+    const hashData = hashrateResult.status === "fulfilled" ? hashrateResult.value.info : null;
+    const workersData = workersResult.status === "fulfilled" ? workersResult.value.workers : null;
+    const workers = Array.isArray(workersData) ? workersData : [];
     const onlineWorkers = workers.filter((worker) =>
       !!worker && typeof worker === "object" &&
       (worker as JsonRecord).status === 0
     ).length;
+    const connectionStatus = {
+      balance: balanceResult.status === "fulfilled",
+      hashrate: hashrateResult.status === "fulfilled",
+      workers: workersResult.status === "fulfilled",
+    };
+    if (!connectionStatus.balance && !connectionStatus.hashrate && !connectionStatus.workers) {
+      throw new Error("F2Pool did not return any account data. Check API access, token permissions and mining account name.");
+    }
 
     return {
       configured: true as const,
       account: username,
       currency: "BTC",
       checkedAt: new Date().toISOString(),
-      balance: numeric(balanceInfo, "balance"),
-      totalIncome: numeric(balanceInfo, "total_income"),
-      paid: numeric(balanceInfo, "paid"),
-      yesterdayIncome: numeric(balanceInfo, "yesterday_income"),
-      immatureBalance: numeric(balanceInfo, "immature_balance"),
-      currentHashrate: numeric(hashInfo, "hash_rate"),
-      average24hHashrate: numeric(hashInfo, "h24_hash_rate"),
-      workerCount: workers.length,
-      onlineWorkers,
+      connectionStatus,
+      balance: numeric(balanceData, "balance"),
+      totalIncome: numeric(balanceData, "total_income"),
+      paid: numeric(balanceData, "paid"),
+      yesterdayIncome: numeric(balanceData, "yesterday_income"),
+      immatureBalance: numeric(balanceData, "immature_balance"),
+      currentHashrate: numeric(hashData, "hash_rate"),
+      average24hHashrate: numeric(hashData, "h24_hash_rate"),
+      workerCount: connectionStatus.workers ? workers.length : null,
+      onlineWorkers: connectionStatus.workers ? onlineWorkers : null,
       source: "F2Pool API v2",
       note: "Read-only pool data. Estimates are not guaranteed payouts; actual mining requires connected compatible hardware.",
     };
