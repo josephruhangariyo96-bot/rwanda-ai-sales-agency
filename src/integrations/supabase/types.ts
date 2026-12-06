@@ -14,6 +14,99 @@ export type Database = {
   }
   public: {
     Tables: {
+      orders: {
+        Row: {
+          id: string
+          order_number: string
+          customer_name: string
+          customer_email: string | null
+          customer_phone: string | null
+          service: string
+          description: string | null
+          quantity: number
+          unit_price: number
+          total_amount: number
+          currency: string
+          status: string
+          payment_request_id: string | null
+          admin_notes: string | null
+          created_at: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          id?: string
+          order_number?: string
+          customer_name: string
+          customer_email?: string | null
+          customer_phone?: string | null
+          service: string
+          description?: string | null
+          quantity?: number
+          unit_price?: number
+          total_amount: number
+          currency?: string
+          status?: string
+          payment_request_id?: string | null
+          admin_notes?: string | null
+          created_at?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          id?: string
+          order_number?: string
+          customer_name?: string
+          customer_email?: string | null
+          customer_phone?: string | null
+          service?: string
+          description?: string | null
+          quantity?: number
+          unit_price?: number
+          total_amount?: number
+          currency?: string
+          status?: string
+          payment_request_id?: string | null
+          admin_notes?: string | null
+          created_at?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      order_items: {
+        Row: {
+          id: string
+          order_id: string
+          item_name: string
+          description: string | null
+          quantity: number
+          unit_price: number
+          line_total: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          order_id: string
+          item_name: string
+          description?: string | null
+          quantity?: number
+          unit_price: number
+          line_total: number
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          order_id?: string
+          item_name?: string
+          description?: string | null
+          quantity?: number
+          unit_price?: number
+          line_total?: number
+          created_at?: string
+        }
+        Relationships: []
+      }
       leads: {
         Row: {
           admin_notes: string | null
