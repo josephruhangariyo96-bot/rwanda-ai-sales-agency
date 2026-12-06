@@ -9,7 +9,7 @@
 
 ## Owner actions required before live AI
 
-0. Configure both `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for server functions, and `VITE_SUPABASE_URL` plus `VITE_SUPABASE_PUBLISHABLE_KEY` for the browser. Use the URL and publishable key from the same Supabase project. Without the publishable key, authentication and AI Studio sign-in cannot work.
+0. Configure `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for server functions, plus `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the browser. Use values from the same Supabase project. The trusted server-side admin client also requires `SUPABASE_SERVICE_ROLE_KEY` (or the project's server secret key) for lead/payment administration. Keep it server-only: never prefix it with `VITE_`, expose it to the browser, or commit it. Without the publishable key, authentication and AI Studio sign-in cannot work; without the server secret, admin data operations fail.
 
 1. Configure `OPENROUTER_API_KEY` as a server-only environment variable to use the free-model router; free accounts currently have a 50-request daily cap and model availability may vary.
 2. Optionally configure `GEMINI_API_KEY` for Google's free-tier Gemini API as a second provider.
