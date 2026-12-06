@@ -32,18 +32,19 @@ export const listCryptoAdminData = createServerFn({ method: "GET" })
     // The generated client types may predate the crypto tables; RLS remains enabled as a second boundary.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = context.supabase as any;
-    const [opportunities, wallets, withdrawals, commissions, referralCodes, referralAttributions] = await Promise.all([
+    const [opportunities, wallets, withdrawals, commissions, referralCodes, referralAttributions, auditEvents] = await Promise.all([
       db.from("crypto_opportunities").select("*").order("created_at", { ascending: false }).limit(300),
       db.from("crypto_wallet_addresses").select("id,user_id,label,asset,network,public_address,is_default,created_at").order("created_at", { ascending: false }).limit(500),
       db.from("crypto_withdrawal_records").select("*").order("created_at", { ascending: false }).limit(300),
       db.from("crypto_referral_commissions").select("*").order("created_at", { ascending: false }).limit(500),
       db.from("crypto_referral_codes").select("user_id,referral_code,created_at").order("created_at", { ascending: false }).limit(1000),
       db.from("crypto_referral_attributions").select("referred_user_id,referrer_user_id,referral_code,created_at").order("created_at", { ascending: false }).limit(2000),
+      db.from("crypto_audit_events").select("id,actor_user_id,action,target_type,target_id,metadata,created_at").order("created_at", { ascending: false }).limit(500),
     ]);
-    for (const result of [opportunities, wallets, withdrawals, commissions, referralCodes, referralAttributions]) {
+    for (const result of [opportunities, wallets, withdrawals, commissions, referralCodes, referralAttributions, auditEvents]) {
       if (result.error) throw new Error(result.error.message);
     }
-    return { opportunities: opportunities.data ?? [], wallets: wallets.data ?? [], withdrawals: withdrawals.data ?? [], commissions: commissions.data ?? [], referralCodes: referralCodes.data ?? [], referralAttributions: referralAttributions.data ?? [] };
+    return { opportunities: opportunities.data ?? [], wallets: wallets.data ?? [], withdrawals: withdrawals.data ?? [], commissions: commissions.data ?? [], referralCodes: referralCodes.data ?? [], referralAttributions: referralAttributions.data ?? [], auditEvents: auditEvents.data ?? [] };
   });
 
 export const saveCryptoOpportunity = createServerFn({ method: "POST" })
@@ -88,8 +89,6 @@ export const updateCryptoWithdrawal = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await assertCryptoAdmin(context);
     // This records an externally completed transfer; it does not send funds or prove settlement by itself.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const db = context.supabase as any;
     const { error } = await context.supabase.rpc("admin_update_crypto_withdrawal", {
       p_id: data.id,
       p_status: data.status,
