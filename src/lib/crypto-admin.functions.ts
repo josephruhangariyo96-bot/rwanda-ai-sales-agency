@@ -126,3 +126,22 @@ export const createVerifiedReferralCommission = createServerFn({ method: "POST" 
     if (error) throw new Error(error.message);
     return { ok: true, id };
   });
+
+export const updateReferralCommission = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    id: z.string().uuid(),
+    status: z.enum(["approved", "reversed", "paid"]),
+    payout_reference: z.string().trim().max(200).optional(),
+  }).refine((v) => v.status !== "paid" || !!v.payout_reference && v.payout_reference.length >= 4,
+    "A real payment reference is required before recording a commission payout.").parse(d))
+  .handler(async ({ context, data }) => {
+    await assertCryptoAdmin(context);
+    const { error } = await context.supabase.rpc("admin_update_referral_commission", {
+      p_id: data.id,
+      p_status: data.status,
+      p_payout_reference: data.payout_reference || null,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
