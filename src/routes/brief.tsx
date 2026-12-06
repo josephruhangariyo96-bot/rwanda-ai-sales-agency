@@ -17,6 +17,6 @@ function BriefPage() {
 }
 
 export const Route = createFileRoute("/brief")({
-  head: () => pageHead("Project brief", "Share your project details for an accurate scope and quote."),
+  head: () => pageHead("Project Brief", "Share your project details with Rwanda AI Sales Agency to receive a suitable scope and quote.", { path: "/brief", noindex: true }),
   component: BriefPage,
 });
