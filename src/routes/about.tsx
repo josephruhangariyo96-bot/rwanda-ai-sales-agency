@@ -26,6 +26,6 @@ function AboutPage() {
 }
 
 export const Route = createFileRoute("/about")({
-  head: () => pageHead("About", "Rwanda AI Sales Agency is a new, owner-led agency founded by Joseph Ruhangariyo."),
+  head: () => pageHead("About", "Meet Rwanda AI Sales Agency, an owner-led AI and digital business agency founded by Joseph Ruhangariyo in Rwanda and serving businesses internationally.", { path: "/about" }),
   component: AboutPage,
 });
