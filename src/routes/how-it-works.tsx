@@ -21,6 +21,6 @@ function HowItWorksPage() {
 }
 
 export const Route = createFileRoute("/how-it-works")({
-  head: () => pageHead("How it works", "Our simple five-step process from first message to ongoing support."),
+  head: () => pageHead("How Our AI Agency Works", "See the simple five-step process for starting an AI, digital marketing or online sales project with Rwanda AI Sales Agency.", { path: "/how-it-works" }),
   component: HowItWorksPage,
 });
