@@ -16,7 +16,8 @@ export const Route = createFileRoute("/_authenticated/crypto")({
 type Opportunity = { id: string; title: string; category: string; network: string | null; official_url: string; eligibility: string | null; geography: string | null; deadline: string | null; fees_note: string | null; payout_conditions: string | null; risk_level: string; verification_status: string };
 type WalletRow = { id: string; label: string; asset: string; network: string; public_address: string; is_default: boolean };
 type Commission = { id: string; source_provider: string; gross_verified_amount: number; commission_rate: number; commission_amount: number; asset: string; status: string; payout_reference: string | null; paid_at: string | null; created_at: string };
-type Withdrawal = { id: string; asset: string; network: string; amount: number; destination_address: string; tx_hash: string | null; provider_reference: string | null; status: string; created_at: string };\ntype Referral = { referred_user_id: string; referral_code: string; created_at: string };
+type Withdrawal = { id: string; asset: string; network: string; amount: number; destination_address: string; tx_hash: string | null; provider_reference: string | null; status: string; created_at: string };
+type Referral = { referred_user_id: string; referral_code: string; created_at: string };
 
 const categories: Record<string, string> = { mining_pool: "Mining pool", airdrop: "Airdrop", testnet: "Testnet", faucet: "Faucet", learn_earn: "Learn & earn", staking: "Staking" };
 
@@ -27,7 +28,8 @@ function CryptoHubPage() {
   const [commissions, setCommissions] = useState<Commission[]>([]);
   const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
   const [referralCode, setReferralCode] = useState("");
-  const [referralCount, setReferralCount] = useState(0);\n  const [referrals, setReferrals] = useState<Referral[]>([]);
+  const [referralCount, setReferralCount] = useState(0);
+  const [referrals, setReferrals] = useState<Referral[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -53,7 +55,8 @@ function CryptoHubPage() {
     if (withdrawalRows.error) toast.error("Withdrawal requests ntizibashije kwinjira.");
     if (code.error) toast.error("Referral code ntishoboye kwinjira.");
     setReferralCode(code.data?.referral_code ?? "");
-    setReferralCount(referrals.data?.length ?? 0);\n    setReferrals(referrals.data ?? []);
+    setReferralCount(referrals.data?.length ?? 0);
+    setReferrals(referrals.data ?? []);
     setOpportunities(o.data ?? []);
     setWallets(w.data ?? []);
     setCommissions(c.data ?? []);
@@ -161,7 +164,8 @@ function CryptoHubPage() {
         <div className="flex flex-wrap items-center gap-3"><span className="rounded-lg bg-muted px-3 py-2 font-mono text-sm">{referralCode || "Loading code…"}</span><span className="text-sm text-muted-foreground">Invited signups: {referralCount}</span><Button type="button" variant="outline" onClick={() => void copyInviteLink()} disabled={!userId || !referralCode}>Copy invite link</Button><Button type="button" onClick={() => void shareInviteLink()} disabled={!userId || !referralCode}>Share invite</Button></div>
       </div>
     </section>
-    <section className="mt-8 rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Your invited members</h2><p className="mt-1 text-sm text-muted-foreground">Aha hagaragara abantu biyandikishije bakoresheje referral code yawe. Amakuru yihariye y’abandi banyamuryango aragirwa ibanga.</p>{referrals.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Nta muntu uriyandikisha akoresheje link yawe kugeza ubu.</p> : <div className="mt-4 space-y-2">{referrals.map((r) => <div key={r.referred_user_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 p-3"><span className="font-mono text-xs">{r.referred_user_id.slice(0, 8)}…{r.referred_user_id.slice(-4)}</span><span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString()} · {r.referral_code}</span></div>)}</div>}</section>\n    <section className="mt-10"><div className="mb-4 flex items-center gap-2"><ShieldCheck className="size-5 text-primary"/><h2 className="text-xl font-bold">Verified opportunities</h2></div>
+    <section className="mt-8 rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Your invited members</h2><p className="mt-1 text-sm text-muted-foreground">Aha hagaragara abantu biyandikishije bakoresheje referral code yawe. Amakuru yihariye y’abandi banyamuryango aragirwa ibanga.</p>{referrals.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Nta muntu uriyandikisha akoresheje link yawe kugeza ubu.</p> : <div className="mt-4 space-y-2">{referrals.map((r) => <div key={r.referred_user_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 p-3"><span className="font-mono text-xs">{r.referred_user_id.slice(0, 8)}…{r.referred_user_id.slice(-4)}</span><span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString()} · {r.referral_code}</span></div>)}</div>}</section>
+    <section className="mt-10"><div className="mb-4 flex items-center gap-2"><ShieldCheck className="size-5 text-primary"/><h2 className="text-xl font-bold">Verified opportunities</h2></div>
       {loading ? <p className="text-sm text-muted-foreground">Loading...</p> : opportunities.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">Nta mahirwe yemejwe arashyirwaho ubu. Hazajya hagaragara gusa amahirwe afite official source n’amakuru yagenzuwe.</div> : <div className="grid gap-4 md:grid-cols-2">{opportunities.map(o => <article key={o.id} className="rounded-2xl border bg-card p-5"><div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{categories[o.category] ?? o.category}</span><span className="text-xs text-muted-foreground">Risk: {o.risk_level}</span></div><h3 className="mt-3 text-lg font-bold">{o.title}</h3><p className="mt-1 text-sm text-muted-foreground">{o.network ?? "Network not specified"} · {o.geography ?? "Geography not specified"}</p>{o.eligibility && <p className="mt-3 text-sm">{o.eligibility}</p>}{o.payout_conditions && <p className="mt-2 text-sm text-muted-foreground">Payout: {o.payout_conditions}</p>}{o.fees_note && <p className="mt-2 text-sm text-muted-foreground">Fees: {o.fees_note}</p>}<a className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" href={o.official_url} target="_blank" rel="noopener noreferrer">Official website <ExternalLink className="size-4"/></a></article>)}</div>}
     </section>
     <section className="mt-10 grid gap-6 lg:grid-cols-2">
