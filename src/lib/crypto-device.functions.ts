@@ -177,43 +177,25 @@ export const exchangeCryptoDevicePairing = createServerFn({ method: "POST" })
       throw new Error("Pairing has not been approved, has expired, or the device proof is invalid.");
     }
 
-    // Conditional update is the single-use gate: only one concurrent exchange can consume this challenge.
-    const consumedAt = new Date().toISOString();
-    const { data: consumed, error: consumeError } = await db
-      .from("crypto_device_pairing_challenges")
-      .update({ status: "consumed", consumed_at: consumedAt })
-      .eq("id", challenge.id)
-      .eq("status", "approved")
-      .gt("expires_at", consumedAt)
-      .select("id")
-      .maybeSingle();
-
-    if (consumeError || !consumed) throw new Error("This pairing challenge has already been exchanged. Create a new one.");
-
+    // One database transaction consumes the challenge and registers the device.
+    // If the insert fails, PostgreSQL rolls back the challenge consumption as well.
     const credential = randomBytes(32).toString("base64url");
-    const { data: device, error: deviceError } = await db
-      .from("crypto_devices")
-      .insert({
-        user_id: challenge.user_id,
-        device_name: challenge.device_name,
-        operating_system: challenge.operating_system,
-        app_version: data.appVersion,
-        status: "paired",
-        credential_hash: sha256(credential),
-        last_seen_at: consumedAt,
-      })
-      .select("id")
-      .single();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data: deviceId, error: pairingError } = await (db as any).rpc("complete_crypto_device_pairing", {
+      p_challenge_id: challenge.id,
+      p_challenge_secret_hash: sha256(data.challengeSecret),
+      p_credential_hash: sha256(credential),
+      p_app_version: data.appVersion,
+    });
 
-    if (deviceError || !device) {
-      throw new Error("Pairing was consumed but device registration failed. Start a new pairing request.");
+    if (pairingError || typeof deviceId !== "string") {
+      throw new Error("Pairing could not be completed safely. Start a new pairing request.");
     }
 
-    await db.from("crypto_device_pairing_challenges").update({ device_id: device.id }).eq("id", challenge.id);
     return {
-      deviceId: device.id,
+      deviceId,
       deviceCredential: credential,
-      issuedAt: consumedAt,
+      issuedAt: new Date().toISOString(),
       message: "Store this credential in the operating system secure credential vault. It is shown only once.",
     };
   });
