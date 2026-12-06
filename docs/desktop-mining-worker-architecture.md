@@ -27,23 +27,23 @@ Provide an optional, user-controlled desktop companion for Windows, Linux and ma
 
 ### 2. Secure device-pairing protocol (implementation contract)
 1. The desktop app starts pairing only after the user presses **Connect device**. It requests a pairing challenge from the Hub over HTTPS.
-2. The server returns a random, single-use user code with at least 8 decimal digits and a 5-minute expiry. The code is shown in the desktop app; it is not a bearer token.
+2. The server returns an 8-character Crockford-style code (excluding visually ambiguous characters), a 256-bit challenge secret, and a 5-minute expiry. The code is shown in the desktop app; it is not a bearer token.
 3. The user signs in to the Hub in a normal browser session, opens **Devices**, enters the code, reviews the device label and operating system, and explicitly approves it.
-4. The server stores only a hash of the pairing code, binds it to the authenticated user and challenge, and consumes it atomically once. Expired, used and unknown codes return indistinguishable errors.
+4. The server stores only hashes of the pairing code and challenge secret, binds the challenge to the authenticated user, and consumes it atomically with device registration in a service-role-only database transaction. Expired, used and unknown codes return indistinguishable errors.
 5. After approval, the desktop exchanges the challenge for a random high-entropy device credential. The server stores only its cryptographic hash; the raw credential is shown once and stored locally in the OS credential vault.
 6. Device credential scopes are limited to device heartbeat and that device's own telemetry. They cannot read account data, change pool settings, withdraw funds, or approve another device.
 7. Device requests use HTTPS, bearer authentication, strict schema validation, rate limits and replay-resistant timestamps/nonces where needed. Access tokens for API calls should be short-lived; device credentials are revocable.
 8. The dashboard shows device name, OS, creation time, last-seen time and status. The owner can revoke any device immediately; revoked credentials must fail on the next request.
 9. Pairing approval must be an authenticated, user-initiated action. Never accept a pairing code sent by email/chat from an unknown person or auto-approve a request.
 
-### 3. API contract (planned; not live yet)
-- `POST /api/devices/pair-challenge` — authenticated desktop requests a challenge; server rate-limits and returns code/challenge expiry.
-- `POST /api/devices/approve-pairing` — authenticated web session approves a challenge after showing device details.
-- `POST /api/devices/exchange` — desktop exchanges an approved challenge for its one-time device credential.
-- `POST /api/devices/heartbeat` — device reports app version, OS and local running/paused state.
-- `POST /api/devices/telemetry` — submits schema-validated operational metrics; client-reported earnings are never treated as payable rewards.
-- `GET /api/devices` — authenticated owner lists only their own devices.
-- `DELETE /api/devices/:id` — owner revokes only their own device.
+### 3. Server functions (pairing foundation implemented; desktop REST API not exposed)
+- `startCryptoDevicePairing` — desktop requests a challenge; server rate-limits and returns code, challenge secret, and expiry.
+- `approveCryptoDevicePairing` — authenticated web session approves a challenge after showing device details; rate-limited.
+- `getCryptoDevicePairingStatus` — desktop polls status using the original challenge secret; no secret or account data is returned.\n- `exchangeCryptoDevicePairing` — desktop exchanges an approved challenge for its one-time device credential; rate-limited and transactionally consumed.
+- `heartbeatCryptoDevice` — paired device proves possession of its credential and updates last-seen time.
+- Provider telemetry endpoint is not implemented. Client-reported earnings must never be treated as payable rewards.
+- `listMyCryptoDevices` — authenticated owner lists only their own devices.
+- `revokeMyCryptoDevice` — owner revokes only their own device.
 - Every endpoint must verify the authenticated owner or device credential server-side. Never trust a user_id supplied by the client.
 
 ### 4. Mining provider adapters
