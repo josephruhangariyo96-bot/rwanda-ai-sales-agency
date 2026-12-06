@@ -71,15 +71,19 @@ async function runScan(request: Request) {
 
   const admin = await getAdmin();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: run, error: runInsertError } = await (admin as any)
-    .from("crypto_ai_generation_runs")
-    .insert({ task_name: "daily_coin_market_and_ai_enrichment", status: "running", model: MODEL })
-    .select("id")
-    .single();
-  if (runInsertError || !run?.id) {
-    console.error("Could not create AI run record", runInsertError?.message);
+  const { data: lockRows, error: lockError } = await (admin as any).rpc(
+    "start_crypto_ai_generation_run",
+    { p_task_name: "daily_coin_market_and_ai_enrichment", p_model: MODEL },
+  );
+  const run = Array.isArray(lockRows) ? lockRows[0] : null;
+  if (lockError || !run?.run_id) {
+    console.error("Could not acquire the daily AI scan lock", lockError?.message);
     return json({ error: "Could not start the AI scan." }, 500);
   }
+  if (!run.should_run) {
+    return json({ ok: true, status: "already_completed", skipped: true });
+  }
+  const runId = run.run_id;
 
   try {
     const marketUrl = new URL("https://api.coingecko.com/api/v3/coins/markets");
@@ -185,7 +189,7 @@ async function runScan(request: Request) {
         error_message: aiError,
         finished_at: new Date().toISOString(),
       })
-      .eq("id", run.id);
+      .eq("id", runId);
 
     return json({
       ok: !aiError,
@@ -202,7 +206,7 @@ async function runScan(request: Request) {
     await (admin as any)
       .from("crypto_ai_generation_runs")
       .update({ status: "failed", error_message: message.slice(0, 500), finished_at: new Date().toISOString() })
-      .eq("id", run.id);
+      .eq("id", runId);
     return json({ error: message }, 502);
   }
 }
