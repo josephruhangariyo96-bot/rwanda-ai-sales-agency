@@ -9,7 +9,7 @@ import { publicConfigQuery, pricesFrom } from "@/lib/queries";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/pricing")({
-  head: () => pageHead("Pricing", "Indicative prices: Starter $25 one-time, Professional $50 one-time, Monthly Support $100/month. Third-party costs separate."),
+  head: () => pageHead("AI Agency Pricing in Rwanda", "View transparent pricing for AI chatbot setup, WhatsApp Business, digital marketing and online sales support from Rwanda AI Sales Agency.", { path: "/pricing" }),
   loader: ({ context }) => context.queryClient.ensureQueryData(publicConfigQuery),
   errorComponent: () => <p className="p-8">Pricing could not load. Please refresh.</p>,
   notFoundComponent: () => <p className="p-8">Not found</p>,
