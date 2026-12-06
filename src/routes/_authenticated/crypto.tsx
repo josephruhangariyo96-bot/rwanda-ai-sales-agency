@@ -147,6 +147,32 @@ function CryptoHubPage() {
     await load();
   }
 
+  async function startGlobalDailySession() {
+    if (!userId || opportunities.length === 0) return;
+    setSaving(true);
+    const activityDate = new Date().toISOString().slice(0, 10);
+    const rows = opportunities.map((opportunity) => ({
+      user_id: userId,
+      opportunity_id: opportunity.id,
+      activity_date: activityDate,
+      activity_type: "daily_checkin",
+      member_note: "Global daily session started from Crypto Harvest Hub",
+    }));
+    // Idempotent per member, verified opportunity and UTC day: existing sessions are left unchanged.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase as any).from("crypto_opportunity_participations").upsert(rows, {
+      onConflict: "user_id,opportunity_id,activity_date",
+      ignoreDuplicates: true,
+    });
+    setSaving(false);
+    if (error) {
+      toast.error("Global daily session ntiyatangiye: " + error.message);
+      return;
+    }
+    toast.success("Global daily session yatangiye. Reba buri provider, ukore ibikorwa bisabwa kuri official links; nta mining cyangwa reward byikora.");
+    await load();
+  }
+
   async function submitRewardClaim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!userId) return;
@@ -227,8 +253,8 @@ function CryptoHubPage() {
       </div>
     </section>
     <section className="mt-8 rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Your invited members</h2><p className="mt-1 text-sm text-muted-foreground">Aha hagaragara abantu biyandikishije bakoresheje referral code yawe. Amakuru yihariye y’abandi banyamuryango aragirwa ibanga.</p>{referrals.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Nta muntu uriyandikisha akoresheje link yawe kugeza ubu.</p> : <div className="mt-4 space-y-2">{referrals.map((r) => <div key={r.referred_user_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 p-3"><span className="font-mono text-xs">{r.referred_user_id.slice(0, 8)}…{r.referred_user_id.slice(-4)}</span><span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString()} · {r.referral_code}</span></div>)}</div>}</section>
-    <section className="mt-10"><div className="mb-4 flex items-center gap-2"><ShieldCheck className="size-5 text-primary"/><h2 className="text-xl font-bold">Global mining & rewards directory</h2></div>
-      <p className="mb-4 max-w-3xl text-sm text-muted-foreground">Browse verified proof-of-work and cloud mining, nodes, staking, free rewards, testnets and pre-launch opportunities. Listings are reviewed manually; availability and payouts depend on each provider and country.</p>
+    <section className="mt-10"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><ShieldCheck className="size-5 text-primary"/><h2 className="text-xl font-bold">Global mining & rewards directory</h2></div><Button type="button" onClick={() => void startGlobalDailySession()} disabled={saving || loading || opportunities.length === 0}><Pickaxe className="mr-2 size-4"/>{saving ? "Starting session…" : "Start Global Daily Session"}</Button></div>
+      <p className="mb-4 max-w-3xl text-sm text-muted-foreground">A single daily session records today's participation for every verified opportunity available to your account. It does not mine coins or claim rewards automatically: follow each official provider's permitted steps and submit proof when a reward is actually received.</p>
       <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_220px]"><Input value={opportunitySearch} onChange={(e) => setOpportunitySearch(e.target.value)} placeholder="Search project, network, asset or reward…" aria-label="Search opportunities"/><select value={opportunityCategory} onChange={(e) => setOpportunityCategory(e.target.value)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" aria-label="Filter opportunity category"><option value="all">All categories</option>{Object.entries(categories).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></div>
       {loading ? <p className="text-sm text-muted-foreground">Loading...</p> : opportunities.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">Nta mahirwe yemejwe arashyirwaho ubu. Umuyobozi agomba kubanza kugenzura official source, ibihugu byemerewe, fees n'uburyo bwo kwishyura. Ntituzashyiraho imishinga tutagenzuye.</div> : filteredOpportunities.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">Nta mahirwe ahuye n'ibyo washakishije.</div> : <div className="grid gap-4 md:grid-cols-2">{filteredOpportunities.map(o => <article key={o.id} className="rounded-2xl border bg-card p-5"><div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{categories[o.category] ?? o.category}</span><span className="text-xs text-muted-foreground">Risk: {o.risk_level}</span></div><h3 className="mt-3 text-lg font-bold">{o.title}</h3><p className="mt-1 text-sm text-muted-foreground">{o.network ?? "Network not specified"} · {o.geography ?? "Geography not specified"}</p><div className="mt-2 rounded-lg bg-muted/50 p-3 text-xs"><p className="font-semibold">Reward asset: {o.asset_symbol || o.reward_asset || "Not specified"} · {o.asset_kind === "native_coin" ? "Native coin" : o.asset_kind === "token" ? "Token" : o.asset_kind === "points" ? "Points (not crypto)" : o.asset_kind === "prelaunch_unknown" ? "Pre-launch token not issued" : "Asset type unconfirmed"}</p><p className="mt-1">Identity status: {o.asset_identity_status === "verified" ? "Verified against official source and blockchain explorer" : o.asset_identity_status === "prelaunch" ? "Pre-launch; no issued token yet" : o.asset_identity_status === "not_applicable" ? "Not applicable" : "Unverified"}</p>{o.asset_network && <p className="mt-1">Asset network: {o.asset_network}</p>}{o.asset_contract_address && <p className="mt-1 break-all">Contract / mint: {o.asset_contract_address}</p>}{o.asset_official_reference_url && <a className="mt-2 mr-3 inline-flex items-center gap-1 text-primary underline" href={o.asset_official_reference_url} target="_blank" rel="noopener noreferrer">Official asset source <ExternalLink className="size-3"/></a>}{o.asset_explorer_url && <a className="mt-2 inline-flex items-center gap-1 text-primary underline" href={o.asset_explorer_url} target="_blank" rel="noopener noreferrer">Verify on explorer <ExternalLink className="size-3"/></a>}{o.market_listing_url && <a className="ml-3 inline-flex items-center gap-1 text-primary underline" href={o.market_listing_url} target="_blank" rel="noopener noreferrer">Market listing <ExternalLink className="size-3"/></a>}</div><p className="mt-2 text-xs font-medium text-muted-foreground">Access: {o.access_model === "free" ? "Free" : o.access_model === "paid" ? "Paid" : o.access_model === "hardware" ? "Hardware required" : "Varies"}{o.reward_asset ? " · Reward: " + o.reward_asset : ""}{o.supported_devices ? " · Devices: " + o.supported_devices : ""}</p>{o.reward_details && <p className="mt-3 text-sm">{o.reward_details}</p>}{o.eligibility && <p className="mt-2 text-sm">{o.eligibility}</p>}{o.payout_conditions && <p className="mt-2 text-sm text-muted-foreground">Payout: {o.payout_conditions}</p>}{o.fees_note && <p className="mt-2 text-sm text-muted-foreground">Fees: {o.fees_note}</p>}<p className="mt-2 text-xs text-muted-foreground">Last checked: {o.last_verified_at ? new Date(o.last_verified_at).toLocaleDateString() : "Not recorded"}</p><a className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" href={o.official_url} target="_blank" rel="noopener noreferrer">Official website <ExternalLink className="size-4"/></a></article>)}</div>}
     </section>
