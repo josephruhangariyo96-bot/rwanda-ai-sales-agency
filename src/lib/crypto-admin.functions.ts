@@ -56,7 +56,7 @@ export const listCryptoAdminData = createServerFn({ method: "GET" })
     // The generated client types may predate the crypto tables; RLS remains enabled as a second boundary.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = context.supabase as any;
-    const [opportunities, wallets, withdrawals, commissions, referralCodes, referralAttributions, auditEvents, rewardClaims] = await Promise.all([
+    const [opportunities, wallets, withdrawals, commissions, referralCodes, referralAttributions, auditEvents, rewardClaims, aiRuns] = await Promise.all([
       db.from("crypto_opportunities").select("*").order("created_at", { ascending: false }).limit(300),
       db.from("crypto_wallet_addresses").select("id,user_id,label,asset,network,public_address,is_default,created_at").order("created_at", { ascending: false }).limit(500),
       db.from("crypto_withdrawal_records").select("*").order("created_at", { ascending: false }).limit(300),
@@ -65,11 +65,12 @@ export const listCryptoAdminData = createServerFn({ method: "GET" })
       db.from("crypto_referral_attributions").select("referred_user_id,referrer_user_id,referral_code,created_at").order("created_at", { ascending: false }).limit(2000),
       db.from("crypto_audit_events").select("id,actor_user_id,action,target_type,target_id,metadata,created_at").order("created_at", { ascending: false }).limit(500),
       db.from("crypto_opportunity_claims").select("*").order("created_at", { ascending: false }).limit(500),
+      db.from("crypto_ai_generation_runs").select("*").order("started_at", { ascending: false }).limit(100),
     ]);
-    for (const result of [opportunities, wallets, withdrawals, commissions, referralCodes, referralAttributions, auditEvents, rewardClaims]) {
+    for (const result of [opportunities, wallets, withdrawals, commissions, referralCodes, referralAttributions, auditEvents, rewardClaims, aiRuns]) {
       if (result.error) throw new Error(result.error.message);
     }
-    return { opportunities: opportunities.data ?? [], wallets: wallets.data ?? [], withdrawals: withdrawals.data ?? [], commissions: commissions.data ?? [], referralCodes: referralCodes.data ?? [], referralAttributions: referralAttributions.data ?? [], auditEvents: auditEvents.data ?? [], rewardClaims: rewardClaims.data ?? [] };
+    return { opportunities: opportunities.data ?? [], wallets: wallets.data ?? [], withdrawals: withdrawals.data ?? [], commissions: commissions.data ?? [], referralCodes: referralCodes.data ?? [], referralAttributions: referralAttributions.data ?? [], auditEvents: auditEvents.data ?? [], rewardClaims: rewardClaims.data ?? [], aiRuns: aiRuns.data ?? [] };
   });
 
 export const saveCryptoOpportunity = createServerFn({ method: "POST" })
