@@ -121,6 +121,7 @@ export async function generateWithGemini(
     return { ok: true, content };
   } catch (error) {
     const errorName = typeof error === "object" && error !== null && "name" in error ? error.name : undefined;
+    console.warn("[AI][Gemini] request failed", { errorName: typeof errorName === "string" ? errorName : "unknown" });
     if (errorName === "AbortError") return { ok: false, error: "provider_timeout" };
     return { ok: false, error: "provider_error" };
   } finally {
@@ -180,6 +181,7 @@ export async function generateWithOpenRouter(
     return { ok: true, content };
   } catch (error) {
     const errorName = typeof error === "object" && error !== null && "name" in error ? error.name : undefined;
+    console.warn("[AI][OpenRouter] request failed", { errorName: typeof errorName === "string" ? errorName : "unknown" });
     if (errorName === "AbortError") return { ok: false, error: "provider_timeout" };
     return { ok: false, error: "provider_error" };
   } finally {
