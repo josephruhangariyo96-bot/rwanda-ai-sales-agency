@@ -21,6 +21,7 @@ export const generateStudioContent = createServerFn({ method: "POST" })
     // first and Gemini as fallback; no Vercel AI Gateway or OpenAI billing is required.
     const openRouterKey = (process.env["OPENROUTER_API_KEY"] ?? process.env["OPENROUTERAPIKEY"])?.trim();
     const geminiKey = process.env["GEMINI_API_KEY"]?.trim();
+    console.info("[AI] Provider configuration", { openRouterConfigured: Boolean(openRouterKey), geminiConfigured: Boolean(geminiKey) });
     if (!openRouterKey && !geminiKey) return { ok: false as const, error: "not_configured" as const };
 
     const now = Date.now();
