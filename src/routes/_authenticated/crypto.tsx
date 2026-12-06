@@ -51,6 +51,7 @@ function CryptoHubPage() {
 
   async function addWallet(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     if (!userId) return;
     setSaving(true);
     const fd = new FormData(e.currentTarget);
@@ -61,7 +62,7 @@ function CryptoHubPage() {
     setSaving(false);
     if (error) { toast.error(error.message); return; }
     toast.success("Wallet address yabitswe.");
-    e.currentTarget.reset();
+    form.reset();
     await load();
   }
 
