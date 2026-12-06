@@ -81,7 +81,7 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
     throw new Error("Invalid hashrate unit.");
   }
   if (data.unpaidBalance !== null &&
-      (typeof data.unpaidBalance !== "string" || !/^(?:0|[1-9]\\d*)(?:\\.\\d+)?$/.test(data.unpaidBalance))) {
+      (typeof data.unpaidBalance !== "string" || !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(data.unpaidBalance))) {
     throw new Error("Invalid unpaid balance.");
   }
   if (data.currency !== null && typeof data.currency !== "string") {
