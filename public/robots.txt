@@ -2,6 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /auth
-Disallow: /studio
 
 Sitemap: https://rwanda-ai-sales-agency.vercel.app/sitemap.xml
