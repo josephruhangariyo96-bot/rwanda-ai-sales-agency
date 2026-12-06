@@ -130,6 +130,6 @@ function BusinessHubPage() {
 }
 
 export const Route = createFileRoute("/business-hub")({
-  head: () => pageHead("AI Africa Business Hub", "AI automation, digital marketing, websites and software services for businesses in Rwanda and worldwide."),
+  head: () => pageHead("AI Africa Business Hub", "AI automation, digital marketing, websites and software services for businesses in Rwanda, across Africa and worldwide.", { path: "/business-hub" }),
   component: BusinessHubPage,
 });
