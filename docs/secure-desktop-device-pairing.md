@@ -4,16 +4,17 @@ The pairing server functions live in `src/lib/crypto-device.functions.ts`.
 
 ## Required server environment
 
-Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in the server environment. The service-role key must never use a `VITE_` prefix and must never be included in desktop/mobile builds.
+Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` (or the existing legacy variable `SUPABASESERVICEROLEKEY`) in the server environment. The service-role key must never use a `VITE_` prefix and must never be included in desktop/mobile builds.
 
 ## Pairing sequence
 
 1. Desktop calls `startCryptoDevicePairing` with a device name and OS. It receives an 8-character code and a 256-bit challenge secret. The challenge expires after five minutes.
 2. The user signs in to Crypto Harvest Hub in a browser and explicitly approves the code using `approveCryptoDevicePairing`.
-3. Desktop calls `exchangeCryptoDevicePairing` with the code and original challenge secret. The server consumes the approved challenge conditionally and issues a random device credential once.
-4. Desktop stores the credential in the operating system credential vault. It must not write it to logs, source files, plain-text config, or browser storage.
-5. Desktop sends the credential to `heartbeatCryptoDevice`. The server stores only its SHA-256 hash and updates last-seen time.
-6. The signed-in user can list devices and revoke one using `listMyCryptoDevices` and `revokeMyCryptoDevice`.
+3. Desktop polls `getCryptoDevicePairingStatus` using the code and original challenge secret. The secret proves possession of the original device request; the endpoint reveals only the challenge state.
+4. Once approved, desktop calls `exchangeCryptoDevicePairing` with the code and original challenge secret. The server consumes the approved challenge conditionally and issues a random device credential once.
+5. Desktop stores the credential in the operating system credential vault. It must not write it to logs, source files, plain-text config, or browser storage.
+6. Desktop sends the credential to `heartbeatCryptoDevice`. The server stores only its SHA-256 hash and updates last-seen time.
+7. The signed-in user can list devices and revoke one using `listMyCryptoDevices` and `revokeMyCryptoDevice`.
 
 ## Security boundaries
 
