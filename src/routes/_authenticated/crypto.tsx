@@ -51,6 +51,17 @@ function CryptoHubPage() {
 
   useEffect(() => { void load(); }, []);
 
+  async function copyInviteLink() {
+    if (!userId) return;
+    const invite = `${window.location.origin}/auth?ref=${encodeURIComponent(userId)}`;
+    try {
+      await navigator.clipboard.writeText(invite);
+      toast.success("Invite link yakopowe. Referral izabarwa gusa nibamara gushyirwaho tracking ya signup.");
+    } catch {
+      toast.error("Copy yanze. Gerageza kongera gufungura urupapuro cyangwa gukoporora link muri browser.");
+    }
+  }
+
   async function addWallet(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -88,6 +99,12 @@ function CryptoHubPage() {
       <div className="rounded-2xl border bg-card p-5"><Wallet className="size-5 text-primary"/><p className="mt-3 text-sm text-muted-foreground">Your public wallets</p><p className="mt-1 text-3xl font-bold">{wallets.length}</p></div>
       <div className="rounded-2xl border bg-card p-5"><CircleDollarSign className="size-5 text-primary"/><p className="mt-3 text-sm text-muted-foreground">Commissions paid</p><p className="mt-1 text-3xl font-bold">{paidCommissionCount}</p><p className="text-xs text-muted-foreground">Paid commission entries; amounts remain separated by asset below.</p></div>
     </div>
+    <section className="mt-8 rounded-2xl border bg-card p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div><h2 className="text-xl font-bold">Invite friends</h2><p className="mt-1 max-w-2xl text-sm text-muted-foreground">Sangiza abandi Crypto Harvest Hub. Iyi link ni iy'ubutumire gusa; commission cyangwa referral reward ntibibarwa kugeza signup tracking na provider settlement byemejwe.</p></div>
+        <Button type="button" variant="outline" onClick={() => void copyInviteLink()} disabled={!userId}>Copy invite link</Button>
+      </div>
+    </section>
     <section className="mt-10"><div className="mb-4 flex items-center gap-2"><ShieldCheck className="size-5 text-primary"/><h2 className="text-xl font-bold">Verified opportunities</h2></div>
       {loading ? <p className="text-sm text-muted-foreground">Loading...</p> : opportunities.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">Nta mahirwe yemejwe arashyirwaho ubu. Hazajya hagaragara gusa amahirwe afite official source n’amakuru yagenzuwe.</div> : <div className="grid gap-4 md:grid-cols-2">{opportunities.map(o => <article key={o.id} className="rounded-2xl border bg-card p-5"><div className="flex flex-wrap items-center justify-between gap-2"><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{categories[o.category] ?? o.category}</span><span className="text-xs text-muted-foreground">Risk: {o.risk_level}</span></div><h3 className="mt-3 text-lg font-bold">{o.title}</h3><p className="mt-1 text-sm text-muted-foreground">{o.network ?? "Network not specified"} · {o.geography ?? "Geography not specified"}</p>{o.eligibility && <p className="mt-3 text-sm">{o.eligibility}</p>}{o.payout_conditions && <p className="mt-2 text-sm text-muted-foreground">Payout: {o.payout_conditions}</p>}{o.fees_note && <p className="mt-2 text-sm text-muted-foreground">Fees: {o.fees_note}</p>}<a className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" href={o.official_url} target="_blank" rel="noopener noreferrer">Official website <ExternalLink className="size-4"/></a></article>)}</div>}
     </section>
