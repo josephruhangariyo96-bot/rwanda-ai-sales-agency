@@ -201,7 +201,7 @@ export const exchangeCryptoDevicePairing = createServerFn({ method: "POST" })
   });
 
 export const listMyCryptoDevices = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([cryptoDeviceClientAuth, requireSupabaseAuth])
   .handler(async ({ context }) => {
     const db = adminClient();
     const { data, error } = await db
@@ -221,7 +221,7 @@ export const revokeMyCryptoDevice = createServerFn({ method: "POST" })
     }
     return data;
   })
-  .middleware([requireSupabaseAuth])
+  .middleware([cryptoDeviceClientAuth, requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     const db = adminClient();
     const now = new Date().toISOString();
