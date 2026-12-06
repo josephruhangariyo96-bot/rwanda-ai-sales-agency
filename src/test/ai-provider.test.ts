@@ -82,7 +82,7 @@ describe("Gemini fallback content generation", () => {
 
   it("maps rejected Gemini credentials to an access error", async () => {
     const fetcher = vi.fn(async () => new Response("denied", { status: 403 }));
-    expect(await generateWithGemini(INPUT, fetcher)).toEqual({ ok: false, error: "gateway_access_denied" });
+    expect(await generateWithGemini(INPUT, fetcher)).toEqual({ ok: false, error: "gemini_access_denied" });
   });
 });
 
