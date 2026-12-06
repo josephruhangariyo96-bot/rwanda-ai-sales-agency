@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { pageHead } from "@/lib/seo";
-import { listCryptoAdminData, saveCryptoOpportunity, updateCryptoWithdrawal } from "@/lib/crypto-admin.functions";
+import { createVerifiedReferralCommission, listCryptoAdminData, saveCryptoOpportunity, updateCryptoWithdrawal } from "@/lib/crypto-admin.functions";
 
 export const Route = createFileRoute("/_authenticated/crypto-admin")({
   head: () => pageHead("Crypto Hub administration", "Private administrator tools for crypto opportunities and withdrawal records.", { noindex: true }),
@@ -23,7 +23,7 @@ function CryptoAdminPage() {
   const queryClient = useQueryClient();
   const fetchData = useServerFn(listCryptoAdminData);
   const saveOpportunity = useServerFn(saveCryptoOpportunity);
-  const saveWithdrawal = useServerFn(updateCryptoWithdrawal);
+  const saveWithdrawal = useServerFn(updateCryptoWithdrawal);\n  const createCommission = useServerFn(createVerifiedReferralCommission);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState("");
   const [message, setMessage] = useState("");
@@ -71,6 +71,29 @@ function CryptoAdminPage() {
       if (field && typeof value === "string") field.value = key === "deadline" ? value.slice(0, 16) : value;
     }
     form.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const onCommissionSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fd = new FormData(form);
+    setSaving(true);
+    try {
+      await createCommission({ data: {
+        referred_user_id: String(fd.get("referred_user_id")),
+        source_provider: String(fd.get("source_provider")),
+        provider_event_id: String(fd.get("provider_event_id")),
+        gross_verified_amount: Number(fd.get("gross_verified_amount")),
+        commission_rate: Number(fd.get("commission_rate")),
+        asset: String(fd.get("asset")),
+        evidence_url: String(fd.get("evidence_url")),
+      }});
+      form.reset();
+      toast.success("Verified settlement recorded. Commission is pending review; no payout was sent.");
+      await refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not record commission.");
+    } finally { setSaving(false); }
   };
 
   const updateWithdrawal = async (id: string, status: "recorded" | "reviewing" | "rejected" | "paid", txHash: string) => {
@@ -122,7 +145,19 @@ function CryptoAdminPage() {
     </section>}
     {tab === "withdrawals" && <section className="space-y-3"><h2 className="text-xl font-semibold">Member withdrawal records</h2><p className="text-sm text-muted-foreground">This dashboard does not send funds. Mark a record paid only after completing the transfer externally and independently checking the transaction on the correct network explorer.</p>{data.withdrawals.map((item) => <article key={item.id} className="space-y-3 rounded-xl border bg-card p-4"><div className="flex flex-wrap justify-between gap-2"><strong>{item.amount} {item.asset} · {item.network}</strong><Badge variant="secondary">{item.status}</Badge></div><p className="break-all text-sm">Destination: {item.destination_address}</p><p className="text-xs text-muted-foreground">Member ID: {item.user_id} · {new Date(item.created_at).toLocaleString()}</p><div className="grid gap-2 sm:grid-cols-[1fr_auto]"><Input id={"tx-" + item.id} placeholder="Verified transaction hash (required for paid)" defaultValue={item.tx_hash ?? ""} /><div className="flex flex-wrap gap-2">{(["reviewing", "rejected", "paid"] as const).map((status) => <Button key={status} size="sm" variant={status === "paid" ? "default" : "outline"} disabled={saving} onClick={() => updateWithdrawal(item.id, status, (document.getElementById("tx-" + item.id) as HTMLInputElement)?.value ?? "")}>{status}</Button>)}</div></div></article>)}{!data.withdrawals.length && <p className="rounded-xl border p-6 text-sm text-muted-foreground">No withdrawal records yet.</p>}</section>}
     {tab === "wallets" && <section className="space-y-3"><h2 className="text-xl font-semibold">Public wallet address book</h2>{data.wallets.map((wallet) => <article key={wallet.id} className="rounded-xl border bg-card p-4"><p className="font-semibold">{wallet.label} · {wallet.asset} ({wallet.network})</p><p className="break-all font-mono text-sm">{wallet.public_address}</p><p className="mt-1 text-xs text-muted-foreground">Member ID: {wallet.user_id} {wallet.is_default ? "· Default" : ""}</p></article>)}{!data.wallets.length && <p className="rounded-xl border p-6 text-sm text-muted-foreground">No wallet addresses.</p>}</section>}
-    {tab === "commissions" && <section className="space-y-3"><h2 className="text-xl font-semibold">Referral commissions</h2><p className="text-sm text-muted-foreground">Commission records are read-only here. Add or pay commissions only after receiving verifiable provider settlement data through a trusted server-side integration.</p>{data.commissions.map((item) => <article key={item.id} className="rounded-xl border bg-card p-4"><p className="font-semibold">{item.commission_amount} {item.asset} · {item.status}</p><p className="text-sm text-muted-foreground">Provider: {item.source_provider} · Referrer: {item.referrer_user_id} · Referred: {item.referred_user_id}</p><p className="text-xs text-muted-foreground">Provider event: {item.provider_event_id} · Rate: {item.commission_rate}</p></article>)}{!data.commissions.length && <p className="rounded-xl border p-6 text-sm text-muted-foreground">No commission records.</p>}</section>}
+    {tab === "commissions" && <section className="space-y-4"><h2 className="text-xl font-semibold">Referral commissions</h2>
+      <form onSubmit={onCommissionSubmit} className="grid gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-2">
+        <p className="sm:col-span-2 text-sm text-muted-foreground">Record a commission only after manually checking the provider's own dashboard or settlement report. The system calculates the commission and stores a unique provider event reference to prevent duplicate recording. This does not send funds.</p>
+        <div><Label>Referred member</Label><select name="referred_user_id" required className={inputClass}><option value="">Select attributed signup</option>{data.referralAttributions.map((item) => <option key={item.referred_user_id} value={item.referred_user_id}>{item.referred_user_id} · {item.referral_code}</option>)}</select></div>
+        <div><Label>Provider name</Label><Input name="source_provider" required minLength={2} maxLength={100} placeholder="Provider name" /></div>
+        <div><Label>Unique provider event / settlement ID</Label><Input name="provider_event_id" required minLength={3} maxLength={200} /></div>
+        <div><Label>Gross amount confirmed</Label><Input name="gross_verified_amount" type="number" min="0.00000001" step="any" required /></div>
+        <div><Label>Commission rate (%)</Label><Input name="commission_rate" type="number" min="0" max="100" step="0.01" required /></div>
+        <div><Label>Asset</Label><Input name="asset" required maxLength={20} placeholder="USDT, BTC…" /></div>
+        <div className="sm:col-span-2"><Label>HTTPS evidence URL (provider report / transaction proof)</Label><Input name="evidence_url" type="url" required placeholder="https://…" /></div>
+        <div className="sm:col-span-2"><Button type="submit" disabled={saving || data.referralAttributions.length === 0}>{saving ? "Saving…" : "Record verified settlement"}</Button></div>
+      </form>
+      <p className="text-sm text-muted-foreground">New records are created as pending. The provider event ID is unique per provider; duplicates are rejected by the database.</p>{data.commissions.map((item) => <article key={item.id} className="rounded-xl border bg-card p-4"><p className="font-semibold">{item.commission_amount} {item.asset} · {item.status}</p><p className="text-sm text-muted-foreground">Provider: {item.source_provider} · Referrer: {item.referrer_user_id} · Referred: {item.referred_user_id}</p><p className="text-xs text-muted-foreground">Provider event: {item.provider_event_id} · Rate: {item.commission_rate}</p>{item.evidence_url && <a className="break-all text-sm text-primary underline" href={item.evidence_url} target="_blank" rel="noreferrer">Open settlement evidence</a>}<p className="text-xs text-muted-foreground">Verified by: {item.verified_by || "Legacy record"} · {item.verified_at ? new Date(item.verified_at).toLocaleString() : "No verification timestamp"}</p></article>)}{!data.commissions.length && <p className="rounded-xl border p-6 text-sm text-muted-foreground">No commission records.</p>}</section>}
     <aside className="rounded-xl border border-warning/50 bg-warning/10 p-4 text-sm"><strong>Security reminder:</strong> Never ask members for seed phrases, private keys, wallet passwords or remote access. A transaction hash typed into this form is only a record; verify it independently before treating a payout as complete.</aside>
   </main>;
 }
