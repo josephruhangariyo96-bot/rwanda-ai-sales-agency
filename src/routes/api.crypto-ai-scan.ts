@@ -93,7 +93,8 @@ async function runScan(request: Request) {
     }).toString();
     const marketHeaders: Record<string, string> = { Accept: "application/json" };
     const coinGeckoKey = process.env.COINGECKO_DEMO_API_KEY;
-    if (coinGeckoKey) marketHeaders["x-cg-demo-api-key"] = coinGeckoKey;
+    if (!coinGeckoKey) throw new Error("COINGECKO_DEMO_API_KEY is not configured in Vercel Production.");
+    marketHeaders["x-cg-demo-api-key"] = coinGeckoKey;
 
     const marketResponse = await fetch(marketUrl, {
       headers: marketHeaders,
