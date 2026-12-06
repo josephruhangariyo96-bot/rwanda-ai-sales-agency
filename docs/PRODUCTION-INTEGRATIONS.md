@@ -54,6 +54,10 @@ Recommended order:
 
 See `.env.example` for variable names only. It contains no credentials. Supabase values must match the connected project. Never commit a real `.env` file.
 
+## Supabase Auth security plan note
+
+The connected Supabase organization is currently on the Free plan. Supabase documents leaked-password protection as available on the Pro plan and above, so this control cannot be enabled on the current plan. Upgrade the Supabase organization to Pro before enabling it under Authentication → Settings → Password Security. Do not claim this control is active until the security advisor confirms it.
+
 ## Production status
 
 This code release is not proof that production secrets, merchant accounts, blockchain verification, credit billing, or provider callbacks have been configured. Test every integration in its provider sandbox and confirm a successful production deployment before taking customer payments.
