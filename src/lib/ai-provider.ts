@@ -70,7 +70,7 @@ export async function generateWithGateway(
 }
 
 
-/** Direct Gemini fallback used only when the configured AI Gateway cannot serve a request. */
+/** Direct Gemini text generation provider. */
 export async function generateWithGemini(
   input: { apiKey: string; systemPrompt: string; userPrompt: string },
   fetchImpl: GatewayFetch = fetch,
@@ -82,7 +82,7 @@ export async function generateWithGemini(
   const timeout = setTimeout(() => controller.abort(), 25_000);
   try {
     const response = await fetchImpl(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
       {
         method: "POST",
         headers: {
