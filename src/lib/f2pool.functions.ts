@@ -34,8 +34,15 @@ function numeric(source: unknown, key: string): number | null {
 }
 
 export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
+  .inputValidator((data: { currency: string }) => {
+    const supportedCurrencies = ["bitcoin", "bitcoin-cash", "litecoin"];
+    if (!supportedCurrencies.includes(data.currency)) {
+      throw new Error("F2Pool hashrate API supports BTC, BCH and LTC only.");
+    }
+    return data;
+  })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .handler(async ({ data, context }) => {
     const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
       _role: "admin",
@@ -51,7 +58,7 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       };
     }
 
-    const request = { currency: "bitcoin", mining_user_name: username };
+    const request = { currency: data.currency, mining_user_name: username };
     const [balanceResult, hashrateResult, workersResult] = await Promise.allSettled([
       f2poolRead("assets/balance", {
         ...request,
@@ -82,7 +89,7 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
     return {
       configured: true as const,
       account: username,
-      currency: "BTC",
+      currency: data.currency === "bitcoin" ? "BTC" : data.currency === "bitcoin-cash" ? "BCH" : "LTC",
       checkedAt: new Date().toISOString(),
       connectionStatus,
       balance: numeric(balanceData, "balance"),
