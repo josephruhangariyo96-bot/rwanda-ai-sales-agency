@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { pageHead } from "@/lib/seo";
-import { createVerifiedReferralCommission, listCryptoAdminData, saveCryptoOpportunity, updateCryptoWithdrawal } from "@/lib/crypto-admin.functions";
+import { createVerifiedReferralCommission, listCryptoAdminData, saveCryptoOpportunity, updateCryptoWithdrawal, updateReferralCommission } from "@/lib/crypto-admin.functions";
 
 export const Route = createFileRoute("/_authenticated/crypto-admin")({
   head: () => pageHead("Crypto Hub administration", "Private administrator tools for crypto opportunities and withdrawal records.", { noindex: true }),
@@ -25,6 +25,7 @@ function CryptoAdminPage() {
   const saveOpportunity = useServerFn(saveCryptoOpportunity);
   const saveWithdrawal = useServerFn(updateCryptoWithdrawal);
   const createCommission = useServerFn(createVerifiedReferralCommission);
+  const saveCommissionStatus = useServerFn(updateReferralCommission);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState("");
   const [message, setMessage] = useState("");
@@ -97,6 +98,17 @@ function CryptoAdminPage() {
     } finally { setSaving(false); }
   };
 
+  const updateCommissionStatus = async (id: string, status: "approved" | "reversed" | "paid", payoutReference: string) => {
+    if (status === "paid" && payoutReference.trim().length < 4) { toast.error("Enter the real payment reference first."); return; }
+    setSaving(true);
+    try {
+      await saveCommissionStatus({ data: { id, status, payout_reference: payoutReference.trim() } });
+      toast.success("Commission status updated. No funds were transferred by this action.");
+      await refresh();
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Commission update failed."); }
+    finally { setSaving(false); }
+  };
+
   const updateWithdrawal = async (id: string, status: "reviewing" | "rejected" | "paid", txHash: string, providerReference: string) => {
     if (status === "paid" && !txHash.trim()) { toast.error("Enter and verify the real transaction hash first."); return; }
     setSaving(true);
@@ -159,7 +171,7 @@ function CryptoAdminPage() {
         <div className="sm:col-span-2"><Label>HTTPS evidence URL (provider report / transaction proof)</Label><Input name="evidence_url" type="url" required placeholder="https://…" /></div>
         <div className="sm:col-span-2"><Button type="submit" disabled={saving || data.referralAttributions.length === 0}>{saving ? "Saving…" : "Record verified settlement"}</Button></div>
       </form>
-      <p className="text-sm text-muted-foreground">New records are created as pending. The provider event ID is unique per provider; duplicates are rejected by the database.</p>{data.commissions.map((item) => <article key={item.id} className="rounded-xl border bg-card p-4"><p className="font-semibold">{item.commission_amount} {item.asset} · {item.status}</p><p className="text-sm text-muted-foreground">Provider: {item.source_provider} · Referrer: {item.referrer_user_id} · Referred: {item.referred_user_id}</p><p className="text-xs text-muted-foreground">Provider event: {item.provider_event_id} · Rate: {item.commission_rate}</p>{item.evidence_url && <a className="break-all text-sm text-primary underline" href={item.evidence_url} target="_blank" rel="noreferrer">Open settlement evidence</a>}<p className="text-xs text-muted-foreground">Verified by: {item.verified_by || "Legacy record"} · {item.verified_at ? new Date(item.verified_at).toLocaleString() : "No verification timestamp"}</p></article>)}{!data.commissions.length && <p className="rounded-xl border p-6 text-sm text-muted-foreground">No commission records.</p>}</section>}
+      <p className="text-sm text-muted-foreground">New records are created as pending. The provider event ID is unique per provider; duplicates are rejected by the database.</p>{data.commissions.map((item) => <article key={item.id} className="space-y-2 rounded-xl border bg-card p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-semibold">{item.commission_amount} {item.asset} · {item.status}</p><Badge variant={item.status === "paid" ? "default" : "secondary"}>{item.status}</Badge></div><p className="text-sm text-muted-foreground">Provider: {item.source_provider} · Referrer: {item.referrer_user_id} · Referred: {item.referred_user_id}</p><p className="text-xs text-muted-foreground">Provider event: {item.provider_event_id} · Rate: {item.commission_rate}</p>{item.evidence_url && <a className="break-all text-sm text-primary underline" href={item.evidence_url} target="_blank" rel="noreferrer">Open settlement evidence</a>}<p className="text-xs text-muted-foreground">Verified by: {item.verified_by || "Legacy record"} · {item.verified_at ? new Date(item.verified_at).toLocaleString() : "No verification timestamp"}</p>{item.payout_reference && <p className="break-all text-xs text-muted-foreground">Payment reference: {item.payout_reference}</p>}{item.status === "pending" && <div className="flex flex-wrap gap-2"><Button size="sm" disabled={saving} onClick={() => updateCommissionStatus(item.id, "approved", "")}>Approve</Button><Button size="sm" variant="outline" disabled={saving} onClick={() => updateCommissionStatus(item.id, "reversed", "")}>Reverse</Button></div>}{item.status === "approved" && <div className="flex flex-wrap gap-2"><Input id={"commission-ref-" + item.id} placeholder="Real payment reference" className="max-w-sm" /><Button size="sm" disabled={saving} onClick={() => updateCommissionStatus(item.id, "paid", (document.getElementById("commission-ref-" + item.id) as HTMLInputElement)?.value ?? "")}>Mark paid</Button></div>}</article>)}{!data.commissions.length && <p className="rounded-xl border p-6 text-sm text-muted-foreground">No commission records.</p>}</section>}
     <aside className="rounded-xl border border-warning/50 bg-warning/10 p-4 text-sm"><strong>Security reminder:</strong> Never ask members for seed phrases, private keys, wallet passwords or remote access. A transaction hash typed into this form is only a record; verify it independently before treating a payout as complete.</aside>
   </main>;
 }
