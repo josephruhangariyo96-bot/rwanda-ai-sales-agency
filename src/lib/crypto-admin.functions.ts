@@ -13,7 +13,11 @@ async function assertCryptoAdmin(ctx: Ctx) {
 const opportunitySchema = z.object({
   id: z.string().uuid().optional(),
   title: z.string().trim().min(3).max(140),
-  category: z.enum(["mining_pool", "airdrop", "testnet", "faucet", "learn_earn", "staking", "other"]),
+  category: z.enum(["pow_mining", "cloud_mining", "staking", "node", "airdrop", "testnet", "faucet", "learn_earn", "prelaunch", "other"]),
+  access_model: z.enum(["free", "paid", "hardware", "varies"]),
+  reward_asset: z.string().trim().max(40).optional(),
+  reward_details: z.string().trim().max(2000).optional(),
+  supported_devices: z.string().trim().max(300).optional(),
   network: z.string().trim().max(60).optional(),
   official_url: z.string().url().refine((v) => new URL(v).protocol === "https:", "Use an official HTTPS URL."),
   eligibility: z.string().trim().max(2000).optional(),
@@ -56,6 +60,10 @@ export const saveCryptoOpportunity = createServerFn({ method: "POST" })
     const payload = {
       title: data.title,
       category: data.category,
+      access_model: data.access_model,
+      reward_asset: data.reward_asset || null,
+      reward_details: data.reward_details || null,
+      supported_devices: data.supported_devices || null,
       network: data.network || null,
       official_url: data.official_url,
       eligibility: data.eligibility || null,
@@ -66,6 +74,7 @@ export const saveCryptoOpportunity = createServerFn({ method: "POST" })
       risk_level: data.risk_level,
       verification_status: data.verification_status,
       verified_at: data.verification_status === "verified" ? now : null,
+      last_verified_at: data.verification_status === "verified" ? now : null,
       verified_by: data.verification_status === "verified" ? context.userId : null,
       updated_at: now,
     };
