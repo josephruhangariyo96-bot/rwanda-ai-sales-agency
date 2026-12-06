@@ -21,7 +21,7 @@ import { pageHead } from "@/lib/seo";
 export const Route = createFileRoute("/pay")({
   validateSearch: (s: Record<string, unknown>): { plan?: PlanKey } =>
     typeof s["plan"] === "string" && (PLAN_KEYS as readonly string[]).includes(s["plan"]) ? { plan: s["plan"] as PlanKey } : {},
-  head: () => pageHead("Pay with MTN MoMo", "Pay Rwanda AI Sales Agency manually by MTN Mobile Money, submit your transaction ID, and wait for admin verification."),
+  head: () => pageHead("Pay with MTN MoMo", "Securely submit your MTN Mobile Money payment details for manual verification by Rwanda AI Sales Agency.", { path: "/pay", noindex: true }),
   loader: ({ context }) => context.queryClient.ensureQueryData(publicConfigQuery),
   component: PayPage,
 });
