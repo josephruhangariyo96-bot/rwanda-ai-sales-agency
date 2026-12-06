@@ -273,6 +273,30 @@ function CryptoHubPage() {
       {powNetworks.length === 0 ? <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">Verified network registry ntiraboneka.</p> : filteredPowNetworks.length === 0 ? <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">Nta network ihuye n'ibyo washakishije.</p> : <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{filteredPowNetworks.map((network) => <article key={network.coingecko_id} className="rounded-2xl border bg-card p-5"><div className="flex items-center justify-between gap-2"><h3 className="text-lg font-bold">{network.name}</h3><span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">{network.symbol}</span></div><p className="mt-2 text-sm font-semibold">{network.consensus_type} · {network.mining_algorithm}</p><p className="mt-2 text-sm text-muted-foreground">{network.mining_hardware}</p><p className="mt-3 text-sm">{network.mining_notes}</p><p className="mt-3 text-xs text-muted-foreground">Protocol identity checked: {new Date(network.last_verified_at).toLocaleDateString()}</p><div className="mt-4 flex flex-wrap gap-3 text-sm"><a className="text-primary underline" href={network.official_url} target="_blank" rel="noopener noreferrer">Official site <ExternalLink className="inline size-3"/></a><a className="text-primary underline" href={network.protocol_reference_url} target="_blank" rel="noopener noreferrer">Protocol source <ExternalLink className="inline size-3"/></a><a className="text-primary underline" href={network.explorer_url} target="_blank" rel="noopener noreferrer">Explorer <ExternalLink className="inline size-3"/></a></div></article>)}</div>}
       <p className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-muted-foreground">Icyitonderwa: telefone isanzwe nticukura izi coins. Mining nyayo isaba ASIC, GPU cyangwa CPU ijyanye na algorithm, electricity na pool/provider account. Iyi registry yerekana protocol/hardware gusa; ntabwo iguha mining power cyangwa amafaranga.</p>
     </section>
+    <section className="mt-8 grid gap-4 md:grid-cols-2">
+      <article className="rounded-2xl border bg-card p-5">
+        <h2 className="text-lg font-bold">Phone mining mode</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Uru rubuga rukorera kuri Android na iPhone. Ariko browser cyangwa gukanda Start Session ntibicukura coin. Telefoni ishobora gukora mining gusa iyo coin/provider ifite mobile miner yemewe, yemera igikoresho cyawe kandi uyitangije ku bushake.</p>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
+          <li>Reba official mobile app na eligibility mbere yo kuyishyiraho.</li>
+          <li>Ntukoreshe APK iturutse ahantu hatazwi cyangwa app isaba seed phrase.</li>
+          <li>Reba ubushyuhe, battery, data na electricity; hagarika iyo telefoni ishyuha cyane.</li>
+          <li>Niba nta mobile miner yemewe ihari, koresha opportunities/rewards tracker gusa.</li>
+        </ul>
+        <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs font-medium">Status: Mobile mining provider ntirahuzwa. Nta hashrate cyangwa earnings by'ibihimbano.</p>
+      </article>
+      <article className="rounded-2xl border bg-card p-5">
+        <h2 className="text-lg font-bold">Computer mining mode</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Kuri Windows, Linux na macOS, uru rubuga rukurikirana mining; mining nyayo ikorerwa muri software ya miner kuri mudasobwa kandi igahuzwa na pool yemewe.</p>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
+          <li>Hitamo coin n'algorithm bihuye na CPU, GPU cyangwa ASIC yawe.</li>
+          <li>Kuramo miner kuri official source yayo gusa, hanyuma ugenzure checksum/signature igihe bihari.</li>
+          <li>Shyiramo pool URL na worker details muri miner; ntushyiremo wallet private key.</li>
+          <li>Huza konti ya pool na dashboard kugira ngo tubone metrics zemejwe.</li>
+        </ul>
+        <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs font-medium">Status: F2Pool read-only metrics ziraboneka kuri admin integration; member-specific miner connection iracyategurwa.</p>
+      </article>
+    </section>
     <section className="mt-10 grid gap-6 lg:grid-cols-2">
       <div className="rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Daily mining & rewards activity</h2><p className="mt-1 text-sm text-muted-foreground">Andika ibikorwa wakoze kuri opportunity yemejwe. Iyi ni activity tracker gusa; gukanda cyangwa kwandika activity ntibihita bitanga coin.</p>
         <form onSubmit={logDailyActivity} className="mt-4 grid gap-3"><div><Label htmlFor="daily-opportunity">Verified opportunity</Label><select id="daily-opportunity" name="opportunity_id" required className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"><option value="">Hitamo opportunity</option>{opportunities.map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}</select></div><div><Label htmlFor="daily-activity-type">Activity</Label><select id="daily-activity-type" name="activity_type" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"><option value="daily_checkin">Daily check-in / work log</option><option value="started">Started participation</option><option value="completed">Completed task</option></select></div><div><Label htmlFor="daily-note">What did you do? (optional)</Label><Input id="daily-note" name="member_note" maxLength={500} placeholder="Describe the task you completed" /></div><Button type="submit" disabled={saving || loading || opportunities.length === 0}>Save today's activity</Button></form>
