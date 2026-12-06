@@ -39,7 +39,8 @@ Provide an optional, user-controlled desktop companion for Windows, Linux and ma
 ### 3. Server functions (pairing foundation implemented; desktop REST API not exposed)
 - `startCryptoDevicePairing` — desktop requests a challenge; server rate-limits and returns code, challenge secret, and expiry.
 - `approveCryptoDevicePairing` — authenticated web session approves a challenge after showing device details; rate-limited.
-- `getCryptoDevicePairingStatus` — desktop polls status using the original challenge secret; no secret or account data is returned.\n- `exchangeCryptoDevicePairing` — desktop exchanges an approved challenge for its one-time device credential; rate-limited and transactionally consumed.
+- `getCryptoDevicePairingStatus` — desktop polls status using the original challenge secret; no secret or account data is returned.
+- `exchangeCryptoDevicePairing` — desktop exchanges an approved challenge for its one-time device credential; rate-limited and transactionally consumed.
 - `heartbeatCryptoDevice` — paired device proves possession of its credential and updates last-seen time.
 - Provider telemetry endpoint is not implemented. Client-reported earnings must never be treated as payable rewards.
 - `listMyCryptoDevices` — authenticated owner lists only their own devices.
