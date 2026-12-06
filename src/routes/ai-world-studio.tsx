@@ -59,7 +59,7 @@ function AIWorldStudio() {
     try {
       const result = await generateStudioContent({ data: { kind, brief: output.slice(0, 3000), audience: audience.trim() || "general customers", tone, language } });
       if (result.ok) setGenerated(result.content);
-      else if (result.error === "not_configured") setAiError("AI Gateway could not authenticate. Please contact the site administrator.");
+      else if (result.error === "not_configured") setAiError("AI generation is not configured yet. The administrator must add the OpenRouter and Gemini API keys in the server environment.");
       else if (result.error === "rate_limited") setAiError("Usage limit reached. Please wait one minute and try again.");
       else if (result.error === "credits") setAiError("The AI service has reached its available usage budget. Please try again later.");
       else if (result.error === "provider_busy") setAiError("The AI service is busy. Please wait a moment and try again.");
