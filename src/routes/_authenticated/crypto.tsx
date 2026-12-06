@@ -119,6 +119,7 @@ function CryptoHubPage() {
     const form = e.currentTarget;
     const fd = new FormData(form);
     setSaving(true);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- generated Supabase types predate this migration table.
     const { error } = await (supabase as any).from("crypto_withdrawal_records").insert({
       user_id: userId,
       asset: String(fd.get("asset")).trim().toUpperCase(),
