@@ -64,9 +64,9 @@ function Studio() {
       });
       if (result.ok) setDraft(result.content);
       else if (result.error === "not_configured") {
-        setAiMessage("AI generation is not configured. The site owner must add AI_GATEWAY_API_KEY to the Vercel server environment and redeploy.");
+        setAiMessage("AI generation is not configured. The site owner must add at least one server-side provider key (OpenRouter, Gemini, OpenAI or Vercel AI Gateway) in Vercel and redeploy.");
       } else if (result.error === "gateway_access_denied") {
-        setAiMessage("The configured AI provider rejected its key or access. The site owner must check the OpenRouter, Gemini or Vercel AI Gateway credentials and permissions.");
+        setAiMessage("The configured AI provider rejected its key or access. The site owner must check the OpenRouter, Gemini, OpenAI or Vercel AI Gateway credentials and permissions.");
       } else if (result.error === "rate_limited") {
         setAiMessage("You have reached the current limit of 5 AI requests per minute. Please wait and try again.");
       } else if (result.error === "credits") {
@@ -145,7 +145,7 @@ function Studio() {
         <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
           <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-bold">Your editable draft</h2>{draft && <Button size="sm" variant="outline" onClick={() => copy(draft)}><Copy className="mr-2 size-4" /> Copy</Button>}</div>
           <Textarea className="mt-4 min-h-64" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Your draft will appear here. Edit it before publishing." />
-          <div className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground"><strong className="text-foreground">AI connection status:</strong> AI generation runs securely on the server. It tries OpenRouter first, then Gemini, and finally Vercel AI Gateway when configured. You must be signed in, and requests are limited to 5 per minute.</div>
+          <div className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground"><strong className="text-foreground">AI connection status:</strong> AI generation runs securely on the server. It tries OpenRouter first, then Gemini, direct OpenAI, and finally Vercel AI Gateway when configured. You must be signed in, and requests are limited to 5 per minute.</div>
           <div className="mt-4 rounded-xl border border-border p-4"><p className="text-sm font-semibold">Prompt for an AI provider</p><p className="mt-2 whitespace-pre-wrap text-xs text-muted-foreground">{prompt}</p><Button size="sm" variant="outline" className="mt-3" onClick={() => copy(prompt)}><Copy className="mr-2 size-4" /> Copy prompt</Button></div>
         </div>
       </section>}
