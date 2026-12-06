@@ -121,7 +121,7 @@ function AdminPage() {
       <SetupChecklist />
       <div className="mb-6 grid gap-3 sm:grid-cols-3"><div className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Leads</p><p className="mt-1 text-2xl font-bold">{leads.length}</p></div><div className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Awaiting verification</p><p className="mt-1 text-2xl font-bold">{payments.filter((p) => p.status === "submitted").length}</p></div><div className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Verified payments</p><p className="mt-1 text-2xl font-bold">{payments.filter((p) => p.status === "verified").length}</p></div></div>
       <Tabs defaultValue="leads">
-        <TabsList className="grid h-auto w-full grid-cols-3"><TabsTrigger value="leads">Leads</TabsTrigger><TabsTrigger value="payments">Payments</TabsTrigger><TabsTrigger value="settings">Settings</TabsTrigger></TabsList>
+        <TabsList className="grid h-auto w-full grid-cols-4"><TabsTrigger value="leads">Leads</TabsTrigger><TabsTrigger value="orders">Orders</TabsTrigger><TabsTrigger value="payments">Payments</TabsTrigger><TabsTrigger value="settings">Settings</TabsTrigger></TabsList>
         <TabsContent value="leads" className="mt-6">
           <div className="mb-5 flex flex-col gap-3 md:flex-row"><div className="relative flex-1"><Search className="absolute left-3 top-3 size-4 text-muted-foreground" /><Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, contact, service or message" className="pl-9" /></div><select aria-label="Filter lead status" value={leadStatus} onChange={(e) => setLeadStatus(e.target.value)} className={`${selectCls} md:w-44`}><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="qualified">Qualified</option><option value="closed">Closed</option></select><Button variant="outline" onClick={exportLeads} disabled={!filteredLeads.length}><Download />Export CSV</Button></div>
           {leadsQuery.isPending ? <p>Loading leads…</p> : leadsQuery.isError ? <p role="alert" className="text-destructive">Leads could not be loaded.</p> : <div className="space-y-4">{filteredLeads.map((lead) => <LeadCard key={lead.id} lead={lead} saving={saving} onSave={onLeadSave} onDelete={(id) => { if (window.confirm("Permanently delete this lead?")) void run(id, () => removeLead({ data: { id } }), "admin-leads", "Lead deleted."); }} />)}{!filteredLeads.length && <p className="rounded-xl border bg-card p-8 text-center text-muted-foreground">No matching leads.</p>}</div>}
@@ -130,12 +130,63 @@ function AdminPage() {
           <div className="mb-5 flex items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Check the MoMo transaction in your own MTN account before verifying. Submitting proof never verifies a payment automatically.</p><Button variant="outline" onClick={exportPayments} disabled={!payments.length}><Download />Export CSV</Button></div>
           {paymentsQuery.isPending ? <p>Loading payments…</p> : paymentsQuery.isError ? <p role="alert" className="text-destructive">Payments could not be loaded.</p> : <div className="space-y-4">{payments.map((payment) => <PaymentCard key={payment.id} payment={payment} saving={saving} onSubmit={onPayment} />)}{!payments.length && <p className="rounded-xl border bg-card p-8 text-center text-muted-foreground">No payment requests yet.</p>}</div>}
         </TabsContent>
+        <TabsContent value="orders" className="mt-6"><OrdersPanel /></TabsContent>
         <TabsContent value="settings" className="mt-6">
           {settingsQuery.isPending ? <p>Loading settings…</p> : settingsQuery.isError ? <p role="alert" className="text-destructive">Settings could not be loaded.</p> : settingsQuery.data && <SettingsPanel settings={settingsQuery.data} saving={saving} onPlan={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); const slug = String(fd.get("slug")); void run(slug, () => savePlan({ data: { slug, price_usd: Number(fd.get("price_usd")), active: fd.get("active") === "on" } }), "admin-settings", "Package updated."); }} onSettings={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); void run("momo-settings", () => saveSettings({ data: { momo_number: String(fd.get("momo_number") ?? ""), momo_account_name: String(fd.get("momo_account_name") ?? ""), usd_to_rwf_rate: String(fd.get("usd_to_rwf_rate") ?? "") } }), "admin-settings", "MoMo settings updated."); }} onCrypto={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); void run("crypto-settings", () => saveCrypto({ data: { enabled: fd.get("crypto_enabled") === "on", wallet: String(fd.get("crypto_wallet") ?? "") } }), "admin-settings", "Crypto payment settings updated."); }} />}
         </TabsContent>
       </Tabs>
     </div>
   );
+}
+
+function OrdersPanel() {
+  const queryClient = useQueryClient();
+  const [savingOrder, setSavingOrder] = useState<string | null>(null);
+  const [filter, setFilter] = useState("all");
+  // Admin RLS policies remain the authority; this panel uses the signed-in Supabase session.
+  const db = supabase as any;
+  const ordersQuery = useQuery({
+    queryKey: ["admin-orders"],
+    queryFn: async () => {
+      const { data, error } = await db.from("orders").select("*, order_items(*)").order("created_at", { ascending: false }).limit(500);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const updateOrder = async (id: string, status: string, notes: string) => {
+    setSavingOrder(id);
+    try {
+      const { error } = await db.from("orders").update({ status, admin_notes: notes, updated_at: new Date().toISOString() }).eq("id", id);
+      if (error) throw error;
+      await queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
+      toast.success("Order updated.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Order could not be updated.");
+    } finally {
+      setSavingOrder(null);
+    }
+  };
+  const orders = (ordersQuery.data ?? []).filter((o: any) => filter === "all" || o.status === filter);
+  return <section className="space-y-4">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 className="text-xl font-semibold">Customer orders</h2><p className="text-sm text-muted-foreground">Orders are loaded using the signed-in admin session and protected by Supabase RLS.</p></div>
+      <select aria-label="Filter orders" value={filter} onChange={(e) => setFilter(e.target.value)} className={selectCls}>
+        <option value="all">All orders</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+    {ordersQuery.isPending ? <p>Loading orders…</p> : ordersQuery.isError ? <p role="alert" className="text-destructive">Orders could not be loaded. Check the admin role and Supabase policies.</p> : orders.map((order: any) => <article key={order.id} className="rounded-2xl border bg-card p-5 space-y-3">
+      <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-mono font-bold text-primary">{order.order_number}</h3><p className="text-sm text-muted-foreground">{dateFmt.format(new Date(order.created_at))}</p></div><Badge variant="secondary">{String(order.status).replaceAll("_", " ")}</Badge></div>
+      <div className="grid gap-2 text-sm sm:grid-cols-2"><p><strong>Customer:</strong> {order.customer_name}</p><p><strong>Email:</strong> {order.customer_email || "—"}</p><p><strong>Phone:</strong> {order.customer_phone || "—"}</p><p><strong>Service:</strong> {order.service}</p><p><strong>Total:</strong> {order.currency || "USD"} {Number(order.total_amount || 0).toFixed(2)}</p><p><strong>Quantity:</strong> {order.quantity}</p></div>
+      {order.description && <p className="rounded-lg bg-background p-3 text-sm whitespace-pre-wrap">{order.description}</p>}
+      {Array.isArray(order.order_items) && order.order_items.length > 0 && <div className="text-sm"><strong>Items</strong><ul className="mt-1 list-disc pl-5">{order.order_items.map((item: any) => <li key={item.id}>{item.item_name} × {item.quantity} — {Number(item.line_total || 0).toFixed(2)}</li>)}</ul></div>}
+      <form className="grid gap-3 sm:grid-cols-[180px_1fr_auto]" onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); void updateOrder(order.id, String(fd.get("status")), String(fd.get("admin_notes") ?? "")); }}>
+        <select name="status" defaultValue={order.status} aria-label={`Order status for ${order.order_number}`} className={selectCls}><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>
+        <Input name="admin_notes" defaultValue={order.admin_notes ?? ""} placeholder="Private admin notes" maxLength={2000} />
+        <Button type="submit" disabled={savingOrder === order.id}>{savingOrder === order.id ? "Saving…" : "Update order"}</Button>
+      </form>
+    </article>)}
+    {!ordersQuery.isPending && !ordersQuery.isError && !orders.length && <p className="rounded-xl border bg-card p-8 text-center text-muted-foreground">No orders match this filter.</p>}
+  </section>;
 }
 
 function LeadCard({ lead, saving, onSave, onDelete }: { lead: Lead; saving: string | null; onSave: (e: FormEvent<HTMLFormElement>) => void; onDelete: (id: string) => void }) {
