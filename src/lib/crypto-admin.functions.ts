@@ -200,7 +200,8 @@ export const reviewCryptoRewardClaim = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await assertCryptoAdmin(context);
     const admin = await getAdmin();
-    const { error } = await admin.rpc("admin_review_crypto_reward_claim", {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- generated Supabase RPC types predate this admin-only function.
+    const { error } = await (admin as any).rpc("admin_review_crypto_reward_claim", {
       p_actor_user_id: context.userId,
       p_claim_id: data.id,
       p_status: data.status,
