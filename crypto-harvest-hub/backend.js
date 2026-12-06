@@ -53,7 +53,10 @@ async function restoreSession() {
 }
 async function signUp() {
   const email = el("chhEmail").value.trim(), password = el("chhPassword").value, referral = el("chhSignupReferral").value.trim().toUpperCase();
-  if (!email || password.length < 8) return setMessage("Enter a valid email and a password of at least 8 characters.", true);
+  if (!email) return setMessage("Enter a valid email address.", true);
+  if (password.length < 12 || password.length > 72 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+    return setMessage("For a new account, use 12–72 characters with uppercase and lowercase letters, a number, and a symbol. Do not reuse passwords.", true);
+  }
   try {
     const result = await authRequest("signup", { email, password, data: referral ? { referral_code: referral } : {} });
     if (result.access_token) saveSession({ ...result, expires_at: Math.floor(Date.now()/1000) + (result.expires_in || 3600) });
