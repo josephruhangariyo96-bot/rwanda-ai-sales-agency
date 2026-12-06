@@ -15,6 +15,33 @@
 <div class="sidefoot">Private workspace · v0.1<br>Real funds are never simulated.</div></aside>
 <main class="main"><div class="mobilehead"><div class="brand" style="margin:0"><div class="logo">✦</div><b>Crypto Harvest Hub</b></div><button id="menuBtn">☰ Menu</button></div>
 <header class="top"><div><div class="eyebrow">PERSONAL CRYPTO OPERATIONS</div><h1 id="pageTitle">Overview</h1><div class="muted">Track verified rewards, mining activity and wallet movements.</div></div><div class="actions"><button class="ghost" id="refreshBtn">↻ Refresh data</button><button class="primary" id="quickRun">Run eligible checks</button></div></header>
+<section class="panel section" id="chhAccount">
+  <div class="row"><div><div class="eyebrow">SECURE MEMBER AREA</div><h2 style="margin:4px 0">Your Crypto Harvest account</h2><div class="muted" id="chhAuthStatus">Not signed in</div></div><span class="tag">Supabase Auth + RLS</span></div>
+  <div id="chhAuthForm" class="section">
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+      <div><label class="stat-label" for="chhEmail">Email</label><input class="field" id="chhEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+      <div><label class="stat-label" for="chhPassword">Password</label><input class="field" id="chhPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters"></div>
+      <div><label class="stat-label" for="chhSignupReferral">Referral code (optional)</label><input class="field" id="chhSignupReferral" placeholder="10-character code"></div>
+    </div>
+    <div class="actions" style="margin-top:12px"><button class="primary" id="chhSignIn">Sign in</button><button id="chhSignUp">Create account</button></div>
+  </div>
+  <div id="chhMember" hidden class="section">
+    <div class="row"><b id="chhMemberEmail">Member</b><div class="actions"><button id="chhReload">↻ Sync</button><button id="chhSignOut">Sign out</button></div></div>
+    <div class="grid section" style="grid-template-columns:repeat(auto-fit,minmax(125px,1fr))">
+      <div class="card"><div class="stat-label">Referral code</div><div class="stat" id="chhReferral" style="font-size:19px">—</div><button id="chhCopyReferral">Copy referral link</button></div>
+      <div class="card"><div class="stat-label">Invited members</div><div class="stat" id="chhReferralCount">0</div></div>
+      <div class="card"><div class="stat-label">Commission records</div><div class="stat" id="chhCommissionCount">0</div></div>
+      <div class="card"><div class="stat-label">Wallet addresses</div><div class="stat" id="chhWalletCount">0</div></div>
+      <div class="card"><div class="stat-label">Withdrawal records</div><div class="stat" id="chhWithdrawalCount">0</div></div>
+    </div>
+    <div class="section"><div class="sectionhead"><h2>Verified opportunities</h2><span class="muted">From Supabase</span></div><div class="panel" id="chhOpportunityList"><div class="empty">Loading...</div></div></div>
+    <div class="section"><div class="sectionhead"><h2>My public wallets</h2><button id="chhAddWallet">＋ Add wallet</button></div><div class="panel" id="chhWalletList"><div class="empty">Loading...</div></div></div>
+    <div class="section"><div class="sectionhead"><h2>Withdrawal history</h2><button id="chhAddWithdrawal">＋ Record withdrawal</button></div><div class="panel" id="chhWithdrawalList"><div class="empty">Loading...</div></div></div>
+    <div class="section"><div class="sectionhead"><h2>Reward claims</h2><button id="chhSubmitClaim">＋ Submit claim</button></div><div class="panel" id="chhClaimList"><div class="empty">Loading...</div></div></div>
+  </div>
+  <p id="chhMessage" class="muted" role="status" aria-live="polite" style="margin:14px 0 0"></p>
+  <p class="muted" style="font-size:11px;margin-bottom:0">Only public wallet addresses are stored. Never enter seed phrases or private keys. Withdrawal entries are records for review; this app does not transfer funds or guarantee rewards.</p>
+</section>
 <div class="notice">Demo workspace: balances and opportunities shown as examples until you connect trusted data sources. This app does not mine coins by itself, promise earnings, or hold private keys.</div>
 <section class="view active" id="overview">
 <div class="grid section">
@@ -64,4 +91,5 @@ $('#installBtn').onclick=async()=>{if(window.deferredPrompt){window.deferredProm
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.deferredPrompt=e});
 render();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script></body></html>
+</script><script type="module" src="./backend.js"></script>
+</body></html>
