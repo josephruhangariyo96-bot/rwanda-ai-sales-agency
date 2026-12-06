@@ -35,9 +35,9 @@ function numeric(source: unknown, key: string): number | null {
 
 export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
   .inputValidator((data: { currency: string }) => {
-    const supportedCurrencies = ["bitcoin", "bitcoin-cash", "litecoin"];
+    const supportedCurrencies = ["bitcoin", "bitcoin-cash", "litecoin", "dogecoin", "ethereum-classic", "zcash", "dash", "conflux", "decred", "handshake", "kadena", "nervos"];
     if (!supportedCurrencies.includes(data.currency)) {
-      throw new Error("F2Pool hashrate API supports BTC, BCH and LTC only.");
+      throw new Error("This currency is not enabled in the F2Pool dashboard integration.");
     }
     return data;
   })
@@ -59,19 +59,20 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
     }
 
     const request = { currency: data.currency, mining_user_name: username };
+    const supportsHashrate = ["bitcoin", "bitcoin-cash", "litecoin"].includes(data.currency);
     const [balanceResult, hashrateResult, workersResult] = await Promise.allSettled([
       f2poolRead("assets/balance", {
         ...request,
         calculate_estimated_income: false,
         historical_total_income_outcome: false,
       }, token),
-      f2poolRead("hash_rate/info", request, token),
-      f2poolRead("hash_rate/worker/list", request, token),
+      supportsHashrate ? f2poolRead("hash_rate/info", request, token) : Promise.resolve(null),
+      supportsHashrate ? f2poolRead("hash_rate/worker/list", request, token) : Promise.resolve(null),
     ]);
 
     const balanceData = balanceResult.status === "fulfilled" ? balanceResult.value.balance_info : null;
-    const hashData = hashrateResult.status === "fulfilled" ? hashrateResult.value.info : null;
-    const workersData = workersResult.status === "fulfilled" ? workersResult.value.workers : null;
+    const hashData = hashrateResult.status === "fulfilled" && hashrateResult.value ? hashrateResult.value.info : null;
+    const workersData = workersResult.status === "fulfilled" && workersResult.value ? workersResult.value.workers : null;
     const workers = Array.isArray(workersData) ? workersData : [];
     const onlineWorkers = workers.filter((worker) =>
       !!worker && typeof worker === "object" &&
@@ -79,17 +80,18 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
     ).length;
     const connectionStatus = {
       balance: balanceResult.status === "fulfilled",
-      hashrate: hashrateResult.status === "fulfilled",
-      workers: workersResult.status === "fulfilled",
+      hashrate: supportsHashrate ? hashrateResult.status === "fulfilled" : null,
+      workers: supportsHashrate ? workersResult.status === "fulfilled" : null,
     };
-    if (!connectionStatus.balance && !connectionStatus.hashrate && !connectionStatus.workers) {
+    if (!connectionStatus.balance && connectionStatus.hashrate !== true && connectionStatus.workers !== true) {
       throw new Error("F2Pool did not return any account data. Check API access, token permissions and mining account name.");
     }
 
     return {
       configured: true as const,
       account: username,
-      currency: data.currency === "bitcoin" ? "BTC" : data.currency === "bitcoin-cash" ? "BCH" : "LTC",
+      currency: ({ bitcoin: "BTC", "bitcoin-cash": "BCH", litecoin: "LTC", dogecoin: "DOGE", "ethereum-classic": "ETC", zcash: "ZEC", dash: "DASH", conflux: "CFX", decred: "DCR", handshake: "HNS", kadena: "KDA", nervos: "CKB" } as Record<string, string>)[data.currency],
+      supportsHashrate,
       checkedAt: new Date().toISOString(),
       connectionStatus,
       balance: numeric(balanceData, "balance"),
@@ -104,6 +106,8 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       workerCount: connectionStatus.workers ? workers.length : null,
       onlineWorkers: connectionStatus.workers ? onlineWorkers : null,
       source: "F2Pool API v2",
-      note: "Read-only pool data. Estimates are not guaranteed payouts; actual mining requires connected compatible hardware.",
+      note: supportsHashrate
+        ? "Read-only pool data. Estimates are not guaranteed payouts; actual mining requires connected compatible hardware."
+        : "Balance endpoint only for this coin in the current integration. Hashrate and worker metrics are not available through this F2Pool API module.",
     };
   });
