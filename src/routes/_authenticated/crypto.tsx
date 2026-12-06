@@ -110,6 +110,7 @@ function CryptoHubPage() {
 
   async function deleteWallet(id: string) {
     if (!userId || !window.confirm("Urashaka gusiba iyi public wallet address?")) return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- generated Supabase types predate this migration table.
     const { error } = await (supabase as any).from("crypto_wallet_addresses").delete().eq("id", id).eq("user_id", userId);
     if (error) { toast.error(error.message); return; }
     toast.success("Public wallet address yasibwe.");
