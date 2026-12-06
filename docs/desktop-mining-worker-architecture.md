@@ -39,7 +39,8 @@ Provide an optional, user-controlled desktop companion for Windows, Linux and ma
 ### 3. Server functions (pairing foundation implemented; desktop REST API not exposed)
 - `startCryptoDevicePairing` — desktop requests a challenge; server rate-limits and returns code, challenge secret, and expiry.
 - `approveCryptoDevicePairing` — authenticated web session approves a challenge after showing device details; rate-limited.
-- `getCryptoDevicePairingStatus` — desktop polls status using the original challenge secret; no secret or account data is returned.\n- `exchangeCryptoDevicePairing` — desktop exchanges an approved challenge for its one-time device credential; rate-limited and transactionally consumed.
+- `getCryptoDevicePairingStatus` — desktop polls status using the original challenge secret; no secret or account data is returned.
+- `exchangeCryptoDevicePairing` — desktop exchanges an approved challenge for its one-time device credential; rate-limited and transactionally consumed.
 - `heartbeatCryptoDevice` — paired device proves possession of its credential and updates last-seen time.
 - Provider telemetry endpoint is not implemented. Client-reported earnings must never be treated as payable rewards.
 - `listMyCryptoDevices` — authenticated owner lists only their own devices.
@@ -60,18 +61,21 @@ Provide an optional, user-controlled desktop companion for Windows, Linux and ma
 
 ## Delivery phases
 - Phase 0 — completed: document platform distinctions and warn that a phone/browser session is not real PoW mining.
-- Phase 1 — design contract: secure pairing flow, endpoint contract and permission boundaries specified here. Database migration and endpoints are still pending.
-- Phase 2: create and test device registry with RLS, hashed credentials, atomic one-time pairing, revocation and audit events; add authenticated pairing endpoints.
-- Phase 3: build desktop companion shell and pairing UX; no mining process launch yet.
-- Phase 4: implement one reviewed miner adapter per supported OS/algorithm and explicit local consent, visible status and resource limits.
-- Phase 5: connect official pool telemetry and test on real user-owned hardware.
-- Phase 6: signed installers, release checksums, update channel, security review and public rollout.
+- Phase 1 — completed: secure pairing design contract and permission boundaries.
+- Phase 2 — implemented foundation: device registry with RLS, hashed credentials, atomic one-time pairing, owner approval, device listing/revocation, server-side schema validation and IP-based pairing rate limits. GitHub PR #16 added validation tests and was merged; the merge commit's website and Android workflows passed.
+- Phase 3 — next: build the desktop companion shell and pairing UX. No miner launch is included in this phase.
+- Phase 4: add a reviewed, locally installed miner adapter for a supported OS/algorithm, with explicit consent, visible status, resource limits and immediate stop.
+- Phase 5: connect per-user official pool telemetry and test on real user-owned hardware.
+- Phase 6: signed installers, release checksums, update channel, independent security review and public rollout.
 
 ## Current project status
+- Device registry, owner-only listing/revocation, pairing challenge creation, authenticated approval, one-time credential exchange, heartbeat, strict input validators and rate limiting are implemented in the web server functions and Supabase migrations.
+- Pairing credentials are stored hashed server-side; the raw device credential is returned once. The desktop client must still store it in the operating system credential vault.
+- GitHub merge commit `dd8006f01e202c9a98f50ada06a08cbdb7efb2f1` passed both `Verify website` and `Build Android APK` workflows, including lint, tests and build.
+- The desktop worker UI, desktop REST client, OS credential-vault integration, miner process lifecycle, resource controls and per-member pool authorization are not implemented.
 - Existing F2Pool integration is admin-only and reads the site's configured mining account. It is not a per-member desktop connection.
 - The current F2Pool v2 integration exposes balance/income for its allowlisted currencies; hashrate and worker metrics are currently supported only for BTC, BCH and LTC.
-- No desktop worker, device pairing API, per-member pool authorization, miner installer, or automatic mining process is implemented yet.
-- Production deployment of recent GitHub commits must be separately verified before claiming a feature is live.
+- Production deployment of recent GitHub commits must be separately verified before claiming a feature is live. A previous Vercel deployment attempt was rejected by the account's daily deployment limit; no billing change was made.
 
 ## Acceptance criteria before enabling mining
 - Tests prove a device cannot pair to another user's account or submit telemetry after revocation.
