@@ -33,6 +33,10 @@ function CryptoHarvestLanding() {
           <Button asChild variant="outline"><Link to="/auth">Fungura konti</Link></Button>
         </div>
         <p className="mt-4 max-w-xl text-xs leading-6 text-muted-foreground">Icyitonderwa: Amafaranga ntasezeranywa. Airdrops na testnets bishobora kutagira payout. Reba eligibility, fees n'amabwiriza y'official provider mbere yo gukoresha serivisi.</p>
+        <div role="note" className="mt-5 rounded-2xl border border-amber-500/40 bg-amber-500/5 p-4 text-sm leading-6">
+          <p className="font-semibold">Kubahiriza amategeko yo mu Rwanda</p>
+          <p className="mt-1 text-muted-foreground">Itegeko nº 023/2026 rigenga ibikorwa by'umutungo koranabuhanga rishobora gusaba uruhushya ku bikorwa bimwe na bimwe byo kwamamaza cyangwa gutanga serivisi zijyanye na crypto. Kubera iyo mpamvu, paid crypto promotions, kwakira deposits no gucunga amafaranga y'abanyamuryango ntibikorwa muri iyi Hub kugeza habonetse isuzuma ry'amategeko n'uruhushya rukenewe. Iyi Hub igenewe amakuru rusange n'uburezi gusa; si inama y'ishoramari.</p>
+        </div>
       </div>
       <div className="rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
         <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><ShieldCheck className="size-6" /></div>
