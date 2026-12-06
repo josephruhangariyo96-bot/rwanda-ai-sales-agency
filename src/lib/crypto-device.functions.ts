@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { cryptoDeviceClientAuth } from "@/lib/crypto-device-auth-middleware";
 
 type OperatingSystem = "windows" | "macos" | "linux";
 type DeviceInput = { deviceName: string; operatingSystem: OperatingSystem };
@@ -76,7 +77,7 @@ export const approveCryptoDevicePairing = createServerFn({ method: "POST" })
     }
     return { code: data.code };
   })
-  .middleware([requireSupabaseAuth])
+  .middleware([cryptoDeviceClientAuth, requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     const db = adminClient();
     const now = new Date().toISOString();
