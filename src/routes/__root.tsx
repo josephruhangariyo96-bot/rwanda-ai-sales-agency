@@ -33,7 +33,8 @@ const structuredData = {
         "Content creation",
         "Online sales",
         "Business process automation"
-      ]
+      ],
+      knowsLanguage: ["English", "French", "Kinyarwanda"]
     },
     {
       "@type": "WebSite",
