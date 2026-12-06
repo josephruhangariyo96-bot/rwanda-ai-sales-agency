@@ -27,7 +27,7 @@ function CryptoAdminPage() {
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState("");
   const [message, setMessage] = useState("");
-  const [tab, setTab] = useState<"opportunities" | "withdrawals" | "wallets" | "commissions">("opportunities");
+  const [tab, setTab] = useState<"opportunities" | "withdrawals" | "wallets" | "commissions" | "referrals">("referrals");
   const dataQuery = useQuery<AdminData>({ queryKey: ["crypto-admin-data"], queryFn: () => fetchData(), retry: false });
   const data = dataQuery.data;
 
@@ -89,12 +89,18 @@ function CryptoAdminPage() {
 
   return <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">
     <header><h1 className="text-3xl font-bold">Crypto Harvest Hub — Owner Admin</h1><p className="mt-2 text-sm text-muted-foreground">Manage listings, review withdrawal records and inspect public wallet addresses. Every action is checked again on the server.</p></header>
-    <div className="grid gap-3 sm:grid-cols-4">
-      {([["Opportunities", data.opportunities.length], ["Withdrawal records", data.withdrawals.length], ["Wallet addresses", data.wallets.length], ["Commissions", data.commissions.length]] as const).map(([label, count]) => <div key={label} className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">{label}</p><p className="text-2xl font-bold">{count}</p></div>)}
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      {([["Opportunities", data.opportunities.length], ["Withdrawal records", data.withdrawals.length], ["Wallet addresses", data.wallets.length], ["Commissions", data.commissions.length], ["Referral signups", data.referralAttributions.length]] as const).map(([label, count]) => <div key={label} className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">{label}</p><p className="text-2xl font-bold">{count}</p></div>)}
     </div>
     <nav className="flex flex-wrap gap-2" aria-label="Crypto admin sections">
-      {(["opportunities", "withdrawals", "wallets", "commissions"] as const).map((value) => <Button key={value} size="sm" variant={tab === value ? "default" : "outline"} onClick={() => setTab(value)}>{value[0].toUpperCase() + value.slice(1)}</Button>)}
+      {(["referrals", "opportunities", "withdrawals", "wallets", "commissions"] as const).map((value) => <Button key={value} size="sm" variant={tab === value ? "default" : "outline"} onClick={() => setTab(value)}>{value[0].toUpperCase() + value.slice(1)}</Button>)}
     </nav>
+    {tab === "referrals" && <section className="space-y-4">
+      <div><h2 className="text-xl font-semibold">Referral tracking</h2><p className="text-sm text-muted-foreground">View referral codes and signups. This is attribution reporting only; it does not create commissions or promise rewards.</p></div>
+      <div className="grid gap-3 sm:grid-cols-2"><div className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Referral codes issued</p><p className="text-2xl font-bold">{data.referralCodes.length}</p></div><div className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Attributed signups</p><p className="text-2xl font-bold">{data.referralAttributions.length}</p></div></div>
+      <div className="space-y-2"><h3 className="font-semibold">Referral codes</h3>{data.referralCodes.map((item) => <article key={item.user_id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-4"><div><p className="font-mono font-semibold">{item.referral_code}</p><p className="break-all text-xs text-muted-foreground">Owner: {item.user_id}</p></div><p className="text-xs text-muted-foreground">Created: {new Date(item.created_at).toLocaleString()}</p></article>)}{!data.referralCodes.length && <p className="rounded-xl border p-5 text-sm text-muted-foreground">No referral codes found.</p>}</div>
+      <div className="space-y-2"><h3 className="font-semibold">Attributed signups</h3>{data.referralAttributions.map((item) => <article key={item.referred_user_id} className="space-y-1 rounded-xl border bg-card p-4"><p className="font-semibold">Code: <span className="font-mono">{item.referral_code}</span></p><p className="break-all text-xs text-muted-foreground">Referrer: {item.referrer_user_id}</p><p className="break-all text-xs text-muted-foreground">New member: {item.referred_user_id}</p><p className="text-xs text-muted-foreground">Registered: {new Date(item.created_at).toLocaleString()}</p></article>)}{!data.referralAttributions.length && <p className="rounded-xl border p-5 text-sm text-muted-foreground">No referred signups yet.</p>}</div>
+    </section>}
     {tab === "opportunities" && <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <form id="crypto-opportunity-form" onSubmit={onOpportunitySubmit} className="space-y-3 rounded-2xl border bg-card p-5">
         <h2 className="text-xl font-semibold">{editingId ? "Edit opportunity" : "Add opportunity"}</h2>
