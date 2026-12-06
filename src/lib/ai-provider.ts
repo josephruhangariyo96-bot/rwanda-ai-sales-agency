@@ -1,6 +1,9 @@
 export type GatewayFailure =
   | "not_configured"
   | "gateway_access_denied"
+  | "openrouter_access_denied"
+  | "gemini_access_denied"
+  | "openai_access_denied"
   | "credits"
   | "provider_busy"
   | "provider_timeout"
@@ -96,7 +99,7 @@ export async function generateWithGemini(
     );
 
     if (!response.ok) {
-      if (response.status === 401 || response.status === 403) return { ok: false, error: "gateway_access_denied" };
+      if (response.status === 401 || response.status === 403) return { ok: false, error: "gemini_access_denied" };
       if (response.status === 402) return { ok: false, error: "credits" };
       if (response.status === 429) return { ok: false, error: "provider_busy" };
       return { ok: false, error: "provider_error" };
@@ -156,7 +159,7 @@ export async function generateWithOpenRouter(
     });
 
     if (!response.ok) {
-      if (response.status === 401 || response.status === 403) return { ok: false, error: "gateway_access_denied" };
+      if (response.status === 401 || response.status === 403) return { ok: false, error: "openrouter_access_denied" };
       if (response.status === 402) return { ok: false, error: "credits" };
       if (response.status === 429) return { ok: false, error: "provider_busy" };
       return { ok: false, error: "provider_error" };
@@ -211,7 +214,7 @@ export async function generateWithOpenAI(
     });
 
     if (!response.ok) {
-      if (response.status === 401 || response.status === 403) return { ok: false, error: "gateway_access_denied" };
+      if (response.status === 401 || response.status === 403) return { ok: false, error: "openai_access_denied" };
       if (response.status === 402) return { ok: false, error: "credits" };
       if (response.status === 429) return { ok: false, error: "provider_busy" };
       return { ok: false, error: "provider_error" };
