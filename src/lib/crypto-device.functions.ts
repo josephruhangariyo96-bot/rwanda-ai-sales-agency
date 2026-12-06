@@ -165,6 +165,7 @@ export const exchangeCryptoDevicePairing = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     const db = adminClient();
+    await enforcePairingRateLimit(db);
     const { data: challenge, error: lookupError } = await db
       .from("crypto_device_pairing_challenges")
       .select("id,user_id,device_name,operating_system,challenge_secret_hash")
