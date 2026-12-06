@@ -236,5 +236,21 @@ export const triggerCryptoAiScan = createServerFn({ method: "POST" })
     if (!response.ok && response.status !== 207) {
       throw new Error(result.error || `AI scan endpoint returned HTTP ${response.status}.`);
     }
+    const admin = await getAdmin();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- audit table is not yet in generated client types.
+    const { error: auditError } = await (admin as any).from("crypto_audit_events").insert({
+      actor_user_id: context.userId,
+      action: "crypto_ai_manual_scan",
+      target_type: "crypto_ai_generation_runs",
+      target_id: null,
+      metadata: {
+        status: result.status ?? "unknown",
+        skipped: Boolean(result.skipped),
+        assets_synced: result.assets_synced ?? 0,
+        summaries_generated: result.summaries_generated ?? 0,
+        http_status: response.status,
+      },
+    });
+    if (auditError) throw new Error(`AI scan completed but audit logging failed: ${auditError.message}`);
     return { ...result, http_status: response.status };
   });
