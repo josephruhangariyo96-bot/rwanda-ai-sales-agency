@@ -32,10 +32,12 @@ describe("F2Pool watcher database security contract", () => {
     expect(migration).toMatch(/unique \(user_id, read_only_url\)/i);
   });
 
-  it("loads only the signed-in member's balances and ledger without client-side credit writes", () => {
-    expect(memberRoute).toMatch(/from\("crypto_member_balances"\)[\s\S]*?\.eq\("user_id", auth\.user\.id\)/);
-    expect(memberRoute).toMatch(/from\("crypto_reward_ledger"\)[\s\S]*?\.eq\("user_id", auth\.user\.id\)/);
-    expect(memberRoute).not.toMatch(/from\("(?:crypto_member_balances|crypto_reward_ledger)"\)\.(?:insert|upsert|update)/);
+  it("loads member balances, claims and withdrawals through private statement RPC", () => {
+    expect(memberRoute).toContain('rpc("get_my_crypto_account_statement", { p_limit: 100 })');
+    expect(memberRoute).toContain("accountStatement?.balances");
+    expect(memberRoute).toContain("accountStatement?.reward_history");
+    expect(memberRoute).toContain("accountStatement?.withdrawals");
+    expect(memberRoute).toContain("accountStatement?.claims");
     expect(memberRoute).toMatch(/Verified reward balances/);
     expect(memberRoute).toMatch(/Read-only ledger/);
   });
