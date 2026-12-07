@@ -147,7 +147,7 @@ function CryptoAdminPage() {
     if (status === "confirmed" && !independentlyChecked) { toast.error("Confirm that you independently checked this reward on the official provider dashboard or blockchain explorer."); return; }
     setSaving(true);
     try {
-      await saveRewardClaimReview({ data: { id, status, verified_amount: status === "confirmed" ? amount : undefined, verified_asset_symbol: status === "confirmed" ? asset.trim().toUpperCase() : undefined, admin_note: note, provider_event_id: status === "confirmed" ? providerEventId.trim() || undefined : undefined, transaction_hash: status === "confirmed" ? transactionHash.trim() || undefined : undefined } });
+      await saveRewardClaimReview({ data: { id, status, verified_amount: status === "confirmed" ? amount : undefined, verified_asset_symbol: status === "confirmed" ? asset.trim().toUpperCase() : undefined, admin_note: note, provider_event_id: status === "confirmed" ? providerEventId.trim() || undefined : undefined, transaction_hash: status === "confirmed" ? transactionHash.trim() || undefined : undefined, admin_attested: status === "confirmed" ? independentlyChecked : false } });
       toast.success(status === "confirmed" ? "Reward claim confirmed after review. No funds were transferred." : "Reward claim review updated.");
       await refresh();
     } catch (error) { toast.error(error instanceof Error ? error.message : "Claim review failed."); }
