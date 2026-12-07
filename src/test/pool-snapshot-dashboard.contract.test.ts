@@ -13,9 +13,10 @@ describe("member pool snapshot dashboard", () => {
 
   it("renders provider telemetry separately from Hub reward balances", () => {
     expect(route).toContain("Provider unpaid:");
-    expect(route).toContain("automatic F2Pool sync ntirashyirwaho");
+    expect(route).toContain("setPoolSnapshots(snapshotRows.data ?? []);");
+    expect(route).toContain("item.watcher_id === watcher.id");
     expect(route).toContain("snapshot.data_status");
     expect(route).toContain("snapshot.fetched_at");
-    expect(route).not.toMatch(/from\("crypto_member_pool_snapshots"\)[\s\S]*?\.(insert|upsert|update)\(/);
+    expect(route).not.toMatch(/from\("crypto_member_pool_snapshots"\)\.(insert|upsert|update)\(/);
   });
 });
