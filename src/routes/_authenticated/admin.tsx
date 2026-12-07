@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Download, ExternalLink, KeyRound, LogOut, Search, Settings2, Trash2 } from "lucide-react";
@@ -120,7 +120,7 @@ function AdminPage() {
   const payments = paymentsQuery.data ?? [];
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
-      <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:flex-wrap sm:justify-between"><div className="min-w-0"><h1 className="truncate text-3xl font-bold">Agency admin</h1><p className="mt-1 truncate text-sm text-muted-foreground">Signed in as {email}</p></div><Button variant="outline" className="shrink-0" onClick={() => void signOut()}><LogOut />Sign out</Button></div>
+      <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:flex-wrap sm:justify-between"><div className="min-w-0"><h1 className="truncate text-3xl font-bold">Agency admin</h1><p className="mt-1 truncate text-sm text-muted-foreground">Signed in as {email}</p></div><Button asChild variant="outline" className="shrink-0"><Link to="/crypto-financials">Financial dashboard</Link></Button><Button variant="outline" className="shrink-0" onClick={() => void signOut()}><LogOut />Sign out</Button></div>
       <SetupChecklist />
       <div className="mb-6 grid gap-3 sm:grid-cols-3"><div className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Leads</p><p className="mt-1 text-2xl font-bold">{leads.length}</p></div><div className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Awaiting verification</p><p className="mt-1 text-2xl font-bold">{payments.filter((p) => p.status === "submitted").length}</p></div><div className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Verified payments</p><p className="mt-1 text-2xl font-bold">{payments.filter((p) => p.status === "verified").length}</p></div></div>
       <Tabs defaultValue="leads">
