@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getAdmin } from "@/lib/public.server";
+import { generateWithGemini, generateWithOpenRouter } from "@/lib/ai-provider";
 
 type CoinMarket = {
   id: string;
@@ -13,10 +14,10 @@ type CoinMarket = {
   price_change_percentage_24h?: number | null;
 };
 
-const MODEL = "zai/glm-5.3-flash";
 const MARKET_LIMIT = 20;
 const AI_SUMMARIES_PER_RUN = 1;
 const SUMMARY_REFRESH_DAYS = 7;
+const MODEL = "gemini-3.8-flash / openrouter/free";
 
 function json(body: unknown, status = 200) {
   return Response.json(body, {
@@ -25,40 +26,26 @@ function json(body: unknown, status = 200) {
   });
 }
 
-async function generateSummary(apiKey: string, coin: Record<string, unknown>) {
-  const response = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      temperature: 0.2,
-      max_tokens: 130,
-      messages: [
-        {
-          role: "system",
-          content:
-            "Write a concise educational crypto asset profile in 2-3 sentences. Use only the supplied data and generally known facts you can state confidently. Do not invent mining, staking, airdrop, reward, exchange, contract, or eligibility claims. Do not give investment advice or predict returns. Explicitly distinguish market listing from proof of mining/reward availability.",
-        },
-        {
-          role: "user",
-          content: JSON.stringify(coin),
-        },
-      ],
-    }),
-    signal: AbortSignal.timeout(8_000),
-  });
-  if (!response.ok) {
-    throw new Error(`AI Gateway returned HTTP ${response.status}`);
+async function generateSummary(coin: Record<string, unknown>) {
+  const systemPrompt =
+    "Write a concise educational crypto asset profile in 2-3 sentences. Use only the supplied data and generally known facts you can state confidently. Do not invent mining, staking, airdrop, reward, exchange, contract, or eligibility claims. Do not give investment advice or predict returns. Explicitly distinguish market listing from proof of mining/reward availability.";
+  const userPrompt = JSON.stringify(coin);
+  const geminiKey = process.env.GEMINI_API_KEY?.trim();
+  const openRouterKey = (process.env.OPENROUTER_API_KEY ?? process.env.OPENROUTERAPIKEY)?.trim();
+
+  let generated = geminiKey
+    ? await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt })
+    : { ok: false as const, error: "not_configured" as const };
+
+  if (!generated.ok && openRouterKey) {
+    generated = await generateWithOpenRouter({ apiKey: openRouterKey, systemPrompt, userPrompt });
   }
-  const payload = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string | null } }>;
-  };
-  const content = payload.choices?.[0]?.message?.content?.trim();
-  if (!content || content.length < 30 || content.length > 1200) {
-    throw new Error("AI Gateway returned an empty or invalid summary.");
+  if (!generated.ok) {
+    throw new Error(`Configured AI providers failed: ${generated.error}`);
+  }
+  const content = generated.content.trim();
+  if (content.length < 30 || content.length > 1200) {
+    throw new Error("AI provider returned an empty or invalid summary.");
   }
   return content;
 }
@@ -140,8 +127,9 @@ async function runScan(request: Request) {
 
     let summariesGenerated = 0;
     let aiError: string | null = null;
-    const gatewayKey = process.env.AI_GATEWAY_API_KEY;
-    if (gatewayKey) {
+    const geminiKey = process.env.GEMINI_API_KEY?.trim();
+    const openRouterKey = (process.env.OPENROUTER_API_KEY ?? process.env.OPENROUTERAPIKEY)?.trim();
+    if (geminiKey || openRouterKey) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data: storedCoins, error: selectError } = await (admin as any)
         .from("crypto_market_assets")
@@ -161,7 +149,7 @@ async function runScan(request: Request) {
 
       for (const coin of due) {
         try {
-          const summary = await generateSummary(gatewayKey, coin);
+          const summary = await generateSummary(coin);
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const { error: updateError } = await (admin as any)
             .from("crypto_market_assets")
@@ -176,7 +164,7 @@ async function runScan(request: Request) {
         }
       }
     } else {
-      aiError = "AI_GATEWAY_API_KEY is not configured for production.";
+      aiError = "Neither GEMINI_API_KEY nor OPENROUTER_API_KEY is configured for production.";
     }
 
     const status = aiError ? "partial" : "completed";
