@@ -25,7 +25,10 @@ describe("signed pool telemetry ingestion security", () => {
     expect(functionSource).toContain("MAX_CLOCK_SKEW_MS");
     expect(functionSource).toContain("crypto_pool_collector_control");
     expect(functionSource).toContain('controls[0]?.enabled !== true');
-    expect(functionSource).toContain("permission_level_one_metrics_only");
+    expect(functionSource).not.toContain("permission_level_one_metrics_only");
+    expect(functionSource).toContain("provider_reported_unpaid_amount: null");
+    expect(functionSource).toContain("provider_reported_asset: null");
+    expect(functionSource).toContain("provider_payout_status: null");
     expect(functionSource).toContain("ALLOWED_HASHRATE_UNITS");
     expect(functionSource).toContain("hashrate > 1e30");
     expect(functionSource).toContain("workers > 1_000_000");
