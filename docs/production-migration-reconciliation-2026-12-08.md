@@ -122,6 +122,12 @@ The following 16 have neither an exact version entry nor a same-name applied mig
 20261207250000_atomic_pool_telemetry_snapshot_ingest.sql
 ```
 
+## Source recovery PR
+
+PR #78 (`recovery(db): restore applied Supabase migration sources`) restores 30 missing applied migration files and corrects 2 existing files using the exact SQL statements recorded in production migration history. This is source recovery only and does not execute SQL.
+
+The recovered files still require review, CI, and merge approval. The PR does not reconcile the 22 timestamp variants or the 16 release-only migrations.
+
 ## Required remediation sequence
 
 1. Recover the exact source SQL for all 32 applied migrations missing from the release branch. Search the historical PR/branch artifacts, migration authoring system, and trusted backups. Do not recreate them from names alone.
