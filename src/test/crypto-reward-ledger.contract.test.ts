@@ -23,6 +23,10 @@ const adminFunctions = readFileSync(
 );
 
 describe("verified crypto reward crediting security contract", () => {
+  it("pins the security-definer search path with pg_temp last", () => {
+    expect(migration).toMatch(/language plpgsql security definer set search_path = pg_catalog, public, pg_temp as \$\$/i);
+  });
+
   it("keeps reward review RPC executable only by service_role", () => {
     expect(migration).toMatch(/revoke all on function public\.admin_review_crypto_reward_claim\(uuid,uuid,text,numeric,text,text,text,text\) from public,anon,authenticated/i);
     expect(migration).toMatch(/grant execute on function public\.admin_review_crypto_reward_claim\(uuid,uuid,text,numeric,text,text,text,text\) to service_role/i);
