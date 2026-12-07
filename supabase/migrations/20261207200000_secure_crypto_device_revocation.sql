@@ -18,7 +18,8 @@ begin
 
   update public.crypto_devices
   set status = 'revoked',
-      revoked_at = now()
+      revoked_at = now(),
+      credential_hash = null
   where id = p_device_id
     and user_id = p_user_id
     and status = 'paired'
