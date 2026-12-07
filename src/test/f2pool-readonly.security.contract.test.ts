@@ -36,7 +36,7 @@ describe("F2Pool read-only integration security contract", () => {
   it("does not fabricate unsupported hashrate or worker metrics", () => {
     expect(functions).toMatch(/supportsHashrate\s*=\s*\["bitcoin",\s*"bitcoin-cash",\s*"litecoin"\]\.includes\(data\.currency\)/);
     expect(functions).toMatch(/supportsHashrate \? hashrateResult\.status === "fulfilled" : null/);
-    expect(functions).toMatch(/supportsHashrate \? workersResult\.status === "fulfilled" : null/);
+    expect(functions).toMatch(/workersAvailable = supportsHashrate && workersResult\.status === "fulfilled" && Array\.isArray\(workersData\)/);
     expect(functions).toMatch(/currentHashrate:\s*numeric\(hashData,\s*"hash_rate"\)/);
     expect(functions).toMatch(/workersAvailable = supportsHashrate && workersResult\.status === "fulfilled" && Array\.isArray\(workersData\)/);
     expect(functions).toMatch(/workers:\s*supportsHashrate \? workersAvailable : null/);
