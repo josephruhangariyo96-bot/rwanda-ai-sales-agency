@@ -73,7 +73,9 @@ describe("signed pool telemetry ingestion security", () => {
     expect(functionSource).toContain("invalid_json_object");
     expect(functionSource).toContain("source_url_not_allowed");
     expect(functionSource).toContain("/^\\/mining-user-[a-z0-9-]+\\/[A-Za-z0-9_-]+$/");
-    expect(functionSource).toContain("invalid_telemetry_values");
+    expect(functionSource).toContain("invalid_permission_one_metrics");
     expect(functionSource).toContain("Number.isSafeInteger(workers)");
+    expect(functionSource).toContain("ALLOWED_HASHRATE_UNITS");
+    expect(functionSource).toContain("workers > 1_000_000");
   });
 });
