@@ -102,8 +102,8 @@ describe("verified crypto reward crediting security contract", () => {
   });
 
   it("does not allow observed pool snapshots to become reward-ledger inputs", () => {
-    expect(migration).toMatch(/select \\* into v_claim from public\\.crypto_opportunity_claims where id=p_claim_id for update/i);
-    expect(migration).toMatch(/insert into public\\.crypto_reward_ledger\\(user_id,claim_id,asset_symbol,amount\\)/i);
+    expect(migration).toContain("select * into v_claim from public.crypto_opportunity_claims where id=p_claim_id for update");
+    expect(migration).toContain("insert into public.crypto_reward_ledger(user_id,claim_id,asset_symbol,amount)");
     expect(migration).not.toMatch(/crypto_member_pool_snapshots|crypto_member_pool_watchers|hashrate|active_workers|data_status/i);
     expect(telemetryIngest).not.toMatch(/insert into public\\.crypto_reward_ledger|crypto_member_balances/i);
   });
@@ -111,9 +111,9 @@ describe("verified crypto reward crediting security contract", () => {
   it("authenticates bounded, fresh collector payloads before the fail-closed response", () => {
     expect(telemetryIngest).toMatch(/MAX_BODY_BYTES = 16_384/);
     expect(telemetryIngest).toMatch(/total > MAX_BODY_BYTES/);
-    expect(telemetryIngest).toMatch(/Math\\.abs\\(Date\\.now\\(\\) - timestampMs\\) > MAX_CLOCK_SKEW_MS/);
-    expect(telemetryIngest).toMatch(/sign\\(secret, timestamp \\+ "\\." \\+ raw\\)/);
-    expect(telemetryIngest).toMatch(/safeEqual\\(signature\\.toLowerCase\\(\\), expected\\)/);
+    expect(telemetryIngest).toContain("Math.abs(Date.now() - timestampMs) > MAX_CLOCK_SKEW_MS");
+    expect(telemetryIngest).toContain('sign(secret, timestamp + "." + raw)');
+    expect(telemetryIngest).toContain("safeEqual(signature.toLowerCase(), expected)");
   });
 
 });
