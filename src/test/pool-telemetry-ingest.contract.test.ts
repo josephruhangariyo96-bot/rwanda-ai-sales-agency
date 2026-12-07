@@ -35,11 +35,11 @@ describe("signed pool telemetry ingestion security", () => {
     // The URL is passed only to the service-role RPC for an exact match against
     // the member-owned watcher row; it is not persisted in snapshot metadata.
     expect(functionSource).toContain("p_source_url: suppliedUrl.toString()");
-    expect(functionSource).not.toContain("source_url:");
     expect(functionSource).not.toContain("read_only_url:");
     expect(functionSource).not.toContain("watcherUrl");
     expect(atomicGuardMigration).toContain("w.read_only_url = p_source_url");
     expect(atomicGuardMigration).toContain("'ingest:' || p_event_id::text");
+    expect(atomicGuardMigration).not.toContain("source_url,");
   });
 
   it("uses a database uniqueness constraint for atomic event replay protection", () => {
