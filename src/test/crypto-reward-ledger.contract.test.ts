@@ -17,6 +17,10 @@ const telemetryIngest = readFileSync(
   resolve(process.cwd(), "supabase/functions/ingest-pool-telemetry/index.ts"),
   "utf8",
 );
+const telemetryAtomicMigration = readFileSync(
+  resolve(process.cwd(), "supabase/migrations/20261207250000_atomic_pool_telemetry_snapshot_ingest.sql"),
+  "utf8",
+);
 
 const adminUi = readFileSync(
   resolve(process.cwd(), "src/routes/_authenticated/crypto-admin.tsx"),
@@ -95,9 +99,12 @@ describe("verified crypto reward crediting security contract", () => {
     expect(adminUi).toMatch(/if \(status === "confirmed" && !independentlyChecked\)/);
   });
 
-  it("keeps telemetry ingestion fail-closed until consent and insert are atomic", () => {
-    expect(telemetryIngest).toContain("atomic_consent_write_guard_unavailable");
-    expect(telemetryIngest).not.toContain("crypto_member_pool_snapshots");
+  it("writes telemetry only through the atomic consent guard, never the financial ledger", () => {
+    expect(telemetryIngest).toContain("/rpc/ingest_member_pool_telemetry_snapshot");
+    expect(telemetryAtomicMigration).toContain("auto_sync_enabled is not true");
+    expect(telemetryAtomicMigration).toContain("watcher_permission_level <> 1");
+    expect(telemetryAtomicMigration).toContain("data_status");
+    expect(telemetryAtomicMigration).not.toMatch(/insert into public\\.crypto_reward_ledger|crypto_member_balances/i);
     expect(telemetryIngest).not.toMatch(/crypto_reward_ledger|crypto_member_balances|admin_review_crypto_reward_claim/i);
   });
 
