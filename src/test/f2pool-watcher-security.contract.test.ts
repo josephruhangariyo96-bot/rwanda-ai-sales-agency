@@ -8,8 +8,10 @@ const migration = readFileSync(
 
 describe("F2Pool watcher database security contract", () => {
   it("enforces HTTPS F2Pool watcher URLs with literal-dot hostname matching", () => {
-    expect(migration).toMatch(/read_only_url ~ '\^https:\/\/\(\[a-z0-9-\]\+\\\.\)\?f2pool\\\.com/);
-    expect(migration).not.toContain("\\\\.");
+    expect(migration).toContain(
+      String.raw`read_only_url ~ '^https://([a-z0-9-]+\.)?f2pool\.com/mining-user-`,
+    );
+    expect(migration).not.toContain(String.raw`\\.`);
   });
 
   it("enables RLS and grants authenticated members only the required operations", () => {
