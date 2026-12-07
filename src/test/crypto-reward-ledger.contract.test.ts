@@ -34,6 +34,12 @@ describe("verified crypto reward crediting security contract", () => {
     expect(migration).not.toMatch(/grant execute on function public\.admin_review_crypto_reward_claim[^;]*to authenticated/i);
   });
 
+  it("pins the privileged reward review RPC search path", () => {
+    expect(migration).toMatch(/security definer set search_path = ''/i);
+    expect(migration).toMatch(/public\.has_role\(p_actor_user_id,\s*'admin'\)/i);
+    expect(migration).toMatch(/revoke all on function public\.admin_review_crypto_reward_claim[\s\S]*?from public,anon,authenticated/i);
+  });
+
   it("credits a claim at most once using the claim ID as the ledger key", () => {
     expect(migration).toMatch(/unique \(claim_id\)/i);
     expect(migration).toMatch(/on conflict \(claim_id\) do nothing/i);
