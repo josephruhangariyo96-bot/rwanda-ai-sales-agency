@@ -114,8 +114,7 @@ Deno.serve(async (request: Request) => {
     body = parsed as Record<string, unknown>;
     const allowedFields = new Set([
       "watcher_id", "event_id", "source_url", "hashrate", "active_workers",
-      "hashrate_unit", "provider_reported_unpaid_amount", "provider_reported_asset",
-      "provider_payout_status", "source_observed_at",
+       "hashrate_unit", "source_observed_at",
     ]);
     if (Object.keys(body).some((key) => !allowedFields.has(key))) {
       return json({ error: "permission_level_one_fields_only" }, 400);
