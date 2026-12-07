@@ -13,6 +13,11 @@ const transactionHashMigration = readFileSync(
   resolve(process.cwd(), "supabase/migrations/20261206131051_prevent_duplicate_crypto_reward_claim_tx_hash.sql"),
   "utf8",
 );
+const telemetryIngest = readFileSync(
+  resolve(process.cwd(), "supabase/functions/ingest-pool-telemetry/index.ts"),
+  "utf8",
+);
+
 const adminUi = readFileSync(
   resolve(process.cwd(), "src/routes/_authenticated/crypto-admin.tsx"),
   "utf8",
@@ -62,4 +67,21 @@ describe("verified crypto reward crediting security contract", () => {
     expect(adminUi).toMatch(/independentlyChecked/);
     expect(adminUi).toMatch(/if \(status === "confirmed" && !independentlyChecked\)/);
   });
+
+
+  it("keeps pool telemetry ingestion limited to observation fields", () => {
+    expect(telemetryIngest).toMatch(/const allowedFields = new Set\(\[[\s\S]*?"watcher_id"[\s\S]*?"hashrate"[\s\S]*?"active_workers"[\s\S]*?"source_observed_at"[\s\S]*?\]\)/);
+    expect(telemetryIngest).toMatch(/Object\.keys\(body\)\.some\(\(key\) => !allowedFields\.has\(key\)\)/);
+    expect(telemetryIngest).toMatch(/data_status: "observed"/);
+    expect(telemetryIngest).toMatch(/Collector-authenticated observation only; F2Pool source data has not been independently verified/);
+    expect(telemetryIngest).not.toMatch(/crypto_reward_ledger|crypto_member_balances|admin_review_crypto_reward_claim/i);
+  });
+
+  it("does not allow observed pool snapshots to become reward-ledger inputs", () => {
+    expect(migration).toMatch(/select \* into v_claim from public\.crypto_opportunity_claims where id=p_claim_id for update/i);
+    expect(migration).toMatch(/insert into public\.crypto_reward_ledger\(user_id,claim_id,asset_symbol,amount\)/i);
+    expect(migration).not.toMatch(/crypto_member_pool_snapshots|crypto_member_pool_watchers|hashrate|active_workers|data_status/i);
+    expect(telemetryIngest).not.toMatch(/insert into public\.crypto_reward_ledger|crypto_member_balances/i);
+  });
+
 });
