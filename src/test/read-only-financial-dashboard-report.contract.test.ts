@@ -52,7 +52,8 @@ describe("read-only financial dashboard reporting RPC", () => {
     const route = readFileSync(resolve(process.cwd(), "src/routes/_authenticated/crypto-financials.tsx"), "utf8");
     expect(route).toContain("function downloadFinancialReportCsv(report: FinancialReport)");
     expect(route).toContain("reconciliation_exception");
-    expect(route).toContain("member_available_liability");
+    expect(route).toContain("member_available_liability_since_ledger_start");
+    expect(route).toContain("typeof value !== \"number\"");
     expect(route).toContain("text/csv;charset=utf-8");
     expect(route).toContain("^[\\s]*[=+\\-@]");
     expect(route).toContain("disabled={!report || reportQuery.isFetching}");
