@@ -12,7 +12,7 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 begin
   if p_job_id is null or p_attempt_count is null
