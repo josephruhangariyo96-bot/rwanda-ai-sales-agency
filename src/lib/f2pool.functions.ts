@@ -77,8 +77,9 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
     const balanceData = balanceResult.status === "fulfilled" ? balanceResult.value.balance_info : null;
     const hashData = hashrateResult.status === "fulfilled" && hashrateResult.value ? hashrateResult.value.info : null;
     const workersData = workersResult.status === "fulfilled" && workersResult.value ? workersResult.value.workers : null;
-    const balanceAvailable = isJsonRecord(balanceData);
-    const hashrateAvailable = supportsHashrate && isJsonRecord(hashData);
+    const balanceAvailable = isJsonRecord(balanceData) && numeric(balanceData, "balance") !== null;
+    const hashrateAvailable =
+      supportsHashrate && isJsonRecord(hashData) && numeric(hashData, "hash_rate") !== null;
     const workers = Array.isArray(workersData) ? workersData : [];
     const workersAvailable = supportsHashrate && Array.isArray(workersData);
     const onlineWorkers = workers.filter((worker) =>
