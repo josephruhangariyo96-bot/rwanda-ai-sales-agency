@@ -62,6 +62,14 @@ describe("verified crypto reward crediting security contract", () => {
     expect(adminFunctions).toMatch(/transaction_hash: data\.transaction_hash \?\? null/i);
   });
 
+  it("requires an administrator-entered verification reference, not only a member-submitted claim reference", () => {
+    expect(adminFunctions).toMatch(/provider_event_id: z\.string\(\)\.trim\(\)\.min\(3\)\.max\(200\)\.optional\(\)/);
+    expect(adminFunctions).toMatch(/transaction_hash: z\.string\(\)\.trim\(\)\.min\(8\)\.max\(200\)\.optional\(\)/);
+    expect(adminFunctions).toMatch(/v\.status !== "confirmed" \|\| \(\(!!v\.provider_event_id \|\| !!v\.transaction_hash\)\)/);
+    expect(adminFunctions).toMatch(/p_provider_event_id: data\.provider_event_id \?\? null/);
+    expect(adminFunctions).toMatch(/p_transaction_hash: data\.transaction_hash \?\? null/);
+  });
+
   it("requires an explicit admin attestation before confirming a reward", () => {
     expect(adminUi).toMatch(/claim-verified-check-/);
     expect(adminUi).toMatch(/independentlyChecked/);
