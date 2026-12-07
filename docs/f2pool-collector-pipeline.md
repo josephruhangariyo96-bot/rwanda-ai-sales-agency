@@ -11,3 +11,13 @@ Safety properties:
 - Parser version is returned for auditability; raw HTML and watcher URLs are not logged or persisted by this pipeline.
 
 There is intentionally no production parser configured yet. A real parser must be developed and tested against a user-consented, permission-level-1 fixture with sensitive watcher key and personal information removed. Do not enable the collector until that review passes.
+
+## Leased job orchestration
+
+The shared job orchestrator composes the existing lease-source lookup, fail-closed pipeline, and settlement operation through injected server-side dependencies.
+
+- Successful ingestion settles the lease as `completed`, while the snapshot remains `observed`.
+- Temporary source-fetch and ingestion failures settle as retryable failures.
+- Missing parser, invalid metrics, and parser ambiguity fail closed and settle as permanent failures.
+- Source lookup failures and settlement failures return safe errors without exposing watcher URLs or upstream exception details.
+- This is a tested orchestration module only. It is not wired to a deployed worker or scheduler, and it must not run until a reviewed permission-level-1 parser exists.
