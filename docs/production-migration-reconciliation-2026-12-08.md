@@ -50,6 +50,18 @@ The categories reconcile: 68 = 14 + 22 + 32; 52 = 14 + 22 + 16.
 
 Matching names are not proof of identical SQL or equivalent effects. These pairs must be compared against the exact applied migration source or a trusted schema snapshot before any history repair.
 
+
+## SQL comparison of timestamp variants
+
+The 22 same-name pairs were compared against the exact SQL statements stored in the production `supabase_migrations.schema_migrations` rows.
+
+- 20 pairs are lexically equivalent after removing comments and whitespace outside quoted literals.
+- 2 pairs differ in executable SQL and need a deliberate canonical-source decision:
+  - `harden_public_payment_and_lead_rpcs`: the release-branch file adds a `v_consent` declaration/assignment and a consent check that are not present in the applied migration source. This is a behavioral change, not a timestamp-only difference.
+  - `serialize_public_submission_rate_limits`: the release-branch email regular expression contains a different backslash sequence inside a quoted regex literal than the applied SQL. Preserve the exact applied expression when reconstructing historical source; test the intended regex behavior before changing it.
+
+The other 20 are whitespace/comment-only differences according to a quote-aware lexical comparison; this is not a substitute for integration testing.
+
 ## Applied migrations with no same-name source file in release branch
 
 ```text
