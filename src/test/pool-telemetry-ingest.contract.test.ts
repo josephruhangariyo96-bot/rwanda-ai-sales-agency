@@ -2,10 +2,6 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const supabaseConfig = readFileSync(resolve(process.cwd(), "supabase/config.toml"), "utf8");
-const idempotencyMigration = readFileSync(
-  resolve(process.cwd(), "supabase/migrations/20261207160000_unique_pool_snapshot_ingest_events.sql"),
-  "utf8",
-);
 const atomicMigration = readFileSync(
   resolve(process.cwd(), "supabase/migrations/20261207250000_atomic_pool_telemetry_snapshot_ingest.sql"),
   "utf8",
