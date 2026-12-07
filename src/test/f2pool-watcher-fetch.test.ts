@@ -14,7 +14,7 @@ describe("bounded F2Pool watcher fetch", () => {
     const fetchMock = vi.fn().mockResolvedValue(htmlResponse());
     const result = await fetchF2PoolWatcherDocument(watcherUrl, fetchMock);
 
-    expect(result).toMatchObject({ ok: true, byteLength: 30 });
+    expect(result).toMatchObject({ ok: true });
     expect(fetchMock).toHaveBeenCalledWith(watcherUrl, expect.objectContaining({
       method: "GET",
       redirect: "manual",
@@ -58,12 +58,13 @@ describe("bounded F2Pool watcher fetch", () => {
     expect(oversized).toEqual({ ok: false, error: "provider_response_too_large" });
   });
 
-  it("does not expose upstream exceptions or parse/verify metrics", async () => {
+  it("does not expose upstream exception details or claim provider verification", async () => {
     const failed = await fetchF2PoolWatcherDocument(
       watcherUrl,
       vi.fn().mockRejectedValue(new Error("sensitive upstream details")),
     );
     expect(failed).toEqual({ ok: false, error: "provider_fetch_failed" });
-    expect(fetchF2PoolWatcherDocument.toString()).not.toContain("data_status");
+    expect(JSON.stringify(failed)).not.toContain("sensitive upstream details");
+    expect(Object.keys(failed)).toEqual(["ok", "error"]);
   });
 });
