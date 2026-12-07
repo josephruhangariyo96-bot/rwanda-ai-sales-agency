@@ -36,9 +36,25 @@ export async function runF2PoolCollectorJob(
   try {
     source = await dependencies.getSource(job);
   } catch {
-    return { ok: false, error: "source_unavailable" };
+    source = null;
   }
-  if (!source) return { ok: false, error: "source_unavailable" };
+  if (!source) {
+    // Do not leave a known failed source lookup leased until expiry; settle it
+    // through the same bounded retry policy as a transient provider outage.
+    try {
+      const settled = await dependencies.settle({
+        jobId: job.jobId,
+        attemptCount: job.attemptCount,
+        outcome: "retryable_failure",
+        errorCode: "provider_unavailable",
+      });
+      return settled
+        ? { ok: false, error: "source_unavailable" }
+        : { ok: false, error: "settlement_failed" };
+    } catch {
+      return { ok: false, error: "settlement_failed" };
+    }
+  }
 
   // Reuse the job UUID as the ingestion event ID across retries. If ingestion
   // succeeded upstream but its response was lost, a retry becomes an atomic duplicate.
