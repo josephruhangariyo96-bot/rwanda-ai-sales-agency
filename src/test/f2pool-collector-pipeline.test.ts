@@ -28,7 +28,7 @@ describe("F2Pool collector pipeline", () => {
     expect(fetchDocument).not.toHaveBeenCalled();
   });
 
-  it("sends only permission-level-1 metrics and nulls revenue fields", async () => {
+  it("sends exactly the permission-level-1 fields accepted by the ingestion endpoint", async () => {
     const ingest = vi.fn().mockResolvedValue(true);
     const result = await runF2PoolCollectorPipeline(source, {
       fetchDocument: vi.fn().mockResolvedValue({ ok: true, html: "<verified-fixture>" }),
@@ -43,14 +43,19 @@ describe("F2Pool collector pipeline", () => {
       parserVersion: "fixture-parser-v1",
       dataStatus: "observed",
     });
-    expect(ingest).toHaveBeenCalledWith(expect.objectContaining({
+    expect(ingest).toHaveBeenCalledWith({
+      watcher_id: source.watcherId,
+      event_id: "123e4567-e89b-42d3-a456-426614174001",
+      source_url: source.watcherUrl,
       hashrate: 4.2,
       hashrate_unit: "TH/s",
       active_workers: 3,
-      provider_reported_unpaid_amount: null,
-      provider_reported_asset: null,
-      provider_payout_status: null,
-    }));
+      source_observed_at: metrics.sourceObservedAt,
+    });
+    const payload = ingest.mock.calls[0][0];
+    expect(payload).not.toHaveProperty("provider_reported_unpaid_amount");
+    expect(payload).not.toHaveProperty("provider_reported_asset");
+    expect(payload).not.toHaveProperty("provider_payout_status");
   });
 
   it("does not ingest invalid parsed metrics", async () => {
