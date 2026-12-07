@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { getRequestHeader } from "@tanstack/react-start/server";
-import { isIP } from "node:net";
+import { normalizeClientIp } from "@/lib/crypto-client-ip";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { cryptoDeviceClientAuth } from "@/lib/crypto-device-auth-middleware";
 import {
@@ -27,13 +27,10 @@ function adminClient() {
 async function enforcePairingRateLimit(db: ReturnType<typeof adminClient>) {
   const requestIp = getRequestHeader("x-real-ip")?.trim();
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASESERVICEROLEKEY;
-  if (!requestIp || isIP(requestIp) === 0 || !serviceKey) {
+  const normalizedIp = requestIp ? normalizeClientIp(requestIp) : null;
+  if (!normalizedIp || !serviceKey) {
     throw new Error("Pairing security check is unavailable. Please try again from the official website.");
   }
-  // Normalize equivalent IPv6 spellings so one client address cannot obtain multiple
-  // rate-limit buckets by changing its textual representation.
-  const normalizedIp =
-    isIP(requestIp) === 6 ? new URL(`http://[${requestIp}]/`).hostname.slice(1, -1) : requestIp;
   const ipHash = createHmac("sha256", serviceKey).update(normalizedIp).digest("hex");
   // The RPC is private to service_role. Fail closed if the rate-limit service is unavailable.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
