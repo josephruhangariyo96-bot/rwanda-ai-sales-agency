@@ -24,42 +24,42 @@ const adminFunctions = readFileSync(
 
 describe("verified crypto reward crediting security contract", () => {
   it("keeps reward review RPC executable only by service_role", () => {
-    expect(migration).toMatch(/revoke all on function public\\.admin_review_crypto_reward_claim\\(uuid,uuid,text,numeric,text,text,text,text\\) from public,anon,authenticated/i);
-    expect(migration).toMatch(/grant execute on function public\\.admin_review_crypto_reward_claim\\(uuid,uuid,text,numeric,text,text,text,text\\) to service_role/i);
-    expect(migration).not.toMatch(/grant execute on function public\\.admin_review_crypto_reward_claim[^;]*to authenticated/i);
+    expect(migration).toMatch(/revoke all on function public\.admin_review_crypto_reward_claim\(uuid,uuid,text,numeric,text,text,text,text\) from public,anon,authenticated/i);
+    expect(migration).toMatch(/grant execute on function public\.admin_review_crypto_reward_claim\(uuid,uuid,text,numeric,text,text,text,text\) to service_role/i);
+    expect(migration).not.toMatch(/grant execute on function public\.admin_review_crypto_reward_claim[^;]*to authenticated/i);
   });
 
   it("credits a claim at most once using the claim ID as the ledger key", () => {
-    expect(migration).toMatch(/unique \\(claim_id\\)/i);
-    expect(migration).toMatch(/on conflict \\(claim_id\\) do nothing/i);
+    expect(migration).toMatch(/unique \(claim_id\)/i);
+    expect(migration).toMatch(/on conflict \(claim_id\) do nothing/i);
     expect(migration).toMatch(/if v_inserted = 1 then/i);
   });
 
   it("prevents the same provider event from being credited through another claim", () => {
-    expect(claimMigration).toMatch(/create unique index if not exists crypto_opportunity_claims_provider_event_uidx[\\s\\S]*?on public\\.crypto_opportunity_claims\\(provider_event_id\\)/i);
+    expect(claimMigration).toMatch(/create unique index if not exists crypto_opportunity_claims_provider_event_uidx[\s\S]*?on public\.crypto_opportunity_claims\(provider_event_id\)/i);
   });
 
   it("prevents the same blockchain transaction from being submitted as multiple claims", () => {
-    expect(transactionHashMigration).toMatch(/create unique index if not exists crypto_opportunity_claims_transaction_hash_uidx[\\s\\S]*?on public\\.crypto_opportunity_claims\\(transaction_hash\\)/i);
+    expect(transactionHashMigration).toMatch(/create unique index if not exists crypto_opportunity_claims_transaction_hash_uidx[\s\S]*?on public\.crypto_opportunity_claims\(transaction_hash\)/i);
   });
 
   it("keeps member balance and reward ledger writes outside authenticated client permissions", () => {
-    expect(migration).toMatch(/revoke all on public\\.crypto_member_balances from anon, authenticated/i);
-    expect(migration).toMatch(/revoke all on public\\.crypto_reward_ledger from anon, authenticated/i);
-    expect(migration).toMatch(/grant select on public\\.crypto_member_balances to authenticated/i);
-    expect(migration).toMatch(/grant select on public\\.crypto_reward_ledger to authenticated/i);
-    expect(migration).not.toMatch(/grant (?:insert|update|delete|all) on public\\.crypto_(?:member_balances|reward_ledger) to authenticated/i);
+    expect(migration).toMatch(/revoke all on public\.crypto_member_balances from anon, authenticated/i);
+    expect(migration).toMatch(/revoke all on public\.crypto_reward_ledger from anon, authenticated/i);
+    expect(migration).toMatch(/grant select on public\.crypto_member_balances to authenticated/i);
+    expect(migration).toMatch(/grant select on public\.crypto_reward_ledger to authenticated/i);
+    expect(migration).not.toMatch(/grant (?:insert|update|delete|all) on public\.crypto_(?:member_balances|reward_ledger) to authenticated/i);
   });
 
   it("requires a provider reference before confirmation", () => {
     expect(migration).toMatch(/if v_event_id is null and v_tx_hash is null then/i);
-    expect(adminFunctions).toMatch(/provider_event_id: data\\.provider_event_id \\?\\? null/i);
-    expect(adminFunctions).toMatch(/transaction_hash: data\\.transaction_hash \\?\\? null/i);
+    expect(adminFunctions).toMatch(/provider_event_id: data\.provider_event_id \?\? null/i);
+    expect(adminFunctions).toMatch(/transaction_hash: data\.transaction_hash \?\? null/i);
   });
 
   it("requires an explicit admin attestation before confirming a reward", () => {
     expect(adminUi).toMatch(/claim-verified-check-/);
     expect(adminUi).toMatch(/independentlyChecked/);
-    expect(adminUi).toMatch(/if \\(status === "confirmed" && !independentlyChecked\\)/);
+    expect(adminUi).toMatch(/if \(status === "confirmed" && !independentlyChecked\)/);
   });
 });
