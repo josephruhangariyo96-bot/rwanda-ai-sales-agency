@@ -53,7 +53,7 @@ describe("signed pool telemetry ingestion security", () => {
     expect(functionSource).toContain("content_type_must_be_json");
     expect(functionSource).toContain("invalid_json_object");
     expect(functionSource).toContain("source_url_not_allowed");
-    expect(functionSource).toContain("/^\\\\/mining-user-[a-z0-9-]+\\\\/[A-Za-z0-9_-]+$/");
+    expect(functionSource).toContain("/^\\/mining-user-[a-z0-9-]+\\/[A-Za-z0-9_-]+$/");
     expect(functionSource).toContain("invalid_telemetry_values");
     expect(functionSource).toContain("Number.isSafeInteger(workers)");
   });
