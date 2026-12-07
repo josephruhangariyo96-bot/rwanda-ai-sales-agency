@@ -13,6 +13,10 @@ const boundedRateLimitMigration = readFileSync(
   resolve(process.cwd(), "supabase/migrations/20261207190000_bound_crypto_pairing_rate_limit_counter.sql"),
   "utf8",
 );
+const deviceRevocationMigration = readFileSync(
+  resolve(process.cwd(), "supabase/migrations/20261207200000_secure_crypto_device_revocation.sql"),
+  "utf8",
+);
 const pairingExchangeMigration = readFileSync(
   resolve(process.cwd(), "supabase/migrations/20261207003000_atomic_crypto_device_pairing_exchange.sql"),
   "utf8",
@@ -49,6 +53,16 @@ describe("crypto device pairing database security contract", () => {
     expect(boundedRateLimitMigration).toMatch(/return v_count <= 5/i);
     expect(boundedRateLimitMigration).toMatch(/revoke all on function public\.consume_crypto_pairing_rate_limit\(text\) from public, anon, authenticated/i);
     expect(boundedRateLimitMigration).toMatch(/grant execute on function public\.consume_crypto_pairing_rate_limit\(text\) to service_role/i);
+  });
+
+  it("revokes only the owner's active paired device and records a revocation timestamp", () => {
+    expect(deviceRevocationMigration).toMatch(/set status = 'revoked',[\\s\\S]*?revoked_at = now\\(\\)/i);
+    expect(deviceRevocationMigration).toMatch(/where id = p_device_id[\\s\\S]*?and user_id = p_user_id[\\s\\S]*?and status = 'paired'[\\s\\S]*?and revoked_at is null/i);
+    expect(deviceRevocationMigration).toMatch(/get diagnostics v_rows = row_count/i);
+    expect(deviceRevocationMigration).toMatch(/return v_rows = 1/i);
+    expect(deviceRevocationMigration).toMatch(/revoke all on function public\\.revoke_crypto_device\\(uuid, uuid\\) from public, anon, authenticated/i);
+    expect(deviceRevocationMigration).toMatch(/grant execute on function public\\.revoke_crypto_device\\(uuid, uuid\\) to service_role/i);
+    expect(deviceRevocationMigration).toMatch(/caller must authenticate and derive owner ID server-side/i);
   });
 
   it("validates hashed pairing proofs before consuming an approved, unexpired challenge", () => {
