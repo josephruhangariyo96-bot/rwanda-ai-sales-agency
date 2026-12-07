@@ -13,18 +13,19 @@ const metrics = {
   activeWorkers: 3,
   sourceObservedAt: "2026-12-07T09:30:00.000Z",
 };
-const pipeline = {
+const makePipeline = () => ({
   fetchDocument: vi.fn().mockResolvedValue({ ok: true as const, html: "<fixture>" }),
   parsePermissionOnePage: () => ({ metrics, parserVersion: "fixture-parser-v1" }),
   validateMetrics: (value: unknown) =>
     value === metrics ? { ok: true as const, data: metrics } : { ok: false as const },
   ingest: vi.fn().mockResolvedValue(true),
   createEventId: () => "123e4567-e89b-42d3-a456-426614174001",
-};
+});
 
 describe("F2Pool collector job orchestration", () => {
   it("settles a successful observed collection as completed", async () => {
     const settle = vi.fn().mockResolvedValue(true);
+    const pipeline = makePipeline();
     const result = await runF2PoolCollectorJob(job, {
       getSource: vi.fn().mockResolvedValue(source),
       pipeline,
@@ -41,6 +42,7 @@ describe("F2Pool collector job orchestration", () => {
 
   it("does not fetch a watcher when parser is unavailable and permanently settles the job", async () => {
     const settle = vi.fn().mockResolvedValue(true);
+    const pipeline = makePipeline();
     const result = await runF2PoolCollectorJob(job, {
       getSource: vi.fn().mockResolvedValue(source),
       pipeline: { ...pipeline, parsePermissionOnePage: null },
@@ -56,6 +58,7 @@ describe("F2Pool collector job orchestration", () => {
 
   it("retries transient source failures", async () => {
     const settle = vi.fn().mockResolvedValue(true);
+    const pipeline = makePipeline();
     const result = await runF2PoolCollectorJob(job, {
       getSource: vi.fn().mockResolvedValue(source),
       pipeline: { ...pipeline, fetchDocument: vi.fn().mockRejectedValue(new Error("private details")) },
@@ -69,6 +72,7 @@ describe("F2Pool collector job orchestration", () => {
   });
 
   it("fails safely when source lookup or settlement throws", async () => {
+    const pipeline = makePipeline();
     const sourceFailure = await runF2PoolCollectorJob(job, {
       getSource: vi.fn().mockRejectedValue(new Error("private details")),
       pipeline,
