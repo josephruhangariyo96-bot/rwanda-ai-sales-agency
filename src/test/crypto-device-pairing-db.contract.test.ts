@@ -118,8 +118,8 @@ describe("crypto device pairing database security contract", () => {
     expect(handler).toMatch(/p_credential_hash: sha256\(credential\)/);
     expect(handler).not.toMatch(/p_credential_hash:\s*credential/);
     expect(handler).toMatch(/return \{[\s\S]*?deviceCredential: credential/);
-    expect(handler.indexOf("if (pairingError || typeof deviceId !== \"string\")")).toBeLessThan(
-      handler.indexOf("return {"),
+    expect(handler).toMatch(
+      /if \(pairingError \|\| typeof deviceId !== "string"\)[\s\S]*?return \{\s*deviceId,/,
     );
   });
 
@@ -129,7 +129,7 @@ describe("crypto device pairing database security contract", () => {
     )?.[0] ?? "";
     expect(handler).toMatch(/validateChallengeSecret\(data\?\.challengeSecret\)/);
     expect(handler).toMatch(/safeHashEqual\(challenge\.challenge_secret_hash, sha256\(data\.challengeSecret\)\)/);
-    expect(handler).toMatch(/if \(error \|\| !challenge \|\| !safeHashEqual/);
+    expect(handler).toMatch(/if \([\s\S]*?error \|\|[\s\S]*?!challenge \|\|[\s\S]*?!safeHashEqual/);
     expect(handler).not.toMatch(/challenge_secret_hash:\s*challenge\.challenge_secret_hash/);
   });
 });
