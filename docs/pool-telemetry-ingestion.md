@@ -24,3 +24,11 @@ Every accepted snapshot is forced to `data_status = observed`. HMAC authenticate
 Duplicate event IDs are protected by a database unique index on `(watcher_id, provider_account_ref)` and PostgREST `on_conflict` with `resolution=ignore-duplicates`. This makes duplicate handling atomic for concurrent submissions. It does not guarantee exactly-once delivery across unrelated event IDs, nor does it establish provider authenticity.
 
 No collector, cron schedule, F2Pool fetch/parser, or production deployment is included in this change. Until those exist, the dashboard correctly shows that automatic sync is not configured.
+
+## F2Pool watcher permissions and collector policy
+
+F2Pool documents watcher-page permission levels as: `1` for hashrate and worker-list visibility, `2` for revenue including payment information, and `3` for revenue without payment information. Watcher URLs can be opened without logging in, so treat each URL as a bearer credential: do not post it publicly, include it in analytics, or send it to an untrusted third party.
+
+The first automated collector should use a watcher page configured for permission `1` only. That is sufficient for worker/hashrate monitoring and avoids collecting revenue or payment details. Do not ask members for their general F2Pool API token: API v2 exposes account-management operations in addition to read endpoints, and a token may have sensitive permissions. Do not create or delete watcher pages through the API from Crypto Harvest Hub. Members must create and revoke watcher links themselves in F2Pool settings.
+
+If a member's watcher link may expose revenue or payout information, keep it in manual watcher-only mode until the member replaces it with a dedicated least-privilege link. The current ingestion endpoint is not a collector and does not inspect or infer watcher permissions from the page URL.
