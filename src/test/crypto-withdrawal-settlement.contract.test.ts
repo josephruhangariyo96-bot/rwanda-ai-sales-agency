@@ -44,13 +44,13 @@ describe("crypto withdrawal settlement safety contract", () => {
   });
 
   it("forces member-submitted withdrawals into the review queue and strips settlement references", () => {
-    expect(submissionMigration).toMatch(/create or replace function public\\.enforce_crypto_withdrawal_submission\\(\\)[\\s\\S]*?security invoker/i);
-    expect(submissionMigration).toMatch(/if auth\\.uid\\(\\) is not null[\\s\\S]*?not public\\.has_role\\(auth\\.uid\\(\\), 'admin'::public\\.app_role\\)[\\s\\S]*?new\\.status := 'recorded'[\\s\\S]*?new\\.tx_hash := null[\\s\\S]*?new\\.provider_reference := null[\\s\\S]*?new\\.created_at := now\\(\\)/i);
-    expect(submissionMigration).toMatch(/before insert on public\\.crypto_withdrawal_records[\\s\\S]*?execute function public\\.enforce_crypto_withdrawal_submission\\(\\)/i);
+    expect(submissionMigration).toMatch(/create or replace function public\.enforce_crypto_withdrawal_submission\(\)[\s\S]*?security invoker/i);
+    expect(submissionMigration).toMatch(/if auth\.uid\(\) is not null[\s\S]*?not public\.has_role\(auth\.uid\(\), 'admin'::public\.app_role\)[\s\S]*?new\.status := 'recorded'[\s\S]*?new\.tx_hash := null[\s\S]*?new\.provider_reference := null[\s\S]*?new\.created_at := now\(\)/i);
+    expect(submissionMigration).toMatch(/before insert on public\.crypto_withdrawal_records[\s\S]*?execute function public\.enforce_crypto_withdrawal_submission\(\)/i);
   });
 
   it("keeps member withdrawal reads scoped to the authenticated owner or administrator", () => {
-    expect(submissionMigration).toMatch(/create policy "Members and admins read withdrawal records"[\\s\\S]*?for select to authenticated[\\s\\S]*?user_id = \\(select auth\\.uid\\(\\)\\)[\\s\\S]*?public\\.has_role\\(\\(select auth\\.uid\\(\\)\\), 'admin'::public\\.app_role\\)/i);
+    expect(submissionMigration).toMatch(/create policy "Members and admins read withdrawal records"[\s\S]*?for select to authenticated[\s\S]*?user_id = \(select auth\.uid\(\)\)[\s\S]*?public\.has_role\(\(select auth\.uid\(\)\), 'admin'::public\.app_role\)/i);
   });
 
   it("records an externally completed transfer but does not send funds", () => {
