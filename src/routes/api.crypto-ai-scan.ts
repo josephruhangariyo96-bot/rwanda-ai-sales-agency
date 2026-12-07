@@ -14,7 +14,6 @@ type CoinMarket = {
   price_change_percentage_24h?: number | null;
 };
 
-const MODEL = "zai/glm-5.3-flash";
 const MARKET_LIMIT = 20;
 const AI_SUMMARIES_PER_RUN = 1;
 const SUMMARY_REFRESH_DAYS = 7;
