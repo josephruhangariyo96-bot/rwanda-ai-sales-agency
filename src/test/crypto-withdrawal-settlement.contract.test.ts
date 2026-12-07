@@ -27,7 +27,7 @@ describe("crypto withdrawal settlement safety contract", () => {
   it("requires a non-empty transaction reference before recording a withdrawal as paid", () => {
     expect(migration).toMatch(/p_status = 'paid' and \(p_tx_hash is null or length\(btrim\(p_tx_hash\)\) < 8 or length\(btrim\(p_tx_hash\)\) > 200\)/i);
     expect(adminFunctions).toMatch(/status !== "paid" \|\| !!v\.tx_hash/i);
-    expect(adminFunctions).toMatch(/tx_hash: z\\.string\\(\\)\\.trim\\(\\)\\.min\\(8\\)\\.max\\(200\\)\\.optional\\(\\)/i);
+    expect(adminFunctions).toMatch(/tx_hash: z\.string\(\)\.trim\(\)\.min\(8\)\.max\(200\)\.optional\(\)/i);
     expect(adminFunctions).toMatch(/A blockchain transaction hash is required to record a payout as paid/i);
   });
 
