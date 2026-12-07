@@ -4,6 +4,9 @@ import { resolve } from "node:path";
 const migration = readFileSync(
   resolve(process.cwd(), "supabase/migrations/20261207100000_credit_verified_crypto_claims_to_member_balance.sql"),
   "utf8",
+) + "\n" + readFileSync(
+  resolve(process.cwd(), "supabase/migrations/20261207130000_persist_reward_admin_verification_attestation.sql"),
+  "utf8",
 );
 const adminUi = readFileSync(
   resolve(process.cwd(), "src/routes/_authenticated/crypto-admin.tsx"),
