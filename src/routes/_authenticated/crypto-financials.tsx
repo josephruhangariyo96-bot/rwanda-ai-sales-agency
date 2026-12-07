@@ -50,7 +50,7 @@ const dateInput = (date: Date) => date.toISOString().slice(0, 10);
 
 function csvCell(value: unknown) {
   let text = String(value ?? "");
-  if (/^[\\s]*[=+\\-@]/.test(text)) text = "'" + text;
+  if (/^[\s]*[=+\-@]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 
@@ -74,8 +74,8 @@ function downloadFinancialReportCsv(report: FinancialReport) {
   for (const item of report.exceptions) {
     rows.push(["reconciliation_exception", report.period.from, report.period.to, report.as_of, item.asset_code, "unbalanced_or_incomplete_posting", "", "investigate", item.event_type, item.source_reference ?? item.event_key, item.effective_at, item.debits, item.credits, item.posting_count]);
   }
-  const csv = rows.map((row) => row.map(csvCell).join(",")).join("\\r\\n");
-  const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+  const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+  const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
