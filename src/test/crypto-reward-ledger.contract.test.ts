@@ -5,6 +5,10 @@ const migration = readFileSync(
   resolve(process.cwd(), "supabase/migrations/20261207100000_credit_verified_crypto_claims_to_member_balance.sql"),
   "utf8",
 );
+const appendOnlyMigration = readFileSync(
+  resolve(process.cwd(), "supabase/migrations/20261207180000_enforce_crypto_reward_ledger_append_only.sql"),
+  "utf8",
+);
 const claimMigration = readFileSync(
   resolve(process.cwd(), "supabase/migrations/20261206130653_crypto_daily_participation_and_reward_claims.sql"),
   "utf8",
@@ -45,6 +49,18 @@ describe("verified crypto reward crediting security contract", () => {
     expect(migration).toMatch(/unique \(claim_id\)/i);
     expect(migration).toMatch(/on conflict \(claim_id\) do nothing/i);
     expect(migration).toMatch(/if v_inserted = 1 then/i);
+  });
+
+  it("blocks UPDATE and DELETE mutations of the verified reward ledger", () => {
+    expect(appendOnlyMigration).toMatch(/before update or delete on public\\.crypto_reward_ledger[\\s\\S]*?for each row/i);
+    expect(appendOnlyMigration).toMatch(/raise exception 'crypto_reward_ledger is append-only; % is not permitted', tg_op/i);
+    expect(appendOnlyMigration).toMatch(/using errcode = '55000'/i);
+  });
+
+  it("blocks TRUNCATE so the reward ledger cannot be cleared in bulk", () => {
+    expect(appendOnlyMigration).toMatch(/before truncate on public\\.crypto_reward_ledger[\\s\\S]*?for each statement/i);
+    expect(appendOnlyMigration).toMatch(/execute function public\\.prevent_crypto_reward_ledger_mutation\\(\\)/i);
+    expect(appendOnlyMigration).toMatch(/set search_path = ''/i);
   });
 
   it("prevents the same provider event from being credited through another claim", () => {
