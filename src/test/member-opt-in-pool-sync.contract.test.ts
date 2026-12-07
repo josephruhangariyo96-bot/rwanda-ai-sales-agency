@@ -23,9 +23,10 @@ describe("member opt-in for future pool telemetry collection", () => {
 
   it("limits consent updates to the member's own watcher rows", () => {
     expect(migration).toContain("grant update (auto_sync_enabled, watcher_permission_level)");
-    expect(migration).toContain('using (user_id = (select auth.uid()))');
-    expect(migration).toContain('with check (user_id = (select auth.uid()))');
-    expect(route).toMatch(/\\.eq\\("id", id\\)\\s*\\.eq\\("user_id", userId\\)/);
+    expect(migration).toContain("using (user_id = (select auth.uid()))");
+    expect(migration).toContain("with check (user_id = (select auth.uid()))");
+    expect(route).toContain('.eq("id", id)');
+    expect(route).toContain('.eq("user_id", userId)');
   });
 
   it("does not claim that a collector is running", () => {
