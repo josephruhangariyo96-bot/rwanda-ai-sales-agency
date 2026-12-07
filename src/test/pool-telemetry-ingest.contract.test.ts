@@ -42,6 +42,16 @@ describe("signed pool telemetry ingestion security", () => {
     expect(atomicGuardMigration).not.toContain("source_url,");
   });
 
+  it("rejects event ID reuse when the telemetry payload has changed", () => {
+    expect(atomicGuardMigration).toContain("event_id_payload_conflict");
+    expect(atomicGuardMigration).toContain("v_existing_snapshot.hashrate is distinct from p_hashrate");
+    expect(atomicGuardMigration).toContain("v_existing_snapshot.hashrate_unit is distinct from p_hashrate_unit");
+    expect(atomicGuardMigration).toContain("v_existing_snapshot.active_workers is distinct from p_active_workers");
+    expect(atomicGuardMigration).toContain("v_existing_snapshot.source_observed_at is distinct from p_source_observed_at");
+    expect(functionSource).toContain('databaseCode === "23505"');
+    expect(functionSource).toContain('error: "event_id_payload_conflict" }, 409');
+  });
+
   it("uses a database uniqueness constraint for atomic event replay protection", () => {
     expect(atomicGuardMigration).toContain("on conflict (watcher_id, provider_account_ref) do nothing");
     expect(atomicGuardMigration).toContain("p_event_id");
