@@ -28,6 +28,19 @@ describe("leased F2Pool source access boundary", () => {
     expect(migration).toContain("w.read_only_url");
   });
 
+  it("requires the global kill switch to be enabled before revealing a watcher URL", () => {
+    const guard = readFileSync(
+      "supabase/migrations/20261207240000_guard_pool_watcher_source_with_kill_switch.sql",
+      "utf8",
+    );
+    expect(guard).toContain("crypto_pool_collector_control");
+    expect(guard).toContain("c.singleton = true and c.enabled = true");
+    expect(guard).toContain("if not exists");
+    expect(guard).toContain("return;");
+    expect(guard).toContain("w.auto_sync_enabled = true");
+    expect(guard).toContain("w.watcher_permission_level = 1");
+  });
+
   it("does not grant client access or return reward/balance fields", () => {
     expect(migration).not.toMatch(/grant execute[^;]+authenticated/i);
     expect(migration).not.toContain("crypto_member_balances");
