@@ -11,11 +11,11 @@ const rateLimitMigration = readFileSync(
   "utf8",
 );
 const boundedRateLimitMigration = readFileSync(
-  resolve(process.cwd(), "supabase/migrations/20261207190000_bound_crypto_pairing_rate_limit_counter.sql"),
+  resolve(process.cwd(), "supabase/migrations/20261207190001_bound_crypto_pairing_rate_limit_counter.sql"),
   "utf8",
 );
 const deviceRevocationMigration = readFileSync(
-  resolve(process.cwd(), "supabase/migrations/20261207200000_secure_crypto_device_revocation.sql"),
+  resolve(process.cwd(), "supabase/migrations/20261207200001_secure_crypto_device_revocation.sql"),
   "utf8",
 );
 const pairingExchangeMigration = readFileSync(
