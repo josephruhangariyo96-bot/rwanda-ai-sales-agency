@@ -1,0 +1,46 @@
+name: Daily production smoke check
+
+on:
+  schedule:
+    # Daily at 06:15 UTC (08:15 in Rwanda).
+    - cron: "15 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-smoke-check
+  cancel-in-progress: true
+
+jobs:
+  public-pages:
+    name: Check public production pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check critical public routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_url="https://rwanda-ai-sales-agency.vercel.app"
+          routes=(
+            "/"
+            "/ai-market"
+            "/crypto-harvest-hub"
+            "/daily-morning"
+          )
+
+          for route in "${routes[@]}"; do
+            url="${base_url}${route}"
+            echo "::group::Checking ${url}"
+            status="$(curl --fail --silent --show-error --location \
+              --retry 2 --retry-delay 5 --max-time 30 \
+              --output /dev/null --write-out '%{http_code}' "${url}")"
+            echo "HTTP ${status} ${url}"
+            if [[ ! "${status}" =~ ^2[0-9][0-9]$ ]]; then
+              echo "::error::Unexpected HTTP status ${status} for ${url}"
+              exit 1
+            fi
+            echo "::endgroup::"
+          done
