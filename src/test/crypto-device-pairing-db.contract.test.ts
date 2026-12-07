@@ -61,7 +61,7 @@ describe("crypto device pairing database security contract", () => {
   });
 
   it("revokes only the owner's active paired device and records a revocation timestamp", () => {
-    expect(deviceRevocationMigration).toMatch(/set status = 'revoked',[\s\S]*?revoked_at = now\(\)/i);
+    expect(deviceRevocationMigration).toMatch(/set status = 'revoked',[\s\S]*?revoked_at = now\(\),[\s\S]*?credential_hash = null/i);
     expect(deviceRevocationMigration).toMatch(/where id = p_device_id[\s\S]*?and user_id = p_user_id[\s\S]*?and status = 'paired'[\s\S]*?and revoked_at is null/i);
     expect(deviceRevocationMigration).toMatch(/get diagnostics v_rows = row_count/i);
     expect(deviceRevocationMigration).toMatch(/return v_rows = 1/i);
