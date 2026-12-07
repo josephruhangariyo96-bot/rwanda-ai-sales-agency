@@ -13,7 +13,7 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_job public.crypto_pool_telemetry_jobs%rowtype;
