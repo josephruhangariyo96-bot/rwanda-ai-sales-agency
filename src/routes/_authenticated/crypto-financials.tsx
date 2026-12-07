@@ -102,7 +102,7 @@ function FinancialDashboardPage() {
               <Metric label="Operating expenses" value={money(asset.operating_expenses, asset.asset_code)} />
               <Metric label="Operating result before other costs" value={money(asset.operating_result_before_other_costs, asset.asset_code)} />
               <Metric label="Settled payouts" value={money(asset.settled_payouts, asset.asset_code)} />
-              <div className="border-t pt-3"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Member liabilities</p>
+              <div className="border-t pt-3"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Member liability balances · since ledger start</p>
                 <Metric label="Pending rewards" value={money(asset.member_pending_liability, asset.asset_code)} />
                 <Metric label="Available rewards" value={money(asset.member_available_liability, asset.asset_code)} />
                 <Metric label="Withdrawals in process" value={money(asset.member_withdrawal_liability, asset.asset_code)} />
@@ -115,7 +115,7 @@ function FinancialDashboardPage() {
             <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-muted/50"><tr>{["Date","Event","Asset","Debits","Credits","Postings","Source reference"].map((label) => <th key={label} className="px-3 py-2 font-medium">{label}</th>)}</tr></thead><tbody>{report.exceptions.map((item) => <tr key={item.transaction_id} className="border-t"><td className="px-3 py-2">{new Date(item.effective_at).toLocaleDateString()}</td><td className="px-3 py-2">{item.event_type}</td><td className="px-3 py-2">{item.asset_code}</td><td className="px-3 py-2">{Number(item.debits).toLocaleString()}</td><td className="px-3 py-2">{Number(item.credits).toLocaleString()}</td><td className="px-3 py-2">{item.posting_count}</td><td className="px-3 py-2">{item.source_reference ?? "—"}</td></tr>)}</tbody></table></div>}
         </section>
       </>}
-      <p className="text-xs text-muted-foreground">Read-only reporting. Provider unpaid estimates, pending claims and referral registrations are excluded. Assets are never combined or converted. No balance credit or payout is performed here.</p>
+      <p className="text-xs text-muted-foreground">Read-only reporting. Provider unpaid estimates, pending claims and referral registrations are excluded. Member liability figures are cumulative net journal balances since ledger inception as of the selected period end; they are not complete real-world balances until opening balances are recorded. Assets are never combined or converted. No balance credit or payout is performed here.</p>
     </main>
   );
 }
