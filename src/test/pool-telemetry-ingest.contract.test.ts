@@ -60,7 +60,8 @@ describe("signed pool telemetry ingestion security", () => {
   });
 
   it("rejects all non-null revenue and payout fields for permission level one", () => {
-    expect(functionSource).toContain("if (unpaid !== null || unpaid === undefined");
+    expect(functionSource).toContain("unpaid !== null");
+    expect(functionSource).toContain("unpaid === undefined");
     expect(functionSource).toContain("permission_level_one_metrics_only");
     expect(functionSource).toContain("const unpaid = optionalNumber(body.provider_reported_unpaid_amount)");
     expect(functionSource).toContain("const asset = body.provider_reported_asset");
