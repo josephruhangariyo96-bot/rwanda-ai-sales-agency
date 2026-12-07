@@ -49,6 +49,23 @@ begin
     from valid_transactions vt
     join public.crypto_financial_postings p on p.transaction_id = vt.id
   ),
+  liability_balances as (
+    -- Cumulative net journal balances through p_to, not period activity.
+    -- Figures cover ledger inception onward; opening balances must be journaled
+    -- before treating them as complete real-world liabilities.
+    select t.asset_code,
+      coalesce(sum(p.amount) filter (where p.account_code = 'member_pending_liability' and p.side = 'credit'), 0)
+        - coalesce(sum(p.amount) filter (where p.account_code = 'member_pending_liability' and p.side = 'debit'), 0) as member_pending_liability,
+      coalesce(sum(p.amount) filter (where p.account_code = 'member_available_liability' and p.side = 'credit'), 0)
+        - coalesce(sum(p.amount) filter (where p.account_code = 'member_available_liability' and p.side = 'debit'), 0) as member_available_liability,
+      coalesce(sum(p.amount) filter (where p.account_code = 'member_withdrawal_liability' and p.side = 'credit'), 0)
+        - coalesce(sum(p.amount) filter (where p.account_code = 'member_withdrawal_liability' and p.side = 'debit'), 0) as member_withdrawal_liability
+    from public.crypto_financial_transactions t
+    join public.crypto_financial_postings p on p.transaction_id = t.id
+    where t.status = 'posted' and t.effective_at < p_to
+      and p.account_code in ('member_pending_liability','member_available_liability','member_withdrawal_liability')
+    group by t.asset_code
+  ),
   asset_totals as (
     select vp.asset_code,
       coalesce(sum(vp.amount) filter (
@@ -72,23 +89,13 @@ begin
           and vp.side = 'credit'
           and vp.event_type = 'member_withdrawal_paid'
       ), 0) as settled_payouts,
-      coalesce(sum(vp.amount) filter (
-        where vp.account_code = 'member_pending_liability' and vp.side = 'credit'
-      ), 0) - coalesce(sum(vp.amount) filter (
-        where vp.account_code = 'member_pending_liability' and vp.side = 'debit'
-      ), 0) as member_pending_liability,
-      coalesce(sum(vp.amount) filter (
-        where vp.account_code = 'member_available_liability' and vp.side = 'credit'
-      ), 0) - coalesce(sum(vp.amount) filter (
-        where vp.account_code = 'member_available_liability' and vp.side = 'debit'
-      ), 0) as member_available_liability,
-      coalesce(sum(vp.amount) filter (
-        where vp.account_code = 'member_withdrawal_liability' and vp.side = 'credit'
-      ), 0) - coalesce(sum(vp.amount) filter (
-        where vp.account_code = 'member_withdrawal_liability' and vp.side = 'debit'
-      ), 0) as member_withdrawal_liability
+      coalesce(lb.member_pending_liability, 0) as member_pending_liability,
+      coalesce(lb.member_available_liability, 0) as member_available_liability,
+      coalesce(lb.member_withdrawal_liability, 0) as member_withdrawal_liability
     from valid_postings vp
-    group by vp.asset_code
+    left join liability_balances lb on lb.asset_code = vp.asset_code
+    group by vp.asset_code, lb.member_pending_liability,
+             lb.member_available_liability, lb.member_withdrawal_liability
   ),
   exceptions as (
     select id, event_key, event_type, asset_code, effective_at,
