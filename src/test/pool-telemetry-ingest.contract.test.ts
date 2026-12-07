@@ -1,0 +1,38 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const functionSource = readFileSync(
+  resolve(process.cwd(), "supabase/functions/ingest-pool-telemetry/index.ts"),
+  "utf8",
+);
+
+describe("signed pool telemetry ingestion security", () => {
+  it("requires a fresh HMAC signature over the exact raw request body", () => {
+    expect(functionSource).toContain("POOL_TELEMETRY_INGEST_SECRET");
+    expect(functionSource).toContain('request.headers.get("x-chh-timestamp")');
+    expect(functionSource).toContain('request.headers.get("x-chh-signature")');
+    expect(functionSource).toContain('timestamp + "." + raw');
+    expect(functionSource).toContain("MAX_CLOCK_SKEW_MS");
+  });
+
+  it("binds incoming data to the member's saved F2Pool watcher URL", () => {
+    expect(functionSource).toContain("crypto_member_pool_watchers");
+    expect(functionSource).toContain("watcher.read_only_url !== suppliedUrl.toString()");
+    expect(functionSource).toContain('watcher.provider !== "f2pool"');
+    expect(functionSource).toContain("watcher.user_id");
+  });
+
+  it("never upgrades collector data to verified or credits member balances", () => {
+    expect(functionSource).toContain('data_status: "observed"');
+    expect(functionSource).toContain("not been independently verified");
+    expect(functionSource).not.toMatch(/crypto_member_balances|crypto_reward_ledger/);
+    expect(functionSource).not.toContain('data_status: "verified"');
+  });
+
+  it("validates values, source host and request size", () => {
+    expect(functionSource).toContain("MAX_BODY_BYTES");
+    expect(functionSource).toContain("source_url_not_allowed");
+    expect(functionSource).toContain("invalid_telemetry_values");
+    expect(functionSource).toContain("Number.isSafeInteger(workers)");
+  });
+});
