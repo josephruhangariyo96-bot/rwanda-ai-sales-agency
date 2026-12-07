@@ -18,6 +18,7 @@ declare
   v_enabled boolean;
   v_user_id uuid;
   v_inserted_id uuid;
+  v_existing_snapshot record;
 begin
   if p_watcher_id is null or p_event_id is null
      or p_source_url is null or length(p_source_url) > 2048
@@ -91,6 +92,22 @@ begin
   returning id into v_inserted_id;
 
   if v_inserted_id is null then
+    -- A retry must carry the exact same observation; reusing an event ID
+    -- with altered metrics is a conflict, not a harmless duplicate.
+    select s.hashrate, s.hashrate_unit, s.active_workers, s.source_observed_at
+      into v_existing_snapshot
+      from public.crypto_member_pool_snapshots as s
+     where s.watcher_id = p_watcher_id
+       and s.provider_account_ref = 'ingest:' || p_event_id::text;
+
+    if not found
+       or v_existing_snapshot.hashrate is distinct from p_hashrate
+       or v_existing_snapshot.hashrate_unit is distinct from p_hashrate_unit
+       or v_existing_snapshot.active_workers is distinct from p_active_workers
+       or v_existing_snapshot.source_observed_at is distinct from p_source_observed_at then
+      raise exception 'event_id_payload_conflict' using errcode = '23505';
+    end if;
+
     return jsonb_build_object('accepted', true, 'duplicate', true, 'data_status', 'observed');
   end if;
 
