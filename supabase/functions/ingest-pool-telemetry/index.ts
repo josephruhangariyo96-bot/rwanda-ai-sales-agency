@@ -43,7 +43,7 @@ Deno.serve(async (request: Request) => {
   const secret = Deno.env.get("POOL_TELEMETRY_INGEST_SECRET");
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!secret || !supabaseUrl || !serviceKey) {
+  if (!secret || secret.length < 32 || !supabaseUrl || !serviceKey) {
     return json({ error: "ingest_not_configured" }, 503);
   }
 
