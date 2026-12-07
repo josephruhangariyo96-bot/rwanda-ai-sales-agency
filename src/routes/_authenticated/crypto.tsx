@@ -130,6 +130,47 @@ function CryptoHubPage() {
     }
   }
 
+  async function addPoolWatcher(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!userId) return;
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const label = String(fd.get("watcher_label") ?? "").trim();
+    const currency = String(fd.get("watcher_currency") ?? "").trim().toLowerCase();
+    const rawUrl = String(fd.get("watcher_url") ?? "").trim();
+    let parsed: URL;
+    try { parsed = new URL(rawUrl); } catch { toast.error("Shyiramo F2Pool read-only watcher link yemewe."); return; }
+    const hostAllowed = parsed.protocol === "https:" && (parsed.hostname === "f2pool.com" || parsed.hostname.endsWith(".f2pool.com"));
+    const pathAllowed = /^\/mining-user-[a-z0-9-]+\/[A-Za-z0-9_-]+$/.test(parsed.pathname);
+    if (!hostAllowed || !pathAllowed || parsed.username || parsed.password || parsed.search || parsed.hash) {
+      toast.error("Link igomba kuba HTTPS F2Pool read-only watcher URL, itarimo credentials cyangwa query parameters.");
+      return;
+    }
+    if (!label || !/^[a-z0-9-]{2,32}$/.test(currency)) {
+      toast.error("Andika izina n'ikimenyetso cy'coin (urugero bitcoin).");
+      return;
+    }
+    setSaving(true);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- generated Supabase types predate this migration.
+    const { error } = await (supabase as any).from("crypto_member_pool_watchers").insert({
+      user_id: userId, provider: "f2pool", label, currency, read_only_url: parsed.toString(),
+    });
+    setSaving(false);
+    if (error) { toast.error(error.code === "23505" ? "Iyi watcher link yamaze kubikwa." : error.message); return; }
+    toast.success("F2Pool read-only watcher link yabitswe. Ushobora kuyifungura kuri telefoni.");
+    form.reset();
+    await load();
+  }
+
+  async function deletePoolWatcher(id: string) {
+    if (!userId || !window.confirm("Urashaka gusiba iyi F2Pool watcher link?")) return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- generated Supabase types predate this migration.
+    const { error } = await (supabase as any).from("crypto_member_pool_watchers").delete().eq("id", id).eq("user_id", userId);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Pool watcher link yasibwe.");
+    await load();
+  }
+
   async function approveDesktopPairing(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const code = pairingCode.trim().toUpperCase();
@@ -336,6 +377,25 @@ function CryptoHubPage() {
         </div>)}
       </div>
       <p className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-muted-foreground">Pairing igenzura ownership ya konti n'uburenganzira bw'igikoresho gusa. Ntabwo itangiza miner, mining sessions cyangwa payouts. Desktop worker na secure OS credential vault biracyategurwa.</p>
+    </section>
+    <section className="mt-8 rounded-2xl border bg-card p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div><h2 className="text-xl font-bold">Mobile pool monitor</h2><p className="mt-1 max-w-3xl text-sm text-muted-foreground">Huza F2Pool read-only watcher link yawe kugira ngo uyikurikirane kuri Android cyangwa iPhone. Link igaragaza amakuru ya pool gusa; ntabwo itangiza miner cyangwa ngo yongere balance ya Crypto Harvest Hub.</p></div>
+        <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">Read-only</span>
+      </div>
+      <form onSubmit={addPoolWatcher} className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div><Label htmlFor="watcher-label">Izina ryo kwibuka</Label><Input id="watcher-label" name="watcher_label" required maxLength={80} placeholder="My BTC mining account" /></div>
+        <div><Label htmlFor="watcher-currency">F2Pool currency slug</Label><Input id="watcher-currency" name="watcher_currency" required maxLength={32} placeholder="bitcoin" pattern="[a-z0-9-]{2,32}" /></div>
+        <div className="sm:col-span-2"><Label htmlFor="watcher-url">F2Pool read-only watcher URL</Label><Input id="watcher-url" name="watcher_url" type="url" inputMode="url" autoCapitalize="none" autoComplete="url" required placeholder="https://www.f2pool.com/mining-user-bitcoin/…" /></div>
+        <div className="sm:col-span-2"><Button type="submit" disabled={saving || loading}>{saving ? "Saving…" : "Save read-only pool link"}</Button></div>
+      </form>
+      <div className="mt-5 space-y-3">
+        {poolWatchers.length === 0 ? <p className="rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">Nta pool watcher urabika. Kora read-only watcher link muri F2Pool account settings, hanyuma uyishyire hano.</p> : poolWatchers.map((watcher) => <article key={watcher.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/50 p-3">
+          <div><p className="font-semibold">{watcher.label} · {watcher.currency.toUpperCase()}</p><p className="text-xs text-muted-foreground">F2Pool · Read-only · Added {new Date(watcher.created_at).toLocaleDateString()}</p></div>
+          <div className="flex items-center gap-3"><a href={watcher.read_only_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline">Open pool stats <ExternalLink className="size-4" /></a><Button type="button" size="sm" variant="ghost" disabled={saving} onClick={() => void deletePoolWatcher(watcher.id)}>Delete</Button></div>
+        </article>)}
+      </div>
+      <p className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-muted-foreground">Ukoresheje watcher link, uba uhaye umuntu wese uyifite uburenganzira bwo kureba amakuru ajyanye n'uruhushya rwayo. Ntushyiremo API token, password, private key cyangwa seed phrase. F2Pool account yawe ni yo igomba kuba ifite mining hardware ikora.</p>
     </section>
     <section className="mt-8 grid gap-4 md:grid-cols-2">
       <article className="rounded-2xl border bg-card p-5">
