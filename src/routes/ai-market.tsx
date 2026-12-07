@@ -103,7 +103,7 @@ function AIMarketPage() {
               <ul className="mt-5 flex-1 space-y-2 text-sm">{text.includes.map((item) => <li key={item} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />{item}</li>)}</ul>
               <div className="mt-5 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-xs text-muted-foreground">{text.availability}</span>
-                <Button asChild size="sm"><Link to="/contact" search={{ service: service.id }}>{copy.request} <ArrowRight className="ml-2 size-4" /></Link></Button>
+                <Button asChild size="sm"><Link to="/contact" search={{ service: ({ "ai-chatbot": "chatbot", "sales-automation": "automation", "content-package": "content", "business-website": "other", "whatsapp-workflow": "whatsapp" } as const)[service.id] }}>{copy.request} <ArrowRight className="ml-2 size-4" /></Link></Button>
               </div>
             </article>;
           })}
