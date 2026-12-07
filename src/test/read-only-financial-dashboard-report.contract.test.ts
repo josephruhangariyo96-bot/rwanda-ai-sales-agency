@@ -1,0 +1,45 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const migration = readFileSync(
+  resolve(process.cwd(), "supabase/migrations/20261207270000_add_read_only_financial_dashboard_report.sql"),
+  "utf8",
+);
+
+describe("read-only financial dashboard reporting RPC", () => {
+  it("enforces admin access in the database function", () => {
+    expect(migration).toContain("security definer");
+    expect(migration).toContain("set search_path = ''");
+    expect(migration).toContain("auth.uid() is null or not public.has_role(auth.uid(), 'admin')");
+    expect(migration).toContain("financial_report_admin_only");
+    expect(migration).toContain("grant execute on function public.get_crypto_financial_dashboard_report");
+    expect(migration).toContain("to authenticated");
+    expect(migration).toContain("from public, anon");
+  });
+
+  it("bounds the reporting period and uses posted journal entries only", () => {
+    expect(migration).toContain("p_to - p_from > interval '366 days'");
+    expect(migration).toContain("t.status = 'posted'");
+    expect(migration).toContain("t.effective_at >= p_from");
+    expect(migration).toContain("t.effective_at < p_to");
+  });
+
+  it("keeps assets separate and excludes unbalanced transactions from totals", () => {
+    expect(migration).toContain("group by vp.asset_code");
+    expect(migration).toContain("where posting_count >= 2 and debits = credits");
+    expect(migration).toContain("where posting_count < 2 or debits <> credits");
+    expect(migration).toContain("'exception_count'");
+  });
+
+  it("does not write to balances, claims, or payouts", () => {
+    expect(migration).not.toMatch(/\b(insert|update|delete)\s+into?\s+public\.(crypto_member_balances|crypto_reward_ledger|crypto_withdrawal)/i);
+    expect(migration).not.toMatch(/\b(insert|update|delete)\s+public\.(crypto_member_balances|crypto_reward_ledger|crypto_withdrawal)/i);
+  });
+
+  it("returns explicit period and as-of metadata without currency conversion", () => {
+    expect(migration).toContain("'period'");
+    expect(migration).toContain("'as_of'");
+    expect(migration).toContain("'asset_code'");
+    expect(migration).not.toMatch(/exchange_rate|convert_currency/i);
+  });
+});
