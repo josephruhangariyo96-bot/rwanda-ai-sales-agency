@@ -115,7 +115,7 @@ begin
       ) order by a.asset_code)
       from asset_totals a
     ), '[]'::jsonb),
-    'exception_count', (select count(*) from exceptions),
+    'exception_count', (select count(*) from transaction_totals where posting_count < 2 or debits <> credits),
     'exceptions', coalesce((
       select jsonb_agg(jsonb_build_object(
         'transaction_id', e.id,
