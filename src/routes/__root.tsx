@@ -17,6 +17,7 @@ const structuredData = {
       "@type": "Organization",
       "@id": "https://rwanda-ai-sales-agency.vercel.app/#organization",
       name: "Rwanda AI Sales Agency",
+      alternateName: ["Rwanda AI Agency", "AI Africa Business Hub"],
       url: "https://rwanda-ai-sales-agency.vercel.app/",
       description: "A Rwanda-based AI and digital business agency helping organizations with AI automation, chatbots, WhatsApp Business, digital marketing, content and online sales support.",
       areaServed: [
@@ -32,9 +33,17 @@ const structuredData = {
         "Digital marketing",
         "Content creation",
         "Online sales",
-        "Business process automation"
+        "Business process automation",
+        "Business promotion",
+        "International digital marketing",
+        "Merchant visibility and lead generation"
       ],
-      knowsLanguage: ["English", "French", "Kinyarwanda"]
+      knowsLanguage: ["English", "French", "Kinyarwanda"],
+      subOrganization: {
+        "@type": "Organization",
+        name: "AI Africa Business Hub",
+        description: "The business growth and merchant promotion programme of Rwanda AI Sales Agency."
+      }
     },
     {
       "@type": "WebSite",
