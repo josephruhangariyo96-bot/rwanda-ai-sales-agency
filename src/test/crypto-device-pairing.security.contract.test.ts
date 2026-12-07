@@ -62,4 +62,16 @@ describe("crypto desktop pairing abuse and atomicity contract", () => {
     expect(functions).toMatch(/if \(error\) throw new Error\("Pairing security check failed/i);
     expect(functions).toMatch(/if \(data !== true\)\s*throw new Error\("Too many pairing attempts/i);
   });
+  
+  it("binds device heartbeats to an active credential without exposing the credential", () => {
+    const heartbeatHandler = functions.split("export const heartbeatCryptoDevice")[1] ?? "";
+    expect(heartbeatHandler).toMatch(/validateDeviceCredential\(data\?\.deviceCredential\)/);
+    expect(heartbeatHandler).toMatch(/credential_hash",\s*sha256\(data\.deviceCredential\)/);
+    expect(heartbeatHandler).toMatch(/\.eq\("status",\s*"paired"\)/);
+    expect(heartbeatHandler).toMatch(/\.is\("revoked_at",\s*null\)/);
+    expect(heartbeatHandler).toMatch(/select\("id,status"\)/);
+    expect(heartbeatHandler).not.toMatch(/deviceCredential:\s*data\.deviceCredential/);
+    expect(heartbeatHandler).not.toMatch(/credential_hash:\s*data\.deviceCredential/);
+  });
+
 });
