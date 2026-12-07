@@ -11,7 +11,8 @@ type Category = "all" | "automation" | "content" | "web";
 type Copy = {
   title: string; summary: string; includes: string[]; availability: string;
 };
-type Service = { id: string; category: Exclude<Category, "all">; icon: typeof Bot; copy: Record<Lang, Copy> };
+type ServiceId = "ai-chatbot" | "sales-automation" | "content-package" | "business-website" | "whatsapp-workflow";
+type Service = { id: ServiceId; category: Exclude<Category, "all">; icon: typeof Bot; copy: Record<Lang, Copy> };
 const categories: Record<Lang, { id: Category; label: string }[]> = {
   en: [{ id: "all", label: "All services" }, { id: "automation", label: "AI & automation" }, { id: "content", label: "Content & marketing" }, { id: "web", label: "Websites & software" }],
   fr: [{ id: "all", label: "Tous les services" }, { id: "automation", label: "IA et automatisation" }, { id: "content", label: "Contenu et marketing" }, { id: "web", label: "Sites web et logiciels" }],
