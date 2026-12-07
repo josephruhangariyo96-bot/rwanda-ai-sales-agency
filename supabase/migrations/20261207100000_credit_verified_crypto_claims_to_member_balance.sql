@@ -79,8 +79,8 @@ begin
 
  update public.crypto_opportunity_claims
  set status=p_status,
-     provider_event_id=coalesce(v_event_id,provider_event_id),
-     transaction_hash=coalesce(v_tx_hash,transaction_hash),
+     provider_event_id=case when p_status='confirmed' then v_event_id else coalesce(v_event_id,provider_event_id) end,
+     transaction_hash=case when p_status='confirmed' then v_tx_hash else coalesce(v_tx_hash,transaction_hash) end,
      verified_amount=case when p_status='confirmed' then p_verified_amount else null end,
      verified_asset_symbol=case when p_status='confirmed' then v_asset else null end,
      admin_note=nullif(trim(p_admin_note),''),
