@@ -38,7 +38,10 @@ describe("F2Pool read-only integration security contract", () => {
     expect(functions).toMatch(/supportsHashrate \? hashrateResult\.status === "fulfilled" : null/);
     expect(functions).toMatch(/supportsHashrate \? workersResult\.status === "fulfilled" : null/);
     expect(functions).toMatch(/currentHashrate:\s*numeric\(hashData,\s*"hash_rate"\)/);
+    expect(functions).toMatch(/workersAvailable = supportsHashrate && workersResult\.status === "fulfilled" && Array\.isArray\(workersData\)/);
+    expect(functions).toMatch(/workers:\s*supportsHashrate \? workersAvailable : null/);
     expect(functions).toMatch(/workerCount:\s*connectionStatus\.workers \? workers\.length : null/);
+    expect(functions).toMatch(/onlineWorkers:\s*connectionStatus\.workers \? onlineWorkers : null/);
   });
 
   it("bounds provider requests and rejects failed or malformed responses", () => {
