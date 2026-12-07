@@ -26,6 +26,10 @@ async function f2poolRead(endpoint: string, body: JsonRecord, token: string): Pr
   return data;
 }
 
+function isJsonRecord(value: unknown): value is JsonRecord {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
 function numeric(source: unknown, key: string): number | null {
   if (!source || typeof source !== "object") return null;
   const value = (source as JsonRecord)[key];
@@ -73,15 +77,19 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
     const balanceData = balanceResult.status === "fulfilled" ? balanceResult.value.balance_info : null;
     const hashData = hashrateResult.status === "fulfilled" && hashrateResult.value ? hashrateResult.value.info : null;
     const workersData = workersResult.status === "fulfilled" && workersResult.value ? workersResult.value.workers : null;
+    const balanceAvailable = isJsonRecord(balanceData) && numeric(balanceData, "balance") !== null;
+    const hashrateAvailable =
+      supportsHashrate && isJsonRecord(hashData) && numeric(hashData, "hash_rate") !== null;
     const workers = Array.isArray(workersData) ? workersData : [];
+    const workersAvailable = supportsHashrate && Array.isArray(workersData);
     const onlineWorkers = workers.filter((worker) =>
       !!worker && typeof worker === "object" &&
       ((worker as JsonRecord).status === 0 || (worker as JsonRecord).status === "0")
     ).length;
     const connectionStatus = {
-      balance: balanceResult.status === "fulfilled",
-      hashrate: supportsHashrate ? hashrateResult.status === "fulfilled" : null,
-      workers: supportsHashrate ? workersResult.status === "fulfilled" : null,
+      balance: balanceAvailable,
+      hashrate: supportsHashrate ? hashrateAvailable : null,
+      workers: supportsHashrate ? workersAvailable : null,
     };
     if (!connectionStatus.balance && connectionStatus.hashrate !== true && connectionStatus.workers !== true) {
       throw new Error("F2Pool did not return any account data. Check API access, token permissions and mining account name.");
