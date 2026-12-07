@@ -1,9 +1,9 @@
 name: Verify website
 on:
   push:
-    branches: [main, mobile-mining-companion, signed-pool-telemetry-ingest, pool-telemetry-collector-contract, member-opt-in-pool-sync]
+    branches: [main, mobile-mining-companion, signed-pool-telemetry-ingest, pool-telemetry-collector-contract, member-opt-in-pool-sync, pool-telemetry-job-queue]
   pull_request:
-    branches: [main, verified-claim-balance-ledger, mobile-mining-companion, pool-snapshot-dashboard, signed-pool-telemetry-ingest, pool-snapshot-freshness-labels, pool-telemetry-collector-contract]
+    branches: [main, verified-claim-balance-ledger, mobile-mining-companion, pool-snapshot-dashboard, signed-pool-telemetry-ingest, pool-snapshot-freshness-labels, pool-telemetry-collector-contract, member-opt-in-pool-sync]
 jobs:
   checks:
     runs-on: ubuntu-latest
