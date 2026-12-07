@@ -41,7 +41,7 @@ describe("private member crypto account statement RPC", () => {
     expect(memberRoute).toContain("function exportMemberAccountStatement()");
     expect(memberRoute).toContain("statementAsOf");
     expect(memberRoute).toContain("text/csv;charset=utf-8");
-    expect(memberRoute).toContain("/^[=+@\\\\t\\\\r-]/");
+    expect(memberRoute).toContain("/^[=+@\\t\\r-]/");
     expect(memberRoute).toContain("rewardClaims");
     expect(memberRoute).toContain("withdrawals");
   });
