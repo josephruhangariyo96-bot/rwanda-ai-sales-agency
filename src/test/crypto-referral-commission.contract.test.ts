@@ -20,7 +20,7 @@ describe("referral commission review safety contract", () => {
 
   it("requires approval and a payment reference before a commission can be marked paid", () => {
     expect(migration).toMatch(/p_status = 'paid' and \(v_old\.status <> 'approved' or p_payout_reference is null or length\(btrim\(p_payout_reference\)\) < 4\)/i);
-    expect(adminFunctions).toMatch(/status !== "paid" \|\| !!v\.payout_reference && v\.payout_reference\.length >= 4/i);
+    expect(adminFunctions).toContain('v.status !== "paid" || !!v.payout_reference && v.payout_reference.length >= 4');
     expect(adminFunctions).toMatch(/A real payment reference is required before recording a commission payout/i);
   });
 
@@ -38,7 +38,7 @@ describe("referral commission review safety contract", () => {
   });
 
   it("requires administrator review and HTTPS evidence when creating verified commissions", () => {
-    expect(adminFunctions).toMatch(/evidence_url: z\.string\(\)\.url\(\)\.refine\(\(v\) => new URL\(v\)\.protocol === "https:"/i);
+    expect(adminFunctions).toContain('evidence_url: z.string().url().refine((v) => new URL(v).protocol === "https:"');
     expect(adminFunctions).toMatch(/source_provider: z\.string\(\)\.trim\(\)\.min\(2\)/i);
     expect(adminFunctions).toMatch(/provider_event_id: z\.string\(\)\.trim\(\)\.min\(3\)/i);
     expect(adminFunctions).toMatch(/await assertCryptoAdmin\(context\);[\s\S]*?rpc\("create_verified_referral_commission"/i);
