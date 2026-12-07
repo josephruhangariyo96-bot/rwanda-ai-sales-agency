@@ -132,7 +132,7 @@ Deno.serve(async (request: Request) => {
   if (suppliedUrl.protocol !== "https:" ||
       (suppliedUrl.hostname !== "f2pool.com" && !suppliedUrl.hostname.endsWith(".f2pool.com")) ||
       suppliedUrl.port !== "" ||
-      !/^\\/mining-user-[a-z0-9-]+\\/[A-Za-z0-9_-]+$/.test(suppliedUrl.pathname) ||
+      !/^\/mining-user-[a-z0-9-]+\/[A-Za-z0-9_-]+$/.test(suppliedUrl.pathname) ||
       suppliedUrl.username || suppliedUrl.password || suppliedUrl.search || suppliedUrl.hash) {
     return json({ error: "source_url_not_allowed" }, 400);
   }
