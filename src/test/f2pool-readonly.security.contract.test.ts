@@ -40,4 +40,17 @@ describe("F2Pool read-only integration security contract", () => {
     expect(functions).toMatch(/currentHashrate:\s*numeric\(hashData,\s*"hash_rate"\)/);
     expect(functions).toMatch(/workerCount:\s*connectionStatus\.workers \? workers\.length : null/);
   });
+
+  it("bounds provider requests and rejects failed or malformed responses", () => {
+    expect(functions).toMatch(/signal:\s*AbortSignal\.timeout\(10_000\)/);
+    expect(functions).toMatch(/cache:\s*"no-store"/);
+    expect(functions).toMatch(/if \(!response\.ok\) throw new Error/);
+    expect(functions).toMatch(/Array\.isArray\(payload\)/);
+    expect(functions).toMatch(/data\.code !== undefined && data\.code !== 0 && data\.code !== "0"/);
+  });
+
+  it("does not log provider credentials or expose them through client environment variables", () => {
+    expect(functions).not.toMatch(/console\.(?:log|warn|error)\([^\n]*\btoken\b/i);
+    expect(functions).not.toMatch(/(?:VITE_|NEXT_PUBLIC_)[A-Z0-9_]*F2POOL[A-Z0-9_]*TOKEN/);
+  });
 });
