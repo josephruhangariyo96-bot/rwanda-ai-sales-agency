@@ -3,7 +3,7 @@ on:
   push:
     branches: [main, mobile-mining-companion]
   pull_request:
-    branches: [main, verified-claim-balance-ledger, mobile-mining-companion]
+    branches: [main, verified-claim-balance-ledger, mobile-mining-companion, pool-snapshot-dashboard]
 jobs:
   checks:
     runs-on: ubuntu-latest
