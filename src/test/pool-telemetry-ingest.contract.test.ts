@@ -65,7 +65,7 @@ describe("signed pool telemetry ingestion security", () => {
 
   it("never upgrades collector data to verified or credits member balances", () => {
     expect(functionSource).toContain('data_status: "observed"');
-    expect(functionSource).toContain("not been independently verified");
+    expect(atomicGuardMigration).toContain("not been independently verified");
     expect(functionSource).not.toMatch(/crypto_member_balances|crypto_reward_ledger/);
     expect(functionSource).not.toContain('data_status: "verified"');
   });
@@ -93,7 +93,7 @@ describe("signed pool telemetry ingestion security", () => {
     expect(functionSource).not.toContain("/crypto_member_pool_snapshots?");
     expect(atomicGuardMigration).toContain("for share");
     expect(atomicGuardMigration).toContain("c.singleton = true");
-    expect(atomicGuardMigration).toContain("c.enabled is distinct from true");
+    expect(atomicGuardMigration).toContain("v_enabled is distinct from true");
     expect(atomicGuardMigration).toContain("w.auto_sync_enabled = true");
     expect(atomicGuardMigration).toContain("w.watcher_permission_level = 1");
     expect(atomicGuardMigration).toContain("w.read_only_url = p_source_url");
