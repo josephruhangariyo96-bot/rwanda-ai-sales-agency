@@ -29,7 +29,7 @@ This is the preferred direction for phone-first mining if a legitimate provider 
 - The phone can monitor sessions and claims while the remote provider does the compute work.
 - Do not call a provider "cloud mining" or show estimated returns until its operator, contracts, fees, payout rules, regional eligibility and withdrawal evidence are independently reviewed.
 
-**Status: not yet implemented.** Existing F2Pool integration is admin-account read-only and is not a member-specific provider connection. Do not reuse the site owner's API token to display members' balances.
+**Status: first mobile monitoring step implemented.** Members can save and open their own F2Pool read-only watcher URLs from the Crypto Hub mobile dashboard. The URL is validated as HTTPS on an F2Pool domain and stored under the signed-in member with row-level security. No API token is collected or stored. The Hub opens the provider's own read-only page; it does not yet import telemetry or credit balances. F2Pool documents read-only watcher pages and their permission levels at https://api.f2pool.com/v2/doc/en.html and https://f2pool.io/mining/support/. Do not reuse the site owner's API token to display members' balances.
 
 ### 3. Native mobile miner
 
@@ -40,7 +40,7 @@ Only support this when a coin/provider publishes an official mobile application 
 - Never sideload an unknown APK, run hidden background mining, bypass Android/iOS restrictions, or ask for seed phrases/private keys.
 - Do not imply that a generic Android/iPhone can mine ASIC/GPU algorithms efficiently.
 
-**Status: no native phone miner is bundled or enabled.** The Hub must remain a dashboard until a supported app and provider are reviewed.
+**Status: no native phone miner is bundled or enabled.** The Hub remains a mobile dashboard and read-only pool monitor until a supported official app/provider is reviewed.
 
 ## Mobile UX requirements
 
@@ -54,8 +54,8 @@ Only support this when a coin/provider publishes an official mobile application 
 
 ## Backend and provider integration milestones
 
-1. Provider registry: identify official mobile app availability, supported algorithms, supported countries, fees, minimum payouts, and official API endpoints.
-2. Per-member provider authorization: OAuth or provider-supported read-only API keys, encrypted server-side storage, narrow scopes, revocation and audit logs.
+1. Provider registry: identify official mobile app availability, supported algorithms, supported countries, fees, minimum payouts, and official API endpoints. F2Pool read-only watcher URL management is implemented; direct API telemetry sync is not.
+2. Per-member provider authorization: use watcher links for initial read-only access; later add provider-supported API authorization with encrypted server-side storage, narrow scopes, revocation and audit logs. Never ask members to paste broad-scope API tokens.
 3. Server-side polling/webhooks: verify signatures, timestamps, member/provider account mapping, replay protection, idempotency and data freshness.
 4. Provider-confirmed ledger: only credit amounts reconciled to the provider's authoritative records and payout references. Claims entered by a member stay pending.
 5. Mobile dashboard: show provider, account/worker status, confirmed metrics, source timestamp, fees and payout threshold. Mark unsupported metrics as unavailable.
@@ -65,7 +65,7 @@ Only support this when a coin/provider publishes an official mobile application 
 
 - Android and iOS users can sign in and complete all supported member tasks without horizontal scrolling.
 - A phone session cannot fabricate mining work or create withdrawable rewards.
-- The Hub can show a member's own provider data without exposing another member's account or the platform's admin API token.
+- The Hub can open a member's own provider watcher page without exposing another member's account or the platform's admin API token. Imported telemetry requires a separate secure integration.
 - Every displayed hashrate, reward or payout has a provider source and freshness timestamp.
 - Provider API failures, stale data and missing metrics are clearly visible.
 - No native miner starts without explicit user consent and an immediate stop control.
