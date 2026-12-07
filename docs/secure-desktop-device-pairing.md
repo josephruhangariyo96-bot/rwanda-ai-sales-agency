@@ -32,3 +32,24 @@ Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` 
 ## Not yet enabled
 
 This is the secure pairing foundation, not a production mining worker. Pool account authorization, OS credential-vault implementation, visible worker controls, signed worker updates, provider-confirmed telemetry, and security testing are separate required milestones.
+
+## Vercel deployment requirements
+
+The current CHH Vercel project is on the Hobby plan. For this project, keep the application directly behind Vercel's edge and do not add an unverified reverse proxy in front of it for IP-based pairing protection.
+
+Vercel documents `x-real-ip` as identical to `x-forwarded-for`; Vercel supplies/overwrites the forwarded client-IP header at its edge to prevent caller-supplied IP spoofing. The application may therefore use `x-real-ip` when requests arrive directly through Vercel. If another proxy is placed in front of Vercel, Vercel may see that proxy as the connecting client and the rate limit may become shared by its users. Do not parse the leftmost value of a caller-controlled `x-forwarded-for` list. Vercel's advanced trusted-proxy support is an Enterprise feature; do not assume it is available on this Hobby project.
+
+Before enabling pairing in a deployment, verify all of the following in the Vercel project settings:
+- `SUPABASE_URL` is configured for the server runtime.
+- `SUPABASE_SERVICE_ROLE_KEY` is configured as an encrypted server-only environment variable for the target environment. The legacy `SUPABASESERVICEROLEKEY` is supported only for compatibility.
+- The service-role key is not named with a `VITE_` prefix and is not bundled into browser, desktop, or mobile code.
+- The production deployment has been rebuilt after environment-variable changes.
+- A controlled test confirms the application receives a valid Vercel-generated client IP and that a missing/malformed IP fails closed. Do not log raw client IPs or secrets during this test.
+
+**Deployment audit, 2026-12-07:** the linked Vercel project `crypto-harvest-hub` was inspected without decrypting environment-variable values. Its visible environment-variable list did not include `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASESERVICEROLEKEY`, and the project reported no hidden production environment variables. Secure device pairing therefore must be treated as not configured for that project until an authorized maintainer adds the server-only key and verifies a fresh deployment. No secret value was read, changed, or exposed during this audit.
+
+Official Vercel references:
+- Request headers: https://vercel.com/docs/headers/request-headers
+- Reverse proxy and verified proxy requirements: https://vercel.com/docs/security/reverse-proxy
+
+Do not deploy or advertise device pairing as operational until the environment checks above pass. A successful frontend build does not prove that server secrets or production database migrations are configured.
