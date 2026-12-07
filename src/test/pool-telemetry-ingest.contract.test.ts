@@ -59,10 +59,10 @@ describe("signed pool telemetry ingestion security", () => {
     expect(atomicMigration).toContain("from public, anon, authenticated");
   });
 
-  it("retains the earlier uniqueness safeguard without granting financial effects", () => {
-    expect(idempotencyMigration).toContain("unique index");
-    expect(idempotencyMigration).toContain("(watcher_id, provider_account_ref)");
-    expect(atomicMigration).not.toMatch(/insert into public\.crypto_member_balances/i);
-    expect(atomicMigration).not.toMatch(/insert into public\.crypto_reward_ledger/i);
-  });
+  it("deduplicates repeated collector events using the dedicated ingest event ID", () => {
+    expect(atomicMigration).toMatch(/create unique index if not exists crypto_member_pool_snapshots_watcher_ingest_event_uidx[\\s\\S]*?on public\\.crypto_member_pool_snapshots \\(watcher_id, ingest_event_id\\)/i);
+    expect(atomicMigration).toContain("on conflict (watcher_id, ingest_event_id)");
+    expect(atomicMigration).not.toMatch(/insert into public\\.crypto_member_balances/i);
+    expect(atomicMigration).not.toMatch(/insert into public\\.crypto_reward_ledger/i);
+  });;
 });
