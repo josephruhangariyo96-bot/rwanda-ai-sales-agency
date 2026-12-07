@@ -154,69 +154,8 @@ Deno.serve(async (request: Request) => {
     return json({ error: "invalid_observation_time" }, 400);
   }
 
-  const headers = {
-    apikey: serviceKey,
-    authorization: "Bearer " + serviceKey,
-    "content-type": "application/json",
-  };
-  const rest = supabaseUrl.replace(/\/$/, "") + "/rest/v1";
-  // Recheck the global kill switch at the final write boundary, not only when
-  // the job was leased or its source URL was revealed.
-  const controlQuery = new URLSearchParams({
-    select: "enabled",
-    singleton: "eq.true",
-    limit: "1",
-  });
-  const controlResponse = await fetch(rest + "/crypto_pool_collector_control?" + controlQuery, { headers });
-  if (!controlResponse.ok) return json({ error: "collector_control_lookup_failed" }, 502);
-  const controls = await controlResponse.json();
-  if (!Array.isArray(controls) || controls[0]?.enabled !== true) {
-    return json({ error: "collector_disabled" }, 403);
-  }
-
-  const watcherQuery = new URLSearchParams({
-    select: "id,user_id,provider,read_only_url,auto_sync_enabled,watcher_permission_level",
-    id: "eq." + watcherId,
-    limit: "1",
-  });
-  const watcherResponse = await fetch(rest + "/crypto_member_pool_watchers?" + watcherQuery, { headers });
-  if (!watcherResponse.ok) return json({ error: "watcher_lookup_failed" }, 502);
-  const watchers = await watcherResponse.json();
-  const watcher = Array.isArray(watchers) ? watchers[0] : null;
-  if (!watcher || watcher.provider !== "f2pool" || watcher.read_only_url !== suppliedUrl.toString()) {
-    return json({ error: "watcher_source_mismatch" }, 403);
-  }
-  if (watcher.auto_sync_enabled !== true || watcher.watcher_permission_level !== 1) {
-    return json({ error: "watcher_consent_or_permission_revoked" }, 403);
-  }
-  // The database unique index makes replay handling atomic under concurrent requests.
-  const eventKey = "ingest:" + eventId;
-  const note = "Collector-authenticated observation only; F2Pool source data has not been independently verified.";
-  const insertQuery = new URLSearchParams({ on_conflict: "watcher_id,provider_account_ref" });
-  const insertResponse = await fetch(rest + "/crypto_member_pool_snapshots?" + insertQuery, {
-    method: "POST",
-    headers: { ...headers, Prefer: "resolution=ignore-duplicates,return=representation" },
-    body: JSON.stringify({
-      watcher_id: watcherId,
-      user_id: watcher.user_id,
-      provider: "f2pool",
-      provider_account_ref: eventKey,
-      hashrate,
-      hashrate_unit: unit,
-      active_workers: workers,
-      provider_reported_unpaid_amount: null,
-      provider_reported_asset: null,
-      provider_payout_status: null,
-      data_status: "observed",
-      source_observed_at: sourceObservedAt,
-      fetched_at: new Date().toISOString(),
-      verification_note: note,
-    }),
-  });
-  if (!insertResponse.ok) return json({ error: "snapshot_insert_failed" }, 502);
-  const insertedRows = await insertResponse.json();
-  if (!Array.isArray(insertedRows) || insertedRows.length === 0) {
-    return json({ accepted: true, duplicate: true, data_status: "observed" }, 200);
-  }
-  return json({ accepted: true, data_status: "observed" }, 201);
+  // Consent and kill-switch checks above are separate HTTP reads, not an atomic
+  // database write guard. Fail closed until a DB-side transaction/trigger checks
+  // current consent and inserts the snapshot in the same transaction.
+  return json({ error: "atomic_consent_write_guard_unavailable" }, 503);
 });
