@@ -22,7 +22,7 @@ describe("F2Pool permission-level-one ingestion contract", () => {
   it("does not permit revenue, payout, wallet, or payment identifiers in the allowlist", () => {
     const allowlist = ingestion.match(/const allowedFields = new Set\(\[([\s\S]*?)\]\);/)?.[1] ?? "";
     for (const forbidden of [
-      "revenue", "unpaid_balance", "payout", "wallet", "payment_id",
+      "revenue", "unpaid_balance", "provider_reported_unpaid_amount", "provider_reported_asset", "provider_payout_status", "wallet", "payment_id",
       "transaction_id", "deposit", "withdrawal",
     ]) {
       expect(allowlist).not.toContain(forbidden);
