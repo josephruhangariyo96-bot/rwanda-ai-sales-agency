@@ -23,6 +23,7 @@ type Participation = { id: string; opportunity_id: string; activity_date: string
 type RewardClaim = { id: string; participation_id: string; opportunity_id: string; claimed_amount: number; asset_symbol: string; asset_network: string | null; provider_event_id: string | null; transaction_hash: string | null; evidence_url: string; member_note: string | null; status: string; verified_amount: number | null; verified_asset_symbol: string | null; admin_note: string | null; reviewed_at: string | null; created_at: string };
 type CryptoDevice = { id: string; device_name: string; operating_system: "windows" | "macos" | "linux"; app_version: string | null; status: "pending" | "paired" | "revoked"; created_at: string; last_seen_at: string | null; revoked_at: string | null };
 type PowNetwork = { coingecko_id: string; name: string; symbol: string; consensus_type: string; mining_algorithm: string; mining_hardware: string; official_url: string; protocol_reference_url: string; explorer_url: string; mining_notes: string; verification_status: string; last_verified_at: string };
+type PoolWatcher = { id: string; provider: "f2pool"; label: string; currency: string; read_only_url: string; created_at: string };
 
 const categories: Record<string, string> = { pow_mining: "Proof-of-work mining", cloud_mining: "Cloud mining", staking: "Staking", node: "Nodes & validators", airdrop: "Airdrops", testnet: "Testnets", faucet: "Faucets", learn_earn: "Learn & earn", prelaunch: "Upcoming / pre-launch", other: "Other rewards" };
 
@@ -40,6 +41,7 @@ function CryptoHubPage() {
   const [participations, setParticipations] = useState<Participation[]>([]);
   const [rewardClaims, setRewardClaims] = useState<RewardClaim[]>([]);
   const [powNetworks, setPowNetworks] = useState<PowNetwork[]>([]);
+  const [poolWatchers, setPoolWatchers] = useState<PoolWatcher[]>([]);
   const [pairedDevices, setPairedDevices] = useState<CryptoDevice[]>([]);
   const [pairingCode, setPairingCode] = useState("");
   const [powNetworkSearch, setPowNetworkSearch] = useState("");
@@ -59,7 +61,7 @@ function CryptoHubPage() {
     // The generated Supabase types predate the Crypto Hub migration.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = supabase as any;
-    const [o, w, c, withdrawalRows, code, referrals, participationRows, claimRows, pow] = await Promise.all([
+    const [o, w, c, withdrawalRows, code, referrals, participationRows, claimRows, pow, watcherRows] = await Promise.all([
       db.from("crypto_opportunities").select("id,title,category,access_model,reward_asset,asset_kind,asset_symbol,asset_network,asset_contract_address,asset_explorer_url,asset_official_reference_url,market_listing_url,asset_identity_status,reward_details,supported_devices,last_verified_at,network,official_url,eligibility,geography,deadline,fees_note,payout_conditions,risk_level,verification_status").eq("verification_status", "verified").order("last_verified_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }),
       db.from("crypto_wallet_addresses").select("id,label,asset,network,public_address,is_default").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
       db.from("crypto_referral_commissions").select("id,source_provider,gross_verified_amount,commission_rate,commission_amount,asset,status,payout_reference,paid_at,created_at").eq("referrer_user_id", auth.user.id).order("created_at", { ascending: false }),
@@ -69,6 +71,7 @@ function CryptoHubPage() {
       db.from("crypto_opportunity_participations").select("id,opportunity_id,activity_date,activity_type,member_note,created_at").eq("user_id", auth.user.id).order("activity_date", { ascending: false }).limit(200),
       db.from("crypto_opportunity_claims").select("id,participation_id,opportunity_id,claimed_amount,asset_symbol,asset_network,provider_event_id,transaction_hash,evidence_url,member_note,status,verified_amount,verified_asset_symbol,admin_note,reviewed_at,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }).limit(200),
       db.from("crypto_pow_networks").select("coingecko_id,name,symbol,consensus_type,mining_algorithm,mining_hardware,official_url,protocol_reference_url,explorer_url,mining_notes,verification_status,last_verified_at").eq("verification_status", "verified_protocol").order("symbol"),
+      db.from("crypto_member_pool_watchers").select("id,provider,label,currency,read_only_url,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
     ]);
     if (o.error) toast.error("Opportunities ntizibashije kwinjira.");
     if (w.error) toast.error("Wallet addresses ntizibashije kwinjira.");
@@ -79,6 +82,8 @@ function CryptoHubPage() {
     if (claimRows.error) toast.error("Reward claims ntizashoboye kwinjira.");
     if (pow.error) toast.error("Verified Proof-of-Work registry ntiyashoboye kwinjira.");
     setPowNetworks(pow.data ?? []);
+    if (watcherRows.error) toast.error("Pool watcher links ntizashoboye kwinjira.");
+    setPoolWatchers(watcherRows.data ?? []);
     setReferralCode(code.data?.referral_code ?? "");
     setReferralCount(referrals.data?.length ?? 0);
     setReferrals(referrals.data ?? []);
