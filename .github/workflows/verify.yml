@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, verified-claim-balance-ledger]
 jobs:
   checks:
     runs-on: ubuntu-latest
