@@ -151,19 +151,13 @@ const verifiedCommissionSchema = z.object({
 export const createVerifiedReferralCommission = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => verifiedCommissionSchema.parse(d))
-  .handler(async ({ context, data }) => {
+  .handler(async ({ context }) => {
     await assertCryptoAdmin(context);
-    const { data: id, error } = await context.supabase.rpc("create_verified_referral_commission", {
-      p_referred_user_id: data.referred_user_id,
-      p_source_provider: data.source_provider,
-      p_provider_event_id: data.provider_event_id,
-      p_gross_verified_amount: data.gross_verified_amount,
-      p_commission_rate: data.commission_rate,
-      p_asset: data.asset,
-      p_evidence_url: data.evidence_url,
-    });
-    if (error) throw new Error(error.message);
-    return { ok: true, id };
+    // Fail closed: the authoritative creation RPC and its database invariants are not
+    // present in checked-in migrations. Do not accept manual commission inputs.
+    throw new Error(
+      "Referral commission creation is disabled until its audited database migration and integrity tests are available.",
+    );
   });
 
 export const updateReferralCommission = createServerFn({ method: "POST" })
