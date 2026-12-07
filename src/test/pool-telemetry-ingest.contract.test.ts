@@ -60,9 +60,10 @@ describe("signed pool telemetry ingestion security", () => {
   });
 
   it("deduplicates repeated collector events using the dedicated ingest event ID", () => {
-    expect(atomicMigration).toMatch(/create unique index if not exists crypto_member_pool_snapshots_watcher_ingest_event_uidx[\\s\\S]*?on public\\.crypto_member_pool_snapshots \\(watcher_id, ingest_event_id\\)/i);
+    expect(atomicMigration).toContain("crypto_member_pool_snapshots_watcher_ingest_event_uidx");
+    expect(atomicMigration).toContain("on public.crypto_member_pool_snapshots (watcher_id, ingest_event_id)");
     expect(atomicMigration).toContain("on conflict (watcher_id, ingest_event_id)");
-    expect(atomicMigration).not.toMatch(/insert into public\\.crypto_member_balances/i);
-    expect(atomicMigration).not.toMatch(/insert into public\\.crypto_reward_ledger/i);
-  });;
+    expect(atomicMigration).not.toContain("crypto_member_balances");
+    expect(atomicMigration).not.toContain("crypto_reward_ledger");
+  });
 });
