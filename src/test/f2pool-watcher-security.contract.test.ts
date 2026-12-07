@@ -5,6 +5,10 @@ const migration = readFileSync(
   resolve(process.cwd(), "supabase/migrations/20261207120000_add_member_pool_watcher_links.sql"),
   "utf8",
 );
+const memberRoute = readFileSync(
+  resolve(process.cwd(), "src/routes/_authenticated/crypto.tsx"),
+  "utf8",
+);
 
 describe("F2Pool watcher database security contract", () => {
   it("enforces HTTPS F2Pool watcher URLs with literal-dot hostname matching", () => {
@@ -26,5 +30,13 @@ describe("F2Pool watcher database security contract", () => {
     expect(migration).toMatch(/for insert to authenticated\s+with check \(user_id = \(select auth\.uid\(\)\)\)/i);
     expect(migration).toMatch(/for delete to authenticated\s+using \(user_id = \(select auth\.uid\(\)\)\)/i);
     expect(migration).toMatch(/unique \(user_id, read_only_url\)/i);
+  });
+
+  it("loads only the signed-in member's balances and ledger without client-side credit writes", () => {
+    expect(memberRoute).toMatch(/from\("crypto_member_balances"\)[\s\S]*?\.eq\("user_id", auth\.user\.id\)/);
+    expect(memberRoute).toMatch(/from\("crypto_reward_ledger"\)[\s\S]*?\.eq\("user_id", auth\.user\.id\)/);
+    expect(memberRoute).not.toMatch(/from\("(?:crypto_member_balances|crypto_reward_ledger)"\)\.(?:insert|upsert|update)/);
+    expect(memberRoute).toMatch(/Verified reward balances/);
+    expect(memberRoute).toMatch(/Read-only ledger/);
   });
 });
