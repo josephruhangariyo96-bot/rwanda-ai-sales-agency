@@ -75,7 +75,7 @@ begin
     group by balanced.asset_code
   ),
   asset_totals as (
-    select vp.asset_code,
+    select asset_codes.asset_code,
       coalesce(sum(vp.amount) filter (
         where vp.account_code = 'company_cash'
           and vp.side = 'debit'
@@ -100,9 +100,14 @@ begin
       coalesce(lb.member_pending_liability, 0) as member_pending_liability,
       coalesce(lb.member_available_liability, 0) as member_available_liability,
       coalesce(lb.member_withdrawal_liability, 0) as member_withdrawal_liability
-    from valid_postings vp
-    left join liability_balances lb on lb.asset_code = vp.asset_code
-    group by vp.asset_code, lb.member_pending_liability,
+    from (
+      select asset_code from valid_postings
+      union
+      select asset_code from liability_balances
+    ) asset_codes
+    left join valid_postings vp on vp.asset_code = asset_codes.asset_code
+    left join liability_balances lb on lb.asset_code = asset_codes.asset_code
+    group by asset_codes.asset_code, lb.member_pending_liability,
              lb.member_available_liability, lb.member_withdrawal_liability
   ),
   exceptions as (
