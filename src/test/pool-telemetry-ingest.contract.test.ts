@@ -70,6 +70,22 @@ describe("signed pool telemetry ingestion security", () => {
     expect(atomicGuardMigration).toContain("p_source_observed_at < now() - interval '7 days'");
   });
 
+  it("keeps the atomic database boundary privileged and narrowly scoped", () => {
+    expect(atomicGuardMigration).toContain("security definer");
+    expect(atomicGuardMigration).toContain("set search_path = ''");
+    expect(atomicGuardMigration).toContain("revoke all on function public.ingest_crypto_pool_telemetry_snapshot");
+    expect(atomicGuardMigration).toContain("from public, anon, authenticated");
+    expect(atomicGuardMigration).toContain("grant execute on function public.ingest_crypto_pool_telemetry_snapshot");
+    expect(atomicGuardMigration).toContain("to service_role");
+    expect(atomicGuardMigration.indexOf("from public.crypto_pool_collector_control")).toBeLessThan(
+      atomicGuardMigration.indexOf("from public.crypto_member_pool_watchers"),
+    );
+    expect(atomicGuardMigration).toContain("provider_reported_unpaid_amount,");
+    expect(atomicGuardMigration).toContain("provider_reported_asset,");
+    expect(atomicGuardMigration).toContain("provider_payout_status,");
+    expect(atomicGuardMigration).toContain("    null,\n    null,\n    null,\n    'observed'");
+  });
+
   it("delegates the final consent and kill-switch check to one atomic database transaction", () => {
     expect(functionSource).toContain("/rpc/ingest_crypto_pool_telemetry_snapshot");
     expect(functionSource).toContain("p_watcher_id: watcherId");
