@@ -30,8 +30,9 @@ grant select on public.crypto_member_balances to authenticated;
 grant select on public.crypto_reward_ledger to authenticated;
 
 -- Keep claim review server-only, matching the existing service-role boundary.
--- The server must verify the provider event / transaction on the trusted provider
--- before passing these identifiers. Member-submitted evidence URLs are not proof.
+-- An authorized admin must independently check the provider dashboard / official explorer
+-- before passing these references through the server-only review function. Member evidence URLs
+-- and manually typed identifiers are not independently verified by this database function.
 drop function if exists public.admin_review_crypto_reward_claim(uuid,text,numeric,text,text);
 drop function if exists public.admin_review_crypto_reward_claim(uuid,uuid,text,numeric,text,text);
 
