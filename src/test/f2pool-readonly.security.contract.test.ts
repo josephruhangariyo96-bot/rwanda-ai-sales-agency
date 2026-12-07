@@ -25,9 +25,9 @@ describe("F2Pool read-only integration security contract", () => {
   });
 
   it("uses provider reads only and disables estimated income fields", () => {
-    expect(functions).toMatch(/f2poolRead\("assets\/balance"/);
-    expect(functions).toMatch(/f2poolRead\("hash_rate\/info"/);
-    expect(functions).toMatch(/f2poolRead\("hash_rate\/worker\/list"/);
+    expect(functions).toMatch(/f2poolRead\(\s*"assets\/balance"/);
+    expect(functions).toMatch(/f2poolRead\(\s*"hash_rate\/info"/);
+    expect(functions).toMatch(/f2poolRead\(\s*"hash_rate\/worker\/list"/);
     expect(functions).toMatch(/calculate_estimated_income:\s*false/);
     expect(functions).toMatch(/historical_total_income_outcome:\s*false/);
     expect(functions).not.toMatch(/f2poolWrite|f2poolWithdraw|payoutCrypto|sendTransaction/);
