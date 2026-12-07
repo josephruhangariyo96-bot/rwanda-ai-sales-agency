@@ -98,4 +98,14 @@ describe("crypto device pairing database security contract", () => {
     expect(pairingExchangeMigration).toMatch(/revoke all on function public\.complete_crypto_device_pairing\(uuid, text, text, text\) from public, anon, authenticated/i);
     expect(pairingExchangeMigration).toMatch(/grant execute on function public\.complete_crypto_device_pairing\(uuid, text, text, text\) to service_role/i);
   });
+  it("rejects revoked device credentials during heartbeat and hashes the presented credential", () => {
+    const handler = cryptoDeviceFunctions.match(/export const heartbeatCryptoDevice = createServerFn[\\s\\S]*$/)?.[0] ?? "";
+    expect(handler).toMatch(/credential_hash\\", sha256\\(data\\.deviceCredential\\)\\)/);
+    expect(handler).toMatch(/status\\", \\"paired\\"/);
+    expect(handler).toMatch(/\\.is\\(\\"revoked_at\\", null\\)/);
+    expect(handler).toMatch(/\\.select\\(\\"id,status\\"\\)/);
+    expect(handler).toMatch(/if \\(error \\|\\| !device\\) throw new Error/);
+    expect(handler).not.toMatch(/deviceCredential: data\\.deviceCredential/);
+  });
+
 });
