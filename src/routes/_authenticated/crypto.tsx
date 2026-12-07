@@ -69,7 +69,7 @@ function CryptoHubPage() {
     // The generated Supabase types predate the Crypto Hub migration.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = supabase as any;
-    const [o, w, c, accountStatementResult, code, referrals, participationRows, claimRows, pow, watcherRows, snapshotRows] = await Promise.all([
+    const [o, w, c, accountStatementResult, code, referrals, participationRows, pow, watcherRows, snapshotRows] = await Promise.all([
       db.from("crypto_opportunities").select("id,title,category,access_model,reward_asset,asset_kind,asset_symbol,asset_network,asset_contract_address,asset_explorer_url,asset_official_reference_url,market_listing_url,asset_identity_status,reward_details,supported_devices,last_verified_at,network,official_url,eligibility,geography,deadline,fees_note,payout_conditions,risk_level,verification_status").eq("verification_status", "verified").order("last_verified_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }),
       db.from("crypto_wallet_addresses").select("id,label,asset,network,public_address,is_default").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
       db.from("crypto_referral_commissions").select("id,source_provider,gross_verified_amount,commission_rate,commission_amount,asset,status,payout_reference,paid_at,created_at").eq("referrer_user_id", auth.user.id).order("created_at", { ascending: false }),
@@ -77,7 +77,6 @@ function CryptoHubPage() {
       db.from("crypto_referral_codes").select("referral_code").eq("user_id", auth.user.id).maybeSingle(),
       db.from("crypto_referral_attributions").select("referred_user_id,referral_code,created_at").eq("referrer_user_id", auth.user.id).order("created_at", { ascending: false }).limit(200),
       db.from("crypto_opportunity_participations").select("id,opportunity_id,activity_date,activity_type,member_note,created_at").eq("user_id", auth.user.id).order("activity_date", { ascending: false }).limit(200),
-      db.from("crypto_opportunity_claims").select("id,participation_id,opportunity_id,claimed_amount,asset_symbol,asset_network,provider_event_id,transaction_hash,evidence_url,member_note,status,verified_amount,verified_asset_symbol,admin_note,reviewed_at,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }).limit(200),
       db.from("crypto_pow_networks").select("coingecko_id,name,symbol,consensus_type,mining_algorithm,mining_hardware,official_url,protocol_reference_url,explorer_url,mining_notes,verification_status,last_verified_at").eq("verification_status", "verified_protocol").order("symbol"),
       db.from("crypto_member_pool_watchers").select("id,provider,label,currency,read_only_url,auto_sync_enabled,watcher_permission_level,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
       db.from("crypto_member_pool_snapshots").select("id,watcher_id,hashrate,hashrate_unit,active_workers,provider_reported_unpaid_amount,provider_reported_asset,provider_payout_status,data_status,source_observed_at,fetched_at,verification_note").eq("user_id", auth.user.id).order("fetched_at", { ascending: false }).limit(100),
@@ -88,25 +87,24 @@ function CryptoHubPage() {
     if (accountStatementResult.error) toast.error("Account statement ntishoboye kwinjira.");
     if (code.error) toast.error("Referral code ntishoboye kwinjira.");
     if (participationRows.error) toast.error("Daily activity ntishoboye kwinjira.");
-    if (claimRows.error) toast.error("Reward claims ntizashoboye kwinjira.");
     if (pow.error) toast.error("Verified Proof-of-Work registry ntiyashoboye kwinjira.");
     setPowNetworks(pow.data ?? []);
     if (watcherRows.error) toast.error("Pool watcher links ntizashoboye kwinjira.");
     setPoolWatchers(watcherRows.data ?? []);
     if (snapshotRows.error && snapshotRows.error.code !== "42P01") toast.error("Pool telemetry snapshots ntizashoboye kwinjira.");
     setPoolSnapshots(snapshotRows.data ?? []);
-    const accountStatement = accountStatementResult.data as { balances?: MemberBalance[]; reward_history?: RewardLedgerEntry[]; withdrawals?: Withdrawal[] } | null;
+    const accountStatement = accountStatementResult.data as { balances?: MemberBalance[]; reward_history?: RewardLedgerEntry[]; withdrawals?: Withdrawal[]; claims?: RewardClaim[] } | null;
     setMemberBalances(accountStatement?.balances ?? []);
     setRewardLedger(accountStatement?.reward_history ?? []);
     setReferralCode(code.data?.referral_code ?? "");
     setReferralCount(referrals.data?.length ?? 0);
     setReferrals(referrals.data ?? []);
     setParticipations(participationRows.data ?? []);
-    setRewardClaims(claimRows.data ?? []);
     setOpportunities(o.data ?? []);
     setWallets(w.data ?? []);
     setCommissions(c.data ?? []);
     setWithdrawals(accountStatement?.withdrawals ?? []);
+    setRewardClaims(accountStatement?.claims ?? []);
     setLoading(false);
   }
 
