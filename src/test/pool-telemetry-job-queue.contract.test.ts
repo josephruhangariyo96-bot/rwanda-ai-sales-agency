@@ -5,6 +5,7 @@ const migration = readFileSync(
   resolve(process.cwd(), "supabase/migrations/20261207190000_add_pool_telemetry_job_queue.sql"),
   "utf8",
 );
+const config = readFileSync(resolve(process.cwd(), "supabase/config.toml"), "utf8");
 const dispatcher = readFileSync(
   resolve(process.cwd(), "supabase/functions/queue-pool-telemetry-jobs/index.ts"),
   "utf8",
@@ -24,6 +25,8 @@ describe("permission-1 telemetry job dispatcher", () => {
     expect(dispatcher).not.toContain('select: "id,user_id,read_only_url"');
   });
   it("authenticates the scheduler and bounds each batch", () => {
+    expect(config).toContain("[functions.queue-pool-telemetry-jobs]");
+    expect(config).toContain("verify_jwt = false");
     expect(dispatcher).toContain("POOL_COLLECTOR_DISPATCH_SECRET");
     expect(dispatcher).toContain('request.headers.get("x-chh-dispatch-secret")');
     expect(dispatcher).toContain("constantTimeEqual");
