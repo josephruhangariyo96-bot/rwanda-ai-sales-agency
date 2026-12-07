@@ -61,7 +61,7 @@ Deno.serve(async (request: Request) => {
     return respond({ error: "invalid_lease" }, 400);
   }
 
-  const rpc = await fetch(url.replace(/\\/$/, "") + "/rest/v1/rpc/claim_crypto_pool_telemetry_jobs", {
+  const rpc = await fetch(url.replace(/\/$/, "") + "/rest/v1/rpc/claim_crypto_pool_telemetry_jobs", {
     method: "POST",
     headers: {
       apikey: serviceKey,
