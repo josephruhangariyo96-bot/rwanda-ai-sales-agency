@@ -51,13 +51,20 @@ begin
     'claims', coalesce((
       select jsonb_agg(jsonb_build_object(
         'id', c.id,
+        'participation_id', c.participation_id,
         'opportunity_id', c.opportunity_id,
         'claimed_amount', c.claimed_amount,
+        'asset_network', c.asset_network,
+        'provider_event_id', c.provider_event_id,
+        'transaction_hash', c.transaction_hash,
+        'evidence_url', c.evidence_url,
+        'member_note', c.member_note,
         'asset_symbol', c.asset_symbol,
         'verified_amount', c.verified_amount,
         'verified_asset_symbol', c.verified_asset_symbol,
         'status', c.status,
         'created_at', c.created_at,
+        'admin_note', c.admin_note,
         'reviewed_at', c.reviewed_at
       ) order by c.created_at desc)
       from (
