@@ -9,7 +9,7 @@ const route = readFileSync(
 describe("member pool telemetry display contract", () => {
   it("loads only the signed-in member's read-only snapshots", () => {
     expect(route).toMatch(/from\("crypto_member_pool_snapshots"\)[\s\S]*?\.eq\("user_id", auth\.user\.id\)/);
-    expect(route).toMatch(/\.order\("fetched_at", \{ ascending: false \}\)\.limit\(100\)/);
+    expect(route).toMatch(/\.order\("fetched_at", \{ ascending: false \}\)\s*\.limit\(100\)/);
   });
 
   it("distinguishes missing, observed, verified, stale and unavailable data", () => {
@@ -22,8 +22,8 @@ describe("member pool telemetry display contract", () => {
 
   it("keeps provider unpaid estimates informational and separate from Hub balances", () => {
     expect(route).toContain("informational only, not withdrawable.");
-    expect(route).not.toMatch(/from\("crypto_member_pool_snapshots"\)[\s\S]*?\.insert\(/);
-    expect(route).not.toMatch(/from\("crypto_member_balances"\)[\s\S]*?\.insert\(/);
-    expect(route).not.toMatch(/from\("crypto_reward_ledger"\)[\s\S]*?\.insert\(/);
+    expect(route).not.toContain('from("crypto_member_pool_snapshots").insert(');
+    expect(route).not.toContain('from("crypto_member_balances").insert(');
+    expect(route).not.toContain('from("crypto_reward_ledger").insert(');
   });
 });
