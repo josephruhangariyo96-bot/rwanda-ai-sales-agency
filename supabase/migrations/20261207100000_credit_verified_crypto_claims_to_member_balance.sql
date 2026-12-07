@@ -46,7 +46,7 @@ create or replace function public.admin_review_crypto_reward_claim(
  p_provider_event_id text default null,
  p_transaction_hash text default null
 ) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = '' as $
 declare
  v_claim public.crypto_opportunity_claims%rowtype;
  v_asset text;
