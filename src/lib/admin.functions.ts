@@ -24,7 +24,7 @@ export const listLeads = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const { data, error } = await context.supabase.from("leads")
-      .select("id, kind, name, email, phone, company, country, service, budget, timeline, message, language, status, admin_notes, created_at")
+      .select("id, kind, name, email, phone, company, country, service, budget, timeline, message, language, status, admin_notes, created_at, updated_at")
       .order("created_at", { ascending: false }).limit(1000);
     if (error) throw new Error(error.message);
     return data;
