@@ -115,8 +115,36 @@ function BusinessHubPage() {
         </div>
       </section>
 
+      <section className="border-y border-border bg-card/40">
+        <div className="mx-auto max-w-6xl px-4 py-14">
+          <div className="max-w-3xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">For merchants and growing companies</p>
+            <h2 className="mt-3 text-2xl font-bold sm:text-3xl">Promote your business to customers beyond your local market.</h2>
+            <p className="mt-3 text-muted-foreground">Rwanda AI Sales Agency is building a business-promotion service for merchants who want stronger digital visibility in Rwanda, across Africa and internationally. Start with a business-growth enquiry; our team will review your goals and propose a suitable campaign.</p>
+          </div>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {[
+              { title: "Business profile and visibility", description: "Prepare a clear, verified business profile with your location, products, contact channels and service areas." },
+              { title: "Product and service promotion", description: "Create campaign-ready descriptions, product showcases and social content for the audiences you want to reach." },
+              { title: "Lead generation campaigns", description: "Plan measurable enquiries and customer follow-up through suitable digital channels, with transparent reporting." },
+            ].map((item) => (
+              <article key={item.title} className="rounded-2xl border border-border bg-background p-6">
+                <h3 className="font-semibold">{item.title}</h3>
+                <p className="mt-3 text-sm text-muted-foreground">{item.description}</p>
+              </article>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Button asChild size="lg" className="bg-gradient-brand">
+              <Link to="/contact" search={{ service: "marketing" }}>Promote my business <ArrowRight className="ml-2 size-4" /></Link>
+            </Button>
+            <p className="max-w-xl self-center text-xs text-muted-foreground">Merchant listings and paid campaign placements are not yet an open self-service marketplace. Each business is reviewed before publication, and reach or sales are never guaranteed.</p>
+          </div>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-6xl px-4 py-14">
-        <div className="rounded-3xl bg-gradient-brand p-8 text-primary-foreground sm:p-12">
+        <div className="rounded-3xl bg-gradient-brand p-8 text-primary-foreground sm:p-12>
           <h2 className="text-2xl font-bold sm:text-3xl">Have a business problem we can help solve?</h2>
           <p className="mt-3 max-w-2xl opacity-90">Share your goals, budget range and timeline. We will review the brief and respond with a practical scope before any work begins.</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
