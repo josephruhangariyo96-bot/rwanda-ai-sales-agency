@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, Bot, BriefcaseBusiness, CalendarDays, Coins, Globe2, Landmark, Newspaper, Radio, ShieldCheck, Sparkles } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowUpRight, Bot, BriefcaseBusiness, CalendarDays, Coins, ExternalLink, Globe2, Landmark, Newspaper, Radio, RefreshCw, ShieldCheck, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
@@ -65,6 +66,64 @@ const editions = [
   { title: "Crypto & Digital Assets", description: "Isoko rya crypto, amategeko, umutekano wa wallets, scams n'ibikorwa byemejwe n'amasoko yizewe.", icon: Coins },
 ];
 
+type Headline = {
+  title: string;
+  url: string;
+  publisher: string;
+  publishedAt: string | null;
+  language: string | null;
+  sourceCountry: string | null;
+  category: string;
+};
+type HeadlinesResponse = {
+  ok: boolean;
+  provider?: string;
+  updatedAt: string | null;
+  articles: Headline[];
+  error?: string;
+};
+const categoryLabels: Record<string, string> = {
+  rwanda: "Rwanda",
+  business: "Business & Economy",
+  ai: "AI & Technology",
+  crypto: "Crypto",
+  africa: "Africa & World",
+};
+
+function LiveHeadlines() {
+  const query = useQuery<HeadlinesResponse>({
+    queryKey: ["daily-morning-headlines"],
+    queryFn: async () => {
+      const response = await fetch("/api/daily-morning");
+      const result = await response.json() as HeadlinesResponse;
+      if (!response.ok || !result.ok) throw new Error(result.error || "News is temporarily unavailable.");
+      return result;
+    },
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+  const articles = query.data?.articles ?? [];
+  return (
+    <section className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div><p className="text-xs font-semibold uppercase tracking-wider text-primary">Live news feed</p><h2 className="mt-1 text-2xl font-bold">Amakuru mashya yo mu masaha 24 ashize</h2><p className="mt-2 text-sm text-muted-foreground">Inkuru zituruka ku masoko akurikiranwa na GDELT; fungura inkuru ku rubuga rwayitangaje kugira ngo uyisome yose.</p></div>
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()} disabled={query.isFetching}><RefreshCw className={"mr-2 size-4 " + (query.isFetching ? "animate-spin" : "")} /> Vugurura</Button>
+      </div>
+      {query.isPending ? <div className="rounded-2xl border bg-card p-8 text-center text-sm text-muted-foreground">Turimo gukusanya amakuru mashya…</div> : null}
+      {query.isError ? <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6"><p className="font-semibold">Amakuru ntaraboneka.</p><p className="mt-1 text-sm text-muted-foreground">{query.error instanceof Error ? query.error.message : "Gerageza kongera kuvugurura."}</p></div> : null}
+      {query.data && articles.length === 0 ? <div className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">Nta nkuru zihuye n'ibyiciro byatoranyijwe muri iki gihe. Gerageza kongera kuvugurura nyuma.</div> : null}
+      {articles.length > 0 ? <div className="grid gap-3 md:grid-cols-2">
+        {articles.map((article) => <article key={article.url} className="rounded-2xl border border-border bg-card p-5">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span className="rounded-full bg-primary/10 px-2.5 py-1 font-semibold text-primary">{categoryLabels[article.category] ?? "News"}</span><span>{article.publisher}</span>{article.publishedAt ? <time dateTime={article.publishedAt}>{new Intl.DateTimeFormat("rw-RW", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Kigali" }).format(new Date(article.publishedAt))}</time> : null}</div>
+          <h3 className="mt-3 font-semibold leading-6">{article.title}</h3>
+          <a href={article.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">Soma inkuru <ExternalLink className="size-3.5" /></a>
+        </article>)}
+      </div> : null}
+      {query.data?.updatedAt ? <p className="text-xs text-muted-foreground">Byavuguruwe: {new Intl.DateTimeFormat("rw-RW", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Kigali" }).format(new Date(query.data.updatedAt))} · Data: GDELT Project DOC 2.0.</p> : null}
+    </section>
+  );
+}
+
 function DailyMorningPage() {
   const today = new Intl.DateTimeFormat("rw-RW", {
     dateStyle: "full",
@@ -93,6 +152,8 @@ function DailyMorningPage() {
             <Button asChild variant="outline"><a href="#sources">Reba amasoko y'amakuru <ArrowUpRight className="ml-2 size-4" /></a></Button>
           </div>
         </section>
+
+        <LiveHeadlines />
 
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {editions.map((edition) => {
@@ -155,7 +216,7 @@ function DailyMorningPage() {
 
         <section className="rounded-2xl border border-primary/20 bg-primary/5 p-6">
           <div className="flex items-center gap-2"><Sparkles className="size-5 text-primary" /><h2 className="font-bold">Icyiciro gikurikiraho: automatic daily edition</h2></div>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">Kugira ngo uru rubuga rujye rwishyiriraho inkuru buri munsi kandi rwohereze WhatsApp mu buryo bwikora, hakenewe RSS/API y'amasoko y'amakuru, scheduler, kubika edition muri database, na WhatsApp Business Cloud API cyangwa undi mutanga serivisi wemewe. Ibyo ntibirashyirwa mu bikorwa muri iyi ntambwe; nta butumwa bwoherezwa kugeza credentials zemejwe kandi zikabikwa mu mutekano.</p>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">Ubu uru rubuga rufite live headlines feed ikoresha GDELT DOC 2.0, ifite cache kugira ngo igabanye requests kandi irinde rate limits. Icyiciro gikurikira ni kubika edition muri database, gukora scheduled editorial digest buri gitondo, no guhuza WhatsApp Business Cloud API nyuma yo gushyiraho opt-in, templates na credentials mu mutekano.</p>
           <p className="mt-3 text-xs text-muted-foreground">Rwanda Daily Morning ni amakuru n'uburezi rusange, si inama z'ishoramari, ubuvuzi cyangwa amategeko.</p>
         </section>
       </main>
