@@ -38,6 +38,11 @@ describe("F2Pool read-only integration security contract", () => {
     expect(functions).toMatch(/supportsHashrate \? hashrateResult\.status === "fulfilled" : null/);
     expect(functions).toMatch(/workersAvailable\s*=\s*supportsHashrate\s*&&\s*workersResult\.status\s*===\s*"fulfilled"\s*&&\s*Array\.isArray\(workersData\)/);
     expect(functions).toMatch(/currentHashrate:\s*numeric\(hashData,\s*"hash_rate"\)/);
+    expect(functions).toMatch(/function isJsonRecord\(value: unknown\): value is JsonRecord/);
+    expect(functions).toMatch(/balanceAvailable = isJsonRecord\(balanceData\)/);
+    expect(functions).toMatch(/hashrateAvailable = supportsHashrate && isJsonRecord\(hashData\)/);
+    expect(functions).toMatch(/balance:\s*balanceAvailable/);
+    expect(functions).toMatch(/hashrate:\s*supportsHashrate \? hashrateAvailable : null/);
     expect(functions).toMatch(/workers:\s*supportsHashrate \? workersAvailable : null/);
     expect(functions).toMatch(/workerCount:\s*connectionStatus\.workers \? workers\.length : null/);
     expect(functions).toMatch(/onlineWorkers:\s*connectionStatus\.workers \? onlineWorkers : null/);
