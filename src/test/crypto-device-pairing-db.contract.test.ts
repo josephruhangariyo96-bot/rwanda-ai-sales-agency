@@ -47,6 +47,19 @@ describe("crypto device pairing database security contract", () => {
     expect(pairingExchangeMigration).toMatch(/if v_user_id is null then[\s\S]*?raise exception/i);
   });
 
+  it("stores only hashed pairing material and enforces unique device credentials", () => {
+    expect(registryMigration).toMatch(/code_hash text not null unique/i);
+    expect(registryMigration).toMatch(/challenge_secret_hash text not null/i);
+    expect(registryMigration).toMatch(/constraint crypto_devices_credential_hash_unique unique \(credential_hash\)/i);
+    expect(registryMigration).toMatch(/constraint crypto_devices_paired_has_credential check \(status <> 'paired' or credential_hash is not null\)/i);
+    expect(registryMigration).toMatch(/constraint crypto_device_pairing_expiry check \(expires_at > created_at\)/i);
+  });
+
+  it("consumes a challenge with a single guarded state transition", () => {
+    expect(pairingExchangeMigration).toMatch(/update public\.crypto_device_pairing_challenges[\s\S]*?set status = 'consumed', consumed_at = v_now[\s\S]*?where id = p_challenge_id[\s\S]*?and challenge_secret_hash = p_challenge_secret_hash[\s\S]*?and status = 'approved'[\s\S]*?and expires_at > v_now[\s\S]*?and user_id is not null[\s\S]*?returning user_id/i);
+    expect(pairingExchangeMigration).toMatch(/if v_user_id is null then[\s\S]*?raise exception 'Pairing challenge is invalid, expired, or already consumed'/i);
+  });
+
   it("creates the paired device and links it to the consumed challenge in one database function", () => {
     expect(pairingExchangeMigration).toMatch(/insert into public\.crypto_devices[\s\S]*?'paired', p_credential_hash, v_now/i);
     expect(pairingExchangeMigration).toMatch(/returning id into v_device_id/i);
