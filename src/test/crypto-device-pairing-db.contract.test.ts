@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { normalizeClientIp } from "@/lib/crypto-client-ip";
 
 const registryMigration = readFileSync(
   resolve(process.cwd(), "supabase/migrations/20261206215401_create_secure_crypto_device_registry.sql"),
@@ -135,11 +136,10 @@ describe("crypto device pairing database security contract", () => {
 
   it("rejects missing or malformed client IPs before calling the pairing rate-limit RPC", () => {
     const limiter = cryptoDeviceFunctions.match(/async function enforcePairingRateLimit[\s\S]*?(?=\nfunction sha256)/)?.[0] ?? "";
-    expect(cryptoDeviceFunctions).toMatch(/import \{ isIP \} from "node:net"/);
+    expect(cryptoDeviceFunctions).toMatch(/normalizeClientIp/);
     expect(limiter).toMatch(/getRequestHeader\("x-real-ip"\)/);
-    expect(limiter).toMatch(/isIP\(requestIp\) === 0/);
-    expect(limiter).toMatch(/if \(!requestIp \|\| isIP\(requestIp\) === 0 \|\| !serviceKey\)/);
-    expect(limiter).toMatch(/isIP\(requestIp\) === 6 \? new URL/);
+    expect(limiter).toMatch(/normalizeClientIp\(requestIp\)/);
+    expect(limiter).toMatch(/if \(!normalizedIp \|\| !serviceKey\)/);
     expect(limiter).toMatch(/update\(normalizedIp\)/);
     expect(limiter).toMatch(/if \(error\) throw new Error/);
     expect(limiter).toMatch(/if \(data !== true\)[\s\S]*?throw new Error/);
