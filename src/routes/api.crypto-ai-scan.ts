@@ -17,6 +17,7 @@ type CoinMarket = {
 const MARKET_LIMIT = 20;
 const AI_SUMMARIES_PER_RUN = 1;
 const SUMMARY_REFRESH_DAYS = 7;
+const MODEL = "gemini-3.8-flash / openrouter/free";
 
 function json(body: unknown, status = 200) {
   return Response.json(body, {
