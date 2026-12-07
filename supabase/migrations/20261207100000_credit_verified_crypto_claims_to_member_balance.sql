@@ -64,8 +64,9 @@ begin
  if not found then raise exception 'Claim not found'; end if;
  if v_claim.status in ('confirmed','rejected') then raise exception 'This claim has already been finalized'; end if;
 
- v_event_id := coalesce(nullif(trim(p_provider_event_id),''), nullif(trim(v_claim.provider_event_id),''));
- v_tx_hash := coalesce(nullif(trim(p_transaction_hash),''), nullif(trim(v_claim.transaction_hash),''));
+ -- Only administrator-entered references may authorize a confirmed credit.
+ v_event_id := nullif(trim(p_provider_event_id),'');
+ v_tx_hash := nullif(trim(p_transaction_hash),'');
  if p_status='confirmed' then
    if p_verified_amount is null or p_verified_amount<=0 or nullif(trim(p_verified_asset_symbol),'') is null then
      raise exception 'Confirmed claims require a positive verified amount and asset symbol';
