@@ -1,9 +1,9 @@
 name: Verify website
 on:
   push:
-    branches: [main, mobile-mining-companion, signed-pool-telemetry-ingest, pool-telemetry-collector-contract, member-opt-in-pool-sync, pool-telemetry-job-queue, pool-telemetry-job-lease-worker, pool-telemetry-lease-concurrency-guard, leased-f2pool-source-access, atomic-pool-telemetry-ingest-guard, append-only-financial-journal-foundation]
+    branches: [main, mobile-mining-companion, signed-pool-telemetry-ingest, pool-telemetry-collector-contract, member-opt-in-pool-sync, pool-telemetry-job-queue, pool-telemetry-job-lease-worker, pool-telemetry-lease-concurrency-guard, leased-f2pool-source-access, atomic-pool-telemetry-ingest-guard, append-only-financial-journal-foundation, read-only-financial-reporting-rpc]
   pull_request:
-    branches: [main, verified-claim-balance-ledger, mobile-mining-companion, pool-snapshot-dashboard, signed-pool-telemetry-ingest, pool-snapshot-freshness-labels, pool-telemetry-collector-contract, member-opt-in-pool-sync, pool-telemetry-job-queue, pool-telemetry-job-lease-worker, pool-telemetry-lease-concurrency-guard, leased-f2pool-source-access, atomic-pool-telemetry-ingest-guard, revenue-model-and-unit-economics]
+    branches: [main, verified-claim-balance-ledger, mobile-mining-companion, pool-snapshot-dashboard, signed-pool-telemetry-ingest, pool-snapshot-freshness-labels, pool-telemetry-collector-contract, member-opt-in-pool-sync, pool-telemetry-job-queue, pool-telemetry-job-lease-worker, pool-telemetry-lease-concurrency-guard, leased-f2pool-source-access, atomic-pool-telemetry-ingest-guard, revenue-model-and-unit-economics, financial-dashboard-reporting-spec]
 jobs:
   checks:
     runs-on: ubuntu-latest
