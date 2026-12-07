@@ -26,6 +26,10 @@ async function f2poolRead(endpoint: string, body: JsonRecord, token: string): Pr
   return data;
 }
 
+function isJsonRecord(value: unknown): value is JsonRecord {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
 function numeric(source: unknown, key: string): number | null {
   if (!source || typeof source !== "object") return null;
   const value = (source as JsonRecord)[key];
@@ -73,15 +77,17 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
     const balanceData = balanceResult.status === "fulfilled" ? balanceResult.value.balance_info : null;
     const hashData = hashrateResult.status === "fulfilled" && hashrateResult.value ? hashrateResult.value.info : null;
     const workersData = workersResult.status === "fulfilled" && workersResult.value ? workersResult.value.workers : null;
+    const balanceAvailable = isJsonRecord(balanceData);
+    const hashrateAvailable = supportsHashrate && isJsonRecord(hashData);
     const workers = Array.isArray(workersData) ? workersData : [];
-    const workersAvailable = supportsHashrate && workersResult.status === "fulfilled" && Array.isArray(workersData);
+    const workersAvailable = supportsHashrate && Array.isArray(workersData);
     const onlineWorkers = workers.filter((worker) =>
       !!worker && typeof worker === "object" &&
       ((worker as JsonRecord).status === 0 || (worker as JsonRecord).status === "0")
     ).length;
     const connectionStatus = {
-      balance: balanceResult.status === "fulfilled",
-      hashrate: supportsHashrate ? hashrateResult.status === "fulfilled" : null,
+      balance: balanceAvailable,
+      hashrate: supportsHashrate ? hashrateAvailable : null,
       workers: supportsHashrate ? workersAvailable : null,
     };
     if (!connectionStatus.balance && connectionStatus.hashrate !== true && connectionStatus.workers !== true) {
