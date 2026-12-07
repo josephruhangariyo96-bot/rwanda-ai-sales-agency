@@ -9,6 +9,10 @@ const rateLimitMigration = readFileSync(
   resolve(process.cwd(), "supabase/migrations/20261207001000_secure_crypto_device_pairing_rate_limit.sql"),
   "utf8",
 );
+const boundedRateLimitMigration = readFileSync(
+  resolve(process.cwd(), "supabase/migrations/20261207190000_bound_crypto_pairing_rate_limit_counter.sql"),
+  "utf8",
+);
 const pairingExchangeMigration = readFileSync(
   resolve(process.cwd(), "supabase/migrations/20261207003000_atomic_crypto_device_pairing_exchange.sql"),
   "utf8",
@@ -38,6 +42,13 @@ describe("crypto device pairing database security contract", () => {
     expect(rateLimitMigration).toMatch(/return v_count <= 5/i);
     expect(rateLimitMigration).toMatch(/revoke all on function public\.consume_crypto_pairing_rate_limit\(text\) from public, anon, authenticated/i);
     expect(rateLimitMigration).toMatch(/grant execute on function public\.consume_crypto_pairing_rate_limit\(text\) to service_role/i);
+  });
+
+  it("saturates the rate-limit counter at its database constraint", () => {
+    expect(boundedRateLimitMigration).toMatch(/least\(public\.crypto_device_pairing_rate_limits\.request_count \+ 1, 100000\)/i);
+    expect(boundedRateLimitMigration).toMatch(/return v_count <= 5/i);
+    expect(boundedRateLimitMigration).toMatch(/revoke all on function public\.consume_crypto_pairing_rate_limit\(text\) from public, anon, authenticated/i);
+    expect(boundedRateLimitMigration).toMatch(/grant execute on function public\.consume_crypto_pairing_rate_limit\(text\) to service_role/i);
   });
 
   it("validates hashed pairing proofs before consuming an approved, unexpired challenge", () => {
