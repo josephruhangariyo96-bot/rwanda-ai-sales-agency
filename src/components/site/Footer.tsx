@@ -17,6 +17,7 @@ export function Footer() {
         <div>
           <h2 className="text-sm font-semibold">{t.footer.company}</h2>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+            <li><Link to="/business-hub" className="hover:text-foreground">AI Africa Business Hub</Link></li>
             <li><Link to="/services" className="hover:text-foreground">{t.nav.services}</Link></li>
             <li><Link to="/pricing" className="hover:text-foreground">{t.nav.pricing}</Link></li>
             <li><Link to="/brief" className="hover:text-foreground">{t.nav.brief}</Link></li>
