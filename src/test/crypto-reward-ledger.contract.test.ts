@@ -101,6 +101,10 @@ describe("verified crypto reward crediting security contract", () => {
     expect(telemetryIngest).toMatch(/data_status: "observed"/);
     expect(telemetryIngest).toMatch(/Collector-authenticated observation only; F2Pool source data has not been independently verified/);
     expect(telemetryIngest).not.toMatch(/crypto_reward_ledger|crypto_member_balances|admin_review_crypto_reward_claim/i);
+    expect(telemetryIngest).not.toMatch(/body\\.provider_reported_(?:unpaid_amount|asset)|body\\.provider_payout_status/);
+    expect(telemetryIngest).toMatch(/provider_reported_unpaid_amount: null/);
+    expect(telemetryIngest).toMatch(/provider_reported_asset: null/);
+    expect(telemetryIngest).toMatch(/provider_payout_status: null/);
   });
 
   it("does not allow observed pool snapshots to become reward-ledger inputs", () => {
