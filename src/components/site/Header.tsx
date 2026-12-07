@@ -32,7 +32,7 @@ export function Header() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const links = [
-    { to: "/business-hub", label: "AI Africa Hub" },
+    { to: "/business-hub", label: "AI Africa Business Hub" },
     { to: "/crypto-harvest-hub", label: "Crypto Harvest Hub" },
     { to: "/crypto-market", label: "Crypto AI Market" },
     { to: "/services", label: t.nav.services },
