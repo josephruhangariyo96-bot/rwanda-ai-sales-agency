@@ -86,12 +86,19 @@ describe("F2Pool collector job orchestration", () => {
 
   it("fails safely when source lookup or settlement throws", async () => {
     const pipeline = makePipeline();
+    const sourceSettle = vi.fn().mockResolvedValue(true);
     const sourceFailure = await runF2PoolCollectorJob(job, {
       getSource: vi.fn().mockRejectedValue(new Error("private details")),
       pipeline,
-      settle: vi.fn(),
+      settle: sourceSettle,
     });
     expect(sourceFailure).toEqual({ ok: false, error: "source_unavailable" });
+    expect(sourceSettle).toHaveBeenCalledWith({
+      jobId: job.jobId,
+      attemptCount: job.attemptCount,
+      outcome: "retryable_failure",
+      errorCode: "provider_unavailable",
+    });
 
     const settlementFailure = await runF2PoolCollectorJob(job, {
       getSource: vi.fn().mockResolvedValue(source),
