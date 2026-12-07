@@ -104,7 +104,8 @@ describe("verified crypto reward crediting security contract", () => {
     expect(telemetryAtomicMigration).toContain("auto_sync_enabled is not true");
     expect(telemetryAtomicMigration).toContain("watcher_permission_level <> 1");
     expect(telemetryAtomicMigration).toContain("data_status");
-    expect(telemetryAtomicMigration).not.toMatch(/insert into public\\.crypto_reward_ledger|crypto_member_balances/i);
+    expect(telemetryAtomicMigration).not.toContain("insert into public.crypto_reward_ledger");
+    expect(telemetryAtomicMigration).not.toContain("crypto_member_balances");
     expect(telemetryIngest).not.toMatch(/crypto_reward_ledger|crypto_member_balances|admin_review_crypto_reward_claim/i);
   });
 
@@ -115,7 +116,7 @@ describe("verified crypto reward crediting security contract", () => {
     expect(telemetryIngest).not.toMatch(/insert into public\\.crypto_reward_ledger|crypto_member_balances/i);
   });
 
-  it("authenticates bounded, fresh collector payloads before the fail-closed response", () => {
+  it("authenticates bounded, fresh collector payloads before the atomic snapshot write", () => {
     expect(telemetryIngest).toMatch(/MAX_BODY_BYTES = 16_384/);
     expect(telemetryIngest).toMatch(/total > MAX_BODY_BYTES/);
     expect(telemetryIngest).toContain("Math.abs(Date.now() - timestampMs) > MAX_CLOCK_SKEW_MS");
