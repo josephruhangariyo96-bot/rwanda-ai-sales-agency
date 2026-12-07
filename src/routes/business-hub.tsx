@@ -144,7 +144,7 @@ function BusinessHubPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-14">
-        <div className="rounded-3xl bg-gradient-brand p-8 text-primary-foreground sm:p-12>
+        <div className="rounded-3xl bg-gradient-brand p-8 text-primary-foreground sm:p-12">
           <h2 className="text-2xl font-bold sm:text-3xl">Have a business problem we can help solve?</h2>
           <p className="mt-3 max-w-2xl opacity-90">Share your goals, budget range and timeline. We will review the brief and respond with a practical scope before any work begins.</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
