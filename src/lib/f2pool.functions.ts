@@ -74,6 +74,7 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
     const hashData = hashrateResult.status === "fulfilled" && hashrateResult.value ? hashrateResult.value.info : null;
     const workersData = workersResult.status === "fulfilled" && workersResult.value ? workersResult.value.workers : null;
     const workers = Array.isArray(workersData) ? workersData : [];
+    const workersAvailable = supportsHashrate && workersResult.status === "fulfilled" && Array.isArray(workersData);
     const onlineWorkers = workers.filter((worker) =>
       !!worker && typeof worker === "object" &&
       ((worker as JsonRecord).status === 0 || (worker as JsonRecord).status === "0")
@@ -81,7 +82,7 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
     const connectionStatus = {
       balance: balanceResult.status === "fulfilled",
       hashrate: supportsHashrate ? hashrateResult.status === "fulfilled" : null,
-      workers: supportsHashrate ? workersResult.status === "fulfilled" : null,
+      workers: supportsHashrate ? workersAvailable : null,
     };
     if (!connectionStatus.balance && connectionStatus.hashrate !== true && connectionStatus.workers !== true) {
       throw new Error("F2Pool did not return any account data. Check API access, token permissions and mining account name.");
