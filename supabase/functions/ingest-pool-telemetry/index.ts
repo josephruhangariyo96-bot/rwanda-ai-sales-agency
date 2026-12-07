@@ -34,7 +34,7 @@ async function sign(secret: string, message: string): Promise<string> {
 
 async function readBoundedBody(request: Request): Promise<{ raw: string | null; tooLarge: boolean }> {
   const declaredLength = request.headers.get("content-length");
-  if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > MAX_BODY_BYTES) {
+  if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > MAX_BODY_BYTES) {
     return { raw: null, tooLarge: true };
   }
   if (!request.body) return { raw: null, tooLarge: false };
@@ -86,7 +86,7 @@ Deno.serve(async (request: Request) => {
   }
 
   const contentType = request.headers.get("content-type") ?? "";
-  if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) {
+  if (!/^application\/json(?:\s*;|$)/i.test(contentType)) {
     return json({ error: "content_type_must_be_json" }, 415);
   }
   const { raw, tooLarge } = await readBoundedBody(request);
