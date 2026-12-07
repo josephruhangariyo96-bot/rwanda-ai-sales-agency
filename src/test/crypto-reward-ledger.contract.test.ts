@@ -70,10 +70,10 @@ describe("verified crypto reward crediting security contract", () => {
   });
 
   it("never falls back to member-submitted references inside the privileged database RPC", () => {
-    expect(migration).toMatch(/v_event_id := nullif\\(trim\\(p_provider_event_id\\),''\\)/i);
-    expect(migration).toMatch(/v_tx_hash := nullif\\(trim\\(p_transaction_hash\\),''\\)/i);
-    expect(migration).not.toMatch(/trim\\(v_claim\\.provider_event_id\\)/i);
-    expect(migration).not.toMatch(/trim\\(v_claim\\.transaction_hash\\)/i);
+    expect(migration).toMatch(/v_event_id := nullif\(trim\(p_provider_event_id\),''\)/i);
+    expect(migration).toMatch(/v_tx_hash := nullif\(trim\(p_transaction_hash\),''\)/i);
+    expect(migration).not.toMatch(/trim\(v_claim\.provider_event_id\)/i);
+    expect(migration).not.toMatch(/trim\(v_claim\.transaction_hash\)/i);
   });
 
   it("requires an administrator-entered verification reference, not only a member-submitted claim reference", () => {
