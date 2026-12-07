@@ -48,6 +48,6 @@ describe("crypto desktop pairing abuse and atomicity contract", () => {
 
   it("fails closed when the rate-limit service is unavailable", () => {
     expect(functions).toMatch(/if \(error\) throw new Error\("Pairing security check failed/i);
-    expect(functions).toMatch(/if \(data !== true\) throw new Error\("Too many pairing attempts/i);
+    expect(functions).toMatch(/if \(data !== true\)\s*throw new Error\("Too many pairing attempts/i);
   });
 });
