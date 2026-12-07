@@ -72,9 +72,13 @@ function AdminPage() {
   const paymentsQuery = useQuery({ queryKey: ["admin-payments"], queryFn: () => fetchPayments(), enabled });
   const settingsQuery = useQuery({ queryKey: ["admin-settings"], queryFn: () => fetchSettings(), enabled });
 
-  const isFollowUpDue = (lead: Lead) =>
-    (lead.status === "new" || lead.status === "contacted") &&
-    Date.now() - new Date(lead.created_at).getTime() >= 24 * 60 * 60 * 1000;
+  const isFollowUpDue = (lead: Lead) => {
+    if (lead.status !== "new" && lead.status !== "contacted") return false;
+    // New leads are measured from receipt; contacted leads from the last admin update.
+    const followUpAnchor = lead.status === "contacted" ? lead.updated_at ?? lead.created_at : lead.created_at;
+    const ageMs = Date.now() - new Date(followUpAnchor).getTime();
+    return Number.isFinite(ageMs) && ageMs >= 24 * 60 * 60 * 1000;
+  };
 
   const followUpDueCount = (leadsQuery.data ?? []).filter(isFollowUpDue).length;
   const filteredLeads = useMemo(() => {
