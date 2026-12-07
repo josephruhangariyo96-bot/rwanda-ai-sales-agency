@@ -1,16 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { getF2PoolWorkerReadiness } from "../../supabase/functions/_shared/f2pool-worker-readiness.ts";
 
+const registeredParser = {
+  version: "permission-1-v1",
+  parsePermissionOnePage: (_html: string) => null,
+};
+
 const configured = {
   workerEnabled: true,
-  parserRegistered: true,
-  parserVersion: "permission-1-v1",
+  parser: registeredParser,
   dispatchSecretConfigured: true,
   ingestSecretConfigured: true,
 };
 
 describe("F2Pool worker readiness gate", () => {
-  it("allows readiness only when every prerequisite is configured", () => {
+  it("allows readiness only when every prerequisite and parser adapter exist", () => {
     expect(getF2PoolWorkerReadiness(configured)).toEqual({
       ready: true,
       parserVersion: "permission-1-v1",
@@ -23,17 +27,22 @@ describe("F2Pool worker readiness gate", () => {
     if (!result.ready) expect(result.reasons).toContain("worker_disabled");
   });
 
-  it("fails closed until a reviewed parser is registered and versioned", () => {
-    const result = getF2PoolWorkerReadiness({
-      ...configured,
-      parserRegistered: false,
-      parserVersion: null,
-    });
+  it("fails closed when no parser implementation is registered", () => {
+    const result = getF2PoolWorkerReadiness({ ...configured, parser: null });
     expect(result.ready).toBe(false);
     if (!result.ready) {
       expect(result.reasons).toContain("parser_not_registered");
       expect(result.reasons).toContain("parser_version_missing");
     }
+  });
+
+  it("rejects a parser without a callable implementation", () => {
+    const result = getF2PoolWorkerReadiness({
+      ...configured,
+      parser: { version: "permission-1-v1", parsePermissionOnePage: null as never },
+    });
+    expect(result.ready).toBe(false);
+    if (!result.ready) expect(result.reasons).toContain("parser_not_registered");
   });
 
   it("requires both server secrets", () => {
@@ -50,7 +59,10 @@ describe("F2Pool worker readiness gate", () => {
   });
 
   it("rejects malformed parser versions", () => {
-    const result = getF2PoolWorkerReadiness({ ...configured, parserVersion: "../latest" });
+    const result = getF2PoolWorkerReadiness({
+      ...configured,
+      parser: { ...registeredParser, version: "../latest" },
+    });
     expect(result.ready).toBe(false);
   });
 });
