@@ -122,7 +122,7 @@ export const updateCryptoWithdrawal = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({
     id: z.string().uuid(),
     status: z.enum(["reviewing", "rejected", "paid"]),
-    tx_hash: z.string().trim().max(200).optional(),
+    tx_hash: z.string().trim().min(8).max(200).optional(),
     provider_reference: z.string().trim().max(200).optional(),
   }).refine((v) => v.status !== "paid" || !!v.tx_hash, "A blockchain transaction hash is required to record a payout as paid.").parse(d))
   .handler(async ({ context, data }) => {
