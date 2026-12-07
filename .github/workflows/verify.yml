@@ -1,9 +1,9 @@
 name: Verify website
 on:
   push:
-    branches: [main, mobile-mining-companion]
+    branches: [main, mobile-mining-companion, member-pool-snapshot-display]
   pull_request:
-    branches: [main, verified-claim-balance-ledger]
+    branches: [main, verified-claim-balance-ledger, mobile-mining-companion]
 jobs:
   checks:
     runs-on: ubuntu-latest
