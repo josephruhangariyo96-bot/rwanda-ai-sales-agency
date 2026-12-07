@@ -4,7 +4,7 @@
 
 The application server action `createVerifiedReferralCommission` calls the Supabase RPC `create_verified_referral_commission`. The reviewed migration history currently contains the audited status-transition function in `20261206160000_add_audited_referral_commission_review.sql`, but that migration does not define the commission-creation RPC.
 
-Until the authoritative definition of that RPC and the commission table constraints are present in version-controlled migrations, the referral commission creation path is not fully auditable from this repository. Do not assume that a server-action call alone enforces referral eligibility or uniqueness.
+Until the authoritative definition of that RPC and the commission table constraints are present in version-controlled migrations, the referral commission creation path is not fully auditable from this repository. The server action now explicitly fails closed after administrator authorization and does not call the missing RPC or accept commission inputs. Do not assume that a server-action call alone enforces referral eligibility or uniqueness.
 
 ## Required database invariants before enabling referral payouts
 
@@ -21,4 +21,4 @@ Until the authoritative definition of that RPC and the commission table constrai
 
 Keep referral payouts disabled until the RPC implementation, table schema, row-level security policies, unique indexes, and contract tests prove the invariants above. Add tests against the actual migration definitions rather than tests that merely assert that a client wrapper calls an RPC.
 
-This audit changes documentation only. It does not create commissions, alter balances, execute payouts, change production database settings, or enable referral payouts.
+This change disables the incomplete server-side creation path and adds a regression test. It does not create commissions, alter balances, execute payouts, change production database settings, or enable referral payouts.
