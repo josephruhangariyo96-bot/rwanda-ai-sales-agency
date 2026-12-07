@@ -59,6 +59,14 @@ describe("signed pool telemetry ingestion security", () => {
     expect(idempotencyMigration).toContain("(watcher_id, provider_account_ref)");
   });
 
+  it("rejects all non-null revenue and payout fields for permission level one", () => {
+    expect(functionSource).toContain("if (unpaid !== null || unpaid === undefined");
+    expect(functionSource).toContain("permission_level_one_metrics_only");
+    expect(functionSource).toContain("const unpaid = optionalNumber(body.provider_reported_unpaid_amount)");
+    expect(functionSource).toContain("const asset = body.provider_reported_asset");
+    expect(functionSource).toContain("const payoutStatus = body.provider_payout_status");
+  });
+
   it("never upgrades collector data to verified or credits member balances", () => {
     expect(atomicGuardMigration).toContain("'observed'");
     expect(atomicGuardMigration).toContain("not been independently verified");
