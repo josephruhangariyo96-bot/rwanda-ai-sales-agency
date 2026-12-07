@@ -48,6 +48,15 @@ describe("read-only financial dashboard reporting RPC", () => {
     expect(migration).not.toMatch(/\b(insert|update|delete)\s+public\.(crypto_member_balances|crypto_reward_ledger|crypto_withdrawal)/i);
   });
 
+  it("exports admin report summaries and reconciliation exceptions as formula-safe CSV", () => {
+    const route = readFileSync(resolve(process.cwd(), "src/routes/_authenticated/crypto-financials.tsx"), "utf8");
+    expect(route).toContain("function downloadFinancialReportCsv(report: FinancialReport)");
+    expect(route).toContain("reconciliation_exception");
+    expect(route).toContain("member_available_liability");
+    expect(route).toContain("text/csv;charset=utf-8");
+    expect(route).toContain("^[\\\\s]*[=+\\\\-@]");
+    expect(route).toContain("disabled={!report || reportQuery.isFetching}");
+  });
   it("returns explicit period and as-of metadata without currency conversion", () => {
     expect(migration).toContain("'period'");
     expect(migration).toContain("'as_of'");
