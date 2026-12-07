@@ -31,6 +31,7 @@ begin
      or p_source_url is null or length(p_source_url) > 2048
      or p_hashrate is null or p_hashrate < 0 or p_hashrate > 1e30
      or p_active_workers is null or p_active_workers < 0 or p_active_workers > 1000000
+     or p_hashrate_unit is null
      or p_hashrate_unit not in ('H/s', 'KH/s', 'MH/s', 'GH/s', 'TH/s', 'PH/s', 'EH/s')
      or p_source_observed_at is null
      or p_source_observed_at > now() + interval '5 minutes'
