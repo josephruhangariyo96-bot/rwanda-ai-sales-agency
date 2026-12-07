@@ -91,3 +91,18 @@ The additive `crypto_member_pool_snapshots` table is the server-ingestion bounda
 4. Snapshot with `verified`: show source and observed-at timestamp, but keep unpaid/provider amounts outside the Hub reward balance.
 5. Old snapshot: `Stale`; failed fetch: `Unavailable`. Do not replace either state with zero.
 6. A provider-reported payout becomes a Hub reward only after reconciliation to an authoritative payout reference/transaction and the existing verified-ledger process.
+
+
+### F2Pool authorization safety decision
+
+F2Pool's official API v2 uses an `F2P-API-SECRET` request header. Its API-token guidance warns that some permissions can change payout wallets and thresholds, withdraw funds, and manage subaccounts. Therefore the Hub must **not** ask members to paste their general API token into a browser form or store it in client-side code.
+
+For the first release:
+- Continue to use member-generated read-only watcher links, with the least permissions the member needs.
+- Where only worker/hashrate monitoring is needed, prefer a maintainer/read-only view that does not expose revenue or payout details.
+- Treat a watcher URL as a bearer link: anyone who receives it may see the information allowed by that link. Members should revoke/regenerate it if exposed.
+- Do not attempt to create/delete watcher pages through the API from the Hub until a narrowly scoped, read-only authorization flow is confirmed with F2Pool.
+- A future server-side API integration must be opt-in, per member, restricted to read-only endpoints, protected by an encrypted secret store, IP allowlisting where supported, audit logs, and a member revocation path. Never expose the API secret to the browser.
+- If F2Pool cannot provide a permission set that is provably read-only, keep the watcher-link-only mode and do not integrate the token.
+
+Official references: https://api.f2pool.com/v2/doc/en.html, https://f2pool.zendesk.com/hc/en-us/articles/18678745644441-Web-request-an-API-token, and https://f2pool.io/mining/support/.
