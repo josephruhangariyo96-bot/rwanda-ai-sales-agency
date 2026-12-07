@@ -70,3 +70,24 @@ Only support this when a coin/provider publishes an official mobile application 
 - Provider API failures, stale data and missing metrics are clearly visible.
 - No native miner starts without explicit user consent and an immediate stop control.
 - Rwanda and each target market's applicable legal requirements are reviewed before monetized crypto services are enabled.
+
+
+## Provider account connection and telemetry separation
+
+The member's F2Pool watcher URL is a link to their provider page, not an authenticated API connection. Until an official per-member API authorization or trusted provider webhook is implemented, the Hub must show the connection as **Linked — watcher only / telemetry not synced**. Never label a saved URL as an active mining connection.
+
+The additive `crypto_member_pool_snapshots` table is the server-ingestion boundary for future read-only telemetry:
+- Members can select only snapshots belonging to their own watcher/account.
+- Only `service_role` can write snapshots; the member browser cannot insert, update, or delete them.
+- Each snapshot records source time and fetch time, plus a status of observed, verified, stale, or unavailable.
+- `provider_reported_unpaid_amount` is explicitly informational. It is not a Hub balance, confirmed payout, or withdrawal entitlement.
+- Only a separately reconciled, independently verified payout/claim may enter `crypto_reward_ledger` and update `crypto_member_balances` through the restricted ledger RPC.
+- A provider API integration must use narrow read-only scopes, encrypted server-side credentials, explicit member consent, revocation, account ownership checks, freshness limits, replay protection, and audit logging. Never collect pool passwords, seed phrases, private keys, or broad admin tokens.
+
+### Display state rules
+1. No watcher: `Not connected`.
+2. Watcher saved, no snapshot: `Linked — watcher only; no telemetry synced`.
+3. Snapshot with `observed`: `Provider-reported (not independently verified)`.
+4. Snapshot with `verified`: show source and observed-at timestamp, but keep unpaid/provider amounts outside the Hub reward balance.
+5. Old snapshot: `Stale`; failed fetch: `Unavailable`. Do not replace either state with zero.
+6. A provider-reported payout becomes a Hub reward only after reconciliation to an authoritative payout reference/transaction and the existing verified-ledger process.
