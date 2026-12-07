@@ -134,26 +134,13 @@ Deno.serve(async (request: Request) => {
     return json({ error: "watcher_source_mismatch" }, 403);
   }
 
-  // Best-effort replay protection. A unique database constraint should be added
-  // before relying on concurrent collectors for exactly-once ingestion.
+  // The database unique index makes replay handling atomic under concurrent requests.
   const eventKey = "ingest:" + eventId;
-  const duplicateQuery = new URLSearchParams({
-    select: "id",
-    watcher_id: "eq." + watcherId,
-    provider_account_ref: "eq." + eventKey,
-    limit: "1",
-  });
-  const duplicateResponse = await fetch(rest + "/crypto_member_pool_snapshots?" + duplicateQuery, { headers });
-  if (!duplicateResponse.ok) return json({ error: "replay_check_failed" }, 502);
-  const duplicates = await duplicateResponse.json();
-  if (Array.isArray(duplicates) && duplicates.length > 0) {
-    return json({ accepted: true, duplicate: true, data_status: "observed" }, 200);
-  }
-
   const note = "Collector-authenticated observation only; F2Pool source data has not been independently verified.";
-  const insertResponse = await fetch(rest + "/crypto_member_pool_snapshots", {
+  const insertQuery = new URLSearchParams({ on_conflict: "watcher_id,provider_account_ref" });
+  const insertResponse = await fetch(rest + "/crypto_member_pool_snapshots?" + insertQuery, {
     method: "POST",
-    headers: { ...headers, Prefer: "return=representation" },
+    headers: { ...headers, Prefer: "resolution=ignore-duplicates,return=representation" },
     body: JSON.stringify({
       watcher_id: watcherId,
       user_id: watcher.user_id,
@@ -172,5 +159,9 @@ Deno.serve(async (request: Request) => {
     }),
   });
   if (!insertResponse.ok) return json({ error: "snapshot_insert_failed" }, 502);
+  const insertedRows = await insertResponse.json();
+  if (!Array.isArray(insertedRows) || insertedRows.length === 0) {
+    return json({ accepted: true, duplicate: true, data_status: "observed" }, 200);
+  }
   return json({ accepted: true, data_status: "observed" }, 201);
 });
