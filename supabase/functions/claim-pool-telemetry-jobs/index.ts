@@ -1,5 +1,7 @@
-// Claims a bounded batch of permission-1 F2Pool telemetry jobs.
-// This worker stage leases IDs only; it deliberately does not fetch watcher pages yet.
+import { getF2PoolWorkerReadiness } from "../_shared/f2pool-worker-readiness.ts";
+
+// Claims a bounded batch only after a reviewed permission-1 parser is registered.
+// Until that adapter exists, this endpoint fails closed before leasing any jobs.
 const respond = (body: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
@@ -18,11 +20,24 @@ Deno.serve(async (request: Request) => {
   const secret = Deno.env.get("POOL_COLLECTOR_DISPATCH_SECRET");
   const url = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const ingestSecret = Deno.env.get("POOL_TELEMETRY_INGEST_SECRET");
   if (!secret || secret.length < 32 || !url || !serviceKey) {
     return respond({ error: "worker_not_configured" }, 503);
   }
   if (!constantTimeEqual(request.headers.get("x-chh-dispatch-secret") ?? "", secret)) {
     return respond({ error: "unauthorized" }, 401);
+  }
+
+  // No parser adapter is registered in this build. A version string or env flag
+  // must never impersonate a callable, reviewed parser implementation.
+  const readiness = getF2PoolWorkerReadiness({
+    workerEnabled: Deno.env.get("POOL_COLLECTOR_WORKER_ENABLED") === "true",
+    parser: null,
+    dispatchSecretConfigured: secret.length >= 32,
+    ingestSecretConfigured: Boolean(ingestSecret && ingestSecret.length >= 32),
+  });
+  if (!readiness.ready) {
+    return respond({ error: "collector_not_ready", reasons: readiness.reasons }, 503);
   }
 
   let body: unknown = {};
@@ -46,7 +61,7 @@ Deno.serve(async (request: Request) => {
     return respond({ error: "invalid_lease" }, 400);
   }
 
-  const rpc = await fetch(url.replace(/\/$/, "") + "/rest/v1/rpc/claim_crypto_pool_telemetry_jobs", {
+  const rpc = await fetch(url.replace(/\\/$/, "") + "/rest/v1/rpc/claim_crypto_pool_telemetry_jobs", {
     method: "POST",
     headers: {
       apikey: serviceKey,
