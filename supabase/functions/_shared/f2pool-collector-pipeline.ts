@@ -16,7 +16,8 @@ export type F2PoolCollectorFailure =
   | "source_fetch_failed"
   | "provider_parse_failed"
   | "metrics_invalid"
-  | "ingest_failed";
+  | "ingest_failed"
+  | "internal_error";
 
 export type F2PoolCollectorResult =
   | { ok: true; eventId: string; parserVersion: string; dataStatus: "observed" }
@@ -68,10 +69,23 @@ export async function runF2PoolCollectorPipeline(
   }
   if (!parsed || !parsed.parserVersion.trim()) return { ok: false, error: "provider_parse_failed" };
 
-  const validated = dependencies.validateMetrics(parsed.metrics);
+  let validated: ReturnType<F2PoolCollectorDependencies["validateMetrics"]>;
+  try {
+    validated = dependencies.validateMetrics(parsed.metrics);
+  } catch {
+    return { ok: false, error: "internal_error" };
+  }
   if (!validated.ok) return { ok: false, error: "metrics_invalid" };
 
-  const eventId = (dependencies.createEventId ?? (() => crypto.randomUUID()))();
+  let eventId: string;
+  try {
+    eventId = (dependencies.createEventId ?? (() => crypto.randomUUID()))();
+  } catch {
+    return { ok: false, error: "internal_error" };
+  }
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(eventId)) {
+    return { ok: false, error: "internal_error" };
+  }
   const metric = validated.data;
   let accepted: boolean;
   try {
