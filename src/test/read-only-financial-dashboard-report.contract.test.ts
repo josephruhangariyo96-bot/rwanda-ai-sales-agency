@@ -54,7 +54,7 @@ describe("read-only financial dashboard reporting RPC", () => {
     expect(route).toContain("reconciliation_exception");
     expect(route).toContain("member_available_liability");
     expect(route).toContain("text/csv;charset=utf-8");
-    expect(route).toContain("^[\\\\s]*[=+\\\\-@]");
+    expect(route).toContain("^[\\s]*[=+\\-@]");
     expect(route).toContain("disabled={!report || reportQuery.isFetching}");
   });
   it("returns explicit period and as-of metadata without currency conversion", () => {
