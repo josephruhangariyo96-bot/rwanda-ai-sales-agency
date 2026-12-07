@@ -56,6 +56,19 @@ describe("F2Pool collector job orchestration", () => {
     }));
   });
 
+  it("reuses the stable job ID as the event ID for retry-safe ingestion", async () => {
+    const settle = vi.fn().mockResolvedValue(true);
+    const pipeline = makePipeline();
+    await runF2PoolCollectorJob(job, {
+      getSource: vi.fn().mockResolvedValue(source),
+      pipeline,
+      settle,
+    });
+    expect(pipeline.ingest).toHaveBeenCalledWith(expect.objectContaining({
+      event_id: job.jobId,
+    }));
+  });
+
   it("retries transient source failures", async () => {
     const settle = vi.fn().mockResolvedValue(true);
     const pipeline = makePipeline();
