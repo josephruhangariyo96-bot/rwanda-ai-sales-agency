@@ -51,20 +51,28 @@ begin
   ),
   liability_balances as (
     -- Cumulative net journal balances through p_to, not period activity.
-    -- Figures cover ledger inception onward; opening balances must be journaled
-    -- before treating them as complete real-world liabilities.
-    select t.asset_code,
+    -- Only balanced posted transactions are included. Figures cover ledger inception;
+    -- opening balances must be journaled before treating them as complete liabilities.
+    select balanced.asset_code,
       coalesce(sum(p.amount) filter (where p.account_code = 'member_pending_liability' and p.side = 'credit'), 0)
         - coalesce(sum(p.amount) filter (where p.account_code = 'member_pending_liability' and p.side = 'debit'), 0) as member_pending_liability,
       coalesce(sum(p.amount) filter (where p.account_code = 'member_available_liability' and p.side = 'credit'), 0)
         - coalesce(sum(p.amount) filter (where p.account_code = 'member_available_liability' and p.side = 'debit'), 0) as member_available_liability,
       coalesce(sum(p.amount) filter (where p.account_code = 'member_withdrawal_liability' and p.side = 'credit'), 0)
         - coalesce(sum(p.amount) filter (where p.account_code = 'member_withdrawal_liability' and p.side = 'debit'), 0) as member_withdrawal_liability
-    from public.crypto_financial_transactions t
-    join public.crypto_financial_postings p on p.transaction_id = t.id
-    where t.status = 'posted' and t.effective_at < p_to
-      and p.account_code in ('member_pending_liability','member_available_liability','member_withdrawal_liability')
-    group by t.asset_code
+    from (
+      select t.id, t.asset_code
+      from public.crypto_financial_transactions t
+      join public.crypto_financial_postings p on p.transaction_id = t.id
+      where t.status = 'posted' and t.effective_at < p_to
+      group by t.id, t.asset_code
+      having count(p.id) >= 2
+        and coalesce(sum(p.amount) filter (where p.side = 'debit'), 0)
+          = coalesce(sum(p.amount) filter (where p.side = 'credit'), 0)
+    ) balanced
+    join public.crypto_financial_postings p on p.transaction_id = balanced.id
+    where p.account_code in ('member_pending_liability','member_available_liability','member_withdrawal_liability')
+    group by balanced.asset_code
   ),
   asset_totals as (
     select vp.asset_code,
