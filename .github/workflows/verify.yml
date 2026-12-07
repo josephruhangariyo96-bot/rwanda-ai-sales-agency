@@ -1,7 +1,7 @@
 name: Verify website
 on:
   push:
-    branches: [main, mobile-mining-companion]
+    branches: [main, mobile-mining-companion, signed-pool-telemetry-ingest]
   pull_request:
     branches: [main, verified-claim-balance-ledger, mobile-mining-companion, pool-snapshot-dashboard]
 jobs:
