@@ -22,6 +22,11 @@ const pairingExchangeMigration = readFileSync(
   "utf8",
 );
 
+const cryptoDeviceFunctions = readFileSync(
+  resolve(process.cwd(), "src/lib/crypto-device.functions.ts"),
+  "utf8",
+);
+
 describe("crypto device pairing database security contract", () => {
   it("keeps device and challenge tables protected by RLS", () => {
     expect(registryMigration).toMatch(/alter table public\.crypto_devices enable row level security/i);
