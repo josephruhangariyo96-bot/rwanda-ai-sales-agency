@@ -1,0 +1,1 @@
+create policy "Admins can inspect payment access attempts" on public.payment_access_attempts for select to authenticated using (public.has_role(auth.uid(),'admin'::public.app_role)); grant select on public.payment_access_attempts to authenticated;
