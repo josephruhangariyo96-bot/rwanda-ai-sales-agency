@@ -26,6 +26,10 @@ describe("signed pool telemetry ingestion security", () => {
     expect(functionSource).toContain("crypto_pool_collector_control");
     expect(functionSource).toContain('controls[0]?.enabled !== true');
     expect(functionSource).toContain("permission_level_one_metrics_only");
+    expect(functionSource).toContain("ALLOWED_HASHRATE_UNITS");
+    expect(functionSource).toContain("hashrate > 1e30");
+    expect(functionSource).toContain("workers > 1_000_000");
+    expect(functionSource).toContain("invalid_permission_one_metrics");
   });
 
   it("binds incoming data to the member's saved F2Pool watcher URL", () => {
