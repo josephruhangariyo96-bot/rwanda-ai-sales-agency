@@ -8,9 +8,6 @@ const payload = {
   hashrate: 123.4,
   hashrate_unit: "TH/s",
   active_workers: 2,
-  provider_reported_unpaid_amount: null,
-  provider_reported_asset: null,
-  provider_payout_status: null,
   source_observed_at: "2026-12-07T09:00:00.000Z",
 };
 
