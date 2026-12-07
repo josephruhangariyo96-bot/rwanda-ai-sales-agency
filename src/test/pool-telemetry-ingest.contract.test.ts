@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+const idempotencyMigration = readFileSync(
+  resolve(process.cwd(), "supabase/migrations/20261207160000_unique_pool_snapshot_ingest_events.sql"),
+  "utf8",
+);
+
 const functionSource = readFileSync(
   resolve(process.cwd(), "supabase/functions/ingest-pool-telemetry/index.ts"),
   "utf8",
@@ -20,6 +25,13 @@ describe("signed pool telemetry ingestion security", () => {
     expect(functionSource).toContain("watcher.read_only_url !== suppliedUrl.toString()");
     expect(functionSource).toContain('watcher.provider !== "f2pool"');
     expect(functionSource).toContain("watcher.user_id");
+  });
+
+  it("uses a database uniqueness constraint for atomic event replay protection", () => {
+    expect(functionSource).toContain('on_conflict: "watcher_id,provider_account_ref"');
+    expect(functionSource).toContain("resolution=ignore-duplicates,return=representation");
+    expect(idempotencyMigration).toContain("unique index");
+    expect(idempotencyMigration).toContain("(watcher_id, provider_account_ref)");
   });
 
   it("never upgrades collector data to verified or credits member balances", () => {
