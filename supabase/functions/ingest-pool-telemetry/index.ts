@@ -168,8 +168,22 @@ Deno.serve(async (request: Request) => {
     "content-type": "application/json",
   };
   const rest = supabaseUrl.replace(/\/$/, "") + "/rest/v1";
+  // Recheck the global kill switch at the final write boundary, not only when
+  // the job was leased or its source URL was revealed.
+  const controlQuery = new URLSearchParams({
+    select: "enabled",
+    singleton: "eq.true",
+    limit: "1",
+  });
+  const controlResponse = await fetch(rest + "/crypto_pool_collector_control?" + controlQuery, { headers });
+  if (!controlResponse.ok) return json({ error: "collector_control_lookup_failed" }, 502);
+  const controls = await controlResponse.json();
+  if (!Array.isArray(controls) || controls[0]?.enabled !== true) {
+    return json({ error: "collector_disabled" }, 403);
+  }
+
   const watcherQuery = new URLSearchParams({
-    select: "id,user_id,provider,read_only_url",
+    select: "id,user_id,provider,read_only_url,auto_sync_enabled,watcher_permission_level",
     id: "eq." + watcherId,
     limit: "1",
   });
@@ -179,6 +193,14 @@ Deno.serve(async (request: Request) => {
   const watcher = Array.isArray(watchers) ? watchers[0] : null;
   if (!watcher || watcher.provider !== "f2pool" || watcher.read_only_url !== suppliedUrl.toString()) {
     return json({ error: "watcher_source_mismatch" }, 403);
+  }
+  if (watcher.auto_sync_enabled !== true || watcher.watcher_permission_level !== 1) {
+    return json({ error: "watcher_consent_or_permission_revoked" }, 403);
+  }
+  // Permission level 1 is strictly hashrate/worker visibility. Reject revenue
+  // and payment fields even if a signed collector mistakenly supplies them.
+  if (unpaid !== null || asset !== null || payoutStatus !== null) {
+    return json({ error: "permission_level_one_metrics_only" }, 400);
   }
 
   // The database unique index makes replay handling atomic under concurrent requests.
