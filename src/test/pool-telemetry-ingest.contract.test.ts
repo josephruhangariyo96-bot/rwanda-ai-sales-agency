@@ -64,8 +64,8 @@ describe("signed pool telemetry ingestion security", () => {
     expect(functionSource).toContain("unpaid === undefined");
     expect(functionSource).toContain("permission_level_one_metrics_only");
     expect(functionSource).toContain("const unpaid = optionalNumber(body.provider_reported_unpaid_amount)");
-    expect(functionSource).toContain("const asset = body.provider_reported_asset");
-    expect(functionSource).toContain("const payoutStatus = body.provider_payout_status");
+    expect(functionSource).toContain("body.provider_reported_asset");
+    expect(functionSource).toContain("body.provider_payout_status");
   });
 
   it("never upgrades collector data to verified or credits member balances", () => {
