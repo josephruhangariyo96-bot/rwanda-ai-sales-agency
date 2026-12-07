@@ -164,7 +164,7 @@ Deno.serve(async (request: Request) => {
   // The database RPC rechecks the kill switch and member consent under row locks,
   // then inserts the snapshot in the same transaction. This closes the race
   // between a successful check and a concurrent opt-out/kill-switch update.
-  const rpcUrl = supabaseUrl.replace(/\\/$/, "") + "/rest/v1/rpc/ingest_crypto_pool_telemetry_snapshot";
+  const rpcUrl = supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/ingest_crypto_pool_telemetry_snapshot";
   const rpcResponse = await fetch(rpcUrl, {
     method: "POST",
     headers: {
