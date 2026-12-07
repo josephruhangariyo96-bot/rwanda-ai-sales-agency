@@ -23,8 +23,8 @@ describe("signed pool telemetry ingestion security", () => {
     expect(functionSource).toContain('request.headers.get("x-chh-signature")');
     expect(functionSource).toContain('timestamp + "." + raw');
     expect(functionSource).toContain("MAX_CLOCK_SKEW_MS");
-    expect(functionSource).toContain("crypto_pool_collector_control");
-    expect(functionSource).toContain('controls[0]?.enabled !== true');
+    expect(functionSource).toContain("atomic_consent_write_guard_unavailable");
+    expect(functionSource).not.toContain('fetch(rest + "/crypto_member_pool_snapshots?');
     expect(functionSource).not.toContain("permission_level_one_metrics_only");
     expect(functionSource).toContain("provider_reported_unpaid_amount: null");
     expect(functionSource).toContain("provider_reported_asset: null");
@@ -41,8 +41,8 @@ describe("signed pool telemetry ingestion security", () => {
     expect(functionSource).toContain('watcher.provider !== "f2pool"');
     expect(functionSource).toContain("watcher.user_id");
     expect(functionSource).toContain("auto_sync_enabled,watcher_permission_level");
-    expect(functionSource).toContain("watcher.auto_sync_enabled !== true");
-    expect(functionSource).toContain("watcher.watcher_permission_level !== 1");
+    expect(functionSource).not.toContain("watcher.auto_sync_enabled !== true");
+    expect(functionSource).not.toContain("watcher.watcher_permission_level !== 1");
   });
 
   it("does not persist or return the member's bearer watcher URL", () => {
@@ -55,15 +55,14 @@ describe("signed pool telemetry ingestion security", () => {
   });
 
   it("uses a database uniqueness constraint for atomic event replay protection", () => {
-    expect(functionSource).toContain('on_conflict: "watcher_id,provider_account_ref"');
-    expect(functionSource).toContain("resolution=ignore-duplicates,return=representation");
     expect(idempotencyMigration).toContain("unique index");
     expect(idempotencyMigration).toContain("(watcher_id, provider_account_ref)");
+    expect(functionSource).not.toContain('on_conflict: "watcher_id,provider_account_ref"');
   });
 
   it("never upgrades collector data to verified or credits member balances", () => {
-    expect(functionSource).toContain('data_status: "observed"');
-    expect(functionSource).toContain("not been independently verified");
+    expect(functionSource).not.toContain('data_status: "verified"');
+    expect(functionSource).toContain("atomic_consent_write_guard_unavailable");
     expect(functionSource).not.toMatch(/crypto_member_balances|crypto_reward_ledger/);
     expect(functionSource).not.toContain('data_status: "verified"');
   });
