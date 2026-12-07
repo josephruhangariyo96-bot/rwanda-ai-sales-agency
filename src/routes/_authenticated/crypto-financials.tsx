@@ -48,6 +48,43 @@ const money = (value: number | string, asset: string) =>
   `${Number(value).toLocaleString(undefined, { maximumFractionDigits: 8 })} ${asset}`;
 const dateInput = (date: Date) => date.toISOString().slice(0, 10);
 
+function csvCell(value: unknown) {
+  let text = String(value ?? "");
+  if (/^[\\s]*[=+\\-@]/.test(text)) text = "'" + text;
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+
+function downloadFinancialReportCsv(report: FinancialReport) {
+  const rows: unknown[][] = [
+    ["record_type", "period_from", "period_to", "as_of", "asset", "metric", "amount", "status", "event", "source_reference", "date", "debits", "credits", "posting_count"],
+    ["report_metadata", report.period.from, report.period.to, report.as_of, "", "exception_count", report.exception_count, "", "", "", "", "", "", ""],
+  ];
+  for (const asset of report.assets) {
+    for (const [metric, amount] of Object.entries({
+      company_cash_receipts: asset.company_cash_receipts,
+      recognized_revenue: asset.recognized_revenue,
+      operating_expenses: asset.operating_expenses,
+      operating_result_before_other_costs: asset.operating_result_before_other_costs,
+      settled_payouts: asset.settled_payouts,
+      member_pending_liability: asset.member_pending_liability,
+      member_available_liability: asset.member_available_liability,
+      member_withdrawal_liability: asset.member_withdrawal_liability,
+    })) rows.push(["asset_summary", report.period.from, report.period.to, report.as_of, asset.asset_code, metric, amount, "", "", "", "", "", "", ""]);
+  }
+  for (const item of report.exceptions) {
+    rows.push(["reconciliation_exception", report.period.from, report.period.to, report.as_of, item.asset_code, "unbalanced_or_incomplete_posting", "", "investigate", item.event_type, item.source_reference ?? item.event_key, item.effective_at, item.debits, item.credits, item.posting_count]);
+  }
+  const csv = rows.map((row) => row.map(csvCell).join(",")).join("\\r\\n");
+  const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `crypto-harvest-hub-financial-report-${report.period.from.slice(0, 10)}-to-${report.period.to.slice(0, 10)}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 function FinancialDashboardPage() {
   const loadReport = useServerFn(getFinancialDashboardReport);
   const today = new Date();
@@ -83,6 +120,7 @@ function FinancialDashboardPage() {
         <div className="grid gap-1"><label htmlFor="report-from" className="text-sm font-medium">From</label><input id="report-from" type="date" value={from} max={to} onChange={(event) => setFrom(event.target.value)} className="h-10 rounded-md border bg-background px-3 text-sm" /></div>
         <div className="grid gap-1"><label htmlFor="report-to" className="text-sm font-medium">To</label><input id="report-to" type="date" value={to} min={from} max={dateInput(today)} onChange={(event) => setTo(event.target.value)} className="h-10 rounded-md border bg-background px-3 text-sm" /></div>
         <Button variant="outline" onClick={() => void reportQuery.refetch()} disabled={reportQuery.isFetching}><RefreshCw className={`mr-2 size-4 ${reportQuery.isFetching ? "animate-spin" : ""}`} />Refresh report</Button>
+        <Button variant="outline" onClick={() => report && downloadFinancialReportCsv(report)} disabled={!report || reportQuery.isFetching}>Export CSV</Button>
       </section>
 
       {reportQuery.isPending && <div className="rounded-xl border p-8 text-center text-muted-foreground">Loading secure financial report…</div>}
