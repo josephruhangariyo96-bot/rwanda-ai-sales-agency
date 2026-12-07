@@ -50,7 +50,7 @@ const dateInput = (date: Date) => date.toISOString().slice(0, 10);
 
 function csvCell(value: unknown) {
   let text = String(value ?? "");
-  if (/^[\s]*[=+\-@]/.test(text)) text = "'" + text;
+  if (typeof value !== "number" && /^[\s]*[=+\-@]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 
