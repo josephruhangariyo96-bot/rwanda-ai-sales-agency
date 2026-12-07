@@ -9,6 +9,7 @@ const json = (body: Record<string, unknown>, status = 200) =>
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MAX_BODY_BYTES = 16_384;
 const MAX_CLOCK_SKEW_MS = 5 * 60 * 1000;
+const ALLOWED_HASHRATE_UNITS = new Set(["H/s", "KH/s", "MH/s", "GH/s", "TH/s", "PH/s", "EH/s"]);
 
 function safeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
@@ -137,29 +138,27 @@ Deno.serve(async (request: Request) => {
     return json({ error: "source_url_not_allowed" }, 400);
   }
 
-  const hashrate = optionalNumber(body.hashrate);
-  const workers = optionalNumber(body.active_workers);
-  const unpaid = optionalNumber(body.provider_reported_unpaid_amount);
-  if (hashrate === undefined || workers === undefined || unpaid === undefined ||
-      (workers !== null && !Number.isSafeInteger(workers))) {
-    return json({ error: "invalid_telemetry_values" }, 400);
+  const hashrate = body.hashrate;
+  const workers = body.active_workers;
+  const unit = body.hashrate_unit;
+  if (typeof hashrate !== "number" || !Number.isFinite(hashrate) || hashrate < 0 || hashrate > 1e30 ||
+      typeof workers !== "number" || !Number.isSafeInteger(workers) || workers < 0 || workers > 1_000_000 ||
+      typeof unit !== "string" || !ALLOWED_HASHRATE_UNITS.has(unit)) {
+    return json({ error: "invalid_permission_one_metrics" }, 400);
   }
-  const unit = body.hashrate_unit ?? null;
+  const unpaid = optionalNumber(body.provider_reported_unpaid_amount);
   const asset = body.provider_reported_asset ?? null;
   const payoutStatus = body.provider_payout_status ?? null;
-  if ((unit !== null && (typeof unit !== "string" || unit.length > 24)) ||
-      (asset !== null && (typeof asset !== "string" || !/^[A-Z0-9._-]{2,16}$/.test(asset))) ||
-      (payoutStatus !== null && (typeof payoutStatus !== "string" || payoutStatus.length > 80))) {
-    return json({ error: "invalid_telemetry_labels" }, 400);
+  if (unpaid === undefined || (asset !== null && asset !== "") ||
+      (payoutStatus !== null && payoutStatus !== "")) {
+    return json({ error: "permission_level_one_metrics_only" }, 400);
   }
 
-  const sourceObservedAt = body.source_observed_at ?? null;
-  if (sourceObservedAt !== null) {
-    if (typeof sourceObservedAt !== "string" || !Number.isFinite(Date.parse(sourceObservedAt)) ||
-        Date.parse(sourceObservedAt) > Date.now() + MAX_CLOCK_SKEW_MS ||
-        Date.parse(sourceObservedAt) < Date.now() - 7 * 24 * 60 * 60 * 1000) {
-      return json({ error: "invalid_observation_time" }, 400);
-    }
+  const sourceObservedAt = body.source_observed_at;
+  if (typeof sourceObservedAt !== "string" || !Number.isFinite(Date.parse(sourceObservedAt)) ||
+      Date.parse(sourceObservedAt) > Date.now() + MAX_CLOCK_SKEW_MS ||
+      Date.parse(sourceObservedAt) < Date.now() - 7 * 24 * 60 * 60 * 1000) {
+    return json({ error: "invalid_observation_time" }, 400);
   }
 
   const headers = {
