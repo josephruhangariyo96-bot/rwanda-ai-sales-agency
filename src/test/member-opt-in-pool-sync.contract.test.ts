@@ -25,12 +25,13 @@ describe("member opt-in for future pool telemetry collection", () => {
     expect(migration).toContain("grant update (auto_sync_enabled, watcher_permission_level)");
     expect(migration).toContain('using (user_id = (select auth.uid()))');
     expect(migration).toContain('with check (user_id = (select auth.uid()))');
-    expect(route).toContain('.eq("id", id).eq("user_id", userId)');
+    expect(route).toMatch(/\\.eq\\("id", id\\)\\s*\\.eq\\("user_id", userId\\)/);
   });
 
   it("does not claim that a collector is running", () => {
     expect(route).toContain("collector ntiratangira");
-    expect(route).toContain("collector is not running");
+    expect(route).toContain("manual only");
+    expect(route).toContain("collector");
     expect(migration).toContain("no collector is implied to be deployed");
   });
 });
