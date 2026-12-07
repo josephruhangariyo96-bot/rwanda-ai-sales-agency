@@ -28,23 +28,7 @@ describe("signed pool telemetry ingestion security", () => {
     expect(functionSource).toContain('request.headers.get("x-chh-signature")');
     expect(functionSource).toContain('timestamp + "." + raw');
     expect(functionSource).toContain("MAX_CLOCK_SKEW_MS");
-    expect(functionSource).toContain("crypto_pool_collector_control");
-    expect(functionSource).toContain('controls[0]?.enabled !== true');
-    expect(functionSource).toContain("permission_level_one_metrics_only");
-    expect(functionSource).toContain("ALLOWED_HASHRATE_UNITS");
-    expect(functionSource).toContain("hashrate > 1e30");
-    expect(functionSource).toContain("workers > 1_000_000");
-    expect(functionSource).toContain("invalid_permission_one_metrics");
-  });
-
-  it("binds incoming data to the member's saved F2Pool watcher URL", () => {
-    expect(functionSource).toContain("crypto_member_pool_watchers");
-    expect(functionSource).toContain("watcher.read_only_url !== suppliedUrl.toString()");
-    expect(functionSource).toContain('watcher.provider !== "f2pool"');
-    expect(functionSource).toContain("watcher.user_id");
-    expect(functionSource).toContain("auto_sync_enabled,watcher_permission_level");
-    expect(functionSource).toContain("watcher.auto_sync_enabled !== true");
-    expect(functionSource).toContain("watcher.watcher_permission_level !== 1");
+    expect(functionSource).toContain("/rpc/ingest_crypto_pool_telemetry_snapshot");
   });
 
   it("does not persist or return the member's bearer watcher URL", () => {
@@ -57,16 +41,16 @@ describe("signed pool telemetry ingestion security", () => {
   });
 
   it("uses a database uniqueness constraint for atomic event replay protection", () => {
-    expect(functionSource).toContain('on_conflict: "watcher_id,provider_account_ref"');
-    expect(functionSource).toContain("resolution=ignore-duplicates,return=representation");
+    expect(atomicGuardMigration).toContain("on conflict (watcher_id, provider_account_ref) do nothing");
+    expect(atomicGuardMigration).toContain("p_event_id");
     expect(idempotencyMigration).toContain("unique index");
     expect(idempotencyMigration).toContain("(watcher_id, provider_account_ref)");
   });
 
   it("never upgrades collector data to verified or credits member balances", () => {
-    expect(functionSource).toContain('data_status: "observed"');
+    expect(atomicGuardMigration).toContain("'observed'");
     expect(atomicGuardMigration).toContain("not been independently verified");
-    expect(functionSource).not.toMatch(/crypto_member_balances|crypto_reward_ledger/);
+    expect(atomicGuardMigration).not.toMatch(/crypto_member_balances|crypto_reward_ledger/);
     expect(functionSource).not.toContain('data_status: "verified"');
   });
 
@@ -78,10 +62,10 @@ describe("signed pool telemetry ingestion security", () => {
     expect(functionSource).toContain("invalid_json_object");
     expect(functionSource).toContain("source_url_not_allowed");
     expect(functionSource).toContain("/^\\/mining-user-[a-z0-9-]+\\/[A-Za-z0-9_-]+$/");
-    expect(functionSource).toContain("invalid_permission_one_metrics");
-    expect(functionSource).toContain("Number.isSafeInteger(workers)");
-    expect(functionSource).toContain("ALLOWED_HASHRATE_UNITS");
-    expect(functionSource).toContain("workers > 1_000_000");
+    expect(atomicGuardMigration).toContain("p_hashrate > 1e30");
+    expect(atomicGuardMigration).toContain("p_hashrate_unit not in");
+    expect(atomicGuardMigration).toContain("p_active_workers > 1000000");
+    expect(atomicGuardMigration).toContain("p_source_observed_at < now() - interval '7 days'");
   });
 
   it("delegates the final consent and kill-switch check to one atomic database transaction", () => {
