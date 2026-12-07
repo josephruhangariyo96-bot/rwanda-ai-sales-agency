@@ -139,6 +139,8 @@ describe("crypto device pairing database security contract", () => {
     expect(limiter).toMatch(/getRequestHeader\("x-real-ip"\)/);
     expect(limiter).toMatch(/isIP\(requestIp\) === 0/);
     expect(limiter).toMatch(/if \(!requestIp \|\| isIP\(requestIp\) === 0 \|\| !serviceKey\)/);
+    expect(limiter).toMatch(/isIP\(requestIp\) === 6 \? new URL/);
+    expect(limiter).toMatch(/update\(normalizedIp\)/);
     expect(limiter).toMatch(/if \(error\) throw new Error/);
     expect(limiter).toMatch(/if \(data !== true\)[\s\S]*?throw new Error/);
   });
