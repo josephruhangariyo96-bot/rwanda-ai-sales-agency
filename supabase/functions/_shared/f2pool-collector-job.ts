@@ -40,7 +40,12 @@ export async function runF2PoolCollectorJob(
   }
   if (!source) return { ok: false, error: "source_unavailable" };
 
-  const pipeline = await runF2PoolCollectorPipeline(source, dependencies.pipeline);
+  // Reuse the job UUID as the ingestion event ID across retries. If ingestion
+  // succeeded upstream but its response was lost, a retry becomes an atomic duplicate.
+  const pipeline = await runF2PoolCollectorPipeline(source, {
+    ...dependencies.pipeline,
+    createEventId: () => job.jobId,
+  });
   const outcome = pipeline.ok
     ? "completed"
     : pipeline.error === "source_fetch_failed" || pipeline.error === "ingest_failed"
