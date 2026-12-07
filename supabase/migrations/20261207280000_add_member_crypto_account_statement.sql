@@ -74,6 +74,7 @@ begin
         'amount', w.amount,
         'asset', w.asset,
         'network', w.network,
+        'destination_address', w.destination_address,
         'status', w.status,
         'tx_hash', w.tx_hash,
         'provider_reference', w.provider_reference,
