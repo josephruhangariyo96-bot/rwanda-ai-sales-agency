@@ -24,13 +24,13 @@ begin
   if p_job_id is null or p_attempt_count is null or p_attempt_count < 1 or p_attempt_count > 10 then
     raise exception 'invalid_job_attempt';
   end if;
-  if p_outcome not in ('completed', 'retryable_failure', 'permanent_failure') then
+  if p_outcome is null or p_outcome not in ('completed', 'retryable_failure', 'permanent_failure') then
     raise exception 'invalid_outcome';
   end if;
-  if p_outcome <> 'completed' and p_error_code not in (
+  if p_outcome <> 'completed' and (p_error_code is null or p_error_code not in (
     'provider_timeout', 'provider_unavailable', 'provider_rate_limited',
     'provider_response_invalid', 'provider_access_denied', 'internal_error'
-  ) then
+  )) then
     raise exception 'invalid_error_code';
   end if;
 
