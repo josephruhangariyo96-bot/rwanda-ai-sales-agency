@@ -1,0 +1,51 @@
+name: Build Windows desktop installers
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src-tauri/**"
+      - ".github/workflows/windows-installer.yml"
+      - "package.json"
+      - "bun.lock*"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-installers:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          target: x86_64-pc-windows-msvc
+
+      - name: Install Windows installer toolchains
+        shell: pwsh
+        run: |
+          choco install wixtoolset nsis --no-progress -y
+          refreshenv
+
+      - name: Install frontend dependencies
+        run: bun install --no-save
+
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --locked
+
+      - name: Build unsigned MSI and NSIS installers
+        run: cargo tauri build --target x86_64-pc-windows-msvc --bundles msi,nsis
+
+      - name: Upload unsigned installers for device testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: crypto-harvest-hub-windows-unsigned
+          path: |
+            src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi
+            src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 7
