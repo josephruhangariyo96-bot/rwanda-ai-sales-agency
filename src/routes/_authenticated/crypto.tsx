@@ -50,6 +50,7 @@ function CryptoHubPage() {
   const [poolSnapshots, setPoolSnapshots] = useState<PoolSnapshot[]>([]);
   const [memberBalances, setMemberBalances] = useState<MemberBalance[]>([]);
   const [rewardLedger, setRewardLedger] = useState<RewardLedgerEntry[]>([]);
+  const [statementAsOf, setStatementAsOf] = useState<string | null>(null);
   const [pairedDevices, setPairedDevices] = useState<CryptoDevice[]>([]);
   const [pairingCode, setPairingCode] = useState("");
   const [powNetworkSearch, setPowNetworkSearch] = useState("");
@@ -93,7 +94,8 @@ function CryptoHubPage() {
     setPoolWatchers(watcherRows.data ?? []);
     if (snapshotRows.error && snapshotRows.error.code !== "42P01") toast.error("Pool telemetry snapshots ntizashoboye kwinjira.");
     setPoolSnapshots(snapshotRows.data ?? []);
-    const accountStatement = accountStatementResult.data as { balances?: MemberBalance[]; reward_history?: RewardLedgerEntry[]; withdrawals?: Withdrawal[]; claims?: RewardClaim[] } | null;
+    const accountStatement = accountStatementResult.data as { as_of?: string; balances?: MemberBalance[]; reward_history?: RewardLedgerEntry[]; withdrawals?: Withdrawal[]; claims?: RewardClaim[] } | null;
+    setStatementAsOf(accountStatement?.as_of ?? null);
     setMemberBalances(accountStatement?.balances ?? []);
     setRewardLedger(accountStatement?.reward_history ?? []);
     setReferralCode(code.data?.referral_code ?? "");
@@ -110,6 +112,39 @@ function CryptoHubPage() {
 
   useEffect(() => { void load(); }, []);
 
+  function exportMemberAccountStatement() {
+    const rows: string[][] = [
+      ["record_type", "asset", "amount", "status", "reference", "date", "network", "destination"],
+    ];
+    for (const balance of memberBalances) {
+      rows.push(["available_balance", balance.asset_symbol, String(balance.available_amount), "available", "", balance.updated_at, "", ""]);
+    }
+    for (const entry of rewardLedger) {
+      rows.push(["verified_reward_credit", entry.asset_symbol, String(entry.amount), "verified", entry.claim_id, entry.created_at, "", ""]);
+    }
+    for (const claim of rewardClaims) {
+      rows.push(["reward_claim", claim.asset_symbol, String(claim.verified_amount ?? claim.claimed_amount), claim.status, claim.provider_event_id ?? claim.transaction_hash ?? claim.id, claim.reviewed_at ?? claim.created_at, claim.asset_network ?? "", ""]);
+    }
+    for (const withdrawal of withdrawals) {
+      rows.push(["withdrawal_request", withdrawal.asset, String(withdrawal.amount), withdrawal.status, withdrawal.tx_hash ?? withdrawal.provider_reference ?? withdrawal.id, withdrawal.created_at, withdrawal.network, withdrawal.destination_address]);
+    }
+
+    const csv = rows.map((row) => row.map((value) => {
+      let cell = String(value ?? "");
+      if (/^[=+@\\t\\r-]/.test(cell)) cell = "'" + cell;
+      return '"' + cell.replace(/"/g, '""') + '"' ;
+    }).join(",")).join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `crypto-harvest-hub-statement-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast.success("Account statement yawe yakuwe muri CSV.");
+  }
   function getInviteLink() {
     return `${window.location.origin}/auth?ref=${encodeURIComponent(referralCode)}`;
   }
@@ -453,8 +488,8 @@ function CryptoHubPage() {
     </section>
     <section className="mt-8 rounded-2xl border bg-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h2 className="text-xl font-bold">Verified reward balances</h2><p className="mt-1 text-sm text-muted-foreground">Aya ni amafaranga yinjijwe muri ledger nyuma y'uko claim yemejwe. Activity, mining session cyangwa referral signup ntibihita byongera balance.</p></div>
-        <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">Read-only ledger</span>
+        <div><h2 className="text-xl font-bold">Verified reward balances</h2><p className="mt-1 text-sm text-muted-foreground">Aya ni amafaranga yinjijwe muri ledger nyuma y'uko claim yemejwe. Activity, mining session cyangwa referral signup ntibihita byongera balance.</p><p className="mt-1 text-xs text-muted-foreground">Account statement as of: {statementAsOf ? new Date(statementAsOf).toLocaleString() : "Unavailable"}</p></div>
+        <div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">Read-only ledger</span><Button type="button" size="sm" variant="outline" onClick={exportMemberAccountStatement} disabled={loading || !statementAsOf}>Export statement CSV</Button></div>
       </div>
       {memberBalances.length === 0 ? <p className="mt-4 rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">Nta reward balance yemejwe iraboneka kuri konti yawe. Balance izagaragara nyuma y'igenzura ryemewe.</p> : <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{memberBalances.map((balance) => <article key={balance.asset_symbol} className="rounded-xl border bg-muted/30 p-4"><p className="text-xs text-muted-foreground">{balance.asset_symbol}</p><p className="mt-1 break-all text-2xl font-bold tabular-nums">{String(balance.available_amount)}</p><p className="mt-2 text-xs text-muted-foreground">Last updated: {new Date(balance.updated_at).toLocaleString()}</p></article>)}</div>}
       <div className="mt-5 space-y-2"><h3 className="font-semibold">Recent verified credits</h3>{rewardLedger.length === 0 ? <p className="text-sm text-muted-foreground">Nta credit iri muri ledger kugeza ubu.</p> : rewardLedger.map((entry) => <article key={entry.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/50 p-3"><div><p className="font-semibold">{String(entry.amount)} {entry.asset_symbol}</p><p className="text-xs text-muted-foreground">Claim reference: {entry.claim_id}</p></div><p className="text-xs text-muted-foreground">{new Date(entry.created_at).toLocaleString()}</p></article>)}</div>
