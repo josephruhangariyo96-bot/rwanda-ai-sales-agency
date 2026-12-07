@@ -20,7 +20,7 @@ create or replace function public.ingest_member_pool_telemetry_snapshot(
 returns table (result_code text, snapshot_id uuid)
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_collector_enabled boolean;
