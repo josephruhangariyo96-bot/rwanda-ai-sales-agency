@@ -21,3 +21,8 @@ The shared job orchestrator composes the existing lease-source lookup, fail-clos
 - Missing parser, invalid metrics, and parser ambiguity fail closed and settle as permanent failures.
 - Source lookup failures and settlement failures return safe errors without exposing watcher URLs or upstream exception details.
 - This is a tested orchestration module only. It is not wired to a deployed worker or scheduler, and it must not run until a reviewed permission-level-1 parser exists.
+
+
+## Retry idempotency
+
+The job orchestrator overrides any random event-ID factory with the stable telemetry job UUID. All attempts for one scheduled watcher job therefore use the same ingestion event key. If the ingestion request commits but its response is lost, a retry is handled by the database unique constraint as a duplicate instead of creating a second snapshot. A later scheduled slot receives a different job UUID and can create a new observation.
