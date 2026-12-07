@@ -66,7 +66,7 @@ export async function runF2PoolCollectorPipeline(
   const validated = dependencies.validateMetrics(parsed.metrics);
   if (!validated.ok) return { ok: false, error: "metrics_invalid" };
 
-  const eventId = (dependencies.createEventId ?? crypto.randomUUID)();
+  const eventId = (dependencies.createEventId ?? (() => crypto.randomUUID()))();
   const metric = validated.data;
   const accepted = await dependencies.ingest({
     watcher_id: source.watcherId,
