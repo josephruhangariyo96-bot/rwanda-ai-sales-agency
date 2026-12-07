@@ -32,6 +32,15 @@ describe("signed pool telemetry ingestion security", () => {
     expect(functionSource).toContain("watcher.user_id");
   });
 
+  it("does not persist or return the member's bearer watcher URL", () => {
+    // The URL is used only for exact source matching; stored event metadata is an opaque event key.
+    expect(functionSource).toContain("watcher.read_only_url !== suppliedUrl.toString()");
+    expect(functionSource).toContain("provider_account_ref: eventKey");
+    expect(functionSource).not.toContain("source_url:");
+    expect(functionSource).not.toContain("read_only_url:");
+    expect(functionSource).not.toContain("watcherUrl");
+  });
+
   it("uses a database uniqueness constraint for atomic event replay protection", () => {
     expect(functionSource).toContain('on_conflict: "watcher_id,provider_account_ref"');
     expect(functionSource).toContain("resolution=ignore-duplicates,return=representation");
