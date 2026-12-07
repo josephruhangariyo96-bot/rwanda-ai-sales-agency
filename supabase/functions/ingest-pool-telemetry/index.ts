@@ -161,75 +161,47 @@ Deno.serve(async (request: Request) => {
     return json({ error: "invalid_observation_time" }, 400);
   }
 
-  const headers = {
-    apikey: serviceKey,
-    authorization: "Bearer " + serviceKey,
-    "content-type": "application/json",
-  };
-  const rest = supabaseUrl.replace(/\/$/, "") + "/rest/v1";
-  // Recheck the global kill switch at the final write boundary, not only when
-  // the job was leased or its source URL was revealed.
-  const controlQuery = new URLSearchParams({
-    select: "enabled",
-    singleton: "eq.true",
-    limit: "1",
-  });
-  const controlResponse = await fetch(rest + "/crypto_pool_collector_control?" + controlQuery, { headers });
-  if (!controlResponse.ok) return json({ error: "collector_control_lookup_failed" }, 502);
-  const controls = await controlResponse.json();
-  if (!Array.isArray(controls) || controls[0]?.enabled !== true) {
-    return json({ error: "collector_disabled" }, 403);
-  }
-
-  const watcherQuery = new URLSearchParams({
-    select: "id,user_id,provider,read_only_url,auto_sync_enabled,watcher_permission_level",
-    id: "eq." + watcherId,
-    limit: "1",
-  });
-  const watcherResponse = await fetch(rest + "/crypto_member_pool_watchers?" + watcherQuery, { headers });
-  if (!watcherResponse.ok) return json({ error: "watcher_lookup_failed" }, 502);
-  const watchers = await watcherResponse.json();
-  const watcher = Array.isArray(watchers) ? watchers[0] : null;
-  if (!watcher || watcher.provider !== "f2pool" || watcher.read_only_url !== suppliedUrl.toString()) {
-    return json({ error: "watcher_source_mismatch" }, 403);
-  }
-  if (watcher.auto_sync_enabled !== true || watcher.watcher_permission_level !== 1) {
-    return json({ error: "watcher_consent_or_permission_revoked" }, 403);
-  }
-  // Permission level 1 is strictly hashrate/worker visibility. Reject revenue
-  // and payment fields even if a signed collector mistakenly supplies them.
-  if (unpaid !== null || asset !== null || payoutStatus !== null) {
-    return json({ error: "permission_level_one_metrics_only" }, 400);
-  }
-
-  // The database unique index makes replay handling atomic under concurrent requests.
-  const eventKey = "ingest:" + eventId;
-  const note = "Collector-authenticated observation only; F2Pool source data has not been independently verified.";
-  const insertQuery = new URLSearchParams({ on_conflict: "watcher_id,provider_account_ref" });
-  const insertResponse = await fetch(rest + "/crypto_member_pool_snapshots?" + insertQuery, {
+  // The database RPC rechecks the kill switch and member consent under row locks,
+  // then inserts the snapshot in the same transaction. This closes the race
+  // between a successful check and a concurrent opt-out/kill-switch update.
+  const rpcUrl = supabaseUrl.replace(/\\/$/, "") + "/rest/v1/rpc/ingest_crypto_pool_telemetry_snapshot";
+  const rpcResponse = await fetch(rpcUrl, {
     method: "POST",
-    headers: { ...headers, Prefer: "resolution=ignore-duplicates,return=representation" },
+    headers: {
+      apikey: serviceKey,
+      authorization: "Bearer " + serviceKey,
+      "content-type": "application/json",
+    },
     body: JSON.stringify({
-      watcher_id: watcherId,
-      user_id: watcher.user_id,
-      provider: "f2pool",
-      provider_account_ref: eventKey,
-      hashrate,
-      hashrate_unit: unit,
-      active_workers: workers,
-      provider_reported_unpaid_amount: unpaid,
-      provider_reported_asset: asset,
-      provider_payout_status: payoutStatus,
-      data_status: "observed",
-      source_observed_at: sourceObservedAt,
-      fetched_at: new Date().toISOString(),
-      verification_note: note,
+      p_watcher_id: watcherId,
+      p_event_id: eventId,
+      p_source_url: suppliedUrl.toString(),
+      p_hashrate: hashrate,
+      p_hashrate_unit: unit,
+      p_active_workers: workers,
+      p_source_observed_at: sourceObservedAt,
     }),
   });
-  if (!insertResponse.ok) return json({ error: "snapshot_insert_failed" }, 502);
-  const insertedRows = await insertResponse.json();
-  if (!Array.isArray(insertedRows) || insertedRows.length === 0) {
-    return json({ accepted: true, duplicate: true, data_status: "observed" }, 200);
+  if (!rpcResponse.ok) {
+    let databaseCode = "";
+    try {
+      const errorBody = await rpcResponse.json();
+      if (errorBody && typeof errorBody === "object" && "code" in errorBody &&
+          typeof errorBody.code === "string") databaseCode = errorBody.code;
+    } catch {
+      // Keep database response details out of the public API.
+    }
+    if (databaseCode === "42501" || databaseCode === "55000") {
+      return json({ error: "collector_or_watcher_not_authorized" }, 403);
+    }
+    if (databaseCode === "22023") return json({ error: "invalid_permission_one_metrics" }, 400);
+    return json({ error: "snapshot_insert_failed" }, 502);
   }
-  return json({ accepted: true, data_status: "observed" }, 201);
+  const result = await rpcResponse.json();
+  if (!result || typeof result !== "object" || result.accepted !== true ||
+      typeof result.duplicate !== "boolean" || result.data_status !== "observed") {
+    return json({ error: "snapshot_insert_failed" }, 502);
+  }
+  if (result.duplicate) return json({ accepted: true, duplicate: true, data_status: "observed" }, 200);
+  return json({ accepted: true, duplicate: false, data_status: "observed" }, 201);
 });
