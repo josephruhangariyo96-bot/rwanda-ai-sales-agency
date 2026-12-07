@@ -66,9 +66,9 @@ function downloadFinancialReportCsv(report: FinancialReport) {
       operating_expenses: asset.operating_expenses,
       operating_result_before_other_costs: asset.operating_result_before_other_costs,
       settled_payouts: asset.settled_payouts,
-      member_pending_liability: asset.member_pending_liability,
-      member_available_liability: asset.member_available_liability,
-      member_withdrawal_liability: asset.member_withdrawal_liability,
+      member_pending_liability_since_ledger_start: asset.member_pending_liability,
+      member_available_liability_since_ledger_start: asset.member_available_liability,
+      member_withdrawal_liability_since_ledger_start: asset.member_withdrawal_liability,
     })) rows.push(["asset_summary", report.period.from, report.period.to, report.as_of, asset.asset_code, metric, amount, "", "", "", "", "", "", ""]);
   }
   for (const item of report.exceptions) {
