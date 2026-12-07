@@ -32,3 +32,22 @@ F2Pool documents watcher-page permission levels as: `1` for hashrate and worker-
 The first automated collector should use a watcher page configured for permission `1` only. That is sufficient for worker/hashrate monitoring and avoids collecting revenue or payment details. Do not ask members for their general F2Pool API token: API v2 exposes account-management operations in addition to read endpoints, and a token may have sensitive permissions. Do not create or delete watcher pages through the API from Crypto Harvest Hub. Members must create and revoke watcher links themselves in F2Pool settings.
 
 If a member's watcher link may expose revenue or payout information, keep it in manual watcher-only mode until the member replaces it with a dedicated least-privilege link. The current ingestion endpoint is not a collector and does not inspect or infer watcher permissions from the page URL.
+
+
+## Atomic final-write authorization
+
+The final snapshot write now uses the service-role-only
+`ingest_crypto_pool_telemetry_snapshot` database function. It locks the global
+collector-control row and the exact member watcher row with shared row locks,
+rechecks that the kill switch is enabled, the watcher URL matches, automatic
+sync remains opted in, and permission level is exactly 1, then inserts the
+snapshot in the same transaction.
+
+This closes the check-then-write race where a member could opt out or an
+administrator could disable the collector after an earlier HTTP lookup but
+before the snapshot insert. Concurrent updates wait for the transaction to
+finish; a request that starts after the opt-out/disable is committed is rejected.
+The RPC accepts only hashrate, unit, worker count and observation time, forces
+all revenue/payment fields to null, preserves `observed` status, and never
+touches member balances or reward ledger. Duplicate event IDs remain
+idempotent through the unique index.
