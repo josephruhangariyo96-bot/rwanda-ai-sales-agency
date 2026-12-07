@@ -28,6 +28,9 @@ describe("read-only financial dashboard reporting RPC", () => {
     expect(migration).toContain("liability_balances as");
     expect(migration).toContain("t.effective_at < p_to");
     expect(migration).toContain("Cumulative net journal balances through p_to");
+    expect(migration).toContain("having count(p.id) >= 2");
+    expect(migration).toContain("balanced");
+    expect(migration).toContain("union");
     expect(migration).toContain("left join liability_balances lb");
   });
 
