@@ -67,7 +67,14 @@ export async function runF2PoolCollectorPipeline(
   } catch {
     return { ok: false, error: "provider_parse_failed" };
   }
-  if (!parsed || !parsed.parserVersion.trim()) return { ok: false, error: "provider_parse_failed" };
+  if (
+    !parsed ||
+    typeof parsed.parserVersion !== "string" ||
+    parsed.parserVersion.length > 64 ||
+    !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(parsed.parserVersion)
+  ) {
+    return { ok: false, error: "provider_parse_failed" };
+  }
 
   let validated: ReturnType<F2PoolCollectorDependencies["validateMetrics"]>;
   try {
