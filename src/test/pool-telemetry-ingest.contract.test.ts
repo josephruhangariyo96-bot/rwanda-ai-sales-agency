@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+const supabaseConfig = readFileSync(resolve(process.cwd(), "supabase/config.toml"), "utf8");
+
 const idempotencyMigration = readFileSync(
   resolve(process.cwd(), "supabase/migrations/20261207160000_unique_pool_snapshot_ingest_events.sql"),
   "utf8",
@@ -14,6 +16,9 @@ const functionSource = readFileSync(
 describe("signed pool telemetry ingestion security", () => {
   it("requires a fresh HMAC signature over the exact raw request body", () => {
     expect(functionSource).toContain("POOL_TELEMETRY_INGEST_SECRET");
+    expect(functionSource).toContain("secret.length < 32");
+    expect(supabaseConfig).toContain("[functions.ingest-pool-telemetry]");
+    expect(supabaseConfig).toContain("verify_jwt = false");
     expect(functionSource).toContain('request.headers.get("x-chh-timestamp")');
     expect(functionSource).toContain('request.headers.get("x-chh-signature")');
     expect(functionSource).toContain('timestamp + "." + raw');
