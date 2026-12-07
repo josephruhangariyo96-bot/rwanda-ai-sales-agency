@@ -23,6 +23,9 @@ describe("signed pool telemetry ingestion security", () => {
     expect(functionSource).toContain('request.headers.get("x-chh-signature")');
     expect(functionSource).toContain('timestamp + "." + raw');
     expect(functionSource).toContain("MAX_CLOCK_SKEW_MS");
+    expect(functionSource).toContain("crypto_pool_collector_control");
+    expect(functionSource).toContain('controls[0]?.enabled !== true');
+    expect(functionSource).toContain("permission_level_one_metrics_only");
   });
 
   it("binds incoming data to the member's saved F2Pool watcher URL", () => {
@@ -30,6 +33,9 @@ describe("signed pool telemetry ingestion security", () => {
     expect(functionSource).toContain("watcher.read_only_url !== suppliedUrl.toString()");
     expect(functionSource).toContain('watcher.provider !== "f2pool"');
     expect(functionSource).toContain("watcher.user_id");
+    expect(functionSource).toContain("auto_sync_enabled,watcher_permission_level");
+    expect(functionSource).toContain("watcher.auto_sync_enabled !== true");
+    expect(functionSource).toContain("watcher.watcher_permission_level !== 1");
   });
 
   it("does not persist or return the member's bearer watcher URL", () => {
