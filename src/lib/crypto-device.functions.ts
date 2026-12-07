@@ -30,8 +30,11 @@ async function enforcePairingRateLimit(db: ReturnType<typeof adminClient>) {
   if (!requestIp || isIP(requestIp) === 0 || !serviceKey) {
     throw new Error("Pairing security check is unavailable. Please try again from the official website.");
   }
-  // Accept only a single canonical IPv4/IPv6 address; never hash arbitrary header text.
-  const ipHash = createHmac("sha256", serviceKey).update(requestIp).digest("hex");
+  // Normalize equivalent IPv6 spellings so one client address cannot obtain multiple
+  // rate-limit buckets by changing its textual representation.
+  const normalizedIp =
+    isIP(requestIp) === 6 ? new URL(`http://[${requestIp}]/`).hostname.slice(1, -1) : requestIp;
+  const ipHash = createHmac("sha256", serviceKey).update(normalizedIp).digest("hex");
   // The RPC is private to service_role. Fail closed if the rate-limit service is unavailable.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data, error } = await (db as any).rpc("consume_crypto_pairing_rate_limit", { p_ip_hash: ipHash });
