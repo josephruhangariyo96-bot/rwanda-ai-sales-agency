@@ -132,4 +132,15 @@ describe("crypto device pairing database security contract", () => {
     expect(handler).toMatch(/if \([\s\S]*?error \|\|[\s\S]*?!challenge \|\|[\s\S]*?!safeHashEqual/);
     expect(handler).not.toMatch(/challenge_secret_hash:\s*challenge\.challenge_secret_hash/);
   });
+
+  it("rejects missing or malformed client IPs before calling the pairing rate-limit RPC", () => {
+    const limiter = cryptoDeviceFunctions.match(/async function enforcePairingRateLimit[\s\S]*?(?=\nfunction sha256)/)?.[0] ?? "";
+    expect(cryptoDeviceFunctions).toMatch(/import \{ isIP \} from "node:net"/);
+    expect(limiter).toMatch(/getRequestHeader\("x-real-ip"\)/);
+    expect(limiter).toMatch(/isIP\(requestIp\) === 0/);
+    expect(limiter).toMatch(/if \(!requestIp \|\| isIP\(requestIp\) === 0 \|\| !serviceKey\)/);
+    expect(limiter).toMatch(/if \(error\) throw new Error/);
+    expect(limiter).toMatch(/if \(data !== true\) throw new Error/);
+  });
+
 });
