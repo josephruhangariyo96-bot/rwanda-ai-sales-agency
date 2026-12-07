@@ -149,7 +149,9 @@ Deno.serve(async (request: Request) => {
   const unpaid = optionalNumber(body.provider_reported_unpaid_amount);
   const asset = body.provider_reported_asset === "" ? null : (body.provider_reported_asset ?? null);
   const payoutStatus = body.provider_payout_status === "" ? null : (body.provider_payout_status ?? null);
-  if (unpaid === undefined || (asset !== null && asset !== "") ||
+  // Permission level 1 must never submit revenue or payout information.
+  // Reject non-null values even though the database RPC would discard them.
+  if (unpaid !== null || unpaid === undefined || (asset !== null && asset !== "") ||
       (payoutStatus !== null && payoutStatus !== "")) {
     return json({ error: "permission_level_one_metrics_only" }, 400);
   }
