@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { pageHead } from "@/lib/seo";
+import { normalizeF2PoolReadOnlyWatcherUrl } from "@/lib/f2pool-watcher-url";
 import { approveCryptoDevicePairing, listMyCryptoDevices, revokeMyCryptoDevice } from "@/lib/crypto-device.functions";
 import { toast } from "sonner";
 import { ExternalLink, Wallet, ShieldCheck, CircleDollarSign, Pickaxe } from "lucide-react";
@@ -138,11 +139,8 @@ function CryptoHubPage() {
     const label = String(fd.get("watcher_label") ?? "").trim();
     const currency = String(fd.get("watcher_currency") ?? "").trim().toLowerCase();
     const rawUrl = String(fd.get("watcher_url") ?? "").trim();
-    let parsed: URL;
-    try { parsed = new URL(rawUrl); } catch { toast.error("Shyiramo F2Pool read-only watcher link yemewe."); return; }
-    const hostAllowed = parsed.protocol === "https:" && (parsed.hostname === "f2pool.com" || parsed.hostname.endsWith(".f2pool.com"));
-    const pathAllowed = /^\/mining-user-[a-z0-9-]+\/[A-Za-z0-9_-]+$/.test(parsed.pathname);
-    if (!hostAllowed || !pathAllowed || parsed.username || parsed.password || parsed.search || parsed.hash) {
+    const normalizedUrl = normalizeF2PoolReadOnlyWatcherUrl(rawUrl);
+    if (!normalizedUrl) {
       toast.error("Link igomba kuba HTTPS F2Pool read-only watcher URL, itarimo credentials cyangwa query parameters.");
       return;
     }
@@ -153,7 +151,7 @@ function CryptoHubPage() {
     setSaving(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- generated Supabase types predate this migration.
     const { error } = await (supabase as any).from("crypto_member_pool_watchers").insert({
-      user_id: userId, provider: "f2pool", label, currency, read_only_url: parsed.toString(),
+      user_id: userId, provider: "f2pool", label, currency, read_only_url: normalizedUrl,
     });
     setSaving(false);
     if (error) { toast.error(error.code === "23505" ? "Iyi watcher link yamaze kubikwa." : error.message); return; }
