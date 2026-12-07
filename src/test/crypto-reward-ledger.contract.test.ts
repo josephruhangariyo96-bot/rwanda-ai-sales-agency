@@ -76,6 +76,11 @@ describe("verified crypto reward crediting security contract", () => {
     expect(migration).not.toMatch(/trim\(v_claim\.transaction_hash\)/i);
   });
 
+  it("stores only administrator-entered references on confirmed claims", () => {
+    expect(migration).toMatch(/provider_event_id=case when p_status='confirmed' then v_event_id/i);
+    expect(migration).toMatch(/transaction_hash=case when p_status='confirmed' then v_tx_hash/i);
+  });
+
   it("requires an administrator-entered verification reference, not only a member-submitted claim reference", () => {
     expect(adminFunctions).toMatch(/provider_event_id: z\.string\(\)\.trim\(\)\.min\(3\)\.max\(200\)\.optional\(\)/);
     expect(adminFunctions).toMatch(/transaction_hash: z\.string\(\)\.trim\(\)\.min\(8\)\.max\(200\)\.optional\(\)/);
