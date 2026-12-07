@@ -21,6 +21,6 @@ The function uses HMAC authentication itself, so deploy with gateway JWT verific
 
 Every accepted snapshot is forced to `data_status = observed`. HMAC authenticates the collector, not the upstream F2Pool page or the accuracy of its parser. The function does not independently verify provider statements, payout, or blockchain transactions. Provider unpaid amounts remain informational and never become Hub balances or withdrawals.
 
-Duplicate event IDs are checked before insert as best-effort replay protection. A database unique constraint and concurrency-safe upsert should be added before operating multiple collectors or promising exactly-once delivery.
+Duplicate event IDs are protected by a database unique index on `(watcher_id, provider_account_ref)` and PostgREST `on_conflict` with `resolution=ignore-duplicates`. This makes duplicate handling atomic for concurrent submissions. It does not guarantee exactly-once delivery across unrelated event IDs, nor does it establish provider authenticity.
 
 No collector, cron schedule, F2Pool fetch/parser, or production deployment is included in this change. Until those exist, the dashboard correctly shows that automatic sync is not configured.
