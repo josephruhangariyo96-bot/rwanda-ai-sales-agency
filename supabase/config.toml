@@ -17,3 +17,7 @@ verify_jwt = false
 [functions.settle-pool-telemetry-job]
 # Settlement is authenticated with x-chh-dispatch-secret inside the function.
 verify_jwt = false
+
+[functions.get-pool-telemetry-source]
+# This endpoint authenticates trusted collectors with x-chh-dispatch-secret.
+verify_jwt = false
