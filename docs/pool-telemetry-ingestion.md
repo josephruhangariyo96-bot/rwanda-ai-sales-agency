@@ -32,3 +32,11 @@ F2Pool documents watcher-page permission levels as: `1` for hashrate and worker-
 The first automated collector should use a watcher page configured for permission `1` only. That is sufficient for worker/hashrate monitoring and avoids collecting revenue or payment details. Do not ask members for their general F2Pool API token: API v2 exposes account-management operations in addition to read endpoints, and a token may have sensitive permissions. Do not create or delete watcher pages through the API from Crypto Harvest Hub. Members must create and revoke watcher links themselves in F2Pool settings.
 
 If a member's watcher link may expose revenue or payout information, keep it in manual watcher-only mode until the member replaces it with a dedicated least-privilege link. The current ingestion endpoint is not a collector and does not inspect or infer watcher permissions from the page URL.
+
+## Strict separation from financial records
+
+The ingestion endpoint accepts observation-only fields: watcher/event/source identifiers, hashrate, active-worker count, hashrate unit, and source-observed timestamp. Unknown fields are rejected. It does not read or trust caller-supplied provider unpaid amounts, asset symbols, or payout status; the corresponding snapshot columns are explicitly stored as `null`.
+
+Pool snapshots are never inputs to the verified reward-credit RPC and cannot create member balances, reward-ledger entries, or withdrawals. A reward claim can be confirmed only through the separate admin review flow, with an independently checked amount, asset, and provider event ID or transaction hash entered by the administrator. The application validates that a reference is present, but that validation is not automatic blockchain/provider verification: the administrator must check the official provider record or blockchain explorer before attesting.
+
+A successful HMAC check proves only that the request was signed by a holder of the collector secret. It does not prove that F2Pool produced the observation, that a payment occurred, or that a balance is payable. Do not display observed hashrate or worker data as earnings.
