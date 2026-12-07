@@ -154,8 +154,48 @@ Deno.serve(async (request: Request) => {
     return json({ error: "invalid_observation_time" }, 400);
   }
 
-  // Consent and kill-switch checks above are separate HTTP reads, not an atomic
-  // database write guard. Fail closed until a DB-side transaction/trigger checks
-  // current consent and inserts the snapshot in the same transaction.
-  return json({ error: "atomic_consent_write_guard_unavailable" }, 503);
+  const observedAt = sourceObservedAt as string;
+  try {
+    const response = await fetch(`${supabaseUrl}/rest/v1/rpc/ingest_member_pool_telemetry_snapshot`, {
+      method: "POST",
+      headers: {
+        apikey: serviceKey,
+        authorization: `Bearer ${serviceKey}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        p_watcher_id: watcherId,
+        p_event_id: eventId,
+        p_source_url: sourceUrl,
+        p_hashrate: hashrate,
+        p_active_workers: workers,
+        p_hashrate_unit: unit,
+        p_source_observed_at: observedAt,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!response.ok) return json({ error: "snapshot_write_failed" }, 502);
+    const rows: unknown = await response.json();
+    if (!Array.isArray(rows) || rows.length !== 1 || !rows[0] || typeof rows[0] !== "object") {
+      return json({ error: "snapshot_write_response_invalid" }, 502);
+    }
+
+    const result = rows[0] as Record<string, unknown>;
+    if (result.result_code === "collector_disabled") {
+      return json({ error: "collector_disabled" }, 409);
+    }
+    if (result.result_code === "consent_or_source_invalid") {
+      return json({ error: "consent_or_source_invalid" }, 409);
+    }
+    if (result.result_code === "duplicate_event") {
+      return json({ status: "duplicate_ignored" }, 200);
+    }
+    if (result.result_code === "snapshot_saved" && typeof result.snapshot_id === "string") {
+      return json({ status: "observed", snapshot_id: result.snapshot_id }, 201);
+    }
+    return json({ error: "snapshot_rejected" }, 400);
+  } catch {
+    return json({ error: "snapshot_write_unavailable" }, 503);
+  }
 });
