@@ -195,6 +195,7 @@ Deno.serve(async (request: Request) => {
       return json({ error: "collector_or_watcher_not_authorized" }, 403);
     }
     if (databaseCode === "22023") return json({ error: "invalid_permission_one_metrics" }, 400);
+    if (databaseCode === "23505") return json({ error: "event_id_payload_conflict" }, 409);
     return json({ error: "snapshot_insert_failed" }, 502);
   }
   const result = await rpcResponse.json();
