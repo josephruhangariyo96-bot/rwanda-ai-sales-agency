@@ -192,12 +192,16 @@ const rewardClaimReviewSchema = z.object({
   verified_amount: z.coerce.number().positive().max(1_000_000_000).optional(),
   verified_asset_symbol: z.string().trim().max(20).optional(),
   admin_note: z.string().trim().max(1000).optional(),
-  provider_event_id: z.string().trim().max(200).optional(),
-  transaction_hash: z.string().trim().max(200).optional(),
+  provider_event_id: z.string().trim().min(3).max(200).optional(),
+  transaction_hash: z.string().trim().min(8).max(200).optional(),
 }).refine((v) => v.status !== "confirmed" || (!!v.verified_amount && !!v.verified_asset_symbol),
   "Confirmed claims require the verified amount and asset symbol.")
  .refine((v) => v.status !== "confirmed" || (!!v.provider_event_id || !!v.transaction_hash),
   "Confirmed claims require a provider event ID or transaction hash verified against the official provider or blockchain explorer.");
+
+// Never silently fall back to identifiers originally supplied by the member claim.
+// The administrator must enter the independently checked provider/explorer reference.
+
 
 export const reviewCryptoRewardClaim = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
