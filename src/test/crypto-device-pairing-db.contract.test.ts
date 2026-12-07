@@ -152,9 +152,15 @@ describe("crypto device pairing database security contract", () => {
     expect(normalizeClientIp("192.0.2.10")).toBe("192.0.2.10");
   });
 
+  it("normalizes IPv4-mapped IPv6 addresses to the equivalent IPv4 identity", () => {
+    expect(normalizeClientIp("::ffff:192.0.2.10")).toBe("192.0.2.10");
+    expect(normalizeClientIp("::ffff:c000:20a")).toBe("192.0.2.10");
+    expect(normalizeClientIp("::ffff:192.0.2.10")).toBe(normalizeClientIp("192.0.2.10"));
+  });
+
   it("rejects malformed client IP values", () => {
     expect(normalizeClientIp("not-an-ip")).toBeNull();
     expect(normalizeClientIp("192.0.2.10, 198.51.100.2")).toBeNull();
+    expect(normalizeClientIp(" 192.0.2.10 ")).toBeNull();
   });
-
 });
