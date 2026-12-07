@@ -71,12 +71,6 @@ async function readBoundedBody(request: Request): Promise<{ raw: string | null; 
   }
 }
 
-function optionalNumber(value: unknown): number | null | undefined {
-  if (value === undefined || value === null || value === "") return null;
-  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return undefined;
-  return value;
-}
-
 Deno.serve(async (request: Request) => {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   const secret = Deno.env.get("POOL_TELEMETRY_INGEST_SECRET");
@@ -153,14 +147,6 @@ Deno.serve(async (request: Request) => {
       typeof unit !== "string" || !ALLOWED_HASHRATE_UNITS.has(unit)) {
     return json({ error: "invalid_permission_one_metrics" }, 400);
   }
-  const unpaid = optionalNumber(body.provider_reported_unpaid_amount);
-  const asset = body.provider_reported_asset === "" ? null : (body.provider_reported_asset ?? null);
-  const payoutStatus = body.provider_payout_status === "" ? null : (body.provider_payout_status ?? null);
-  if (unpaid === undefined || (asset !== null && asset !== "") ||
-      (payoutStatus !== null && payoutStatus !== "")) {
-    return json({ error: "permission_level_one_metrics_only" }, 400);
-  }
-
   const sourceObservedAt = body.source_observed_at;
   if (typeof sourceObservedAt !== "string" || !Number.isFinite(Date.parse(sourceObservedAt)) ||
       Date.parse(sourceObservedAt) > Date.now() + MAX_CLOCK_SKEW_MS ||
@@ -203,12 +189,6 @@ Deno.serve(async (request: Request) => {
   if (watcher.auto_sync_enabled !== true || watcher.watcher_permission_level !== 1) {
     return json({ error: "watcher_consent_or_permission_revoked" }, 403);
   }
-  // Permission level 1 is strictly hashrate/worker visibility. Reject revenue
-  // and payment fields even if a signed collector mistakenly supplies them.
-  if (unpaid !== null || asset !== null || payoutStatus !== null) {
-    return json({ error: "permission_level_one_metrics_only" }, 400);
-  }
-
   // The database unique index makes replay handling atomic under concurrent requests.
   const eventKey = "ingest:" + eventId;
   const note = "Collector-authenticated observation only; F2Pool source data has not been independently verified.";
@@ -224,9 +204,9 @@ Deno.serve(async (request: Request) => {
       hashrate,
       hashrate_unit: unit,
       active_workers: workers,
-      provider_reported_unpaid_amount: unpaid,
-      provider_reported_asset: asset,
-      provider_payout_status: payoutStatus,
+      provider_reported_unpaid_amount: null,
+      provider_reported_asset: null,
+      provider_payout_status: null,
       data_status: "observed",
       source_observed_at: sourceObservedAt,
       fetched_at: new Date().toISOString(),
