@@ -74,4 +74,27 @@ describe("F2Pool collector pipeline", () => {
     });
     expect(result).toEqual({ ok: false, error: "ingest_failed" });
   });
+  it("fails closed when metric validation throws", async () => {
+    const result = await runF2PoolCollectorPipeline(source, {
+      fetchDocument: vi.fn().mockResolvedValue({ ok: true, html: "<fixture>" }),
+      parsePermissionOnePage: () => ({ metrics, parserVersion: "fixture-parser-v1" }),
+      validateMetrics: () => { throw new Error("private validator detail"); },
+      ingest: vi.fn(),
+    });
+    expect(result).toEqual({ ok: false, error: "internal_error" });
+  });
+
+  it("rejects malformed event IDs before ingestion", async () => {
+    const ingest = vi.fn();
+    const result = await runF2PoolCollectorPipeline(source, {
+      fetchDocument: vi.fn().mockResolvedValue({ ok: true, html: "<fixture>" }),
+      parsePermissionOnePage: () => ({ metrics, parserVersion: "fixture-parser-v1" }),
+      validateMetrics,
+      ingest,
+      createEventId: () => "not-a-uuid",
+    });
+    expect(result).toEqual({ ok: false, error: "internal_error" });
+    expect(ingest).not.toHaveBeenCalled();
+  });
+
 });
