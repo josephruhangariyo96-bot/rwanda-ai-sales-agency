@@ -36,6 +36,7 @@ describe("verified crypto reward crediting security contract", () => {
 
   it("pins the privileged reward review RPC search path", () => {
     expect(migration).toMatch(/security definer set search_path = ''/i);
+    expect(migration).toMatch(/language plpgsql security definer set search_path = '' as \$\$[\s\S]*?end; \$\$;/i);
     expect(migration).toMatch(/public\.has_role\(p_actor_user_id,\s*'admin'\)/i);
     expect(migration).toMatch(/revoke all on function public\.admin_review_crypto_reward_claim[\s\S]*?from public,anon,authenticated/i);
   });
