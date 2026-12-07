@@ -98,7 +98,7 @@ function AdminPage() {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    const status = submitter?.value as "verified" | "rejected" | "awaiting_payment";
+    const status = submitter?.value as "verified" | "rejected";
     const id = String(fd.get("id"));
     void run(id, () => savePayment({ data: { id, status, admin_notes: String(fd.get("admin_notes") ?? "") } }), "admin-payments", status === "verified" ? "Payment verified." : "Payment updated.");
   };

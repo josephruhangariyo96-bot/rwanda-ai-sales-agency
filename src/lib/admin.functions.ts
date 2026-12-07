@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { canAdminSet, TRON_ADDRESS } from "./payments";
+import { TRON_ADDRESS } from "./payments";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
@@ -70,21 +70,20 @@ export const setPaymentStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({
     id: z.string().uuid(),
-    status: z.enum(["verified", "rejected", "awaiting_payment"]),
+    status: z.enum(["verified", "rejected"]),
     admin_notes: z.string().max(2000).optional(),
   }).parse(d))
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
-    const { data: row, error: rErr } = await context.supabase.from("payment_requests").select("status, momo_transaction_id, crypto_tx_hash").eq("id", data.id).maybeSingle();
-    if (rErr || !row) throw new Error("Payment not found");
-    if (!canAdminSet(row.status, data.status, !!(row.momo_transaction_id || row.crypto_tx_hash))) throw new Error("This status change is not allowed");
-    const now = new Date().toISOString();
-    const { error } = await context.supabase.from("payment_requests").update({
-      status: data.status,
-      ...(data.admin_notes !== undefined ? { admin_notes: data.admin_notes } : {}),
-      ...(data.status === "verified" ? { verified_at: now, verified_by: context.userId } : {}),
-      updated_at: now,
-    }).eq("id", data.id);
+    // The database RPC performs the transition under a row lock and writes
+    // verification metadata atomically; clients cannot update these columns directly.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = context.supabase as any;
+    const { error } = await db.rpc("admin_update_payment_request", {
+      p_id: data.id,
+      p_status: data.status,
+      p_admin_notes: data.admin_notes ?? null,
+    });
     if (error) throw new Error(error.message);
     return { ok: true };
   });
