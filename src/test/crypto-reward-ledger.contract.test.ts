@@ -65,7 +65,7 @@ describe("verified crypto reward crediting security contract", () => {
   it("requires an administrator-entered verification reference, not only a member-submitted claim reference", () => {
     expect(adminFunctions).toMatch(/provider_event_id: z\.string\(\)\.trim\(\)\.min\(3\)\.max\(200\)\.optional\(\)/);
     expect(adminFunctions).toMatch(/transaction_hash: z\.string\(\)\.trim\(\)\.min\(8\)\.max\(200\)\.optional\(\)/);
-    expect(adminFunctions).toMatch(/status !== "confirmed"[\s\S]*?provider_event_id[\s\S]*?transaction_hash/);
+    expect(adminFunctions).toMatch(/status !== "confirmed"\s*\|\|\s*\(\s*!!v\.provider_event_id\s*\|\|\s*!!v\.transaction_hash\s*\)/);
     expect(adminFunctions).toMatch(/p_provider_event_id: data\.provider_event_id \?\? null/);
     expect(adminFunctions).toMatch(/p_transaction_hash: data\.transaction_hash \?\? null/);
   });
@@ -75,7 +75,6 @@ describe("verified crypto reward crediting security contract", () => {
     expect(adminUi).toMatch(/independentlyChecked/);
     expect(adminUi).toMatch(/if \(status === "confirmed" && !independentlyChecked\)/);
   });
-
 
   it("keeps pool telemetry ingestion limited to observation fields", () => {
     expect(telemetryIngest).toMatch(/const allowedFields = new Set\(\[[\s\S]*?"watcher_id"[\s\S]*?"hashrate"[\s\S]*?"active_workers"[\s\S]*?"source_observed_at"[\s\S]*?\]\)/);
