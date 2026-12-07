@@ -40,3 +40,13 @@ The ingestion endpoint accepts observation-only fields: watcher/event/source ide
 Pool snapshots are never inputs to the verified reward-credit RPC and cannot create member balances, reward-ledger entries, or withdrawals. A reward claim can be confirmed only through the separate admin review flow, with an independently checked amount, asset, and provider event ID or transaction hash entered by the administrator. The application validates that a reference is present, but that validation is not automatic blockchain/provider verification: the administrator must check the official provider record or blockchain explorer before attesting.
 
 A successful HMAC check proves only that the request was signed by a holder of the collector secret. It does not prove that F2Pool produced the observation, that a payment occurred, or that a balance is payable. Do not display observed hashrate or worker data as earnings.
+
+## F2Pool permission boundary (official documentation)
+
+The F2Pool API documentation defines read-only page permission `1` as access to mining hashrate and worker lists. Permission `2` includes revenue and payment information; permission `3` includes revenue information without payment information. CHH's collector must remain restricted to permission `1` and must not request, parse, store, or display revenue or payout fields from a watcher page.
+
+Official references reviewed on 2026-12-07:
+- F2Pool API v2 documentation: https://api.f2pool.com/v2/doc/en.html
+- F2Pool help center — requesting an API token and permission scope: https://f2pool.zendesk.com/hc/en-us/articles/18678745644441-Web-request-an-API-token
+
+These sources establish the permission meaning, not a stable HTML schema for watcher pages. Do not implement a page parser from guessed selectors or undocumented markup. A parser may be registered only after a sanitized, representative permission-1 fixture and its expected fields have been reviewed and tested. Until then, the job-claim worker must continue to fail closed before leasing work.
