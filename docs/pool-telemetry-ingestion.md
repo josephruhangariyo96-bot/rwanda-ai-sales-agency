@@ -25,6 +25,8 @@ Duplicate event IDs are protected by a database unique index on `(watcher_id, pr
 
 No collector, cron schedule, F2Pool fetch/parser, or production deployment is included in this change. Until those exist, the dashboard correctly shows that automatic sync is not configured.
 
+Snapshot ingestion is additionally fail-closed with `503 atomic_consent_write_guard_unavailable`. The current kill-switch and member-consent lookups are separate REST reads; they cannot prevent consent being revoked between lookup and insert. Do not re-enable snapshot writes until a database-side trigger or RPC validates the current kill switch, watcher ownership, permission level, and opt-in and inserts the snapshot atomically in one transaction. A future implementation must include a concurrency test that revokes consent while an ingest is racing and proves no post-revocation snapshot can be committed.
+
 ## F2Pool watcher permissions and collector policy
 
 F2Pool documents watcher-page permission levels as: `1` for hashrate and worker-list visibility, `2` for revenue including payment information, and `3` for revenue without payment information. Watcher URLs can be opened without logging in, so treat each URL as a bearer credential: do not post it publicly, include it in analytics, or send it to an untrusted third party.
