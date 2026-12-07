@@ -97,4 +97,28 @@ describe("F2Pool collector pipeline", () => {
     expect(ingest).not.toHaveBeenCalled();
   });
 
+  it("rejects missing or malformed parser version metadata", async () => {
+    const ingest = vi.fn();
+    const result = await runF2PoolCollectorPipeline(source, {
+      fetchDocument: vi.fn().mockResolvedValue({ ok: true, html: "<fixture>" }),
+      parsePermissionOnePage: () => ({ metrics, parserVersion: " " }),
+      validateMetrics,
+      ingest,
+    });
+    expect(result).toEqual({ ok: false, error: "provider_parse_failed" });
+    expect(ingest).not.toHaveBeenCalled();
+  });
+
+  it("rejects parser version metadata that is not a bounded string", async () => {
+    const ingest = vi.fn();
+    const result = await runF2PoolCollectorPipeline(source, {
+      fetchDocument: vi.fn().mockResolvedValue({ ok: true, html: "<fixture>" }),
+      parsePermissionOnePage: () => ({ metrics, parserVersion: null as unknown as string }),
+      validateMetrics,
+      ingest,
+    });
+    expect(result).toEqual({ ok: false, error: "provider_parse_failed" });
+    expect(ingest).not.toHaveBeenCalled();
+  });
+
 });
