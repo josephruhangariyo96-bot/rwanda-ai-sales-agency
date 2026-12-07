@@ -14,6 +14,8 @@ describe("append-only financial journal foundation", () => {
     expect(migration).toContain("from public, anon, authenticated");
     expect(migration).toContain("grant execute on function public.post_crypto_financial_transaction");
     expect(migration).toContain("to service_role");
+    expect(migration).toContain("revoke insert, update, delete on public.crypto_financial_transactions from service_role");
+    expect(migration).toContain("revoke insert, update, delete on public.crypto_financial_postings from service_role");
     expect(migration).toContain("revoke all on public.crypto_financial_postings from public, anon, authenticated");
     expect(migration).toContain("revoke all on public.crypto_financial_transactions from public, anon, authenticated");
   });
@@ -21,7 +23,11 @@ describe("append-only financial journal foundation", () => {
   it("requires balanced positive postings for one asset", () => {
     expect(migration).toContain("v_debits <> v_credits");
     expect(migration).toContain("v_amount <= 0");
+    expect(migration).toContain("scale(v_amount) > 12");
+    expect(migration).toContain("999999999999999999.999999999999");
     expect(migration).toContain("jsonb_array_length(p_postings) not between 2 and 50");
+    expect(migration).toContain("a.is_member_controlled = true and v_member_id is not null");
+    expect(migration).toContain("a.is_member_controlled = false and v_member_id is null");
     expect(migration).toContain("p_asset_code !~");
     expect(migration).toContain("unbalanced_financial_transaction");
   });
