@@ -31,6 +31,12 @@ describe("crypto withdrawal settlement safety contract", () => {
     expect(adminFunctions).toMatch(/A blockchain transaction hash is required to record a payout as paid/i);
   });
 
+  it("enforces database-side upper bounds for settlement references", () => {
+    expect(migration).toMatch(/p_tx_hash is not null and length\(btrim\(p_tx_hash\)\) > 200/i);
+    expect(migration).toMatch(/p_provider_reference is not null and length\(btrim\(p_provider_reference\)\) > 200/i);
+    expect(adminFunctions).toMatch(/provider_reference: z\.string\(\)\.trim\(\)\.max\(200\)\.optional\(\)/i);
+  });
+
   it("locks the withdrawal row and refuses changes after paid or rejected finalization", () => {
     expect(migration).toMatch(/where id = p_id[\s\S]*?for update/i);
     expect(migration).toMatch(/v_old\.status in \('paid', 'rejected'\)/i);
