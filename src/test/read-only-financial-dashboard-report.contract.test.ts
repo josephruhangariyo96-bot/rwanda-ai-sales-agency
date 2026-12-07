@@ -35,7 +35,9 @@ describe("read-only financial dashboard reporting RPC", () => {
   });
 
   it("keeps assets separate and excludes unbalanced transactions from totals", () => {
-    expect(migration).toContain("group by vp.asset_code");
+    expect(migration).toContain("select asset_code from valid_postings");
+    expect(migration).toContain("select asset_code from liability_balances");
+    expect(migration).toContain("group by asset_codes.asset_code");
     expect(migration).toContain("where posting_count >= 2 and debits = credits");
     expect(migration).toContain("where posting_count < 2 or debits <> credits");
     expect(migration).toContain("'exception_count'");
