@@ -10,7 +10,7 @@ security invoker
 set search_path = pg_catalog, public
 as $$
 declare
-  v_revoked boolean := false;
+  v_rows integer := 0;
 begin
   if p_device_id is null or p_user_id is null then
     raise exception 'Device and owner are required';
@@ -24,8 +24,8 @@ begin
     and status = 'paired'
     and revoked_at is null;
 
-  get diagnostics v_revoked = row_count;
-  return v_revoked;
+  get diagnostics v_rows = row_count;
+  return v_rows = 1;
 end;
 $$;
 
