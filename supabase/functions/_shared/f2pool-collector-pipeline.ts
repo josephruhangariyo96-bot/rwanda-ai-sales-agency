@@ -52,7 +52,12 @@ export async function runF2PoolCollectorPipeline(
 ): Promise<F2PoolCollectorResult> {
   if (!dependencies.parsePermissionOnePage) return { ok: false, error: "parser_unavailable" };
 
-  const fetched = await dependencies.fetchDocument(source.watcherUrl);
+  let fetched: { ok: true; html: string } | { ok: false };
+  try {
+    fetched = await dependencies.fetchDocument(source.watcherUrl);
+  } catch {
+    return { ok: false, error: "source_fetch_failed" };
+  }
   if (!fetched.ok) return { ok: false, error: "source_fetch_failed" };
 
   let parsed: F2PoolParsedPage | null;
@@ -68,19 +73,24 @@ export async function runF2PoolCollectorPipeline(
 
   const eventId = (dependencies.createEventId ?? (() => crypto.randomUUID()))();
   const metric = validated.data;
-  const accepted = await dependencies.ingest({
-    watcher_id: source.watcherId,
-    event_id: eventId,
-    source_url: source.watcherUrl,
-    hashrate: metric.hashrate,
-    hashrate_unit: metric.hashrateUnit,
-    active_workers: metric.activeWorkers,
-    // Permission level 1 does not authorize revenue or payment information.
-    provider_reported_unpaid_amount: null,
-    provider_reported_asset: null,
-    provider_payout_status: null,
-    source_observed_at: metric.sourceObservedAt,
-  });
+  let accepted: boolean;
+  try {
+    accepted = await dependencies.ingest({
+      watcher_id: source.watcherId,
+      event_id: eventId,
+      source_url: source.watcherUrl,
+      hashrate: metric.hashrate,
+      hashrate_unit: metric.hashrateUnit,
+      active_workers: metric.activeWorkers,
+      // Permission level 1 does not authorize revenue or payment information.
+      provider_reported_unpaid_amount: null,
+      provider_reported_asset: null,
+      provider_payout_status: null,
+      source_observed_at: metric.sourceObservedAt,
+    });
+  } catch {
+    return { ok: false, error: "ingest_failed" };
+  }
   if (!accepted) return { ok: false, error: "ingest_failed" };
 
   return { ok: true, eventId, parserVersion: parsed.parserVersion, dataStatus: "observed" };
