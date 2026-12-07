@@ -9,3 +9,7 @@ verify_jwt = false
 # The dispatcher uses its own mandatory x-chh-dispatch-secret check.
 # Configure POOL_COLLECTOR_DISPATCH_SECRET before exposing this gateway route.
 verify_jwt = false
+
+[functions.claim-pool-telemetry-jobs]
+# Scheduler authentication is enforced by x-chh-dispatch-secret in the function.
+verify_jwt = false
