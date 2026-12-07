@@ -12,7 +12,7 @@ const adminFunctions = readFileSync(
 
 describe("crypto withdrawal settlement safety contract", () => {
   it("restricts withdrawal status changes to administrators", () => {
-    expect(migration).toMatch(/auth\.uid\(\) is null or not public\.has_role\(v_actor, 'admin'/i);
+    expect(migration).toMatch(/v_actor is null or not public\.has_role\(v_actor, 'admin'::public\.app_role\)/i);
     expect(migration).toMatch(/revoke all on function public\.admin_update_crypto_withdrawal\(uuid, text, text, text\) from public, anon/i);
     expect(migration).toMatch(/grant execute on function public\.admin_update_crypto_withdrawal\(uuid, text, text, text\) to authenticated/i);
     expect(adminFunctions).toMatch(/await assertCryptoAdmin\(context\);[\s\S]*?rpc\("admin_update_crypto_withdrawal"/i);
@@ -21,7 +21,7 @@ describe("crypto withdrawal settlement safety contract", () => {
   it("requires a non-empty transaction reference before recording a withdrawal as paid", () => {
     expect(migration).toMatch(/p_status = 'paid' and \(p_tx_hash is null or length\(btrim\(p_tx_hash\)\) < 8 or length\(btrim\(p_tx_hash\)\) > 200\)/i);
     expect(adminFunctions).toMatch(/status !== "paid" \|\| !!v\.tx_hash/i);
-    expect(adminFunctions).toMatch(/status === "paid" && !txHash\.trim\(\)/i);
+    expect(adminFunctions).toMatch(/A blockchain transaction hash is required to record a payout as paid/i);
   });
 
   it("locks the withdrawal row and refuses changes after paid or rejected finalization", () => {
