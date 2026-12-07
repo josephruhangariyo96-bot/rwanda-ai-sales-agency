@@ -70,7 +70,7 @@ export const setPaymentStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({
     id: z.string().uuid(),
-    status: z.enum(["verified", "rejected", "awaiting_payment"]),
+    status: z.enum(["verified", "rejected"]),
     admin_notes: z.string().max(2000).optional(),
   }).parse(d))
   .handler(async ({ context, data }) => {
