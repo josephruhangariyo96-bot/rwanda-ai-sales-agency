@@ -27,6 +27,7 @@ type PowNetwork = { coingecko_id: string; name: string; symbol: string; consensu
 type PoolWatcher = { id: string; provider: "f2pool"; label: string; currency: string; read_only_url: string; created_at: string };
 type MemberBalance = { asset_symbol: string; available_amount: number | string; updated_at: string };
 type RewardLedgerEntry = { id: string; claim_id: string; asset_symbol: string; amount: number | string; created_at: string };
+type PoolSnapshot = { id: string; watcher_id: string; hashrate: number | string | null; hashrate_unit: string | null; active_workers: number | null; provider_reported_unpaid_amount: number | string | null; provider_reported_asset: string | null; provider_payout_status: string | null; data_status: "observed" | "verified" | "stale" | "unavailable"; source_observed_at: string | null; fetched_at: string; verification_note: string | null };
 
 const categories: Record<string, string> = { pow_mining: "Proof-of-work mining", cloud_mining: "Cloud mining", staking: "Staking", node: "Nodes & validators", airdrop: "Airdrops", testnet: "Testnets", faucet: "Faucets", learn_earn: "Learn & earn", prelaunch: "Upcoming / pre-launch", other: "Other rewards" };
 
@@ -45,6 +46,7 @@ function CryptoHubPage() {
   const [rewardClaims, setRewardClaims] = useState<RewardClaim[]>([]);
   const [powNetworks, setPowNetworks] = useState<PowNetwork[]>([]);
   const [poolWatchers, setPoolWatchers] = useState<PoolWatcher[]>([]);
+  const [poolSnapshots, setPoolSnapshots] = useState<PoolSnapshot[]>([]);
   const [memberBalances, setMemberBalances] = useState<MemberBalance[]>([]);
   const [rewardLedger, setRewardLedger] = useState<RewardLedgerEntry[]>([]);
   const [pairedDevices, setPairedDevices] = useState<CryptoDevice[]>([]);
@@ -66,7 +68,7 @@ function CryptoHubPage() {
     // The generated Supabase types predate the Crypto Hub migration.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = supabase as any;
-    const [o, w, c, withdrawalRows, code, referrals, participationRows, claimRows, pow, watcherRows, balanceRows, ledgerRows] = await Promise.all([
+    const [o, w, c, withdrawalRows, code, referrals, participationRows, claimRows, pow, watcherRows, snapshotRows, balanceRows, ledgerRows] = await Promise.all([
       db.from("crypto_opportunities").select("id,title,category,access_model,reward_asset,asset_kind,asset_symbol,asset_network,asset_contract_address,asset_explorer_url,asset_official_reference_url,market_listing_url,asset_identity_status,reward_details,supported_devices,last_verified_at,network,official_url,eligibility,geography,deadline,fees_note,payout_conditions,risk_level,verification_status").eq("verification_status", "verified").order("last_verified_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }),
       db.from("crypto_wallet_addresses").select("id,label,asset,network,public_address,is_default").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
       db.from("crypto_referral_commissions").select("id,source_provider,gross_verified_amount,commission_rate,commission_amount,asset,status,payout_reference,paid_at,created_at").eq("referrer_user_id", auth.user.id).order("created_at", { ascending: false }),
@@ -77,6 +79,7 @@ function CryptoHubPage() {
       db.from("crypto_opportunity_claims").select("id,participation_id,opportunity_id,claimed_amount,asset_symbol,asset_network,provider_event_id,transaction_hash,evidence_url,member_note,status,verified_amount,verified_asset_symbol,admin_note,reviewed_at,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }).limit(200),
       db.from("crypto_pow_networks").select("coingecko_id,name,symbol,consensus_type,mining_algorithm,mining_hardware,official_url,protocol_reference_url,explorer_url,mining_notes,verification_status,last_verified_at").eq("verification_status", "verified_protocol").order("symbol"),
       db.from("crypto_member_pool_watchers").select("id,provider,label,currency,read_only_url,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
+      db.from("crypto_member_pool_snapshots").select("id,watcher_id,hashrate,hashrate_unit,active_workers,provider_reported_unpaid_amount,provider_reported_asset,provider_payout_status,data_status,source_observed_at,fetched_at,verification_note").eq("user_id", auth.user.id).order("fetched_at", { ascending: false }).limit(100),
       db.from("crypto_member_balances").select("asset_symbol,available_amount,updated_at").eq("user_id", auth.user.id).order("asset_symbol"),
       db.from("crypto_reward_ledger").select("id,claim_id,asset_symbol,amount,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }).limit(50),
     ]);
@@ -91,6 +94,8 @@ function CryptoHubPage() {
     setPowNetworks(pow.data ?? []);
     if (watcherRows.error) toast.error("Pool watcher links ntizashoboye kwinjira.");
     setPoolWatchers(watcherRows.data ?? []);
+    if (snapshotRows.error && snapshotRows.error.code !== "42P01") toast.error("Pool telemetry snapshots ntizashoboye kwinjira.");
+    setPoolSnapshots(snapshotRows.data ?? []);
     if (balanceRows.error) toast.error("Verified balances ntizashoboye kwinjira. Reba niba balance migration yarashyizweho.");
     if (ledgerRows.error) toast.error("Reward ledger ntishoboye kwinjira.");
     setMemberBalances(balanceRows.data ?? []);
@@ -398,10 +403,15 @@ function CryptoHubPage() {
         <div className="sm:col-span-2"><Button type="submit" disabled={saving || loading}>{saving ? "Saving…" : "Save read-only pool link"}</Button></div>
       </form>
       <div className="mt-5 space-y-3">
-        {poolWatchers.length === 0 ? <p className="rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">Nta pool watcher urabika. Kora read-only watcher link muri F2Pool account settings, hanyuma uyishyire hano.</p> : poolWatchers.map((watcher) => <article key={watcher.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/50 p-3">
-          <div><p className="font-semibold">{watcher.label} · {watcher.currency.toUpperCase()}</p><p className="text-xs text-muted-foreground">F2Pool · Read-only · Added {new Date(watcher.created_at).toLocaleDateString()}</p></div>
-          <div className="flex items-center gap-3"><a href={watcher.read_only_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline">Open pool stats <ExternalLink className="size-4" /></a><Button type="button" size="sm" variant="ghost" disabled={saving} onClick={() => void deletePoolWatcher(watcher.id)}>Delete</Button></div>
-        </article>)}
+        {poolWatchers.length === 0 ? <p className="rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">Nta pool watcher urabika. Kora read-only watcher link muri F2Pool account settings, hanyuma uyishyire hano.</p> : poolWatchers.map((watcher) => {
+          const snapshot = poolSnapshots.find((item) => item.watcher_id === watcher.id);
+          return <article key={watcher.id} className="rounded-xl bg-muted/50 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-semibold">{watcher.label} · {watcher.currency.toUpperCase()}</p><p className="text-xs text-muted-foreground">F2Pool · Read-only · Added {new Date(watcher.created_at).toLocaleDateString()}</p></div>
+              <div className="flex items-center gap-3"><a href={watcher.read_only_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline">Open pool stats <ExternalLink className="size-4" /></a><Button type="button" size="sm" variant="ghost" disabled={saving} onClick={() => void deletePoolWatcher(watcher.id)}>Delete</Button></div>
+            </div>
+            {snapshot ? <div className="mt-3 grid gap-2 rounded-lg border bg-background/70 p-3 text-sm sm:grid-cols-2"><p>Hashrate: <strong>{snapshot.hashrate == null ? "Unavailable" : `${snapshot.hashrate} ${snapshot.hashrate_unit ?? ""}`}</strong></p><p>Active workers: <strong>{snapshot.active_workers ?? "Unavailable"}</strong></p><p>Provider unpaid: <strong>{snapshot.provider_reported_unpaid_amount == null ? "Unavailable" : `${snapshot.provider_reported_unpaid_amount} ${snapshot.provider_reported_asset ?? ""}`}</strong></p><p>Provider payout status: <strong>{snapshot.provider_payout_status ?? "Not reported"}</strong></p><p className="sm:col-span-2 text-xs text-muted-foreground">Snapshot: {snapshot.data_status} · fetched {new Date(snapshot.fetched_at).toLocaleString()}{snapshot.source_observed_at ? ` · source ${new Date(snapshot.source_observed_at).toLocaleString()}` : ""}</p>{snapshot.verification_note && <p className="sm:col-span-2 text-xs text-muted-foreground">{snapshot.verification_note}</p>}</div> : <p className="mt-3 rounded-lg border border-dashed p-3 text-xs text-muted-foreground">Nta telemetry snapshot iraboneka. Watcher link irabitswe gusa; automatic F2Pool sync ntirashyirwaho.</p>}
+          </article>;
+        })}
       </div>
       <p className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-muted-foreground">Ukoresheje watcher link, uba uhaye umuntu wese uyifite uburenganzira bwo kureba amakuru ajyanye n'uruhushya rwayo. Ntushyiremo API token, password, private key cyangwa seed phrase. F2Pool account yawe ni yo igomba kuba ifite mining hardware ikora.</p>
     </section>
