@@ -145,4 +145,16 @@ describe("crypto device pairing database security contract", () => {
     expect(limiter).toMatch(/if \(data !== true\)[\s\S]*?throw new Error/);
   });
 
+
+  it("canonicalizes equivalent IPv6 spellings to one rate-limit identity", () => {
+    expect(normalizeClientIp("2001:0db8:0:0:0:0:0:1")).toBe(normalizeClientIp("2001:db8::1"));
+    expect(normalizeClientIp("2001:db8::1")).toBe("2001:db8::1");
+    expect(normalizeClientIp("192.0.2.10")).toBe("192.0.2.10");
+  });
+
+  it("rejects malformed client IP values", () => {
+    expect(normalizeClientIp("not-an-ip")).toBeNull();
+    expect(normalizeClientIp("192.0.2.10, 198.51.100.2")).toBeNull();
+  });
+
 });
