@@ -13,6 +13,11 @@ const functionSource = readFileSync(
   "utf8",
 );
 
+const atomicGuardMigration = readFileSync(
+  resolve(process.cwd(), "supabase/migrations/20261207250000_atomic_pool_telemetry_ingest_guard.sql"),
+  "utf8",
+);
+
 describe("signed pool telemetry ingestion security", () => {
   it("requires a fresh HMAC signature over the exact raw request body", () => {
     expect(functionSource).toContain("POOL_TELEMETRY_INGEST_SECRET");
@@ -78,4 +83,24 @@ describe("signed pool telemetry ingestion security", () => {
     expect(functionSource).toContain("ALLOWED_HASHRATE_UNITS");
     expect(functionSource).toContain("workers > 1_000_000");
   });
+
+  it("delegates the final consent and kill-switch check to one atomic database transaction", () => {
+    expect(functionSource).toContain("/rpc/ingest_crypto_pool_telemetry_snapshot");
+    expect(functionSource).toContain("p_watcher_id: watcherId");
+    expect(functionSource).toContain("p_source_url: suppliedUrl.toString()");
+    expect(functionSource).not.toContain("/crypto_pool_collector_control?");
+    expect(functionSource).not.toContain("/crypto_member_pool_watchers?");
+    expect(functionSource).not.toContain("/crypto_member_pool_snapshots?");
+    expect(atomicGuardMigration).toContain("for share");
+    expect(atomicGuardMigration).toContain("c.singleton = true");
+    expect(atomicGuardMigration).toContain("c.enabled is distinct from true");
+    expect(atomicGuardMigration).toContain("w.auto_sync_enabled = true");
+    expect(atomicGuardMigration).toContain("w.watcher_permission_level = 1");
+    expect(atomicGuardMigration).toContain("w.read_only_url = p_source_url");
+    expect(atomicGuardMigration).toContain("on conflict (watcher_id, provider_account_ref) do nothing");
+    expect(atomicGuardMigration).toContain("from public, anon, authenticated");
+    expect(atomicGuardMigration).toContain("to service_role");
+    expect(atomicGuardMigration).not.toMatch(/crypto_member_balances|crypto_reward_ledger/);
+  });
+
 });
