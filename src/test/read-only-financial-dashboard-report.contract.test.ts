@@ -24,6 +24,13 @@ describe("read-only financial dashboard reporting RPC", () => {
     expect(migration).toContain("t.effective_at < p_to");
   });
 
+  it("calculates member liabilities cumulatively through the report end, not only within the selected period", () => {
+    expect(migration).toContain("liability_balances as");
+    expect(migration).toContain("t.effective_at < p_to");
+    expect(migration).toContain("Cumulative net journal balances through p_to");
+    expect(migration).toContain("left join liability_balances lb");
+  });
+
   it("keeps assets separate and excludes unbalanced transactions from totals", () => {
     expect(migration).toContain("group by vp.asset_code");
     expect(migration).toContain("where posting_count >= 2 and debits = credits");
