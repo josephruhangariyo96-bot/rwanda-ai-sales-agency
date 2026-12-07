@@ -91,4 +91,30 @@ describe("verified crypto reward crediting security contract", () => {
     expect(telemetryIngest).not.toMatch(/insert into public\.crypto_reward_ledger|crypto_member_balances/i);
   });
 
+
+  it("authenticates bounded, fresh collector payloads before processing observations", () => {
+    expect(telemetryIngest).toMatch(/MAX_BODY_BYTES = 16_384/);
+    expect(telemetryIngest).toMatch(/total > MAX_BODY_BYTES/);
+    expect(telemetryIngest).toMatch(/Math\.abs\(Date\.now\(\) - timestampMs\) > MAX_CLOCK_SKEW_MS/);
+    expect(telemetryIngest).toMatch(/sign\(secret, timestamp \+ "\." \+ raw\)/);
+    expect(telemetryIngest).toMatch(/safeEqual\(signature\.toLowerCase\(\), expected\)/);
+  });
+
+  it("rechecks the collector kill switch and member consent before snapshot writes", () => {
+    expect(telemetryIngest).toMatch(/controls\[0\]\?\.enabled !== true/);
+    expect(telemetryIngest).toMatch(/watcher\.read_only_url !== suppliedUrl\.toString\(\)/);
+    expect(telemetryIngest).toMatch(/watcher\.auto_sync_enabled !== true \|\| watcher\.watcher_permission_level !== 1/);
+    expect(telemetryIngest).toMatch(/on_conflict: "watcher_id,provider_account_ref"/);
+    expect(telemetryIngest).toMatch(/resolution=ignore-duplicates,return=representation/);
+
+    const killSwitchCheck = telemetryIngest.indexOf("controls[0]?.enabled !== true");
+    const consentCheck = telemetryIngest.indexOf("watcher.auto_sync_enabled !== true");
+    const snapshotWrite = telemetryIngest.indexOf('fetch(rest + "/crypto_member_pool_snapshots?');
+    expect(killSwitchCheck).toBeGreaterThan(-1);
+    expect(consentCheck).toBeGreaterThan(-1);
+    expect(snapshotWrite).toBeGreaterThan(-1);
+    expect(killSwitchCheck).toBeLessThan(snapshotWrite);
+    expect(consentCheck).toBeLessThan(snapshotWrite);
+  });
+
 });
