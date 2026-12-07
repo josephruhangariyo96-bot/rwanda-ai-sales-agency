@@ -59,7 +59,7 @@ describe("verified crypto reward crediting security contract", () => {
 
   it("blocks TRUNCATE so the reward ledger cannot be cleared in bulk", () => {
     expect(appendOnlyMigration).toMatch(/before truncate on public\.crypto_reward_ledger[\s\S]*?for each statement/i);
-    expect(appendOnlyMigration).toMatch(/execute function public\\.prevent_crypto_reward_ledger_mutation\\(\\)/i);
+    expect(appendOnlyMigration).toMatch(/execute function public\.prevent_crypto_reward_ledger_mutation\(\)/i);
     expect(appendOnlyMigration).toMatch(/set search_path = ''/i);
   });
 
