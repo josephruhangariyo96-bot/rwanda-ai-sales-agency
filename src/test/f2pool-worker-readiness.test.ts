@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getF2PoolWorkerReadiness } from "../supabase/functions/_shared/f2pool-worker-readiness.ts";
+import { getF2PoolWorkerReadiness } from "../../supabase/functions/_shared/f2pool-worker-readiness.ts";
 
 const configured = {
   workerEnabled: true,
