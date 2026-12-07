@@ -20,23 +20,6 @@ const makePipeline = () => ({
     value === metrics ? { ok: true as const, data: metrics } : { ok: false as const },
   ingest: vi.fn().mockResolvedValue(true),
   createEventId: () => "123e4567-e89b-42d3-a456-426614174001",
-  it("permanently settles unexpected validation failures without exposing exception details", async () => {
-    const settle = vi.fn().mockResolvedValue(true);
-    const pipeline = makePipeline();
-    pipeline.validateMetrics = () => { throw new Error("private validator detail"); };
-    const result = await runF2PoolCollectorJob(job, {
-      getSource: vi.fn().mockResolvedValue(source),
-      pipeline,
-      settle,
-    });
-    expect(result).toEqual({ ok: false, error: "pipeline_failed", pipelineError: "internal_error" });
-    expect(JSON.stringify(result)).not.toContain("private validator detail");
-    expect(settle).toHaveBeenCalledWith(expect.objectContaining({
-      outcome: "permanent_failure",
-      errorCode: "internal_error",
-    }));
-  });
-
 });
 
 describe("F2Pool collector job orchestration", () => {
@@ -103,5 +86,22 @@ describe("F2Pool collector job orchestration", () => {
       settle: vi.fn().mockRejectedValue(new Error("private details")),
     });
     expect(settlementFailure).toEqual({ ok: false, error: "settlement_failed" });
+  });
+
+  it("permanently settles unexpected validation failures without exposing exception details", async () => {
+    const settle = vi.fn().mockResolvedValue(true);
+    const pipeline = makePipeline();
+    pipeline.validateMetrics = () => { throw new Error("private validator detail"); };
+    const result = await runF2PoolCollectorJob(job, {
+      getSource: vi.fn().mockResolvedValue(source),
+      pipeline,
+      settle,
+    });
+    expect(result).toEqual({ ok: false, error: "pipeline_failed", pipelineError: "internal_error" });
+    expect(JSON.stringify(result)).not.toContain("private validator detail");
+    expect(settle).toHaveBeenCalledWith(expect.objectContaining({
+      outcome: "permanent_failure",
+      errorCode: "internal_error",
+    }));
   });
 });
