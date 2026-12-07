@@ -52,13 +52,13 @@ describe("verified crypto reward crediting security contract", () => {
   });
 
   it("blocks UPDATE and DELETE mutations of the verified reward ledger", () => {
-    expect(appendOnlyMigration).toMatch(/before update or delete on public\\.crypto_reward_ledger[\\s\\S]*?for each row/i);
+    expect(appendOnlyMigration).toMatch(/before update or delete on public\.crypto_reward_ledger[\s\S]*?for each row/i);
     expect(appendOnlyMigration).toMatch(/raise exception 'crypto_reward_ledger is append-only; % is not permitted', tg_op/i);
     expect(appendOnlyMigration).toMatch(/using errcode = '55000'/i);
   });
 
   it("blocks TRUNCATE so the reward ledger cannot be cleared in bulk", () => {
-    expect(appendOnlyMigration).toMatch(/before truncate on public\\.crypto_reward_ledger[\\s\\S]*?for each statement/i);
+    expect(appendOnlyMigration).toMatch(/before truncate on public\.crypto_reward_ledger[\s\S]*?for each statement/i);
     expect(appendOnlyMigration).toMatch(/execute function public\\.prevent_crypto_reward_ledger_mutation\\(\\)/i);
     expect(appendOnlyMigration).toMatch(/set search_path = ''/i);
   });
