@@ -34,9 +34,6 @@ export type F2PoolCollectorDependencies = {
     hashrate: number;
     hashrate_unit: string;
     active_workers: number;
-    provider_reported_unpaid_amount: null;
-    provider_reported_asset: null;
-    provider_payout_status: null;
     source_observed_at: string;
   }) => Promise<boolean>;
   createEventId?: () => string;
@@ -103,10 +100,6 @@ export async function runF2PoolCollectorPipeline(
       hashrate: metric.hashrate,
       hashrate_unit: metric.hashrateUnit,
       active_workers: metric.activeWorkers,
-      // Permission level 1 does not authorize revenue or payment information.
-      provider_reported_unpaid_amount: null,
-      provider_reported_asset: null,
-      provider_payout_status: null,
       source_observed_at: metric.sourceObservedAt,
     });
   } catch {
