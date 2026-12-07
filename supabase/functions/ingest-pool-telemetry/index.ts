@@ -32,6 +32,44 @@ async function sign(secret: string, message: string): Promise<string> {
   return hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message)));
 }
 
+async function readBoundedBody(request: Request): Promise<{ raw: string | null; tooLarge: boolean }> {
+  const declaredLength = request.headers.get("content-length");
+  if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > MAX_BODY_BYTES) {
+    return { raw: null, tooLarge: true };
+  }
+  if (!request.body) return { raw: null, tooLarge: false };
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return { raw: null, tooLarge: true };
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return { raw: new TextDecoder("utf-8", { fatal: true }).decode(bytes), tooLarge: false };
+  } catch {
+    return { raw: null, tooLarge: false };
+  }
+}
+
 function optionalNumber(value: unknown): number | null | undefined {
   if (value === undefined || value === null || value === "") return null;
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return undefined;
@@ -47,10 +85,13 @@ Deno.serve(async (request: Request) => {
     return json({ error: "ingest_not_configured" }, 503);
   }
 
-  const raw = await request.text();
-  if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
-    return json({ error: "payload_too_large" }, 413);
+  const contentType = request.headers.get("content-type") ?? "";
+  if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) {
+    return json({ error: "content_type_must_be_json" }, 415);
   }
+  const { raw, tooLarge } = await readBoundedBody(request);
+  if (tooLarge) return json({ error: "payload_too_large" }, 413);
+  if (raw === null) return json({ error: "invalid_body_encoding" }, 400);
   const timestamp = request.headers.get("x-chh-timestamp") ?? "";
   const signature = request.headers.get("x-chh-signature") ?? "";
   if (!/^\d{10,13}$/.test(timestamp) || !/^[0-9a-f]{64}$/i.test(signature)) {
@@ -65,7 +106,11 @@ Deno.serve(async (request: Request) => {
 
   let body: Record<string, unknown>;
   try {
-    body = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return json({ error: "invalid_json_object" }, 400);
+    }
+    body = parsed as Record<string, unknown>;
   } catch {
     return json({ error: "invalid_json" }, 400);
   }
