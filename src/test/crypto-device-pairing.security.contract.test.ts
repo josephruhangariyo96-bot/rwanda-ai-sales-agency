@@ -46,6 +46,18 @@ describe("crypto desktop pairing abuse and atomicity contract", () => {
     expect(exchangeMigration).toMatch(/grant execute on function public\.complete_crypto_device_pairing\(uuid, text, text, text\) to service_role/i);
   });
 
+
+  it("protects pairing status polling with the device-held challenge proof", () => {
+    const statusHandler = functions.split("export const getCryptoDevicePairingStatus")[1]?.split(
+      "export const exchangeCryptoDevicePairing",
+    )[0] ?? "";
+    expect(statusHandler).toMatch(/select\(["']status,expires_at,challenge_secret_hash["']\)/);
+    expect(statusHandler).toMatch(/safeHashEqual\(challenge\.challenge_secret_hash,\s*sha256\(data\.challengeSecret\)\)/);
+    expect(statusHandler).toMatch(/status:\s*challenge\.status/);
+    expect(statusHandler).toMatch(/canExchange:\s*challenge\.status === ["']approved["'] &&[\s\S]*?expires_at/);
+    expect(statusHandler).not.toMatch(/deviceCredential|credential_hash|user_id/);
+  });
+
   it("fails closed when the rate-limit service is unavailable", () => {
     expect(functions).toMatch(/if \(error\) throw new Error\("Pairing security check failed/i);
     expect(functions).toMatch(/if \(data !== true\)\s*throw new Error\("Too many pairing attempts/i);
