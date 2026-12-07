@@ -1,0 +1,43 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const functions = readFileSync(resolve(process.cwd(), "src/lib/f2pool.functions.ts"), "utf8");
+
+describe("F2Pool read-only integration security contract", () => {
+  it("requires an authenticated administrator before accessing provider data", () => {
+    expect(functions).toMatch(/\.middleware\(\[requireSupabaseAuth\]\)/);
+    expect(functions).toMatch(/context\.supabase\.rpc\("has_role"/);
+    expect(functions).toMatch(/_role:\s*"admin"/);
+    expect(functions).toMatch(/if \(roleError \|\| !isAdmin\) throw new Error\("Admin access required\."/);
+  });
+
+  it("keeps provider credentials server-side and never returns them", () => {
+    expect(functions).toMatch(/process\.env\.F2POOL_API_TOKEN/);
+    expect(functions).toMatch(/headers:\s*\{[\s\S]*?"F2P-API-SECRET": token/);
+    expect(functions).not.toMatch(/F2POOL_API_TOKEN:\s*token/);
+    expect(functions).not.toMatch(/apiToken:\s*token/);
+    expect(functions).not.toMatch(/secret:\s*token/);
+  });
+
+  it("restricts the adapter to its explicit currency allowlist", () => {
+    expect(functions).toMatch(/supportedCurrencies\s*=\s*\[[\s\S]*?"bitcoin"[\s\S]*?"nervos"/);
+    expect(functions).toMatch(/if \(!supportedCurrencies\.includes\(data\.currency\)\)/);
+  });
+
+  it("uses provider reads only and disables estimated income fields", () => {
+    expect(functions).toMatch(/f2poolRead\("assets\/balance"/);
+    expect(functions).toMatch(/f2poolRead\("hash_rate\/info"/);
+    expect(functions).toMatch(/f2poolRead\("hash_rate\/worker\/list"/);
+    expect(functions).toMatch(/calculate_estimated_income:\s*false/);
+    expect(functions).toMatch(/historical_total_income_outcome:\s*false/);
+    expect(functions).not.toMatch(/f2poolWrite|f2poolWithdraw|payoutCrypto|sendTransaction/);
+  });
+
+  it("does not fabricate unsupported hashrate or worker metrics", () => {
+    expect(functions).toMatch(/supportsHashrate\s*=\s*\["bitcoin",\s*"bitcoin-cash",\s*"litecoin"\]\.includes\(data\.currency\)/);
+    expect(functions).toMatch(/supportsHashrate \? hashrateResult\.status === "fulfilled" : null/);
+    expect(functions).toMatch(/supportsHashrate \? workersResult\.status === "fulfilled" : null/);
+    expect(functions).toMatch(/currentHashrate:\s*numeric\(hashData,\s*"hash_rate"\)/);
+    expect(functions).toMatch(/workerCount:\s*connectionStatus\.workers \? workers\.length : null/);
+  });
+});
