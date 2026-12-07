@@ -12,7 +12,7 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 begin
   if p_limit is null or p_limit < 1 or p_limit > 25 then
