@@ -1,7 +1,11 @@
+export type F2PoolPermissionOneParser = {
+  version: string;
+  parsePermissionOnePage: (html: string) => unknown;
+};
+
 export type F2PoolWorkerReadinessInput = {
   workerEnabled: boolean;
-  parserRegistered: boolean;
-  parserVersion: string | null;
+  parser: F2PoolPermissionOneParser | null;
   dispatchSecretConfigured: boolean;
   ingestSecretConfigured: boolean;
 };
@@ -16,15 +20,20 @@ export function getF2PoolWorkerReadiness(
 ): F2PoolWorkerReadiness {
   const reasons: string[] = [];
   if (!input.workerEnabled) reasons.push("worker_disabled");
-  if (!input.parserRegistered) reasons.push("parser_not_registered");
+
+  const parserVersion = input.parser?.version;
+  const parserIsRegistered =
+    typeof input.parser?.parsePermissionOnePage === "function";
+  if (!parserIsRegistered) reasons.push("parser_not_registered");
   if (
-    !input.parserVersion ||
-    !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(input.parserVersion)
+    typeof parserVersion !== "string" ||
+    !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(parserVersion)
   ) {
     reasons.push("parser_version_missing");
   }
+
   if (!input.dispatchSecretConfigured) reasons.push("dispatch_secret_missing");
   if (!input.ingestSecretConfigured) reasons.push("ingest_secret_missing");
   if (reasons.length > 0) return { ready: false, reasons };
-  return { ready: true, parserVersion: input.parserVersion! };
+  return { ready: true, parserVersion: parserVersion! };
 }
