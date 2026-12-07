@@ -194,7 +194,10 @@ const rewardClaimReviewSchema = z.object({
   admin_note: z.string().trim().max(1000).optional(),
   provider_event_id: z.string().trim().max(200).optional(),
   transaction_hash: z.string().trim().max(200).optional(),
-}).refine((v) => v.status !== "confirmed" || (!!v.verified_amount && !!v.verified_asset_symbol),
+  admin_attested: z.boolean().optional(),
+}).refine((v) => v.status !== "confirmed" || v.admin_attested === true,
+  "Confirm the independent provider / explorer verification attestation.")
+ .refine((v) => v.status !== "confirmed" || (!!v.verified_amount && !!v.verified_asset_symbol),
   "Confirmed claims require the verified amount and asset symbol.")
  .refine((v) => v.status !== "confirmed" || (!!v.provider_event_id || !!v.transaction_hash),
   "Confirmed claims require a provider event ID or transaction hash verified against the official provider or blockchain explorer.");
@@ -215,6 +218,7 @@ export const reviewCryptoRewardClaim = createServerFn({ method: "POST" })
       p_admin_note: data.admin_note ?? null,
       p_provider_event_id: data.provider_event_id ?? null,
       p_transaction_hash: data.transaction_hash ?? null,
+      p_admin_attested: data.admin_attested === true,
     });
     if (error) throw new Error(error.message);
     return { ok: true };
