@@ -25,8 +25,12 @@ describe("private member crypto account statement RPC", () => {
     expect(migration).toContain("'available_amount'");
     expect(migration).toContain("'reward_history'");
     expect(migration).toContain("'verified_amount'");
+    expect(migration).toContain("'participation_id'");
+    expect(migration).toContain("'evidence_url'");
+    expect(migration).toContain("'admin_note'");
     expect(migration).toContain("'withdrawals'");
     expect(migration).toContain("'tx_hash'");
+    expect(migration).toContain("'destination_address'");
   });
 
   it("is read-only and grants execution only to authenticated users", () => {
