@@ -28,7 +28,7 @@ describe("telemetry job settlement and retry boundary", () => {
     expect(migration).toContain("interval '5 minutes'");
     expect(migration).toContain("interval '15 minutes'");
     expect(migration).toContain("v_job.attempt_count >= 10");
-    expect(migration).toContain("p_outcome not in ('completed', 'retryable_failure', 'permanent_failure')");
+    expect(migration).toContain("p_outcome is null or p_outcome not in ('completed', 'retryable_failure', 'permanent_failure')");
   });
   it("is callable only by service role", () => {
     expect(migration).toContain("from public, anon, authenticated");
