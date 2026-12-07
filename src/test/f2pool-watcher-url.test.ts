@@ -23,7 +23,7 @@ describe("normalizeF2PoolReadOnlyWatcherUrl", () => {
     ).toBeNull();
   });
 
-  it("rejects non-watcher paths and URLs containing credentials or query data", () => {
+  it("rejects non-watcher paths, credentials, ports and URL delimiters", () => {
     expect(normalizeF2PoolReadOnlyWatcherUrl("https://www.f2pool.com/account")).toBeNull();
     expect(
       normalizeF2PoolReadOnlyWatcherUrl(
@@ -32,7 +32,22 @@ describe("normalizeF2PoolReadOnlyWatcherUrl", () => {
     ).toBeNull();
     expect(
       normalizeF2PoolReadOnlyWatcherUrl(
+        "https://www.f2pool.com:8443/mining-user-bitcoin/ReadOnlyKey123",
+      ),
+    ).toBeNull();
+    expect(
+      normalizeF2PoolReadOnlyWatcherUrl(
         "https://www.f2pool.com/mining-user-bitcoin/ReadOnlyKey123?token=secret",
+      ),
+    ).toBeNull();
+    expect(
+      normalizeF2PoolReadOnlyWatcherUrl(
+        "https://www.f2pool.com/mining-user-bitcoin/ReadOnlyKey123?",
+      ),
+    ).toBeNull();
+    expect(
+      normalizeF2PoolReadOnlyWatcherUrl(
+        "https://www.f2pool.com/mining-user-bitcoin/ReadOnlyKey123#",
       ),
     ).toBeNull();
   });
