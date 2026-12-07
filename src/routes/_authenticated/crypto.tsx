@@ -25,6 +25,8 @@ type RewardClaim = { id: string; participation_id: string; opportunity_id: strin
 type CryptoDevice = { id: string; device_name: string; operating_system: "windows" | "macos" | "linux"; app_version: string | null; status: "pending" | "paired" | "revoked"; created_at: string; last_seen_at: string | null; revoked_at: string | null };
 type PowNetwork = { coingecko_id: string; name: string; symbol: string; consensus_type: string; mining_algorithm: string; mining_hardware: string; official_url: string; protocol_reference_url: string; explorer_url: string; mining_notes: string; verification_status: string; last_verified_at: string };
 type PoolWatcher = { id: string; provider: "f2pool"; label: string; currency: string; read_only_url: string; created_at: string };
+type MemberBalance = { asset_symbol: string; available_amount: number | string; updated_at: string };
+type RewardLedgerEntry = { id: string; claim_id: string; asset_symbol: string; amount: number | string; created_at: string };
 
 const categories: Record<string, string> = { pow_mining: "Proof-of-work mining", cloud_mining: "Cloud mining", staking: "Staking", node: "Nodes & validators", airdrop: "Airdrops", testnet: "Testnets", faucet: "Faucets", learn_earn: "Learn & earn", prelaunch: "Upcoming / pre-launch", other: "Other rewards" };
 
@@ -43,6 +45,8 @@ function CryptoHubPage() {
   const [rewardClaims, setRewardClaims] = useState<RewardClaim[]>([]);
   const [powNetworks, setPowNetworks] = useState<PowNetwork[]>([]);
   const [poolWatchers, setPoolWatchers] = useState<PoolWatcher[]>([]);
+  const [memberBalances, setMemberBalances] = useState<MemberBalance[]>([]);
+  const [rewardLedger, setRewardLedger] = useState<RewardLedgerEntry[]>([]);
   const [pairedDevices, setPairedDevices] = useState<CryptoDevice[]>([]);
   const [pairingCode, setPairingCode] = useState("");
   const [powNetworkSearch, setPowNetworkSearch] = useState("");
@@ -62,7 +66,7 @@ function CryptoHubPage() {
     // The generated Supabase types predate the Crypto Hub migration.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = supabase as any;
-    const [o, w, c, withdrawalRows, code, referrals, participationRows, claimRows, pow, watcherRows] = await Promise.all([
+    const [o, w, c, withdrawalRows, code, referrals, participationRows, claimRows, pow, watcherRows, balanceRows, ledgerRows] = await Promise.all([
       db.from("crypto_opportunities").select("id,title,category,access_model,reward_asset,asset_kind,asset_symbol,asset_network,asset_contract_address,asset_explorer_url,asset_official_reference_url,market_listing_url,asset_identity_status,reward_details,supported_devices,last_verified_at,network,official_url,eligibility,geography,deadline,fees_note,payout_conditions,risk_level,verification_status").eq("verification_status", "verified").order("last_verified_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }),
       db.from("crypto_wallet_addresses").select("id,label,asset,network,public_address,is_default").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
       db.from("crypto_referral_commissions").select("id,source_provider,gross_verified_amount,commission_rate,commission_amount,asset,status,payout_reference,paid_at,created_at").eq("referrer_user_id", auth.user.id).order("created_at", { ascending: false }),
@@ -73,6 +77,8 @@ function CryptoHubPage() {
       db.from("crypto_opportunity_claims").select("id,participation_id,opportunity_id,claimed_amount,asset_symbol,asset_network,provider_event_id,transaction_hash,evidence_url,member_note,status,verified_amount,verified_asset_symbol,admin_note,reviewed_at,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }).limit(200),
       db.from("crypto_pow_networks").select("coingecko_id,name,symbol,consensus_type,mining_algorithm,mining_hardware,official_url,protocol_reference_url,explorer_url,mining_notes,verification_status,last_verified_at").eq("verification_status", "verified_protocol").order("symbol"),
       db.from("crypto_member_pool_watchers").select("id,provider,label,currency,read_only_url,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
+      db.from("crypto_member_balances").select("asset_symbol,available_amount,updated_at").eq("user_id", auth.user.id).order("asset_symbol"),
+      db.from("crypto_reward_ledger").select("id,claim_id,asset_symbol,amount,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }).limit(50),
     ]);
     if (o.error) toast.error("Opportunities ntizibashije kwinjira.");
     if (w.error) toast.error("Wallet addresses ntizibashije kwinjira.");
@@ -85,6 +91,10 @@ function CryptoHubPage() {
     setPowNetworks(pow.data ?? []);
     if (watcherRows.error) toast.error("Pool watcher links ntizashoboye kwinjira.");
     setPoolWatchers(watcherRows.data ?? []);
+    if (balanceRows.error) toast.error("Verified balances ntizashoboye kwinjira. Reba niba balance migration yarashyizweho.");
+    if (ledgerRows.error) toast.error("Reward ledger ntishoboye kwinjira.");
+    setMemberBalances(balanceRows.data ?? []);
+    setRewardLedger(ledgerRows.data ?? []);
     setReferralCode(code.data?.referral_code ?? "");
     setReferralCount(referrals.data?.length ?? 0);
     setReferrals(referrals.data ?? []);
@@ -416,8 +426,16 @@ function CryptoHubPage() {
           <li>Shyiramo pool URL na worker details muri miner; ntushyiremo wallet private key.</li>
           <li>Huza konti ya pool na dashboard kugira ngo tubone metrics zemejwe.</li>
         </ul>
-        <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs font-medium">Status: F2Pool read-only metrics ziraboneka kuri admin integration; member-specific miner connection iracyategurwa.</p>
+        <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs font-medium">Status: member-specific F2Pool telemetry ntirahuye na dashboard. Iyi link manager ntihita izana hashrate cyangwa earnings.</p>
       </article>
+    </section>
+    <section className="mt-8 rounded-2xl border bg-card p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div><h2 className="text-xl font-bold">Verified reward balances</h2><p className="mt-1 text-sm text-muted-foreground">Aya ni amafaranga yinjijwe muri ledger nyuma y'uko claim yemejwe. Activity, mining session cyangwa referral signup ntibihita byongera balance.</p></div>
+        <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">Read-only ledger</span>
+      </div>
+      {memberBalances.length === 0 ? <p className="mt-4 rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">Nta reward balance yemejwe iraboneka kuri konti yawe. Balance izagaragara nyuma y'igenzura ryemewe.</p> : <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{memberBalances.map((balance) => <article key={balance.asset_symbol} className="rounded-xl border bg-muted/30 p-4"><p className="text-xs text-muted-foreground">{balance.asset_symbol}</p><p className="mt-1 break-all text-2xl font-bold tabular-nums">{String(balance.available_amount)}</p><p className="mt-2 text-xs text-muted-foreground">Last updated: {new Date(balance.updated_at).toLocaleString()}</p></article>)}</div>}
+      <div className="mt-5 space-y-2"><h3 className="font-semibold">Recent verified credits</h3>{rewardLedger.length === 0 ? <p className="text-sm text-muted-foreground">Nta credit iri muri ledger kugeza ubu.</p> : rewardLedger.map((entry) => <article key={entry.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/50 p-3"><div><p className="font-semibold">{String(entry.amount)} {entry.asset_symbol}</p><p className="text-xs text-muted-foreground">Claim reference: {entry.claim_id}</p></div><p className="text-xs text-muted-foreground">{new Date(entry.created_at).toLocaleString()}</p></article>)}</div>
     </section>
     <section className="mt-10 grid gap-6 lg:grid-cols-2">
       <div className="rounded-2xl border bg-card p-5"><h2 className="text-xl font-bold">Daily mining & rewards activity</h2><p className="mt-1 text-sm text-muted-foreground">Andika ibikorwa wakoze kuri opportunity yemejwe. Iyi ni activity tracker gusa; gukanda cyangwa kwandika activity ntibihita bitanga coin.</p>
