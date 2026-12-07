@@ -1,4 +1,8 @@
 -- Provider telemetry snapshots are informational only and never credit member balances.
+-- Composite uniqueness lets the child row prove that the watcher belongs to the same member.
+create unique index if not exists crypto_member_pool_watchers_id_user_uidx
+  on public.crypto_member_pool_watchers (id, user_id);
+
 -- Only trusted server-side provider sync may write rows; members can read their own snapshots.
 create table if not exists public.crypto_member_pool_snapshots (
   id uuid primary key default gen_random_uuid(),
