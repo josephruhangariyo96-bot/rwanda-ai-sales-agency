@@ -37,10 +37,19 @@ describe("referral commission review safety contract", () => {
     expect(migration).toMatch(/'new_status', p_status/i);
   });
 
+  it("fails closed instead of calling the missing commission-creation RPC", () => {
+    const creationAction = adminFunctions.slice(
+      adminFunctions.indexOf("export const createVerifiedReferralCommission"),
+      adminFunctions.indexOf("export const updateReferralCommission"),
+    );
+    expect(creationAction).toMatch(/Referral commission creation is disabled until its audited database migration and integrity tests are available/i);
+    expect(creationAction).not.toMatch(/rpc\("create_verified_referral_commission"/i);
+  });
+
   it("requires administrator review and HTTPS evidence when creating verified commissions", () => {
     expect(adminFunctions).toMatch(/evidence_url:[\s\S]*?new URL\(v\)\.protocol === "https:"/i);
     expect(adminFunctions).toMatch(/source_provider: z\.string\(\)\.trim\(\)\.min\(2\)/i);
     expect(adminFunctions).toMatch(/provider_event_id: z\.string\(\)\.trim\(\)\.min\(3\)/i);
-    expect(adminFunctions).toMatch(/await assertCryptoAdmin\(context\);[\s\S]*?rpc\("create_verified_referral_commission"/i);
+    expect(adminFunctions).toMatch(/await assertCryptoAdmin\(context\);[\s\S]*?Referral commission creation is disabled/i);
   });
 });
