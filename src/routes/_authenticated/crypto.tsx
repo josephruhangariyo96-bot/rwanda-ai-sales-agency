@@ -25,6 +25,7 @@ type RewardClaim = { id: string; participation_id: string; opportunity_id: strin
 type CryptoDevice = { id: string; device_name: string; operating_system: "windows" | "macos" | "linux"; app_version: string | null; status: "pending" | "paired" | "revoked"; created_at: string; last_seen_at: string | null; revoked_at: string | null };
 type PowNetwork = { coingecko_id: string; name: string; symbol: string; consensus_type: string; mining_algorithm: string; mining_hardware: string; official_url: string; protocol_reference_url: string; explorer_url: string; mining_notes: string; verification_status: string; last_verified_at: string };
 type PoolWatcher = { id: string; provider: "f2pool"; label: string; currency: string; read_only_url: string; created_at: string };
+type PoolSnapshot = { id: string; watcher_id: string; hashrate: number | string | null; hashrate_unit: string | null; active_workers: number | null; provider_reported_unpaid_amount: number | string | null; provider_reported_asset: string | null; data_status: "observed" | "verified" | "stale" | "unavailable"; source_observed_at: string | null; fetched_at: string };
 type MemberBalance = { asset_symbol: string; available_amount: number | string; updated_at: string };
 type RewardLedgerEntry = { id: string; claim_id: string; asset_symbol: string; amount: number | string; created_at: string };
 
@@ -45,6 +46,7 @@ function CryptoHubPage() {
   const [rewardClaims, setRewardClaims] = useState<RewardClaim[]>([]);
   const [powNetworks, setPowNetworks] = useState<PowNetwork[]>([]);
   const [poolWatchers, setPoolWatchers] = useState<PoolWatcher[]>([]);
+  const [poolSnapshots, setPoolSnapshots] = useState<PoolSnapshot[]>([]);
   const [memberBalances, setMemberBalances] = useState<MemberBalance[]>([]);
   const [rewardLedger, setRewardLedger] = useState<RewardLedgerEntry[]>([]);
   const [pairedDevices, setPairedDevices] = useState<CryptoDevice[]>([]);
@@ -66,7 +68,7 @@ function CryptoHubPage() {
     // The generated Supabase types predate the Crypto Hub migration.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = supabase as any;
-    const [o, w, c, withdrawalRows, code, referrals, participationRows, claimRows, pow, watcherRows, balanceRows, ledgerRows] = await Promise.all([
+    const [o, w, c, withdrawalRows, code, referrals, participationRows, claimRows, pow, watcherRows, snapshotRows, balanceRows, ledgerRows] = await Promise.all([
       db.from("crypto_opportunities").select("id,title,category,access_model,reward_asset,asset_kind,asset_symbol,asset_network,asset_contract_address,asset_explorer_url,asset_official_reference_url,market_listing_url,asset_identity_status,reward_details,supported_devices,last_verified_at,network,official_url,eligibility,geography,deadline,fees_note,payout_conditions,risk_level,verification_status").eq("verification_status", "verified").order("last_verified_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }),
       db.from("crypto_wallet_addresses").select("id,label,asset,network,public_address,is_default").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
       db.from("crypto_referral_commissions").select("id,source_provider,gross_verified_amount,commission_rate,commission_amount,asset,status,payout_reference,paid_at,created_at").eq("referrer_user_id", auth.user.id).order("created_at", { ascending: false }),
@@ -77,6 +79,7 @@ function CryptoHubPage() {
       db.from("crypto_opportunity_claims").select("id,participation_id,opportunity_id,claimed_amount,asset_symbol,asset_network,provider_event_id,transaction_hash,evidence_url,member_note,status,verified_amount,verified_asset_symbol,admin_note,reviewed_at,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }).limit(200),
       db.from("crypto_pow_networks").select("coingecko_id,name,symbol,consensus_type,mining_algorithm,mining_hardware,official_url,protocol_reference_url,explorer_url,mining_notes,verification_status,last_verified_at").eq("verification_status", "verified_protocol").order("symbol"),
       db.from("crypto_member_pool_watchers").select("id,provider,label,currency,read_only_url,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
+      db.from("crypto_member_pool_snapshots").select("id,watcher_id,hashrate,hashrate_unit,active_workers,provider_reported_unpaid_amount,provider_reported_asset,data_status,source_observed_at,fetched_at").eq("user_id", auth.user.id).order("fetched_at", { ascending: false }).limit(100),
       db.from("crypto_member_balances").select("asset_symbol,available_amount,updated_at").eq("user_id", auth.user.id).order("asset_symbol"),
       db.from("crypto_reward_ledger").select("id,claim_id,asset_symbol,amount,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }).limit(50),
     ]);
@@ -91,6 +94,8 @@ function CryptoHubPage() {
     setPowNetworks(pow.data ?? []);
     if (watcherRows.error) toast.error("Pool watcher links ntizashoboye kwinjira.");
     setPoolWatchers(watcherRows.data ?? []);
+    if (snapshotRows.error) toast.error("Pool telemetry ntishoboye kwinjira. Reba niba snapshot migration yarashyizweho.");
+    setPoolSnapshots(snapshotRows.data ?? []);
     if (balanceRows.error) toast.error("Verified balances ntizashoboye kwinjira. Reba niba balance migration yarashyizweho.");
     if (ledgerRows.error) toast.error("Reward ledger ntishoboye kwinjira.");
     setMemberBalances(balanceRows.data ?? []);
@@ -399,7 +404,7 @@ function CryptoHubPage() {
       </form>
       <div className="mt-5 space-y-3">
         {poolWatchers.length === 0 ? <p className="rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">Nta pool watcher urabika. Kora read-only watcher link muri F2Pool account settings, hanyuma uyishyire hano.</p> : poolWatchers.map((watcher) => <article key={watcher.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/50 p-3">
-          <div><p className="font-semibold">{watcher.label} · {watcher.currency.toUpperCase()}</p><p className="text-xs text-muted-foreground">F2Pool · Read-only · Added {new Date(watcher.created_at).toLocaleDateString()}</p></div>
+          <div className="min-w-0 flex-1"><p className="font-semibold">{watcher.label} · {watcher.currency.toUpperCase()}</p><p className="text-xs text-muted-foreground">F2Pool · Read-only · Added {new Date(watcher.created_at).toLocaleDateString()}</p>{(() => { const snapshot = poolSnapshots.find((item) => item.watcher_id === watcher.id); if (!snapshot) return <p className="mt-2 text-xs font-medium text-muted-foreground">Linked — watcher only; no telemetry synced.</p>; const statusLabel = snapshot.data_status === "observed" ? "Provider-reported · not independently verified" : snapshot.data_status === "verified" ? "Verified source · not a reward credit" : snapshot.data_status === "stale" ? "Stale provider data" : "Provider data unavailable"; return <div className="mt-2 space-y-1 text-xs"><p className="font-semibold">{statusLabel}</p>{snapshot.hashrate !== null && <p>Hashrate: {String(snapshot.hashrate)} {snapshot.hashrate_unit ?? ""}</p>}{snapshot.active_workers !== null && <p>Active workers: {snapshot.active_workers}</p>}{snapshot.provider_reported_unpaid_amount !== null && <p>Provider-reported unpaid: {String(snapshot.provider_reported_unpaid_amount)} {snapshot.provider_reported_asset ?? watcher.currency.toUpperCase()} · informational only, not withdrawable.</p>}<p className="text-muted-foreground">Source observed: {snapshot.source_observed_at ? new Date(snapshot.source_observed_at).toLocaleString() : "Not provided"} · Fetched: {new Date(snapshot.fetched_at).toLocaleString()}</p></div>; })()}</div>
           <div className="flex items-center gap-3"><a href={watcher.read_only_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline">Open pool stats <ExternalLink className="size-4" /></a><Button type="button" size="sm" variant="ghost" disabled={saving} onClick={() => void deletePoolWatcher(watcher.id)}>Delete</Button></div>
         </article>)}
       </div>
