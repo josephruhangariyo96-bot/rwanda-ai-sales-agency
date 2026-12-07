@@ -1,1 +1,6 @@
 project_id = "aqyeyeernsybazldhuaj"
+
+[functions.ingest-pool-telemetry]
+# The endpoint authenticates collectors with timestamped HMAC headers instead of user JWTs.
+# Keep the HMAC secret configured before deploying this public gateway route.
+verify_jwt = false
