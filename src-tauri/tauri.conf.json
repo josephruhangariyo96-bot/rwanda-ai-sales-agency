@@ -10,7 +10,7 @@
     "frontendDist": "../.output/public"
   },
   "app": {
-    "withGlobalTauri": false,
+    "withGlobalTauri": true,
     "windows": [
       {
         "title": "Crypto Harvest Hub",
