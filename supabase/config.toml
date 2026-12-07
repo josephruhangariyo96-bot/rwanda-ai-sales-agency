@@ -4,3 +4,8 @@ project_id = "aqyeyeernsybazldhuaj"
 # The endpoint authenticates collectors with timestamped HMAC headers instead of user JWTs.
 # Keep the HMAC secret configured before deploying this public gateway route.
 verify_jwt = false
+
+[functions.queue-pool-telemetry-jobs]
+# The dispatcher uses its own mandatory x-chh-dispatch-secret check.
+# Configure POOL_COLLECTOR_DISPATCH_SECRET before exposing this gateway route.
+verify_jwt = false
