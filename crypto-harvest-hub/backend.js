@@ -105,6 +105,8 @@ function renderMemberData() {
   el("chhReferral").textContent = chhData.referralCode || "Not available";
   el("chhReferralCount").textContent = String(chhData.referrals.length);
   el("chhCommissionCount").textContent = String(chhData.commissions.length);
+  const commissionNode = el("chhCommissionList");
+  if (commissionNode) commissionNode.innerHTML = chhData.commissions.length ? chhData.commissions.map(c => '<div class="walletitem"><div class="row"><b>'+escHtml(c.commission_amount)+' '+escHtml(c.asset)+'</b><span class="tag">'+escHtml(c.status || "pending")+'</span></div><div class="muted">Rate: '+escHtml(c.commission_rate)+'% · Verified base: '+escHtml(c.gross_verified_amount)+' '+escHtml(c.asset)+'</div><div class="muted">'+escHtml(c.created_at || "")+'</div></div>').join("") : '<div class="empty">No commission has been confirmed yet. Commissions are shown only after eligible revenue is verified; invitations alone do not create earnings.</div>';
   el("chhWalletCount").textContent = String(chhData.wallets.length);
   el("chhWithdrawalCount").textContent = String(chhData.withdrawals.length);
   el("chhOpportunityList").innerHTML = chhData.opportunities.length ? chhData.opportunities.map(o => {
