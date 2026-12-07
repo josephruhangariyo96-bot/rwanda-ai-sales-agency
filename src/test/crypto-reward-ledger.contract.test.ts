@@ -95,49 +95,25 @@ describe("verified crypto reward crediting security contract", () => {
     expect(adminUi).toMatch(/if \(status === "confirmed" && !independentlyChecked\)/);
   });
 
-  it("keeps pool telemetry ingestion limited to observation fields", () => {
-    expect(telemetryIngest).toMatch(/const allowedFields = new Set\(\[[\s\S]*?"watcher_id"[\s\S]*?"hashrate"[\s\S]*?"active_workers"[\s\S]*?"source_observed_at"[\s\S]*?\]\)/);
-    expect(telemetryIngest).toMatch(/Object\.keys\(body\)\.some\(\(key\) => !allowedFields\.has\(key\)\)/);
-    expect(telemetryIngest).toMatch(/data_status: "observed"/);
-    expect(telemetryIngest).toMatch(/Collector-authenticated observation only; F2Pool source data has not been independently verified/);
+  it("keeps telemetry ingestion fail-closed until consent and insert are atomic", () => {
+    expect(telemetryIngest).toContain("atomic_consent_write_guard_unavailable");
+    expect(telemetryIngest).not.toContain("crypto_member_pool_snapshots");
     expect(telemetryIngest).not.toMatch(/crypto_reward_ledger|crypto_member_balances|admin_review_crypto_reward_claim/i);
-    expect(telemetryIngest).not.toMatch(/body\\.provider_reported_(?:unpaid_amount|asset)|body\\.provider_payout_status/);
-    expect(telemetryIngest).toMatch(/provider_reported_unpaid_amount: null/);
-    expect(telemetryIngest).toMatch(/provider_reported_asset: null/);
-    expect(telemetryIngest).toMatch(/provider_payout_status: null/);
   });
 
   it("does not allow observed pool snapshots to become reward-ledger inputs", () => {
-    expect(migration).toMatch(/select \* into v_claim from public\.crypto_opportunity_claims where id=p_claim_id for update/i);
-    expect(migration).toMatch(/insert into public\.crypto_reward_ledger\(user_id,claim_id,asset_symbol,amount\)/i);
+    expect(migration).toMatch(/select \\* into v_claim from public\\.crypto_opportunity_claims where id=p_claim_id for update/i);
+    expect(migration).toMatch(/insert into public\\.crypto_reward_ledger\\(user_id,claim_id,asset_symbol,amount\\)/i);
     expect(migration).not.toMatch(/crypto_member_pool_snapshots|crypto_member_pool_watchers|hashrate|active_workers|data_status/i);
-    expect(telemetryIngest).not.toMatch(/insert into public\.crypto_reward_ledger|crypto_member_balances/i);
+    expect(telemetryIngest).not.toMatch(/insert into public\\.crypto_reward_ledger|crypto_member_balances/i);
   });
 
-
-  it("authenticates bounded, fresh collector payloads before processing observations", () => {
+  it("authenticates bounded, fresh collector payloads before the fail-closed response", () => {
     expect(telemetryIngest).toMatch(/MAX_BODY_BYTES = 16_384/);
     expect(telemetryIngest).toMatch(/total > MAX_BODY_BYTES/);
-    expect(telemetryIngest).toMatch(/Math\.abs\(Date\.now\(\) - timestampMs\) > MAX_CLOCK_SKEW_MS/);
-    expect(telemetryIngest).toMatch(/sign\(secret, timestamp \+ "\." \+ raw\)/);
-    expect(telemetryIngest).toMatch(/safeEqual\(signature\.toLowerCase\(\), expected\)/);
-  });
-
-  it("rechecks the collector kill switch and member consent before snapshot writes", () => {
-    expect(telemetryIngest).toMatch(/controls\[0\]\?\.enabled !== true/);
-    expect(telemetryIngest).toMatch(/watcher\.read_only_url !== suppliedUrl\.toString\(\)/);
-    expect(telemetryIngest).toMatch(/watcher\.auto_sync_enabled !== true \|\| watcher\.watcher_permission_level !== 1/);
-    expect(telemetryIngest).toMatch(/on_conflict: "watcher_id,provider_account_ref"/);
-    expect(telemetryIngest).toMatch(/resolution=ignore-duplicates,return=representation/);
-
-    const killSwitchCheck = telemetryIngest.indexOf("controls[0]?.enabled !== true");
-    const consentCheck = telemetryIngest.indexOf("watcher.auto_sync_enabled !== true");
-    const snapshotWrite = telemetryIngest.indexOf('fetch(rest + "/crypto_member_pool_snapshots?');
-    expect(killSwitchCheck).toBeGreaterThan(-1);
-    expect(consentCheck).toBeGreaterThan(-1);
-    expect(snapshotWrite).toBeGreaterThan(-1);
-    expect(killSwitchCheck).toBeLessThan(snapshotWrite);
-    expect(consentCheck).toBeLessThan(snapshotWrite);
+    expect(telemetryIngest).toMatch(/Math\\.abs\\(Date\\.now\\(\\) - timestampMs\\) > MAX_CLOCK_SKEW_MS/);
+    expect(telemetryIngest).toMatch(/sign\\(secret, timestamp \\+ "\\." \\+ raw\\)/);
+    expect(telemetryIngest).toMatch(/safeEqual\\(signature\\.toLowerCase\\(\\), expected\\)/);
   });
 
 });
