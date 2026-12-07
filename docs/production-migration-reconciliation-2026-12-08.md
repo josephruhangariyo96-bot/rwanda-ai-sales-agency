@@ -21,7 +21,7 @@ No production DDL was executed, no rows were inserted into `supabase_migrations.
 
 The categories reconcile: 68 = 14 + 22 + 32; 52 = 14 + 22 + 16.
 
-## Same-name, different-version pairs — NOT YET PROVEN EQUIVALENT
+## Same-name, different-version pairs
 
 | Applied version/name | Release-branch file |
 |---|---|
@@ -48,7 +48,7 @@ The categories reconcile: 68 = 14 + 22 + 32; 52 = 14 + 22 + 16.
 | 20261206220915_secure_crypto_device_pairing_rate_limit | 20261207001000_secure_crypto_device_pairing_rate_limit.sql |
 | 20261206220950_atomic_crypto_device_pairing_exchange | 20261207003000_atomic_crypto_device_pairing_exchange.sql |
 
-Matching names are not proof of identical SQL or equivalent effects. These pairs must be compared against the exact applied migration source or a trusted schema snapshot before any history repair.
+Twenty pairs are lexically equivalent after ignoring comments and whitespace outside quoted literals. Two pairs contain executable SQL differences, detailed below.
 
 
 ## SQL comparison of timestamp variants
