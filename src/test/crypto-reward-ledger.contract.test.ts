@@ -37,5 +37,9 @@ describe("verified crypto reward crediting security contract", () => {
     expect(adminUi).toMatch(/claim-verified-check-/);
     expect(adminUi).toMatch(/independentlyChecked/);
     expect(adminUi).toMatch(/if \(status === "confirmed" && !independentlyChecked\)/);
+    expect(adminFunctions).toMatch(/admin_attested: z\.boolean\(\)\.optional\(\)/);
+    expect(adminFunctions).toMatch(/p_admin_attested: data\.admin_attested === true/);
+    expect(migration).toMatch(/p_admin_attested is distinct from true/i);
+    expect(migration).toMatch(/admin_independently_attested.*p_admin_attested/i);
   });
 });
