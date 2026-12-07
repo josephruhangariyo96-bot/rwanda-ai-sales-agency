@@ -170,8 +170,19 @@ begin
       v_member_id := (v_item->>'member_id')::uuid;
     end if;
 
-    if v_side not in ('debit','credit') or v_amount <= 0 or v_amount > 1e30
-       or not exists (select 1 from public.crypto_financial_accounts a where a.account_code = v_account_code) then
+    if v_side not in ('debit','credit')
+       or v_amount <= 0
+       or v_amount > 999999999999999999.999999999999
+       or scale(v_amount) > 12
+       or not exists (
+         select 1
+         from public.crypto_financial_accounts a
+         where a.account_code = v_account_code
+           and (
+             (a.is_member_controlled = true and v_member_id is not null)
+             or (a.is_member_controlled = false and v_member_id is null)
+           )
+       ) then
       raise exception 'invalid_financial_posting' using errcode = '22023';
     end if;
     if v_side = 'debit' then v_debits := v_debits + v_amount;
@@ -227,4 +238,7 @@ $$;
 
 revoke all on function public.post_crypto_financial_transaction(text,text,text,timestamptz,text,text,jsonb) from public, anon, authenticated;
 grant execute on function public.post_crypto_financial_transaction(text,text,text,timestamptz,text,text,jsonb) to service_role;
+revoke insert, update, delete on public.crypto_financial_transactions from service_role;
+revoke insert, update, delete on public.crypto_financial_postings from service_role;
+revoke insert, update, delete on public.crypto_financial_accounts from service_role;
 revoke all on function public.reject_crypto_financial_journal_mutation() from public, anon, authenticated;
