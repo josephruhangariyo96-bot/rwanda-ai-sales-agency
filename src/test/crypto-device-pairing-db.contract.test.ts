@@ -108,4 +108,28 @@ describe("crypto device pairing database security contract", () => {
     expect(handler).not.toMatch(/deviceCredential:\s*data\.deviceCredential/);
   });
 
+  it("returns a device credential only after the atomic exchange stores its hash", () => {
+    const handler = cryptoDeviceFunctions.match(
+      /export const exchangeCryptoDevicePairing = createServerFn[\\s\\S]*?(?=\\nexport const listMyCryptoDevices)/,
+    )?.[0] ?? "";
+    expect(handler).toMatch(/\\.eq\\("status", "approved"\\)/);
+    expect(handler).toMatch(/\\.gt\\("expires_at", new Date\\(\\)\\.toISOString\\(\\)\\)/);
+    expect(handler).toMatch(/safeHashEqual\\(challenge\\.challenge_secret_hash, sha256\\(data\\.challengeSecret\\)\\)/);
+    expect(handler).toMatch(/p_credential_hash: sha256\\(credential\\)/);
+    expect(handler).not.toMatch(/p_credential_hash:\\s*credential/);
+    expect(handler).toMatch(/return \\{[\\s\\S]*?deviceCredential: credential/);
+    expect(handler.indexOf("if (pairingError || typeof deviceId !== \\"string\")")).toBeLessThan(
+      handler.indexOf("return {"),
+    );
+  });
+
+  it("verifies the device-held challenge proof with a constant-time hash comparison", () => {
+    const handler = cryptoDeviceFunctions.match(
+      /export const getCryptoDevicePairingStatus = createServerFn[\\s\\S]*?(?=\\nexport const exchangeCryptoDevicePairing)/,
+    )?.[0] ?? "";
+    expect(handler).toMatch(/validateChallengeSecret\\(data\\?\\.challengeSecret\\)/);
+    expect(handler).toMatch(/safeHashEqual\\(challenge\\.challenge_secret_hash, sha256\\(data\\.challengeSecret\\)\\)/);
+    expect(handler).toMatch(/if \\(error \\|\\| !challenge \\|\\| !safeHashEqual/);
+    expect(handler).not.toMatch(/challenge_secret_hash:\\s*challenge\\.challenge_secret_hash/);
+  });
 });
