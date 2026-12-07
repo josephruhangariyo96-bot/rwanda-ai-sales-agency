@@ -13,3 +13,7 @@ verify_jwt = false
 [functions.claim-pool-telemetry-jobs]
 # Scheduler authentication is enforced by x-chh-dispatch-secret in the function.
 verify_jwt = false
+
+[functions.settle-pool-telemetry-job]
+# Settlement is authenticated with x-chh-dispatch-secret inside the function.
+verify_jwt = false
