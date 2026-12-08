@@ -4,7 +4,16 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { generateWithGemini, generateWithGeminiTTS, generateWithOpenRouter } from "./ai-provider";
 
 const inputSchema = z.object({
-  kind: z.enum(["Social media post", "Product description", "Advertisement", "Video script", "Customer email", "Image generation prompt", "Translation", "Seven-day content plan"]),
+  kind: z.enum([
+    "Social media post",
+    "Product description",
+    "Advertisement",
+    "Video script",
+    "Customer email",
+    "Image generation prompt",
+    "Translation",
+    "Seven-day content plan",
+  ]),
   brief: z.string().trim().min(3).max(3000),
   audience: z.string().trim().max(300).default("general customers"),
   tone: z.string().trim().max(80),
@@ -19,10 +28,16 @@ export const generateStudioContent = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     // Providers run server-side only. Prefer configured Gemini; use OpenRouter only as a fallback.
     // This prevents a rejected OpenRouter key from blocking a valid Gemini configuration.
-    const openRouterKey = (process.env["OPENROUTER_API_KEY"] ?? process.env["OPENROUTERAPIKEY"])?.trim();
+    const openRouterKey = (
+      process.env["OPENROUTER_API_KEY"] ?? process.env["OPENROUTERAPIKEY"]
+    )?.trim();
     const geminiKey = process.env["GEMINI_API_KEY"]?.trim();
-    console.info("[AI] Provider configuration", { openRouterConfigured: Boolean(openRouterKey), geminiConfigured: Boolean(geminiKey) });
-    if (!openRouterKey && !geminiKey) return { ok: false as const, error: "not_configured" as const };
+    console.info("[AI] Provider configuration", {
+      openRouterConfigured: Boolean(openRouterKey),
+      geminiConfigured: Boolean(geminiKey),
+    });
+    if (!openRouterKey && !geminiKey)
+      return { ok: false as const, error: "not_configured" as const };
 
     const now = Date.now();
     const calls = (recentCalls.get(context.userId) ?? []).filter((time) => now - time < 60_000);
@@ -31,19 +46,30 @@ export const generateStudioContent = createServerFn({ method: "POST" })
     recentCalls.set(context.userId, calls);
 
     const languageRules: Record<string, string> = {
-      English: "Write natural, correct, fluent English. Check spelling, grammar, punctuation and sentence flow.",
-      French: "Écrivez en français naturel, correct et fluide. Vérifiez l’orthographe, la grammaire, la ponctuation et la formulation.",
-      Kinyarwanda: "Andika mu Kinyarwanda cy'umwimerere, cyumvikana kandi cyubahiriza ikibonezamvugo. Koresha amagambo asanzwe akoreshwa mu Rwanda; irinde guhinduranya indimi, guhindura amagambo mu buryo bw'ijambo ku rindi, interuro zidasobanutse n'amagambo yahimbwe. Ongera usome igisubizo ukosore imyandikire, utwatuzo n'imiterere y'interuro mbere yo kugitanga.",
+      English:
+        "Write natural, correct, fluent English. Check spelling, grammar, punctuation and sentence flow.",
+      French:
+        "Écrivez en français naturel, correct et fluide. Vérifiez l’orthographe, la grammaire, la ponctuation et la formulation.",
+      Kinyarwanda:
+        "Andika mu Kinyarwanda cy'umwimerere, cyumvikana kandi cyubahiriza ikibonezamvugo. Koresha amagambo asanzwe akoreshwa mu Rwanda; irinde guhinduranya indimi, guhindura amagambo mu buryo bw'ijambo ku rindi, interuro zidasobanutse n'amagambo yahimbwe. Ongera usome igisubizo ukosore imyandikire, utwatuzo n'imiterere y'interuro mbere yo kugitanga.",
     };
     const taskRules: Record<string, string> = {
-      "Social media post": "Write one polished, ready-to-publish post with a strong opening, clear customer benefit, concise body and one relevant call to action. Add only a few relevant hashtags when suitable.",
-      "Product description": "Write a clear product title, concise description, practical benefits and a call to action. Do not invent specifications, availability, prices or guarantees.",
-      Advertisement: "Write a persuasive but honest advertisement. Make the offer, audience benefit and call to action clear. Never create fake urgency, discounts, testimonials or performance claims.",
-      "Video script": "Write a speakable script with a hook, logically ordered main points, visual/scene cues and a clear closing call to action. Keep spoken language natural.",
-      "Customer email": "Include a useful subject line, polite greeting, clear purpose, concise body, next step and professional sign-off. Do not invent names or facts.",
-      Translation: "Translate faithfully into the requested language. Preserve meaning, names, dates, numbers, prices and formatting. Do not add new claims. If source text is unclear, mark the ambiguity briefly.",
-      "Seven-day content plan": "Create a practical seven-day plan in a readable day-by-day structure. Give each day a distinct topic, format, key message and call to action. Avoid repeating the same idea.",
-      "Image generation prompt": "Write a precise visual prompt describing subject, setting, composition, lighting, style and aspect ratio only when supplied. Do not claim to have generated an image. Avoid invented brand marks or text.",
+      "Social media post":
+        "Write one polished, ready-to-publish post with a strong opening, clear customer benefit, concise body and one relevant call to action. Add only a few relevant hashtags when suitable.",
+      "Product description":
+        "Write a clear product title, concise description, practical benefits and a call to action. Do not invent specifications, availability, prices or guarantees.",
+      Advertisement:
+        "Write a persuasive but honest advertisement. Make the offer, audience benefit and call to action clear. Never create fake urgency, discounts, testimonials or performance claims.",
+      "Video script":
+        "Write a speakable script with a hook, logically ordered main points, visual/scene cues and a clear closing call to action. Keep spoken language natural.",
+      "Customer email":
+        "Include a useful subject line, polite greeting, clear purpose, concise body, next step and professional sign-off. Do not invent names or facts.",
+      Translation:
+        "Translate faithfully into the requested language. Preserve meaning, names, dates, numbers, prices and formatting. Do not add new claims. If source text is unclear, mark the ambiguity briefly.",
+      "Seven-day content plan":
+        "Create a practical seven-day plan in a readable day-by-day structure. Give each day a distinct topic, format, key message and call to action. Avoid repeating the same idea.",
+      "Image generation prompt":
+        "Write a precise visual prompt describing subject, setting, composition, lighting, style and aspect ratio only when supplied. Do not claim to have generated an image. Avoid invented brand marks or text.",
     };
     const systemPrompt = [
       "You are a senior multilingual editor and practical marketing copywriter serving small businesses in Rwanda and internationally.",
@@ -81,7 +107,6 @@ Create the requested content using the instructions. Make the result coherent an
     return { ok: true as const, content: generated.content };
   });
 
-
 const audioInputSchema = z.object({
   text: z.string().trim().min(3).max(3000),
   voice: z.enum(["Kore", "Puck", "Charon", "Aoede", "Leda", "Orus", "Zephyr", "Fenrir"]),
@@ -106,5 +131,9 @@ export const generateStudioAudio = createServerFn({ method: "POST" })
       style: data.style,
     });
     if (!generated.ok) return generated;
-    return { ok: true as const, audioBase64: generated.audioBase64, mimeType: "audio/wav" as const };
+    return {
+      ok: true as const,
+      audioBase64: generated.audioBase64,
+      mimeType: "audio/wav" as const,
+    };
   });
