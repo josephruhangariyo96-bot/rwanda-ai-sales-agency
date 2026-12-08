@@ -6,6 +6,7 @@
 - AI requests require a signed-in Supabase user, have a 25-second provider timeout, a 1,600-token provider output ceiling, and a best-effort in-memory limit of five requests per user per minute per server instance.
 - If neither supported key is configured, the UI explains that the owner must configure one. No fake AI result is shown.
 - The existing payment page supports payment requests and manual proof submission for MTN Mobile Money and (when enabled) USDT TRC20. Admin verification remains manual.
+
 1. Configure `GEMINI_API_KEY` as a server-only environment variable for the preferred direct Gemini provider.
 2. Optionally configure `OPENROUTER_API_KEY` as a server-only fallback. OpenRouter free-model availability and limits are provider-controlled and may change.
 3. Redeploy after any environment-variable change.
