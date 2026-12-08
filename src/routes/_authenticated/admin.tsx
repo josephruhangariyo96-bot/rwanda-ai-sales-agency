@@ -31,6 +31,14 @@ type AdminOrder = Tables<"orders"> & { order_items: Tables<"order_items">[] };
 const dateFmt = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
 const selectCls = "flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
 
+function isFollowUpDue(lead: Lead) {
+  if (lead.status !== "new" && lead.status !== "contacted") return false;
+  // New leads are measured from receipt; contacted leads from the last admin update.
+  const followUpAnchor = lead.status === "contacted" ? lead.updated_at ?? lead.created_at : lead.created_at;
+  const ageMs = Date.now() - new Date(followUpAnchor).getTime();
+  return Number.isFinite(ageMs) && ageMs >= 24 * 60 * 60 * 1000;
+}
+
 function SetupChecklist() {
   return (
     <section className="mb-8 rounded-2xl border border-warning/50 bg-warning/10 p-5 sm:p-6">
@@ -72,14 +80,6 @@ function AdminPage() {
   const leadsQuery = useQuery({ queryKey: ["admin-leads"], queryFn: () => fetchLeads(), enabled });
   const paymentsQuery = useQuery({ queryKey: ["admin-payments"], queryFn: () => fetchPayments(), enabled });
   const settingsQuery = useQuery({ queryKey: ["admin-settings"], queryFn: () => fetchSettings(), enabled });
-
-  const isFollowUpDue = (lead: Lead) => {
-    if (lead.status !== "new" && lead.status !== "contacted") return false;
-    // New leads are measured from receipt; contacted leads from the last admin update.
-    const followUpAnchor = lead.status === "contacted" ? lead.updated_at ?? lead.created_at : lead.created_at;
-    const ageMs = Date.now() - new Date(followUpAnchor).getTime();
-    return Number.isFinite(ageMs) && ageMs >= 24 * 60 * 60 * 1000;
-  };
 
   const followUpDueCount = (leadsQuery.data ?? []).filter(isFollowUpDue).length;
   const filteredLeads = useMemo(() => {
