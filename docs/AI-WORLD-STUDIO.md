@@ -20,6 +20,7 @@ The repository must not imply that the following features work until they are co
 - Subscription billing, card checkout and automated MTN Mobile Money collection.
 - Persistent per-user content calendar and generated-content history.
 - Admin credit adjustments and billing audit trail for the SaaS product.
+
 ## Secure integration requirements
 
 1. Add provider credentials only as server-side hosting secrets. Never expose provider keys in browser bundles or commit them to Git.
