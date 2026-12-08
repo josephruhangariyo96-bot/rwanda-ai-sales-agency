@@ -12,16 +12,25 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AiMarketRouteImport } from './routes/ai-market'
+import { Route as AiWorldStudioRouteImport } from './routes/ai-world-studio'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BriefRouteImport } from './routes/brief'
+import { Route as BusinessHubRouteImport } from './routes/business-hub'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CryptoHarvestHubRouteImport } from './routes/crypto-harvest-hub'
+import { Route as CryptoMarketRouteImport } from './routes/crypto-market'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as PayRouteImport } from './routes/pay'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as StudioRouteImport } from './routes/studio'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedCryptoRouteImport } from './routes/_authenticated/crypto'
+import { Route as AuthenticatedCryptoAdminRouteImport } from './routes/_authenticated/crypto-admin'
+import { Route as ApiCryptoAiScanRouteImport } from './routes/api.crypto-ai-scan'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,6 +46,16 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AiMarketRoute = AiMarketRouteImport.update({
+  id: '/ai-market',
+  path: '/ai-market',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiWorldStudioRoute = AiWorldStudioRouteImport.update({
+  id: '/ai-world-studio',
+  path: '/ai-world-studio',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -47,9 +66,24 @@ const BriefRoute = BriefRouteImport.update({
   path: '/brief',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BusinessHubRoute = BusinessHubRouteImport.update({
+  id: '/business-hub',
+  path: '/business-hub',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CryptoHarvestHubRoute = CryptoHarvestHubRouteImport.update({
+  id: '/crypto-harvest-hub',
+  path: '/crypto-harvest-hub',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CryptoMarketRoute = CryptoMarketRouteImport.update({
+  id: '/crypto-market',
+  path: '/crypto-market',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
@@ -77,6 +111,11 @@ const ServicesRoute = ServicesRouteImport.update({
   path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StudioRoute = StudioRouteImport.update({
+  id: '/studio',
+  path: '/studio',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -87,110 +126,187 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCryptoRoute = AuthenticatedCryptoRouteImport.update({
+  id: '/crypto',
+  path: '/crypto',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCryptoAdminRoute =
+  AuthenticatedCryptoAdminRouteImport.update({
+    id: '/crypto-admin',
+    path: '/crypto-admin',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const ApiCryptoAiScanRoute = ApiCryptoAiScanRouteImport.update({
+  id: '/api/crypto-ai-scan',
+  path: '/api/crypto-ai-scan',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/ai-market': typeof AiMarketRoute
+  '/ai-world-studio': typeof AiWorldStudioRoute
   '/auth': typeof AuthRoute
   '/brief': typeof BriefRoute
+  '/business-hub': typeof BusinessHubRoute
   '/contact': typeof ContactRoute
+  '/crypto-harvest-hub': typeof CryptoHarvestHubRoute
+  '/crypto-market': typeof CryptoMarketRoute
   '/how-it-works': typeof HowItWorksRoute
   '/pay': typeof PayRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/services': typeof ServicesRoute
+  '/studio': typeof StudioRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/crypto': typeof AuthenticatedCryptoRoute
+  '/crypto-admin': typeof AuthenticatedCryptoAdminRoute
+  '/api/crypto-ai-scan': typeof ApiCryptoAiScanRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/ai-market': typeof AiMarketRoute
+  '/ai-world-studio': typeof AiWorldStudioRoute
   '/auth': typeof AuthRoute
   '/brief': typeof BriefRoute
+  '/business-hub': typeof BusinessHubRoute
   '/contact': typeof ContactRoute
+  '/crypto-harvest-hub': typeof CryptoHarvestHubRoute
+  '/crypto-market': typeof CryptoMarketRoute
   '/how-it-works': typeof HowItWorksRoute
   '/pay': typeof PayRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/services': typeof ServicesRoute
+  '/studio': typeof StudioRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/crypto': typeof AuthenticatedCryptoRoute
+  '/crypto-admin': typeof AuthenticatedCryptoAdminRoute
+  '/api/crypto-ai-scan': typeof ApiCryptoAiScanRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
+  '/ai-market': typeof AiMarketRoute
+  '/ai-world-studio': typeof AiWorldStudioRoute
   '/auth': typeof AuthRoute
   '/brief': typeof BriefRoute
+  '/business-hub': typeof BusinessHubRoute
   '/contact': typeof ContactRoute
+  '/crypto-harvest-hub': typeof CryptoHarvestHubRoute
+  '/crypto-market': typeof CryptoMarketRoute
   '/how-it-works': typeof HowItWorksRoute
   '/pay': typeof PayRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/services': typeof ServicesRoute
+  '/studio': typeof StudioRoute
   '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/crypto': typeof AuthenticatedCryptoRoute
+  '/_authenticated/crypto-admin': typeof AuthenticatedCryptoAdminRoute
+  '/api/crypto-ai-scan': typeof ApiCryptoAiScanRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/about'
+    | '/ai-market'
+    | '/ai-world-studio'
     | '/auth'
     | '/brief'
+    | '/business-hub'
     | '/contact'
+    | '/crypto-harvest-hub'
+    | '/crypto-market'
     | '/how-it-works'
     | '/pay'
     | '/pricing'
     | '/privacy'
     | '/services'
+    | '/studio'
     | '/terms'
     | '/admin'
+    | '/crypto'
+    | '/crypto-admin'
+    | '/api/crypto-ai-scan'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
+    | '/ai-market'
+    | '/ai-world-studio'
     | '/auth'
     | '/brief'
+    | '/business-hub'
     | '/contact'
+    | '/crypto-harvest-hub'
+    | '/crypto-market'
     | '/how-it-works'
     | '/pay'
     | '/pricing'
     | '/privacy'
     | '/services'
+    | '/studio'
     | '/terms'
     | '/admin'
+    | '/crypto'
+    | '/crypto-admin'
+    | '/api/crypto-ai-scan'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/about'
+    | '/ai-market'
+    | '/ai-world-studio'
     | '/auth'
     | '/brief'
+    | '/business-hub'
     | '/contact'
+    | '/crypto-harvest-hub'
+    | '/crypto-market'
     | '/how-it-works'
     | '/pay'
     | '/pricing'
     | '/privacy'
     | '/services'
+    | '/studio'
     | '/terms'
     | '/_authenticated/admin'
+    | '/_authenticated/crypto'
+    | '/_authenticated/crypto-admin'
+    | '/api/crypto-ai-scan'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
+  AiMarketRoute: typeof AiMarketRoute
+  AiWorldStudioRoute: typeof AiWorldStudioRoute
   AuthRoute: typeof AuthRoute
   BriefRoute: typeof BriefRoute
+  BusinessHubRoute: typeof BusinessHubRoute
   ContactRoute: typeof ContactRoute
+  CryptoHarvestHubRoute: typeof CryptoHarvestHubRoute
+  CryptoMarketRoute: typeof CryptoMarketRoute
   HowItWorksRoute: typeof HowItWorksRoute
   PayRoute: typeof PayRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   ServicesRoute: typeof ServicesRoute
+  StudioRoute: typeof StudioRoute
   TermsRoute: typeof TermsRoute
+  ApiCryptoAiScanRoute: typeof ApiCryptoAiScanRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -216,6 +332,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ai-market': {
+      id: '/ai-market'
+      path: '/ai-market'
+      fullPath: '/ai-market'
+      preLoaderRoute: typeof AiMarketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-world-studio': {
+      id: '/ai-world-studio'
+      path: '/ai-world-studio'
+      fullPath: '/ai-world-studio'
+      preLoaderRoute: typeof AiWorldStudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -230,11 +360,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BriefRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/business-hub': {
+      id: '/business-hub'
+      path: '/business-hub'
+      fullPath: '/business-hub'
+      preLoaderRoute: typeof BusinessHubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crypto-harvest-hub': {
+      id: '/crypto-harvest-hub'
+      path: '/crypto-harvest-hub'
+      fullPath: '/crypto-harvest-hub'
+      preLoaderRoute: typeof CryptoHarvestHubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crypto-market': {
+      id: '/crypto-market'
+      path: '/crypto-market'
+      fullPath: '/crypto-market'
+      preLoaderRoute: typeof CryptoMarketRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/how-it-works': {
@@ -272,6 +423,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/studio': {
+      id: '/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof StudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -286,15 +444,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/crypto': {
+      id: '/_authenticated/crypto'
+      path: '/crypto'
+      fullPath: '/crypto'
+      preLoaderRoute: typeof AuthenticatedCryptoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/crypto-admin': {
+      id: '/_authenticated/crypto-admin'
+      path: '/crypto-admin'
+      fullPath: '/crypto-admin'
+      preLoaderRoute: typeof AuthenticatedCryptoAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/crypto-ai-scan': {
+      id: '/api/crypto-ai-scan'
+      path: '/api/crypto-ai-scan'
+      fullPath: '/api/crypto-ai-scan'
+      preLoaderRoute: typeof ApiCryptoAiScanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedCryptoRoute: typeof AuthenticatedCryptoRoute
+  AuthenticatedCryptoAdminRoute: typeof AuthenticatedCryptoAdminRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedCryptoRoute: AuthenticatedCryptoRoute,
+  AuthenticatedCryptoAdminRoute: AuthenticatedCryptoAdminRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -304,15 +487,22 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
+  AiMarketRoute: AiMarketRoute,
+  AiWorldStudioRoute: AiWorldStudioRoute,
   AuthRoute: AuthRoute,
   BriefRoute: BriefRoute,
+  BusinessHubRoute: BusinessHubRoute,
   ContactRoute: ContactRoute,
+  CryptoHarvestHubRoute: CryptoHarvestHubRoute,
+  CryptoMarketRoute: CryptoMarketRoute,
   HowItWorksRoute: HowItWorksRoute,
   PayRoute: PayRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   ServicesRoute: ServicesRoute,
+  StudioRoute: StudioRoute,
   TermsRoute: TermsRoute,
+  ApiCryptoAiScanRoute: ApiCryptoAiScanRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
