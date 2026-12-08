@@ -71,3 +71,26 @@ Until the ledger exists, an interim screen may show clearly separated operationa
 ## Release gate
 
 No production financial migration, payout automation, seller settlement, owner withdrawal, or profit claim is approved by this inventory. Build and test against a reconciled development schema first, then require successful formatting, lint, tests, build, security review and an explicit migration review before production rollout.
+
+
+## Production security and performance observations
+
+A fresh Supabase Security Advisor and Performance Advisor review was performed on 2026-12-08. These are findings to investigate, not permission to make blind production changes.
+
+### Security observations
+
+- The advisor reports RLS enabled with no policies on `public.crypto_device_pairing_challenges` and `public.crypto_device_pairing_rate_limits`. These tables are intentionally server-managed in the current design; do not add permissive client policies just to silence the informational finding.
+- The advisor reports four authenticated-executable SECURITY DEFINER functions: `admin_update_crypto_withdrawal`, `admin_update_payment_request`, `admin_update_referral_commission`, and `create_verified_referral_commission`. Before changing grants, inspect every application and server-function callsite and verify each function's internal authorization checks and fixed search path. A blanket revoke could break legitimate admin workflows.
+- Leaked-password protection is reported disabled. Enable it when the available Supabase plan/settings support it; do not treat this warning as a reason to weaken other authentication controls.
+
+### Performance observations
+
+- The advisor again reports three unindexed foreign keys: `crypto_device_pairing_challenges.device_id`, `payment_request_audit_events.payment_request_id`, and `payment_request_audit_events.actor_user_id`.
+- The corresponding index migration `20261208070000_index_remaining_foreign_keys.sql` exists in the repository, but a read-only production query did not find any of its three expected indexes. Do not mark this migration as applied or edit migration history manually. Reconcile the full migration history and review the exact SQL before applying it through the normal release process.
+- The advisor reports multiple permissive authenticated SELECT policies on `public.crypto_pow_networks`. Review policy intent and query plans before consolidating; preserve public access to verified networks and admin management rights.
+
+The advisor also reports unused indexes. These are informational observations only; do not drop indexes without workload evidence and query-plan review.
+
+## Snapshot boundary
+
+This review is a point-in-time observation of the connected production project. No production SQL, schema migration, RLS policy, grant, payment status, customer balance, referral commission or withdrawal was changed as part of this review.
