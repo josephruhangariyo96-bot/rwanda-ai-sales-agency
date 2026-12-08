@@ -84,11 +84,15 @@ export function LeadForm({ kind, defaultService }: { kind: "enquiry" | "brief"; 
           <Label htmlFor={`${kind}-service`}>{f.service}</Label>
           <select id={`${kind}-service`} name="service" defaultValue={defaultService ?? ""} className={selectCls}>
             <option value="">{f.selectService}</option>
-            {defaultService && !SERVICE_KEYS.some((key) => key === defaultService) && defaultService !== "other" && (
-              <option value={defaultService}>
-                {defaultService === "seller-onboarding" ? "AI Market seller onboarding" : defaultService}
-              </option>
-            )}
+            {defaultService &&
+              !SERVICE_KEYS.some((key) => key === defaultService) &&
+              defaultService !== "other" && (
+                <option value={defaultService}>
+                  {defaultService === "seller-onboarding"
+                    ? "AI Market seller onboarding"
+                    : defaultService}
+                </option>
+              )}
             {SERVICE_KEYS.map((k) => <option key={k} value={k}>{t.services.items[k].t}</option>)}
             <option value="other">{f.other}</option>
           </select>
