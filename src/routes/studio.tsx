@@ -230,6 +230,18 @@ function Studio() {
             Prepare prompts for image tools
           </span>
         </button>
+        <button
+          type="button"
+          onClick={() => setTool("media")}
+          aria-pressed={tool === "media"}
+          className={`rounded-2xl border p-4 text-left transition-colors ${tool === "media" ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/50"}`}
+        >
+          <AudioLines className="size-5 text-primary" />
+          <span className="mt-3 block font-semibold">Audio & video studio</span>
+          <span className="mt-1 block text-sm text-muted-foreground">
+            Create video scripts and AI voice-overs
+          </span>
+        </button>
       </div>
 
       {tool === "writer" && (
