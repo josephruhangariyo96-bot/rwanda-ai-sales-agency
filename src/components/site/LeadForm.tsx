@@ -69,7 +69,10 @@ export function LeadForm({
 
   if (done) {
     return (
-      <div role="status" className="rounded-2xl border border-success/40 bg-success/10 p-6">
+      <div
+        role="status"
+        className="rounded-2xl border border-success/40 bg-success/10 p-6"
+      >
         <CheckCircle2 className="size-8 text-success" />
         <h2 className="mt-3 text-xl font-semibold">{f.successTitle}</h2>
         <p className="mt-2 text-muted-foreground">{f.successBody}</p>
@@ -116,16 +119,30 @@ export function LeadForm({
       className="space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-6"
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        {field("name", f.name, { autoComplete: "name", maxLength: 100, required: true })}
+        {field("name", f.name, {
+          autoComplete: "name",
+          maxLength: 100,
+          required: true,
+        })}
         {field("email", f.email, {
           type: "email",
           autoComplete: "email",
           maxLength: 255,
           required: true,
         })}
-        {field("phone", f.phone, { type: "tel", autoComplete: "tel", maxLength: 40 })}
-        {field("company", f.company, { autoComplete: "organization", maxLength: 120 })}
-        {field("country", f.country, { autoComplete: "country-name", maxLength: 80 })}
+        {field("phone", f.phone, {
+          type: "tel",
+          autoComplete: "tel",
+          maxLength: 40,
+        })}
+        {field("company", f.company, {
+          autoComplete: "organization",
+          maxLength: 120,
+        })}
+        {field("country", f.country, {
+          autoComplete: "country-name",
+          maxLength: 80,
+        })}
         <div className="space-y-1.5">
           <Label htmlFor={`${kind}-service`}>{f.service}</Label>
           <select
@@ -205,10 +222,18 @@ export function LeadForm({
         )}
       </div>
       {/* Honeypot for bots: hidden from people and screen readers */}
-      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+      >
         <label>
           Website
-          <input name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+          <input
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            defaultValue=""
+          />
         </label>
       </div>
       <div className="flex items-start gap-3">
@@ -235,7 +260,10 @@ export function LeadForm({
         <p className="text-sm text-destructive">{errors["consent"]}</p>
       )}
       {serverError && (
-        <p role="alert" className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
+        <p
+          role="alert"
+          className="rounded-md bg-destructive/15 p-3 text-sm text-destructive"
+        >
           {serverError}
         </p>
       )}
