@@ -3,8 +3,19 @@ import { cryptoProofSchema, leadSchema, paymentCreateSchema, paymentProofSchema 
 import type { PaymentMethod, PaymentStatus } from "./payments";
 import { getAdmin, ipHash, publicClient } from "./public.server";
 
-type Result<T = object> = ({ ok: true } & T) | { ok: false; error: "rate_limited" | "server" | "not_found" | "invalid_state" | "crypto_disabled" };
-type RpcResult = Result<{ reference: string; amountUsd: number; plan?: string; status?: PaymentStatus; method?: PaymentMethod }>;
+type Result<T = object> =
+  | ({ ok: true } & T)
+  | {
+      ok: false;
+      error: "rate_limited" | "server" | "not_found" | "invalid_state" | "crypto_disabled";
+    };
+type RpcResult = Result<{
+  reference: string;
+  amountUsd: number;
+  plan?: string;
+  status?: PaymentStatus;
+  method?: PaymentMethod;
+}>;
 
 export const getPublicConfig = createServerFn({ method: "GET" }).handler(async () => {
   const defaults = {
@@ -13,28 +24,52 @@ export const getPublicConfig = createServerFn({ method: "GET" }).handler(async (
       { slug: "professional", price: 50, billing: "one_time" },
       { slug: "monthly", price: 100, billing: "monthly" },
     ],
-    momo: { number: null as string | null, accountName: null as string | null, rate: null as number | null },
+    momo: {
+      number: null as string | null,
+      accountName: null as string | null,
+      rate: null as number | null,
+    },
     crypto: { enabled: false, wallet: null as string | null, asset: "USDT", network: "TRC20" },
   };
   try {
     const db = publicClient();
     const [plans, settings] = await Promise.all([
-      db.from("pricing_plans").select("slug, price_usd, billing, sort_order").eq("active", true).order("sort_order"),
-      db.from("site_settings").select("momo_number, momo_account_name, usd_to_rwf_rate, crypto_enabled, crypto_wallet_address, crypto_asset, crypto_network").eq("id", 1).maybeSingle(),
+      db
+        .from("pricing_plans")
+        .select("slug, price_usd, billing, sort_order")
+        .eq("active", true)
+        .order("sort_order"),
+      db
+        .from("site_settings")
+        .select(
+          "momo_number, momo_account_name, usd_to_rwf_rate, crypto_enabled, crypto_wallet_address, crypto_asset, crypto_network",
+        )
+        .eq("id", 1)
+        .maybeSingle(),
     ]);
     const wallet = settings.data?.crypto_wallet_address ?? "";
     const cryptoOn = !!settings.data?.crypto_enabled && /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(wallet);
     return {
-      plans: plans.data?.length ? plans.data.map((p) => ({ slug: p.slug, price: Number(p.price_usd), billing: p.billing })) : defaults.plans,
+      plans: plans.data?.length
+        ? plans.data.map((p) => ({ slug: p.slug, price: Number(p.price_usd), billing: p.billing }))
+        : defaults.plans,
       momo: {
         number: settings.data?.momo_number ?? null,
         accountName: settings.data?.momo_account_name ?? null,
         rate: settings.data?.usd_to_rwf_rate != null ? Number(settings.data.usd_to_rwf_rate) : null,
       },
-      crypto: { enabled: cryptoOn, wallet: cryptoOn ? wallet : null, asset: settings.data?.crypto_asset ?? "USDT", network: settings.data?.crypto_network ?? "TRC20" },
+      crypto: {
+        enabled: cryptoOn,
+        wallet: cryptoOn ? wallet : null,
+        asset: settings.data?.crypto_asset ?? "USDT",
+        network: settings.data?.crypto_network ?? "TRC20",
+      },
     };
   } catch (error) {
-    console.error("Public configuration unavailable; using safe display defaults.", error instanceof Error ? error.message : "unknown error");
+    console.error(
+      "Public configuration unavailable; using safe display defaults.",
+      error instanceof Error ? error.message : "unknown error",
+    );
     return defaults;
   }
 });
@@ -44,7 +79,10 @@ export const submitLead = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result> => {
     const { website: _hp, ...payload } = data;
     const db = await getAdmin();
-    const { data: result, error } = await db.rpc("submit_lead", { p_payload: payload, p_ip_hash: await ipHash() });
+    const { data: result, error } = await db.rpc("submit_lead", {
+      p_payload: payload,
+      p_ip_hash: await ipHash(),
+    });
     if (error) {
       console.error("lead submission failed", error.message);
       return { ok: false, error: "server" };
@@ -57,7 +95,10 @@ export const createPaymentRequest = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result<{ reference: string; amountUsd: number }>> => {
     const { website: _hp, ...payload } = data;
     const db = await getAdmin();
-    const { data: result, error } = await db.rpc("create_payment_request", { p_payload: payload, p_ip_hash: await ipHash() });
+    const { data: result, error } = await db.rpc("create_payment_request", {
+      p_payload: payload,
+      p_ip_hash: await ipHash(),
+    });
     if (error) {
       console.error("payment request creation failed", error.message);
       return { ok: false, error: "server" };
@@ -67,20 +108,43 @@ export const createPaymentRequest = createServerFn({ method: "POST" })
 
 export const lookupPayment = createServerFn({ method: "POST" })
   .validator((d: unknown) => paymentProofSchema.pick({ reference: true, email: true }).parse(d))
-  .handler(async ({ data }): Promise<Result<{ reference: string; plan: string; amountUsd: number; status: PaymentStatus; method: PaymentMethod }>> => {
-    const db = await getAdmin();
-    const { data: result, error } = await db.rpc("lookup_payment", { p_reference: data.reference, p_email: data.email.toLowerCase() });
-    if (error) return { ok: false, error: "server" };
-    return result as Result<{ reference: string; plan: string; amountUsd: number; status: PaymentStatus; method: PaymentMethod }>;
-  });
+  .handler(
+    async ({
+      data,
+    }): Promise<
+      Result<{
+        reference: string;
+        plan: string;
+        amountUsd: number;
+        status: PaymentStatus;
+        method: PaymentMethod;
+      }>
+    > => {
+      const db = await getAdmin();
+      const { data: result, error } = await db.rpc("lookup_payment", {
+        p_reference: data.reference,
+        p_email: data.email.toLowerCase(),
+      });
+      if (error) return { ok: false, error: "server" };
+      return result as Result<{
+        reference: string;
+        plan: string;
+        amountUsd: number;
+        status: PaymentStatus;
+        method: PaymentMethod;
+      }>;
+    },
+  );
 
 export const submitPaymentProof = createServerFn({ method: "POST" })
   .validator((d: unknown) => paymentProofSchema.parse(d))
   .handler(async ({ data }): Promise<Result> => {
     const db = await getAdmin();
     const { data: result, error } = await db.rpc("submit_payment_proof", {
-      p_reference: data.reference, p_email: data.email.toLowerCase(),
-      p_payer_number: data.payerMomoNumber, p_transaction_id: data.transactionId,
+      p_reference: data.reference,
+      p_email: data.email.toLowerCase(),
+      p_payer_number: data.payerMomoNumber,
+      p_transaction_id: data.transactionId,
     });
     if (error) return { ok: false, error: "server" };
     return result as Result;
@@ -91,7 +155,9 @@ export const submitCryptoProof = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result> => {
     const db = await getAdmin();
     const { data: result, error } = await db.rpc("submit_crypto_proof", {
-      p_reference: data.reference, p_email: data.email.toLowerCase(), p_tx_hash: data.txHash,
+      p_reference: data.reference,
+      p_email: data.email.toLowerCase(),
+      p_tx_hash: data.txHash,
     });
     if (error) return { ok: false, error: "server" };
     return result as Result;
