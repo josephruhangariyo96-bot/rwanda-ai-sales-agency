@@ -26,12 +26,6 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 type Access = "loading" | "denied" | "admin";
 type Lead = Awaited<ReturnType<typeof listLeads>>[number];
-function isFollowUpDue(lead: Lead) {
-  if (lead.status !== "new" && lead.status !== "contacted") return false;
-  const followUpAnchor = lead.status === "contacted" ? lead.updated_at ?? lead.created_at : lead.created_at;
-  const ageMs = Date.now() - new Date(followUpAnchor).getTime();
-  return Number.isFinite(ageMs) && ageMs >= 24 * 60 * 60 * 1000;
-}
 type Payment = Awaited<ReturnType<typeof listPayments>>[number];
 type AdminOrder = Tables<"orders"> & { order_items: Tables<"order_items">[] };
 const dateFmt = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
@@ -79,18 +73,20 @@ function AdminPage() {
   const paymentsQuery = useQuery({ queryKey: ["admin-payments"], queryFn: () => fetchPayments(), enabled });
   const settingsQuery = useQuery({ queryKey: ["admin-settings"], queryFn: () => fetchSettings(), enabled });
 
+  const isFollowUpDue = (lead: Lead) => {
+    if (lead.status !== "new" && lead.status !== "contacted") return false;
+    // New leads are measured from receipt; contacted leads from the last admin update.
+    const followUpAnchor = lead.status === "contacted" ? lead.updated_at ?? lead.created_at : lead.created_at;
+    const ageMs = Date.now() - new Date(followUpAnchor).getTime();
+    return Number.isFinite(ageMs) && ageMs >= 24 * 60 * 60 * 1000;
+  };
+
   const followUpDueCount = (leadsQuery.data ?? []).filter(isFollowUpDue).length;
   const filteredLeads = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (leadsQuery.data ?? []).filter((lead) => {
       if (leadStatus === "follow-up" && !isFollowUpDue(lead)) return false;
-      if (
-        leadStatus !== "all" &&
-        leadStatus !== "follow-up" &&
-        lead.status !== leadStatus
-      ) {
-        return false;
-      }
+      if (leadStatus !== "all" && leadStatus !== "follow-up" && lead.status !== leadStatus) return false;
       if (leadService === "marketing" && lead.service !== "marketing") return false;
       return !q || [lead.name, lead.email, lead.phone, lead.company, lead.country, lead.service, lead.message].some((v) => v?.toLowerCase().includes(q));
     });
