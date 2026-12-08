@@ -41,15 +41,31 @@ function classify(article: GdeltArticle) {
 }
 
 function safeArticle(article: GdeltArticle) {
-  if (!article.title || !article.url || !/^https?:\/\//i.test(article.url)) return null;
+  if (!article.title || !article.url) return null;
+
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(article.url);
+  } catch {
+    return null;
+  }
+  if (
+    !["http:", "https:"].includes(parsedUrl.protocol) ||
+    !parsedUrl.hostname ||
+    parsedUrl.username ||
+    parsedUrl.password
+  ) {
+    return null;
+  }
+
   const publishedAt =
     article.seendate && /^\d{14}$/.test(article.seendate)
-      ? `${article.seendate.slice(0, 4)}-${article.seendate.slice(4, 6)}-${article.seendate.slice(6, 8)}T${article.seendate.slice(8, 10)}:${article.seendate.slice(10, 12)}:${article.seendate.slice(12, 14)}Z`
+      ? \`${article.seendate.slice(0, 4)}-\`${article.seendate.slice(4, 6)}-\`${article.seendate.slice(6, 8)}T\`${article.seendate.slice(8, 10)}:\`${article.seendate.slice(10, 12)}:\`${article.seendate.slice(12, 14)}Z\`
       : null;
   return {
     title: article.title.slice(0, 400),
-    url: article.url,
-    publisher: (article.domain || new URL(article.url).hostname).slice(0, 180),
+    url: parsedUrl.toString(),
+    publisher: (article.domain || parsedUrl.hostname).slice(0, 180),
     publishedAt,
     language: article.language ?? null,
     sourceCountry: article.sourcecountry ?? null,
