@@ -53,7 +53,7 @@ const categories: Record<Lang, { id: Category; label: string }[]> = {
 };
 const ui = {
   en: {
-    title: "AI Marketplace", 
+    title: "AI Marketplace",
     subtitle:
       "A curated marketplace to discover digital services and request offers from Rwanda AI Sales Agency. Compare what each offer includes before you commit.",
     eyebrow: "Built in Rwanda · Serving global customers",
@@ -76,7 +76,7 @@ const ui = {
     note: "Availability and delivery dates are confirmed individually. Seller onboarding, independent storefronts and automatic multi-vendor checkout will be introduced only after the required review and payment controls are ready. No business results are guaranteed.",
   },
   fr: {
-    title: "Place de marché IA", 
+    title: "Place de marché IA",
     subtitle:
       "Une place de marché organisée pour découvrir des services numériques et demander des offres à Rwanda AI Sales Agency. Comparez le contenu de chaque offre avant de vous engager.",
     eyebrow: "Créé au Rwanda · Au service du monde",
@@ -99,7 +99,7 @@ const ui = {
     note: "La disponibilité et les délais sont confirmés individuellement. L'inscription des vendeurs, les vitrines indépendantes et le paiement multi-vendeurs seront activés après validation des contrôles et paiements requis. Aucun résultat commercial n'est garanti.",
   },
   rw: {
-    title: "AI Marketplace", 
+    title: "AI Marketplace",
     subtitle:
       "Isoko rihuza serivisi z'ikoranabuhanga n'abazikeneye. Reba ibyo buri serivisi ikubiyemo, hanyuma usabe igiciro n'ibisobanuro mbere yo kwemeza.",
     eyebrow: "Byubakiwe mu Rwanda · Bikorerwa isi yose",
