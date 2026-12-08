@@ -85,7 +85,13 @@ function AdminPage() {
     const q = query.trim().toLowerCase();
     return (leadsQuery.data ?? []).filter((lead) => {
       if (leadStatus === "follow-up" && !isFollowUpDue(lead)) return false;
-      if (leadStatus !== "all" && leadStatus !== "follow-up" && lead.status !== leadStatus) return false;
+      if (
+        leadStatus !== "all" &&
+        leadStatus !== "follow-up" &&
+        lead.status !== leadStatus
+      ) {
+        return false;
+      }
       if (leadService === "marketing" && lead.service !== "marketing") return false;
       return !q || [lead.name, lead.email, lead.phone, lead.company, lead.country, lead.service, lead.message].some((v) => v?.toLowerCase().includes(q));
     });
@@ -133,7 +139,34 @@ function AdminPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
       <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:flex-wrap sm:justify-between"><div className="min-w-0"><h1 className="truncate text-3xl font-bold">Agency admin</h1><p className="mt-1 truncate text-sm text-muted-foreground">Signed in as {email}</p></div><Button variant="outline" className="shrink-0" onClick={() => void signOut()}><LogOut />Sign out</Button></div>
       <SetupChecklist />
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><div className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Leads</p><p className="mt-1 text-2xl font-bold">{leads.length}</p></div><div className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">AI Africa Business Hub enquiries</p><p className="mt-1 text-2xl font-bold">{leads.filter((lead) => lead.service === "marketing").length}</p></div><div className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Follow-up due (24h+)</p><p className="mt-1 text-2xl font-bold">{followUpDueCount}</p></div><div className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Awaiting verification</p><p className="mt-1 text-2xl font-bold">{payments.filter((p) => p.status === "submitted").length}</p></div><div className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">Verified payments</p><p className="mt-1 text-2xl font-bold">{payments.filter((p) => p.status === "verified").length}</p></div></div>
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-xl border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Leads</p>
+          <p className="mt-1 text-2xl font-bold">{leads.length}</p>
+        </div>
+        <div className="rounded-xl border bg-card p-4">
+          <p className="text-sm text-muted-foreground">AI Africa Business Hub enquiries</p>
+          <p className="mt-1 text-2xl font-bold">
+            {leads.filter((lead) => lead.service === "marketing").length}
+          </p>
+        </div>
+        <div className="rounded-xl border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Follow-up due (24h+)</p>
+          <p className="mt-1 text-2xl font-bold">{followUpDueCount}</p>
+        </div>
+        <div className="rounded-xl border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Awaiting verification</p>
+          <p className="mt-1 text-2xl font-bold">
+            {payments.filter((p) => p.status === "submitted").length}
+          </p>
+        </div>
+        <div className="rounded-xl border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Verified payments</p>
+          <p className="mt-1 text-2xl font-bold">
+            {payments.filter((p) => p.status === "verified").length}
+          </p>
+        </div>
+      </div>
       <Tabs defaultValue="leads">
         <TabsList className="grid h-auto w-full grid-cols-5"><TabsTrigger value="leads">Leads</TabsTrigger><TabsTrigger value="orders">Orders</TabsTrigger><TabsTrigger value="payments">Payments</TabsTrigger><TabsTrigger value="crypto">Crypto providers</TabsTrigger><TabsTrigger value="settings">Settings</TabsTrigger></TabsList>
         <TabsContent value="leads" className="mt-6">
