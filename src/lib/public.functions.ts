@@ -40,7 +40,7 @@ export const getPublicConfig = createServerFn({ method: "GET" }).handler(async (
 });
 
 export const submitLead = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => leadSchema.parse(d))
+  .validator((d: unknown) => leadSchema.parse(d))
   .handler(async ({ data }): Promise<Result> => {
     const { website: _hp, ...payload } = data;
     const db = await getAdmin();
@@ -53,7 +53,7 @@ export const submitLead = createServerFn({ method: "POST" })
   });
 
 export const createPaymentRequest = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => paymentCreateSchema.parse(d))
+  .validator((d: unknown) => paymentCreateSchema.parse(d))
   .handler(async ({ data }): Promise<Result<{ reference: string; amountUsd: number }>> => {
     const { website: _hp, ...payload } = data;
     const db = await getAdmin();
@@ -66,7 +66,7 @@ export const createPaymentRequest = createServerFn({ method: "POST" })
   });
 
 export const lookupPayment = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => paymentProofSchema.pick({ reference: true, email: true }).parse(d))
+  .validator((d: unknown) => paymentProofSchema.pick({ reference: true, email: true }).parse(d))
   .handler(async ({ data }): Promise<Result<{ reference: string; plan: string; amountUsd: number; status: PaymentStatus; method: PaymentMethod }>> => {
     const db = await getAdmin();
     const { data: result, error } = await db.rpc("lookup_payment", { p_reference: data.reference, p_email: data.email.toLowerCase() });
@@ -75,7 +75,7 @@ export const lookupPayment = createServerFn({ method: "POST" })
   });
 
 export const submitPaymentProof = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => paymentProofSchema.parse(d))
+  .validator((d: unknown) => paymentProofSchema.parse(d))
   .handler(async ({ data }): Promise<Result> => {
     const db = await getAdmin();
     const { data: result, error } = await db.rpc("submit_payment_proof", {
@@ -87,7 +87,7 @@ export const submitPaymentProof = createServerFn({ method: "POST" })
   });
 
 export const submitCryptoProof = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => cryptoProofSchema.parse(d))
+  .validator((d: unknown) => cryptoProofSchema.parse(d))
   .handler(async ({ data }): Promise<Result> => {
     const db = await getAdmin();
     const { data: result, error } = await db.rpc("submit_crypto_proof", {
