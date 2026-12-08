@@ -62,6 +62,9 @@ const ui = {
       "The marketplace is launching with agency-managed offers. Independent seller registration, seller storefronts, live inventory and automatic multi-seller checkout are not enabled yet. Orders begin with an enquiry, scope review and written quotation.",
     brief: "Describe your project",
     pricing: "View agency pricing",
+    partnerTitle: "Are you a digital service provider?",
+    partnerBody: "Tell us what you offer and who you serve. We are collecting partner applications for review; this does not create a seller account or publish a storefront.",
+    partnerCta: "Apply to become a partner",
     search: "Search services",
     request: "Request this service",
     empty: "No services match that search. Try another term or category.",
@@ -85,6 +88,9 @@ const ui = {
       "La place de marché démarre avec des offres gérées par l'agence. L'inscription indépendante des vendeurs, les vitrines vendeurs, le stock en direct et le paiement automatique multi-vendeurs ne sont pas encore activés. Chaque commande commence par une demande, l'examen du périmètre et un devis écrit.",
     brief: "Décrire votre projet",
     pricing: "Voir les tarifs",
+    partnerTitle: "Vous proposez des services numériques ?",
+    partnerBody: "Présentez vos services et vos clients cibles. Nous recueillons les candidatures de partenaires pour examen ; cela ne crée pas de compte vendeur ni de vitrine publique.",
+    partnerCta: "Devenir partenaire",
     search: "Rechercher un service",
     request: "Demander ce service",
     empty: "Aucun service ne correspond. Essayez un autre terme ou une autre catégorie.",
@@ -108,6 +114,9 @@ const ui = {
       "AI Marketplace itangirana n'amatangazo ya serivisi acungwa n'ikigo. Kwiyandikisha kw'abacuruzi bigenga, amaduka yabo bwite, stock ihinduka ako kanya no kwishyura abacuruzi benshi icyarimwe ntibirafungurwa. Buri order itangirana n'ubusabe, kumvikana ku byo izakubiyemo no guhabwa inyandiko y'igiciro.",
     brief: "Sobanura umushinga wawe",
     pricing: "Reba ibiciro",
+    partnerTitle: "Utanga serivisi z'ikoranabuhanga?",
+    partnerBody: "Tumenyeshe serivisi utanga n'abo ukorera. Turakira ubusabe bw'abafatanyabikorwa kugira ngo tubusuzume; kohereza ubusabe ntibihita biguha konti y'umucuruzi cyangwa iduka rigaragara ku rubuga.",
+    partnerCta: "Saba kuba umufatanyabikorwa",
     search: "Shakisha serivisi",
     request: "Saba iyi serivisi",
     empty: "Nta serivisi ihuye n'ibyo washakishije. Gerageza andi magambo cyangwa icyiciro.",
@@ -462,6 +471,17 @@ function AIMarketPage() {
             </div>
           ))}
         </div>
+        <section className="mt-8 rounded-2xl border border-border bg-card p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
+          <div className="max-w-2xl">
+            <h2 className="text-lg font-semibold">{copy.partnerTitle}</h2>
+            <p className="mt-2 text-sm text-muted-foreground">{copy.partnerBody}</p>
+          </div>
+          <Button asChild className="mt-4 shrink-0 sm:mt-0">
+            <Link to="/contact" search={{ service: "other" }}>
+              {copy.partnerCta} <ArrowRight className="ml-2 size-4" />
+            </Link>
+          </Button>
+        </section>
         <p className="mt-5 text-xs text-muted-foreground">{copy.note}</p>
       </section>
     </>
