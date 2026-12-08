@@ -38,7 +38,14 @@ function Studio() {
   const [imageRatio, setImageRatio] = useState("1:1");
   const [saved, setSaved] = useState<string[]>([]);
   const [post, setPost] = useState("");
-  const [date, setDate] = useState("");\n  const [audioText, setAudioText] = useState("");\n  const [audioVoice, setAudioVoice] = useState("Kore");\n  const [audioStyle, setAudioStyle] = useState("Clear, warm, natural narration.");\n  const [audioBase64, setAudioBase64] = useState("");\n  const [audioBusy, setAudioBusy] = useState(false);\n  const [audioMessage, setAudioMessage] = useState("");\n  const generateAudio = useServerFn(generateStudioAudio);
+  const [date, setDate] = useState("");
+  const [audioText, setAudioText] = useState("");
+  const [audioVoice, setAudioVoice] = useState("Kore");
+  const [audioStyle, setAudioStyle] = useState("Clear, warm, natural narration.");
+  const [audioBase64, setAudioBase64] = useState("");
+  const [audioBusy, setAudioBusy] = useState(false);
+  const [audioMessage, setAudioMessage] = useState("");
+  const generateAudio = useServerFn(generateStudioAudio);
 
   const prompt = useMemo(() => {
     const template = examples.find((item) => item.title === kind)?.text ?? examples[0].text;
