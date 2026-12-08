@@ -6,21 +6,21 @@ This document turns the multi-vendor foundation proposal into verifiable release
 
 ## Role and capability matrix
 
-| Capability | Anonymous | Customer | Merchant member | Admin |
-| --- | --- | --- | --- | --- |
-| Read active categories/listings | Yes | Yes | Yes | Yes |
-| Read draft/rejected listings | No | No | Own merchant only | Yes |
-| Create/update own customer profile | No | Own profile only | Own profile only | Support/admin workflow |
-| Apply to become a merchant | No | Yes | Not applicable | Review |
-| Edit merchant public profile | No | No | Own merchant, allowed fields | Yes |
-| Create/edit listings | No | No | Own merchant only | Yes |
-| Approve/suspend merchant or listing | No | No | No | Yes |
-| Read customer orders | No | Own orders only | Own merchant fulfilment subset only | Yes |
-| Verify customer payment | No | No | No | Trusted admin/server only |
-| Write commission/settlement ledger | No | No | No | Trusted server function only |
-| Request seller payout | No | No | Own merchant only | Yes |
-| Approve/mark payout paid | No | No | No | Trusted admin workflow only |
-| Read payout destination secrets | No | No | Masked/own only where essential | Masked by default; restricted review |
+| Capability                          | Anonymous | Customer         | Merchant member                     | Admin                                |
+| ----------------------------------- | --------- | ---------------- | ----------------------------------- | ------------------------------------ |
+| Read active categories/listings     | Yes       | Yes              | Yes                                 | Yes                                  |
+| Read draft/rejected listings        | No        | No               | Own merchant only                   | Yes                                  |
+| Create/update own customer profile  | No        | Own profile only | Own profile only                    | Support/admin workflow               |
+| Apply to become a merchant          | No        | Yes              | Not applicable                      | Review                               |
+| Edit merchant public profile        | No        | No               | Own merchant, allowed fields        | Yes                                  |
+| Create/edit listings                | No        | No               | Own merchant only                   | Yes                                  |
+| Approve/suspend merchant or listing | No        | No               | No                                  | Yes                                  |
+| Read customer orders                | No        | Own orders only  | Own merchant fulfilment subset only | Yes                                  |
+| Verify customer payment             | No        | No               | No                                  | Trusted admin/server only            |
+| Write commission/settlement ledger  | No        | No               | No                                  | Trusted server function only         |
+| Request seller payout               | No        | No               | Own merchant only                   | Yes                                  |
+| Approve/mark payout paid            | No        | No               | No                                  | Trusted admin workflow only          |
+| Read payout destination secrets     | No        | No               | Masked/own only where essential     | Masked by default; restricted review |
 
 Any permission not explicitly granted above is denied. Merchant access must be derived from the trusted merchant-membership table, never from user-editable profile fields or JWT metadata.
 
@@ -76,13 +76,13 @@ Before enabling a production phase, record evidence for all of the following:
 
 ## Rollout evidence
 
-| Phase | Required evidence | Production status |
-| --- | --- | --- |
-| A — schema and RLS | Reconciled migration inventory, reviewed schema, policy tests, recovery plan | Blocked pending migration reconciliation |
-| B — merchant onboarding and catalogue | Approval workflow, merchant isolation tests, moderation audit | Not enabled |
-| C — checkout and commission | Server-side pricing, verified payment, idempotent ledger, refund tests | Not enabled |
-| D — payouts and owner reporting | Manual settlement audit, masked destinations, reconciled profitability report | Not enabled |
-| E — public launch | All security tests, operational approvals, monitored pilot | Not enabled |
+| Phase                                 | Required evidence                                                             | Production status                        |
+| ------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------- |
+| A — schema and RLS                    | Reconciled migration inventory, reviewed schema, policy tests, recovery plan  | Blocked pending migration reconciliation |
+| B — merchant onboarding and catalogue | Approval workflow, merchant isolation tests, moderation audit                 | Not enabled                              |
+| C — checkout and commission           | Server-side pricing, verified payment, idempotent ledger, refund tests        | Not enabled                              |
+| D — payouts and owner reporting       | Manual settlement audit, masked destinations, reconciled profitability report | Not enabled                              |
+| E — public launch                     | All security tests, operational approvals, monitored pilot                    | Not enabled                              |
 
 ## Non-goals
 
