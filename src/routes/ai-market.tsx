@@ -480,9 +480,7 @@ function AIMarketPage() {
         >
           <div className="max-w-2xl">
             <h2 className="text-lg font-semibold">{copy.partnerTitle}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {copy.partnerBody}
-            </p>
+            <p className="mt-2 text-sm text-muted-foreground">{copy.partnerBody}</p>
           </div>
           <Button asChild className="mt-4 shrink-0 sm:mt-0">
             <Link to="/contact" search={{ service: "other" }}>
