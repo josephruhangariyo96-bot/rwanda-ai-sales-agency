@@ -33,7 +33,7 @@ A GitHub Actions workflow runs these checks on pushes and pull requests to `main
 
 ## AI World Studio
 
-The public `/studio` workspace provides editable content starter drafts, a browser-session content planner, and an image-prompt builder. Server-side AI text generation prefers **OpenRouter's free-model router** when the server-only `OPENROUTER_API_KEY` is configured, with optional direct Gemini and Vercel AI Gateway fallbacks. Free model availability and limits are controlled by the provider; OpenRouter free-model accounts currently have a 50-request daily cap. Never expose provider keys in browser code. A live signed-in generation request still needs to be tested after a provider key is configured.
+The public `/studio` workspace provides editable content starter drafts, a browser-session content planner, and an image-prompt builder. Its authenticated server-side text-generation function currently tries direct Gemini first when `GEMINI_API_KEY` is configured, then falls back to OpenRouter's `openrouter/free` router when `OPENROUTER_API_KEY` is configured. Vercel AI Gateway and direct OpenAI helper functions exist in the codebase but are not currently wired into this server function. Provider availability and limits can change. Never expose provider keys in browser code. A live signed-in generation request still needs to be tested after a provider key is configured.
 
 Image/video generation, persistent content history, credit billing, and subscriptions are not enabled. See [AI World Studio implementation and launch plan](docs/AI-WORLD-STUDIO.md) and [production integrations checklist](docs/PRODUCTION-INTEGRATIONS.md).
 
