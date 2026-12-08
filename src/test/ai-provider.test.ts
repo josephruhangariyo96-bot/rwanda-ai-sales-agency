@@ -168,17 +168,16 @@ describe("OpenRouter free-model generation", () => {
 });
 
 describe("Gemini text-to-speech generation", () => {
-  it("sends the Gemini 3.8 TTS request and returns WAV audio data", async () => {
+  it("sends the documented Gemini 3.8 GenerateContent request and returns WAV audio data", async () => {
     const fetcher = vi.fn(
       async (_url: string, _init: RequestInit) =>
         new Response(
           JSON.stringify({
-            steps: [
-              {
-                type: "model_output",
-                content: [{ type: "audio", data: "d2F2LWRhdGE=" }],
+            candidates: [{
+              content: {
+                parts: [{ inlineData: { mimeType: "audio/wav", data: "UklGRg==" } }],
               },
-            ],
+            }],
           }),
           { status: 200 },
         ),
@@ -194,19 +193,21 @@ describe("Gemini text-to-speech generation", () => {
       fetcher,
     );
 
-    expect(result).toEqual({ ok: true, audioBase64: "d2F2LWRhdGE=" });
+    expect(result).toEqual({ ok: true, audioBase64: "UklGRg==" });
     const [url, init] = fetcher.mock.calls[0];
-    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/interactions");
+    expect(url).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent",
+    );
     expect(new Headers(init.headers).get("x-goog-api-key")).toBe("server-only-test-key");
     const body = JSON.parse(String(init.body));
-    expect(body.model).toBe("gemini-3.8-flash-lite-tts");
-    expect(body.input[0].content[0]).toEqual({
-      type: "text",
-      text: "Hello there.",
-      annotations: [{ type: "speech_metadata", style: "Warm and clear." }],
+    expect(body.contents[0]).toEqual({
+      role: "user",
+      parts: [{ text: "Hello there.", speechMetadata: { style: "Warm and clear." } }],
     });
-    expect(body.response_format).toEqual({ type: "audio" });
-    expect(body.generation_config).toEqual({ speech_config: [{ voice: "Kore" }] });
+    expect(body.generationConfig).toEqual({
+      responseModalities: ["AUDIO"],
+      speechConfig: { voiceConfig: { voice: "Kore" } },
+    });
   });
 
   it("rejects a missing API key without calling the provider", async () => {
@@ -233,30 +234,26 @@ describe("Gemini text-to-speech generation", () => {
     expect(result).toEqual({ ok: false, error: "provider_busy" });
   });
 
-  it("supports the top-level output_audio response shape", async () => {
-    const fetcher = vi.fn(
-      async () =>
-        new Response(
-          JSON.stringify({ output_audio: { data: "UklGRg==", mime_type: "audio/wav" } }),
-          { status: 200 },
-        ),
-    );
-
+  it("maps rejected Gemini credentials to an access error", async () => {
+    const fetcher = vi.fn(async () => new Response("denied", { status: 403 }));
     const result = await generateWithGeminiTTS(
       {
         apiKey: "server-only-test-key",
-        text: "A short narration.",
+        text: "Hello there.",
         voice: "Kore",
-        style: "Clear and warm.",
+        style: "Warm and clear.",
       },
       fetcher,
     );
-
-    expect(result).toEqual({ ok: true, audioBase64: "UklGRg==" });
+    expect(result).toEqual({ ok: false, error: "gemini_access_denied" });
   });
 
   it("rejects a successful TTS response that contains no audio payload", async () => {
-    const fetcher = vi.fn(async () => new Response(JSON.stringify({ steps: [] }), { status: 200 }));
+    const fetcher = vi.fn(async () =>
+      new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "not audio" }] } }] }), {
+        status: 200,
+      }),
+    );
     const result = await generateWithGeminiTTS(
       {
         apiKey: "server-only-test-key",
@@ -269,5 +266,4 @@ describe("Gemini text-to-speech generation", () => {
 
     expect(result).toEqual({ ok: false, error: "empty_response" });
   });
-
 });
