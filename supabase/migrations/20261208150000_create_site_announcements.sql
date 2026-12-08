@@ -41,11 +41,24 @@ create policy "Members can read active announcements or admins all"
     )
   );
 
+-- Keep write permissions separate from SELECT so the admin write policy does not
+-- overlap with the read policy for every authenticated user.
 drop policy if exists "Admins manage announcements" on public.site_announcements;
-create policy "Admins manage announcements"
-  on public.site_announcements for all to authenticated
+drop policy if exists "Admins insert announcements" on public.site_announcements;
+create policy "Admins insert announcements"
+  on public.site_announcements for insert to authenticated
+  with check (public.has_role((select auth.uid()), 'admin'::public.app_role));
+
+drop policy if exists "Admins update announcements" on public.site_announcements;
+create policy "Admins update announcements"
+  on public.site_announcements for update to authenticated
   using (public.has_role((select auth.uid()), 'admin'::public.app_role))
   with check (public.has_role((select auth.uid()), 'admin'::public.app_role));
+
+drop policy if exists "Admins delete announcements" on public.site_announcements;
+create policy "Admins delete announcements"
+  on public.site_announcements for delete to authenticated
+  using (public.has_role((select auth.uid()), 'admin'::public.app_role));
 
 grant select on public.site_announcements to anon, authenticated;
 grant insert, update, delete on public.site_announcements to authenticated;
