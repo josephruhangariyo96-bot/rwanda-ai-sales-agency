@@ -232,4 +232,42 @@ describe("Gemini text-to-speech generation", () => {
     );
     expect(result).toEqual({ ok: false, error: "provider_busy" });
   });
+
+  it("supports the top-level output_audio response shape", async () => {
+    const fetcher = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({ output_audio: { data: "UklGRg==", mime_type: "audio/wav" } }),
+          { status: 200 },
+        ),
+    );
+
+    const result = await generateWithGeminiTTS(
+      {
+        apiKey: "server-only-test-key",
+        text: "A short narration.",
+        voice: "Kore",
+        style: "Clear and warm.",
+      },
+      fetcher,
+    );
+
+    expect(result).toEqual({ ok: true, audioBase64: "UklGRg==" });
+  });
+
+  it("rejects a successful TTS response that contains no audio payload", async () => {
+    const fetcher = vi.fn(async () => new Response(JSON.stringify({ steps: [] }), { status: 200 }));
+    const result = await generateWithGeminiTTS(
+      {
+        apiKey: "server-only-test-key",
+        text: "A short narration.",
+        voice: "Kore",
+        style: "Clear and warm.",
+      },
+      fetcher,
+    );
+
+    expect(result).toEqual({ ok: false, error: "empty_response" });
+  });
+
 });
