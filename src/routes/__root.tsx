@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/site/Header";
+import { AnnouncementBanner } from "@/components/site/AnnouncementBanner";
 import { Footer } from "@/components/site/Footer";
 import { Assistant } from "@/components/site/Assistant";
 import { LanguageProvider } from "@/lib/i18n";
@@ -61,4 +62,4 @@ function RootComponent() { const { queryClient } = Route.useRouteContext(); cons
   const supabaseConfigured = Boolean(import.meta.env["VITE_SUPABASE_URL"] && import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"]);
   if (!supabaseConfigured) return;
   const { data } = supabase.auth.onAuthStateChange((event) => { if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return; router.invalidate(); if (event !== "SIGNED_OUT") queryClient.invalidateQueries(); }); return () => data.subscription.unsubscribe();
-}, [router, queryClient]); return <QueryClientProvider client={queryClient}><LanguageProvider><a href="#main" className="sr-only focus:not-sr-only">Skip to content</a><div className="flex min-h-screen flex-col"><Header /><main id="main" className="flex-1"><Outlet /></main><Footer /></div><Assistant /><Toaster /></LanguageProvider></QueryClientProvider>; }
+}, [router, queryClient]); return <QueryClientProvider client={queryClient}><LanguageProvider><a href="#main" className="sr-only focus:not-sr-only">Skip to content</a><div className="flex min-h-screen flex-col"><Header /><AnnouncementBanner /><main id="main" className="flex-1"><Outlet /></main><Footer /></div><Assistant /><Toaster /></LanguageProvider></QueryClientProvider>; }
