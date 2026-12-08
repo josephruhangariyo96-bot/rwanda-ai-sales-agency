@@ -62,6 +62,7 @@ const ui = {
       "The marketplace is launching with agency-managed offers. Independent seller registration, seller storefronts, live inventory and automatic multi-seller checkout are not enabled yet. Orders begin with an enquiry, scope review and written quotation.",
     brief: "Describe your project",
     pricing: "View agency pricing",
+    seller: "Apply to become a seller",
     search: "Search services",
     request: "Request this service",
     empty: "No services match that search. Try another term or category.",
@@ -85,6 +86,7 @@ const ui = {
       "La place de marché démarre avec des offres gérées par l'agence. L'inscription indépendante des vendeurs, les vitrines vendeurs, le stock en direct et le paiement automatique multi-vendeurs ne sont pas encore activés. Chaque commande commence par une demande, l'examen du périmètre et un devis écrit.",
     brief: "Décrire votre projet",
     pricing: "Voir les tarifs",
+    seller: "Proposer vos services comme vendeur",
     search: "Rechercher un service",
     request: "Demander ce service",
     empty: "Aucun service ne correspond. Essayez un autre terme ou une autre catégorie.",
@@ -108,6 +110,7 @@ const ui = {
       "AI Marketplace itangirana n'amatangazo ya serivisi acungwa n'ikigo. Kwiyandikisha kw'abacuruzi bigenga, amaduka yabo bwite, stock ihinduka ako kanya no kwishyura abacuruzi benshi icyarimwe ntibirafungurwa. Buri order itangirana n'ubusabe, kumvikana ku byo izakubiyemo no guhabwa inyandiko y'igiciro.",
     brief: "Sobanura umushinga wawe",
     pricing: "Reba ibiciro",
+    seller: "Saba kuba umucuruzi kuri iri soko",
     search: "Shakisha serivisi",
     request: "Saba iyi serivisi",
     empty: "Nta serivisi ihuye n'ibyo washakishije. Gerageza andi magambo cyangwa icyiciro.",
@@ -370,6 +373,11 @@ function AIMarketPage() {
             </Button>
             <Button asChild variant="outline">
               <Link to="/pricing">{copy.pricing}</Link>
+            </Button>
+            <Button asChild variant="ghost">
+              <Link to="/contact" search={{ service: "seller-onboarding" }}>
+                {copy.seller} <ArrowRight className="ml-2 size-4" />
+              </Link>
             </Button>
           </div>
         </div>
