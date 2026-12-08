@@ -76,3 +76,14 @@ Provide separate measures: gross verified marketplace sales, platform fees earne
 - Phase E: enable production only after tests cover anonymous/customer/seller/admin access, cross-merchant IDOR attempts, price tampering, duplicate payment callbacks, partial refunds, currency mismatch, and payout status tampering.
 
 Before any production DDL, compare every repository migration filename/version with the exact production migration history and resolve missing or divergent migrations. This proposal intentionally does not apply migrations or alter production data.
+
+## Implementation guardrails before Phase A
+
+- Treat the existing agency orders, order_items, and payment_requests as shared legacy infrastructure. Add marketplace-specific nullable references or a separate mapping layer only after confirming foreign keys and current application queries; do not rename, truncate, or reinterpret existing columns.
+- Create a versioned platform-fee configuration with an explicit effective date and currency scope. Snapshot the selected fee-rule ID/version and calculated amounts onto each marketplace order item so later fee changes cannot rewrite historical seller earnings.
+- Define and test the allowed order/payment transitions. A customer may create a pending order, but only a trusted admin/server path may verify payment, post ledger entries, approve a payout, or mark it paid. Reject backward or out-of-sequence transitions.
+- Enforce database-level uniqueness for payment-provider references where appropriate and unique idempotency keys for payment verification, commission posting, refunds, and payout settlement. A retry must return the original result rather than create a second financial entry.
+- Keep payout destination details out of public merchant/listing reads. Store only the minimum required data, mask it in admin/customer interfaces, and never log full account or wallet details.
+- Add explicit dispute, cancellation, refund, and partial-refund handling before accepting live orders. Each financial correction must reference the original ledger entry and use a compensating entry; available seller balance must never become negative through concurrent requests.
+- Establish operational controls before onboarding merchants: merchant terms, fee disclosure, seller identity/business review, prohibited-goods rules, tax/accounting treatment, customer support ownership, and a documented manual payout reconciliation process. These are launch gates, not claims that regulatory approval has already been obtained.
+- Add integration tests against a disposable Supabase project and a migration rollback/forward-recovery plan. Do not test destructive migration paths against production.
