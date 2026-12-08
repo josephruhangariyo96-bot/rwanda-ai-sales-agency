@@ -1,20 +1,24 @@
 -- Preserve public reads of verified networks and admin management while
--- avoiding two permissive SELECT policies for authenticated users.
+-- avoiding overlapping SELECT policies for authenticated users.
+-- Keep the anon policy free of has_role(), which anon cannot execute.
 DROP POLICY IF EXISTS "Crypto admins manage proof of work networks"
   ON public.crypto_pow_networks;
 DROP POLICY IF EXISTS "Public can read verified proof of work networks"
   ON public.crypto_pow_networks;
 
-CREATE POLICY "Read verified proof of work networks or manage as admin"
+CREATE POLICY "Public can read verified proof of work networks"
   ON public.crypto_pow_networks
   FOR SELECT
-  TO anon, authenticated
+  TO anon
+  USING (verification_status = 'verified_protocol');
+
+CREATE POLICY "Authenticated can read verified networks or manage as admin"
+  ON public.crypto_pow_networks
+  FOR SELECT
+  TO authenticated
   USING (
     verification_status = 'verified_protocol'
-    OR (
-      (SELECT auth.uid()) IS NOT NULL
-      AND public.has_role((SELECT auth.uid()), 'admin'::public.app_role)
-    )
+    OR public.has_role((SELECT auth.uid()), 'admin'::public.app_role)
   );
 
 CREATE POLICY "Crypto admins insert proof of work networks"
