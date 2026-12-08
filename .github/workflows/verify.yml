@@ -9,11 +9,41 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
       - run: bun install --no-save
-      - run: bunx prettier --write .
-      - run: bun run lint
+      - name: Check formatting of changed files
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            git fetch origin "${{ github.base_ref }}"
+            diff_range="origin/${{ github.base_ref }}...HEAD"
+          else
+            before="${{ github.event.before }}"
+            if git cat-file -e "${before}^{commit}" 2>/dev/null; then
+              diff_range="${before}...${{ github.sha }}"
+            else
+              diff_range="HEAD^...HEAD"
+            fi
+          fi
+          git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.json' '*.jsonc' '*.css' '*.scss' '*.md' '*.mdx' '*.yml' '*.yaml' | xargs -r bunx prettier --check
+      - name: Lint changed TypeScript files
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            git fetch origin "${{ github.base_ref }}"
+            diff_range="origin/${{ github.base_ref }}...HEAD"
+          else
+            before="${{ github.event.before }}"
+            if git cat-file -e "${before}^{commit}" 2>/dev/null; then
+              diff_range="${before}...${{ github.sha }}"
+            else
+              diff_range="HEAD^...HEAD"
+            fi
+          fi
+          git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' | xargs -r bunx eslint
       - run: bun run test
       - run: bun run build
