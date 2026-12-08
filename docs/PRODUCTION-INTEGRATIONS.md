@@ -2,21 +2,15 @@
 
 ## What this release adds
 
-- AI Studio calls an authenticated server-side function. It prefers OpenRouter's `openrouter/free` router when `OPENROUTER_API_KEY` is configured, then can use direct Gemini or Vercel AI Gateway as server-side fallbacks. All provider keys remain server-only.
-- AI requests require a signed-in Supabase user, have a 25-second timeout, a 900-token output ceiling, and a best-effort limit of five requests per user per minute.
-- If the key is absent, the UI explains that the owner must configure it. No fake AI result is shown.
+- AI Studio calls an authenticated server-side function. It tries direct Gemini first when `GEMINI_API_KEY` is configured, then falls back to OpenRouter's `openrouter/free` router when `OPENROUTER_API_KEY` is configured. Vercel AI Gateway and direct OpenAI helpers are not currently wired into this function. Provider keys remain server-only.
+- AI requests require a signed-in Supabase user, have a 25-second provider timeout, a 1,600-token provider output ceiling, and a best-effort in-memory limit of five requests per user per minute per server instance.
+- If neither supported key is configured, the UI explains that the owner must configure one. No fake AI result is shown.
 - The existing payment page supports payment requests and manual proof submission for MTN Mobile Money and (when enabled) USDT TRC20. Admin verification remains manual.
-
-## Owner actions required before live AI
-
-0. Configure `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for server functions, plus `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the browser. Use values from the same Supabase project. The trusted server-side admin client also requires `SUPABASE_SERVICE_ROLE_KEY` (or the project's server secret key) for lead/payment administration. Keep it server-only: never prefix it with `VITE_`, expose it to the browser, or commit it. Without the publishable key, authentication and AI Studio sign-in cannot work; without the server secret, admin data operations fail.
-
-1. Configure `OPENROUTER_API_KEY` as a server-only environment variable to use the free-model router; free accounts currently have a 50-request daily cap and model availability may vary.
-2. Optionally configure `GEMINI_API_KEY` for Google's free-tier Gemini API as a second provider.
-3. Vercel AI Gateway is an optional final fallback and may require a billing method even when the selected model has a $0 token price.
-4. Redeploy after any environment-variable change.
-5. Sign in to the website and test AI Studio with non-sensitive sample text.
-6. Set a low Gateway spending budget initially and monitor usage. AI generation has a real per-request cost.
+1. Configure `GEMINI_API_KEY` as a server-only environment variable for the preferred direct Gemini provider.
+2. Optionally configure `OPENROUTER_API_KEY` as a server-only fallback. OpenRouter free-model availability and limits are provider-controlled and may change.
+3. Redeploy after any environment-variable change.
+4. Sign in to the website and test AI Studio with non-sensitive sample text.
+5. Monitor provider usage and costs. Do not enable paid credits until metering and an immutable credit ledger are implemented.
 
 Do not paste API keys into GitHub, source code, a browser form, or this chat.
 
