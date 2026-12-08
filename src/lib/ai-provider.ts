@@ -251,7 +251,7 @@ export async function generateWithOpenAI(
   }
 }
 
-/** Generate downloadable WAV narration with Gemini's speech-generation API. */
+/** Generate downloadable WAV narration with Gemini 3.8 TTS using the documented GenerateContent API. */
 export async function generateWithGeminiTTS(
   input: { apiKey: string; text: string; voice: string; style: string },
   fetchImpl: GatewayFetch = fetch,
@@ -263,7 +263,7 @@ export async function generateWithGeminiTTS(
   const timeout = setTimeout(() => controller.abort(), 60_000);
   try {
     const response = await fetchImpl(
-      "https://generativelanguage.googleapis.com/v1beta/interactions",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent",
       {
         method: "POST",
         headers: {
@@ -271,53 +271,52 @@ export async function generateWithGeminiTTS(
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "gemini-3.8-flash-lite-tts",
-          input: [
-            {
-              type: "user_input",
-              content: [
-                {
-                  type: "text",
-                  text: input.text,
-                  annotations: [{ type: "speech_metadata", style: input.style }],
-                },
-              ],
+          contents: [{
+            role: "user",
+            parts: [{
+              text: input.text,
+              speechMetadata: { style: input.style },
+            }],
+          }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: { voice: input.voice },
             },
-          ],
-          response_format: { type: "audio" },
-          generation_config: { speech_config: [{ voice: input.voice }] },
+          },
         }),
         signal: controller.signal,
       },
     );
 
     if (!response.ok) {
-      if (response.status === 401 || response.status === 403) {
+      console.warn("[AI][Gemini TTS] provider response rejected", { status: response.status });
+      if (response.status === 401 || response.status === 403)
         return { ok: false, error: "gemini_access_denied" };
-      }
       if (response.status === 402) return { ok: false, error: "credits" };
       if (response.status === 429) return { ok: false, error: "provider_busy" };
       return { ok: false, error: "provider_error" };
     }
 
     const payload = (await response.json()) as {
-      output_audio?: { data?: string };
-      steps?: Array<{ type?: string; content?: Array<{ type?: string; data?: string }> }>;
+      candidates?: Array<{
+        content?: {
+          parts?: Array<{
+            inlineData?: { data?: string; mimeType?: string };
+          }>;
+        };
+      }>;
     };
-    const audioBase64 =
-      payload.output_audio?.data ??
-      payload.steps
-        ?.find((step) => step.type === "model_output")
-        ?.content?.find((part) => part.type === "audio")?.data;
+    const audioBase64 = payload.candidates?.[0]?.content?.parts
+      ?.find((part) => part.inlineData?.data)
+      ?.inlineData?.data;
 
     if (!audioBase64) return { ok: false, error: "empty_response" };
     return { ok: true, audioBase64 };
   } catch (error) {
     const errorName =
       typeof error === "object" && error !== null && "name" in error ? error.name : undefined;
-    if (errorName === "AbortError") {
-      return { ok: false, error: "provider_timeout" };
-    }
+    if (errorName === "AbortError") return { ok: false, error: "provider_timeout" };
     return { ok: false, error: "provider_error" };
   } finally {
     clearTimeout(timeout);
