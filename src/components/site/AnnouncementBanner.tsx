@@ -32,6 +32,7 @@ export function AnnouncementBanner() {
       );
     },
     staleTime: 60_000,
+    refetchInterval: 60_000,
     retry: 1,
   });
 
