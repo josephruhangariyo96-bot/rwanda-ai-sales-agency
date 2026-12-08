@@ -60,12 +60,18 @@ function safeArticle(article: GdeltArticle) {
 
   const publishedAt =
     article.seendate && /^\d{14}$/.test(article.seendate)
-      ? article.seendate.slice(0, 4) + "-" +
-        article.seendate.slice(4, 6) + "-" +
-        article.seendate.slice(6, 8) + "T" +
-        article.seendate.slice(8, 10) + ":" +
-        article.seendate.slice(10, 12) + ":" +
-        article.seendate.slice(12, 14) + "Z"
+      ? article.seendate.slice(0, 4) +
+        "-" +
+        article.seendate.slice(4, 6) +
+        "-" +
+        article.seendate.slice(6, 8) +
+        "T" +
+        article.seendate.slice(8, 10) +
+        ":" +
+        article.seendate.slice(10, 12) +
+        ":" +
+        article.seendate.slice(12, 14) +
+        "Z"
       : null;
   return {
     title: article.title.slice(0, 400),
