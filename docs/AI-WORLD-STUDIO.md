@@ -9,7 +9,7 @@ AI World Studio is the creator-workspace direction for Rwanda AI Sales Agency. T
 - Editable draft output, audience/tone/language inputs, and copyable provider prompt.
 - Content planner for saving post ideas during the current browser session.
 - Image-prompt builder with common aspect ratios and copy action.
-- Explicit status labels: these starter tools do not claim to invoke a generative AI model.
+- The writer can request an authenticated server-side AI draft when a supported provider key is configured; starter templates remain available when AI is not configured.
 
 ## Integrations not yet live
 
