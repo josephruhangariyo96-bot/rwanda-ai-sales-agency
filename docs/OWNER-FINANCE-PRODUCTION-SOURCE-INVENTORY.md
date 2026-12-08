@@ -72,7 +72,6 @@ Until the ledger exists, an interim screen may show clearly separated operationa
 
 No production financial migration, payout automation, seller settlement, owner withdrawal, or profit claim is approved by this inventory. Build and test against a reconciled development schema first, then require successful formatting, lint, tests, build, security review and an explicit migration review before production rollout.
 
-
 ## Production security and performance observations
 
 A fresh Supabase Security Advisor and Performance Advisor review was performed on 2026-12-08. These are findings to investigate, not permission to make blind production changes.
