@@ -471,9 +471,7 @@ function AIMarketPage() {
             </div>
           ))}
         </div>
-        <section
-          className="mt-8 rounded-2xl border border-border bg-card p-6 sm:flex sm:items-center sm:justify-between sm:gap-6"
-        >
+        <section className="mt-8 rounded-2xl border border-border bg-card p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
           <div className="max-w-2xl">
             <h2 className="text-lg font-semibold">{copy.partnerTitle}</h2>
             <p className="mt-2 text-sm text-muted-foreground">{copy.partnerBody}</p>
