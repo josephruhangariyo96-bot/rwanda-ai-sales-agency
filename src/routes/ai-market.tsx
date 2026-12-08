@@ -53,13 +53,13 @@ const categories: Record<Lang, { id: Category; label: string }[]> = {
 };
 const ui = {
   en: {
-    title: "AI Market",
+    title: "AI Marketplace",
     subtitle:
-      "A practical catalogue of digital services from Rwanda AI Sales Agency. Explore an offer and request a tailored scope before committing.",
+      "A curated marketplace to discover digital services and request offers from Rwanda AI Sales Agency. Compare what each offer includes before you commit.",
     eyebrow: "Built in Rwanda · Serving global customers",
     hero: "Find practical digital services for your next step.",
     intro:
-      "This first release is a service catalogue, not an open multi-vendor checkout marketplace. Every project starts with an enquiry, scope review and written quotation.",
+      "The marketplace is launching with agency-managed offers. Independent seller registration, seller storefronts, live inventory and automatic multi-seller checkout are not enabled yet. Orders begin with an enquiry, scope review and written quotation.",
     brief: "Describe your project",
     pricing: "View agency pricing",
     search: "Search services",
@@ -73,16 +73,16 @@ const ui = {
       "Confirm securely",
       "Payment is requested only after the scope and terms are agreed.",
     ],
-    note: "Availability and delivery dates are confirmed individually. This catalogue does not imply automatic checkout, third-party seller onboarding or guaranteed business results.",
+    note: "Availability and delivery dates are confirmed individually. Seller onboarding, independent storefronts and automatic multi-vendor checkout will be introduced only after the required review and payment controls are ready. No business results are guaranteed.",
   },
   fr: {
-    title: "Marché IA",
+    title: "Place de marché IA",
     subtitle:
-      "Un catalogue pratique de services numériques de Rwanda AI Sales Agency. Découvrez une offre et demandez un devis adapté avant de vous engager.",
+      "Une place de marché organisée pour découvrir des services numériques et demander des offres à Rwanda AI Sales Agency. Comparez le contenu de chaque offre avant de vous engager.",
     eyebrow: "Créé au Rwanda · Au service du monde",
     hero: "Trouvez des services numériques adaptés à votre prochaine étape.",
     intro:
-      "Cette première version est un catalogue de services, et non une place de marché ouverte avec paiement multi-vendeurs. Chaque projet commence par une demande, l'examen du périmètre et un devis écrit.",
+      "La place de marché démarre avec des offres gérées par l'agence. L'inscription indépendante des vendeurs, les vitrines vendeurs, le stock en direct et le paiement automatique multi-vendeurs ne sont pas encore activés. Chaque commande commence par une demande, l'examen du périmètre et un devis écrit.",
     brief: "Décrire votre projet",
     pricing: "Voir les tarifs",
     search: "Rechercher un service",
@@ -96,16 +96,16 @@ const ui = {
       "Confirmer en sécurité",
       "Le paiement est demandé uniquement après accord sur le périmètre et les conditions.",
     ],
-    note: "La disponibilité et les délais sont confirmés individuellement. Ce catalogue ne signifie pas qu'un paiement automatique, des vendeurs tiers ou des résultats garantis sont disponibles.",
+    note: "La disponibilité et les délais sont confirmés individuellement. L'inscription des vendeurs, les vitrines indépendantes et le paiement multi-vendeurs seront activés après validation des contrôles et paiements requis. Aucun résultat commercial n'est garanti.",
   },
   rw: {
-    title: "Isoko rya AI",
+    title: "AI Marketplace",
     subtitle:
-      "Urutonde rwa serivisi z'ikoranabuhanga zitangwa na Rwanda AI Sales Agency. Hitamo serivisi usabe ibisobanuro n'igiciro mbere yo kwemeza.",
+      "Isoko rihuza serivisi z'ikoranabuhanga n'abazikeneye. Reba ibyo buri serivisi ikubiyemo, hanyuma usabe igiciro n'ibisobanuro mbere yo kwemeza.",
     eyebrow: "Byubakiwe mu Rwanda · Bikorerwa isi yose",
     hero: "Hitamo serivisi z'ikoranabuhanga zagufasha gutera imbere.",
     intro:
-      "Iyi ni verisiyo ya mbere y'urutonde rwa serivisi z'ikigo; si isoko rifunguye ry'abacuruzi benshi rishyurirwaho ako kanya. Buri mushinga utangirana n'ubusabe, kumvikana ku byo uzakubiyemo no guhabwa inyandiko y'igiciro.",
+      "AI Marketplace itangirana n'amatangazo ya serivisi acungwa n'ikigo. Kwiyandikisha kw'abacuruzi bigenga, amaduka yabo bwite, stock ihinduka ako kanya no kwishyura abacuruzi benshi icyarimwe ntibirafungurwa. Buri order itangirana n'ubusabe, kumvikana ku byo izakubiyemo no guhabwa inyandiko y'igiciro.",
     brief: "Sobanura umushinga wawe",
     pricing: "Reba ibiciro",
     search: "Shakisha serivisi",
@@ -119,7 +119,7 @@ const ui = {
       "Emeza mu mutekano",
       "Kwishyura bisabwa ari uko mwumvikanye ku byo serivisi ikubiyemo n'amabwiriza yayo.",
     ],
-    note: "Igihe serivisi izatangirwa n'uko izatangwa byemezwa kuri buri mukiriya. Uru rutonde ntiruvuga ko kwishyura ako kanya, abacuruzi b'inyuma cyangwa inyungu zizewe bihari.",
+    note: "Igihe serivisi izatangirwa n'uko izatangwa byemezwa kuri buri mukiriya. Kwiyandikisha kw'abacuruzi, amaduka yabo bwite no kwishyura abacuruzi benshi bizafungurwa nyuma yo kugenzura umutekano n'uburyo bwo kwishyura. Nta nyungu y'ubucuruzi isezeranywa.",
   },
 } satisfies Record<Lang, Record<string, string | string[]>>;
 
