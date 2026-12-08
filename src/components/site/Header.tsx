@@ -38,6 +38,7 @@ export function Header() {
   const links = [
     { to: "/business-hub", label: "AI Africa Business Hub" },
     { to: "/ai-market", label: "AI Market" },
+    { to: "/daily-morning", label: "Daily Morning" },
     { to: "/crypto-harvest-hub", label: "Crypto Harvest Hub" },
     { to: "/crypto-market", label: "Crypto AI Market" },
     { to: "/services", label: t.nav.services },
