@@ -21,6 +21,7 @@ The production `public.payment_requests` table currently contains:
 The existing admin workflow verifies requests through the database RPC `admin_update_payment_request`. A verified payment request is the strongest currently observed candidate for agency-collected revenue, subject to matching it to actual receiving-account or on-chain settlement evidence.
 
 Limitations:
+
 - There is no project key or revenue-category field on this table.
 - There is no explicit paid currency column; the amount is named `amount_usd`, while the payment method can be MoMo or crypto.
 - The observed status model has no refund, chargeback, partial-refund, fee, or reversal state.
@@ -33,6 +34,7 @@ Therefore this table alone cannot provide a complete multi-project profitability
 The production `public.orders` table includes customer/order details, `total_amount`, `currency`, order status, optional `payment_request_id`, and timestamps. `order_items` stores item descriptions, quantities and numeric prices.
 
 Limitations:
+
 - Order status is operational workflow, not proof that money was collected.
 - No project attribution, seller ownership, commission, provider fee, refund or settlement ledger fields were observed.
 - An order total must not be added to payment-request revenue; that would risk double counting.
