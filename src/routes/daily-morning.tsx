@@ -262,11 +262,11 @@ function DailyMorningPage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild>
               <a
-                href="https://wa.me/?text=Ndifuza%20kwakira%20Rwanda%20Daily%20Morning"
+                href="https://wa.me/?text=Reba%20Rwanda%20Daily%20Morning"
                 target="_blank"
                 rel="noreferrer"
               >
-                Saba amakuru kuri WhatsApp <Radio className="ml-2 size-4" />
+                Sangiza kuri WhatsApp <Radio className="ml-2 size-4" />
               </a>
             </Button>
             <Button asChild variant="outline">
