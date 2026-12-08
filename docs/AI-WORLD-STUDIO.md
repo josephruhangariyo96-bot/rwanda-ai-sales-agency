@@ -9,13 +9,13 @@ AI World Studio is the creator-workspace direction for Rwanda AI Sales Agency. T
 - Editable draft output, audience/tone/language inputs, and copyable provider prompt.
 - Content planner for saving post ideas during the current browser session.
 - Image-prompt builder with common aspect ratios and copy action.
-- Explicit status labels: these starter tools do not claim to invoke a generative AI model.
+- The writer can request an authenticated server-side AI draft when a supported provider key is configured; starter templates remain available when AI is not configured.
 
 ## Integrations not yet live
 
 The repository must not imply that the following features work until they are configured and tested:
 
-- Image and video generation APIs (text generation uses Vercel AI Gateway when configured).
+- Image and video generation APIs are not integrated into the current `/studio` page. The authenticated text-generation server function uses Gemini first and OpenRouter as a fallback when their server-side keys are configured.
 - User credit ledger and paid credit packs.
 - Subscription billing, card checkout and automated MTN Mobile Money collection.
 - Persistent per-user content calendar and generated-content history.
@@ -33,7 +33,7 @@ The repository must not imply that the following features work until they are co
 ## Suggested rollout
 
 1. Publish and test the current public studio page.
-2. Verify server-side AI text generation through the configured Vercel AI Gateway.
+2. Verify authenticated server-side AI text generation using the configured Gemini-first, OpenRouter-fallback provider path.
 3. Add authentication-backed saved projects and a persistent calendar.
 4. Add credit ledger, usage limits and admin audit trail.
 5. Integrate payment provider(s), verify webhooks, then enable paid plans.

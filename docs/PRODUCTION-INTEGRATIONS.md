@@ -2,21 +2,16 @@
 
 ## What this release adds
 
-- AI Studio calls an authenticated server-side function. It prefers OpenRouter's `openrouter/free` router when `OPENROUTER_API_KEY` is configured, then can use direct Gemini or Vercel AI Gateway as server-side fallbacks. All provider keys remain server-only.
-- AI requests require a signed-in Supabase user, have a 25-second timeout, a 900-token output ceiling, and a best-effort limit of five requests per user per minute.
-- If the key is absent, the UI explains that the owner must configure it. No fake AI result is shown.
+- AI Studio calls an authenticated server-side function. It tries direct Gemini first when `GEMINI_API_KEY` is configured, then falls back to OpenRouter's `openrouter/free` router when `OPENROUTER_API_KEY` is configured. Vercel AI Gateway and direct OpenAI helpers are not currently wired into this function. Provider keys remain server-only.
+- AI requests require a signed-in Supabase user, have a 25-second provider timeout, a 1,600-token provider output ceiling, and a best-effort in-memory limit of five requests per user per minute per server instance.
+- If neither supported key is configured, the UI explains that the owner must configure one. No fake AI result is shown.
 - The existing payment page supports payment requests and manual proof submission for MTN Mobile Money and (when enabled) USDT TRC20. Admin verification remains manual.
 
-## Owner actions required before live AI
-
-0. Configure `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for server functions, plus `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the browser. Use values from the same Supabase project. The trusted server-side admin client also requires `SUPABASE_SERVICE_ROLE_KEY` (or the project's server secret key) for lead/payment administration. Keep it server-only: never prefix it with `VITE_`, expose it to the browser, or commit it. Without the publishable key, authentication and AI Studio sign-in cannot work; without the server secret, admin data operations fail.
-
-1. Configure `OPENROUTER_API_KEY` as a server-only environment variable to use the free-model router; free accounts currently have a 50-request daily cap and model availability may vary.
-2. Optionally configure `GEMINI_API_KEY` for Google's free-tier Gemini API as a second provider.
-3. Vercel AI Gateway is an optional final fallback and may require a billing method even when the selected model has a $0 token price.
-4. Redeploy after any environment-variable change.
-5. Sign in to the website and test AI Studio with non-sensitive sample text.
-6. Set a low Gateway spending budget initially and monitor usage. AI generation has a real per-request cost.
+1. Configure `GEMINI_API_KEY` as a server-only environment variable for the preferred direct Gemini provider.
+1. Optionally configure `OPENROUTER_API_KEY` as a server-only fallback. OpenRouter free-model availability and limits are provider-controlled and may change.
+1. Redeploy after any environment-variable change.
+1. Sign in to the website and test AI Studio with non-sensitive sample text.
+1. Monitor provider usage and costs. Do not enable paid credits until metering and an immutable credit ledger are implemented.
 
 Do not paste API keys into GitHub, source code, a browser form, or this chat.
 
@@ -43,12 +38,13 @@ Never ask for or store a wallet seed phrase or private key on the website. A pub
 Credits are intentionally **not sold or deducted yet**. A safe credit system needs a database-backed immutable ledger, atomic debit/refund operations, per-user balances, admin audit trail, and payment-webhook verification. Do not simply store a balance in local storage or trust a client-provided amount.
 
 Recommended order:
+
 1. Apply and test a database migration for credit accounts and immutable ledger entries.
-2. Add server-only atomic functions to reserve credits before generation and refund them on provider failure.
-3. Record provider usage and cost for every completed request.
-4. Grant purchased credits only from verified MTN/crypto provider events or an authorized admin action.
-5. Add idempotency keys, abuse controls, and reconciliation reports.
-6. Only then publish credit packs or subscriptions.
+1. Add server-only atomic functions to reserve credits before generation and refund them on provider failure.
+1. Record provider usage and cost for every completed request.
+1. Grant purchased credits only from verified MTN/crypto provider events or an authorized admin action.
+1. Add idempotency keys, abuse controls, and reconciliation reports.
+1. Only then publish credit packs or subscriptions.
 
 ## Environment variables
 
