@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { getRequestHeader } from "@tanstack/react-start/server";
+import { normalizeClientIp } from "@/lib/crypto-client-ip";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { cryptoDeviceClientAuth } from "@/lib/crypto-device-auth-middleware";
 import {
@@ -26,10 +27,11 @@ function adminClient() {
 async function enforcePairingRateLimit(db: ReturnType<typeof adminClient>) {
   const requestIp = getRequestHeader("x-real-ip")?.trim();
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASESERVICEROLEKEY;
-  if (!requestIp || requestIp.length > 128 || !serviceKey) {
+  const normalizedIp = requestIp ? normalizeClientIp(requestIp) : null;
+  if (!normalizedIp || !serviceKey) {
     throw new Error("Pairing security check is unavailable. Please try again from the official website.");
   }
-  const ipHash = createHmac("sha256", serviceKey).update(requestIp).digest("hex");
+  const ipHash = createHmac("sha256", serviceKey).update(normalizedIp).digest("hex");
   // The RPC is private to service_role. Fail closed if the rate-limit service is unavailable.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data, error } = await (db as any).rpc("consume_crypto_pairing_rate_limit", { p_ip_hash: ipHash });
@@ -207,17 +209,15 @@ export const revokeMyCryptoDevice = createServerFn({ method: "POST" })
   .middleware([cryptoDeviceClientAuth, requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     const db = adminClient();
-    const now = new Date().toISOString();
-    const { data: revoked, error } = await db
-      .from("crypto_devices")
-      .update({ status: "revoked", revoked_at: now, credential_hash: null })
-      .eq("id", data.deviceId)
-      .eq("user_id", context.userId)
-      .neq("status", "revoked")
-      .select("id")
-      .maybeSingle();
-    if (error || !revoked) throw new Error("Device not found or already revoked.");
-    return { revoked: true, deviceId: revoked.id };
+    // The owner ID is derived only from the server-verified Supabase session.
+    // The service-role-only RPC applies the owner + active-state guard atomically.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data: revoked, error } = await (db as any).rpc("revoke_crypto_device", {
+      p_device_id: data.deviceId,
+      p_user_id: context.userId,
+    });
+    if (error || revoked !== true) throw new Error("Device not found, not owned by you, or already revoked.");
+    return { revoked: true, deviceId: data.deviceId };
   });
 
 export const heartbeatCryptoDevice = createServerFn({ method: "POST" })

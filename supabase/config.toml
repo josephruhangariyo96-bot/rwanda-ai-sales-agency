@@ -1,1 +1,23 @@
 project_id = "aqyeyeernsybazldhuaj"
+
+[functions.ingest-pool-telemetry]
+# The endpoint authenticates collectors with timestamped HMAC headers instead of user JWTs.
+# Keep the HMAC secret configured before deploying this public gateway route.
+verify_jwt = false
+
+[functions.queue-pool-telemetry-jobs]
+# The dispatcher uses its own mandatory x-chh-dispatch-secret check.
+# Configure POOL_COLLECTOR_DISPATCH_SECRET before exposing this gateway route.
+verify_jwt = false
+
+[functions.claim-pool-telemetry-jobs]
+# Scheduler authentication is enforced by x-chh-dispatch-secret in the function.
+verify_jwt = false
+
+[functions.settle-pool-telemetry-job]
+# Settlement is authenticated with x-chh-dispatch-secret inside the function.
+verify_jwt = false
+
+[functions.get-pool-telemetry-source]
+# This endpoint authenticates trusted collectors with x-chh-dispatch-secret.
+verify_jwt = false

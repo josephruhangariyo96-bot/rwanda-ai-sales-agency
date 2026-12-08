@@ -2,7 +2,7 @@ const SUPABASE_URL = "https://aqyeyeernsybazldhuaj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_bwrrs3cWgGAiLcWvtJUh6g_lU-2wNKx";
 const SESSION_KEY = "chh_supabase_session";
 let chhSession = null;
-let chhData = { opportunities: [], wallets: [], withdrawals: [], participations: [], claims: [], referralCode: "", commissions: [], referrals: [] };
+let chhData = { opportunities: [], wallets: [], withdrawals: [], participations: [], claims: [], balances: [], referralCode: "", commissions: [], referrals: [] };
 const el = (id) => document.getElementById(id);
 const escHtml = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function setMessage(message, error) {
@@ -86,25 +86,30 @@ async function loadMemberData() {
   if (!chhSession?.user?.id) return;
   const uid = chhSession.user.id;
   try {
-    const [opps, wallets, withdrawals, participations, claims, codes, commissions, referrals] = await Promise.all([
+    const [opps, wallets, withdrawals, participations, claims, balances, codes, commissions, referrals] = await Promise.all([
       dbRequest("crypto_opportunities", queryOf({select:"id,title,category,network,official_url,eligibility,geography,deadline,fees_note,payout_conditions,risk_level,verification_status,reward_asset,reward_details,access_model,asset_symbol,asset_identity_status",verification_status:"eq.verified",order:"created_at.desc"})),
       dbRequest("crypto_wallet_addresses", queryOf({select:"id,label,asset,network,public_address,is_default,created_at",user_id:"eq."+uid,order:"created_at.desc"})),
       dbRequest("crypto_withdrawal_records", queryOf({select:"id,asset,network,amount,destination_address,tx_hash,status,created_at",user_id:"eq."+uid,order:"created_at.desc"})),
       dbRequest("crypto_opportunity_participations", queryOf({select:"id,opportunity_id,activity_type,activity_date",user_id:"eq."+uid,order:"created_at.desc"})),
       dbRequest("crypto_opportunity_claims", queryOf({select:"id,opportunity_id,claimed_amount,asset_symbol,status,verified_amount,verified_asset_symbol,created_at",user_id:"eq."+uid,order:"created_at.desc"})),
+      dbRequest("crypto_member_balances", queryOf({select:"asset_symbol,available_amount,updated_at",user_id:"eq."+uid,order:"asset_symbol.asc"})),
       dbRequest("crypto_referral_codes", queryOf({select:"referral_code",user_id:"eq."+uid,limit:"1"})),
       dbRequest("crypto_referral_commissions", queryOf({select:"id,gross_verified_amount,commission_rate,commission_amount,asset,status,created_at",referrer_user_id:"eq."+uid,order:"created_at.desc"})),
       dbRequest("crypto_referral_attributions", queryOf({select:"referred_user_id,created_at",referrer_user_id:"eq."+uid,order:"created_at.desc"}))
     ]);
-    chhData = { opportunities:opps||[], wallets:wallets||[], withdrawals:withdrawals||[], participations:participations||[], claims:claims||[], referralCode:codes?.[0]?.referral_code||"", commissions:commissions||[], referrals:referrals||[] };
+    chhData = { opportunities:opps||[], wallets:wallets||[], withdrawals:withdrawals||[], participations:participations||[], claims:claims||[], balances:balances||[], referralCode:codes?.[0]?.referral_code||"", commissions:commissions||[], referrals:referrals||[] };
     renderMemberData();
     setMessage("Live account data loaded from Supabase.");
   } catch (e) { setMessage("Database connection: " + e.message, true); }
 }
 function renderMemberData() {
+  const balanceNode = el("chhBalanceList");
+  if (balanceNode) balanceNode.innerHTML = chhData.balances.length ? chhData.balances.map(b => '<div class="walletitem"><div class="row"><b>'+escHtml(b.available_amount)+' '+escHtml(b.asset_symbol)+'</b><span class="tag">Confirmed</span></div><div class="muted">Updated: '+escHtml(b.updated_at)+'</div></div>').join("") : '<div class="empty">No confirmed rewards credited yet. A claim appears here only after evidence is reviewed and confirmed.</div>';
   el("chhReferral").textContent = chhData.referralCode || "Not available";
   el("chhReferralCount").textContent = String(chhData.referrals.length);
   el("chhCommissionCount").textContent = String(chhData.commissions.length);
+  const commissionNode = el("chhCommissionList");
+  if (commissionNode) commissionNode.innerHTML = chhData.commissions.length ? chhData.commissions.map(c => '<div class="walletitem"><div class="row"><b>'+escHtml(c.commission_amount)+' '+escHtml(c.asset)+'</b><span class="tag">'+escHtml(c.status || "pending")+'</span></div><div class="muted">Rate: '+escHtml(c.commission_rate)+'% · Verified base: '+escHtml(c.gross_verified_amount)+' '+escHtml(c.asset)+'</div><div class="muted">'+escHtml(c.created_at || "")+'</div></div>').join("") : '<div class="empty">No commission has been confirmed yet. Commissions are shown only after eligible revenue is verified; invitations alone do not create earnings.</div>';
   el("chhWalletCount").textContent = String(chhData.wallets.length);
   el("chhWithdrawalCount").textContent = String(chhData.withdrawals.length);
   el("chhOpportunityList").innerHTML = chhData.opportunities.length ? chhData.opportunities.map(o => {

@@ -151,19 +151,13 @@ const verifiedCommissionSchema = z.object({
 export const createVerifiedReferralCommission = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => verifiedCommissionSchema.parse(d))
-  .handler(async ({ context, data }) => {
+  .handler(async ({ context }) => {
     await assertCryptoAdmin(context);
-    const { data: id, error } = await context.supabase.rpc("create_verified_referral_commission", {
-      p_referred_user_id: data.referred_user_id,
-      p_source_provider: data.source_provider,
-      p_provider_event_id: data.provider_event_id,
-      p_gross_verified_amount: data.gross_verified_amount,
-      p_commission_rate: data.commission_rate,
-      p_asset: data.asset,
-      p_evidence_url: data.evidence_url,
-    });
-    if (error) throw new Error(error.message);
-    return { ok: true, id };
+    // Fail closed: the authoritative creation RPC and its database invariants are not
+    // present in checked-in migrations. Do not accept manual commission inputs.
+    throw new Error(
+      "Referral commission creation is disabled until its audited database migration and integrity tests are available.",
+    );
   });
 
 export const updateReferralCommission = createServerFn({ method: "POST" })
@@ -192,8 +186,16 @@ const rewardClaimReviewSchema = z.object({
   verified_amount: z.coerce.number().positive().max(1_000_000_000).optional(),
   verified_asset_symbol: z.string().trim().max(20).optional(),
   admin_note: z.string().trim().max(1000).optional(),
+  provider_event_id: z.string().trim().min(3).max(200).optional(),
+  transaction_hash: z.string().trim().min(8).max(200).optional(),
 }).refine((v) => v.status !== "confirmed" || (!!v.verified_amount && !!v.verified_asset_symbol),
-  "Confirmed claims require the verified amount and asset symbol.");
+  "Confirmed claims require the verified amount and asset symbol.")
+ .refine((v) => v.status !== "confirmed" || (!!v.provider_event_id || !!v.transaction_hash),
+  "Confirmed claims require a provider event ID or transaction hash verified against the official provider or blockchain explorer.");
+
+// Never silently fall back to identifiers originally supplied by the member claim.
+// The administrator must enter the independently checked provider/explorer reference.
+
 
 export const reviewCryptoRewardClaim = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -209,6 +211,8 @@ export const reviewCryptoRewardClaim = createServerFn({ method: "POST" })
       p_verified_amount: data.verified_amount ?? null,
       p_verified_asset_symbol: data.verified_asset_symbol ?? null,
       p_admin_note: data.admin_note ?? null,
+      p_provider_event_id: data.provider_event_id ?? null,
+      p_transaction_hash: data.transaction_hash ?? null,
     });
     if (error) throw new Error(error.message);
     return { ok: true };

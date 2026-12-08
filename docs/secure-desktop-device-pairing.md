@@ -24,6 +24,7 @@ Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` 
 - Pairing challenges expire after five minutes. The database transaction checks the secret hash, approval state, and expiry while consuming the challenge and inserting the device atomically; a failed insert rolls the consumption back.
 - Device credentials are returned only once. Revocation clears the stored credential hash, so future heartbeats fail.
 - Pairing creation and browser approval attempts are limited to five per source IP per ten-minute window. The IP is HMAC-SHA-256 hashed using the server service key before storage; the rate-limit table and RPC are inaccessible to `anon` and `authenticated` roles. Requests fail closed if the rate limiter is unavailable.
+- **Trusted-proxy requirement:** `x-real-ip` is security-sensitive input. Deploy this endpoint only behind an ingress/reverse proxy that overwrites `x-real-ip` with the actual client address and prevents clients from reaching the application origin directly. Do not assume that an arbitrary client-supplied `x-real-ip` is trustworthy, and do not expose the origin around the trusted proxy. If the hosting platform cannot guarantee this behavior, configure an equivalent trusted client-IP source before enabling pairing rate limits.
 - CAPTCHA, security-event alerting, cleanup/retention automation for old rate-limit keys, and a production penetration test are still outstanding.
 - Heartbeat proves possession of a paired credential only. It does not prove mining, hashrate, worker activity, revenue, or payable rewards.
 - Do not start a miner automatically. Any future worker must be explicitly opted into, visibly running, easy to stop, and resource-limited.
@@ -31,3 +32,24 @@ Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` 
 ## Not yet enabled
 
 This is the secure pairing foundation, not a production mining worker. Pool account authorization, OS credential-vault implementation, visible worker controls, signed worker updates, provider-confirmed telemetry, and security testing are separate required milestones.
+
+## Vercel deployment requirements
+
+The current CHH Vercel project is on the Hobby plan. For this project, keep the application directly behind Vercel's edge and do not add an unverified reverse proxy in front of it for IP-based pairing protection.
+
+Vercel documents `x-real-ip` as identical to `x-forwarded-for`; Vercel supplies/overwrites the forwarded client-IP header at its edge to prevent caller-supplied IP spoofing. The application may therefore use `x-real-ip` when requests arrive directly through Vercel. If another proxy is placed in front of Vercel, Vercel may see that proxy as the connecting client and the rate limit may become shared by its users. Do not parse the leftmost value of a caller-controlled `x-forwarded-for` list. Vercel's advanced trusted-proxy support is an Enterprise feature; do not assume it is available on this Hobby project.
+
+Before enabling pairing in a deployment, verify all of the following in the Vercel project settings:
+- `SUPABASE_URL` is configured for the server runtime.
+- `SUPABASE_SERVICE_ROLE_KEY` is configured as an encrypted server-only environment variable for the target environment. The legacy `SUPABASESERVICEROLEKEY` is supported only for compatibility.
+- The service-role key is not named with a `VITE_` prefix and is not bundled into browser, desktop, or mobile code.
+- The production deployment has been rebuilt after environment-variable changes.
+- A controlled test confirms the application receives a valid Vercel-generated client IP and that a missing/malformed IP fails closed. Do not log raw client IPs or secrets during this test.
+
+**Deployment audit, 2026-12-07 (read-only; values not decrypted):** the standalone Vercel project `crypto-harvest-hub` lists the legacy `SUPABASESERVICEROLEKEY` as a sensitive variable for Production and Preview. The canonical `rwanda-ai-sales-agency` project also lists that legacy variable, but only for Production; it does not list a service-role variable for Preview. The variable name being listed does not prove that its stored value is non-empty, current, or valid, because no secret value was decrypted or tested. The supported canonical production runtime therefore has a configured variable entry, but secure pairing is not yet verified operationally. Before enabling it, an authorized maintainer must confirm the value in Vercel, confirm the corresponding Supabase key is current, and run a controlled pairing test after a fresh deployment. For Preview on the canonical Agency project, provision the server-only key through the Vercel dashboard before testing pairing. No secret value was read, changed, or exposed during this audit.
+
+Official Vercel references:
+- Request headers: https://vercel.com/docs/headers/request-headers
+- Reverse proxy and verified proxy requirements: https://vercel.com/docs/security/reverse-proxy
+
+Do not deploy or advertise device pairing as operational until the environment checks above pass. A successful frontend build does not prove that server secrets or production database migrations are configured.

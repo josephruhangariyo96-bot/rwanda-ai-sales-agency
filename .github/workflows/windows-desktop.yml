@@ -5,6 +5,7 @@ on:
     paths:
       - "src-tauri/**"
       - ".github/workflows/windows-desktop.yml"
+      - ".github/workflows/windows-installer.yml"
       - "src/lib/windows-credential-vault.ts"
       - "src/test/windows-credential-vault.test.ts"
       - "package.json"
@@ -14,6 +15,7 @@ on:
     paths:
       - "src-tauri/**"
       - ".github/workflows/windows-desktop.yml"
+      - ".github/workflows/windows-installer.yml"
 
 jobs:
   windows-check:
@@ -30,3 +32,21 @@ jobs:
         run: bun run build
       - name: Check Windows native host
         run: cargo check --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc
+      - name: Install Windows installer toolchains
+        shell: pwsh
+        run: |
+          choco install wixtoolset nsis --no-progress -y
+          refreshenv
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --locked
+      - name: Build unsigned MSI and NSIS installers
+        run: cargo tauri build --target x86_64-pc-windows-msvc --bundles msi,nsis
+      - name: Upload unsigned installers for device testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: crypto-harvest-hub-windows-unsigned
+          path: |
+            src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi
+            src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 7
