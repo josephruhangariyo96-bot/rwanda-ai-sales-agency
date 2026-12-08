@@ -87,7 +87,11 @@ export function LeadForm({
     );
   }
 
-  const field = (name: string, label: string, props: React.ComponentProps<typeof Input> = {}) => (
+  const field = (
+    name: string,
+    label: string,
+    props: React.ComponentProps<typeof Input> = {},
+  ) => (
     <div className="space-y-1.5">
       <Label htmlFor={`${kind}-${name}`}>{label}</Label>
       <Input
