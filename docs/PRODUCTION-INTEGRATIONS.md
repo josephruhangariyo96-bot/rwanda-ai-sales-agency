@@ -38,6 +38,7 @@ Never ask for or store a wallet seed phrase or private key on the website. A pub
 Credits are intentionally **not sold or deducted yet**. A safe credit system needs a database-backed immutable ledger, atomic debit/refund operations, per-user balances, admin audit trail, and payment-webhook verification. Do not simply store a balance in local storage or trust a client-provided amount.
 
 Recommended order:
+
 1. Apply and test a database migration for credit accounts and immutable ledger entries.
 1. Add server-only atomic functions to reserve credits before generation and refund them on provider failure.
 1. Record provider usage and cost for every completed request.
