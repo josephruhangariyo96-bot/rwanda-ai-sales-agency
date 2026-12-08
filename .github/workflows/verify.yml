@@ -13,7 +13,7 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --no-save
-      - run: bunx prettier --write .
+      - run: bunx prettier --check .
       - run: bun run lint
       - run: bun run test
       - run: bun run build
