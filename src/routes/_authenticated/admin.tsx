@@ -381,12 +381,13 @@ function AdminPage() {
         </div>
       </div>
       <Tabs defaultValue="leads">
-        <TabsList className="grid h-auto w-full grid-cols-5">
+        <TabsList className="grid h-auto w-full grid-cols-3 sm:grid-cols-6">
           <TabsTrigger value="leads">Leads</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
           <TabsTrigger value="crypto">Crypto providers</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
+          <TabsTrigger value="announcements">Announcements</TabsTrigger>
         </TabsList>
         <TabsContent value="leads" className="mt-6">
           <div className="mb-5 flex flex-col gap-3 md:flex-row">
@@ -500,6 +501,9 @@ function AdminPage() {
         <TabsContent value="crypto" className="mt-6 space-y-6">
           <F2PoolReadOnlyPanel />
           <CryptoProvidersPanel />
+        </TabsContent>
+        <TabsContent value="announcements" className="mt-6">
+          <AnnouncementManager />
         </TabsContent>
         <TabsContent value="settings" className="mt-6">
           {settingsQuery.isPending ? (
@@ -1275,6 +1279,182 @@ function SettingsPanel({
           {saving === "crypto-settings" ? "Saving…" : "Save crypto settings"}
         </Button>
       </form>
+    </div>
+  );
+}
+
+
+type SiteAnnouncement = {
+  id: string;
+  title: string;
+  body: string;
+  severity: "info" | "success" | "warning";
+  status: "draft" | "published" | "archived";
+  starts_at: string | null;
+  ends_at: string | null;
+  created_at: string;
+};
+
+function toLocalDateTime(value: string | null) {
+  if (!value) return "";
+  const date = new Date(value);
+  const offset = date.getTimezoneOffset();
+  return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 16);
+}
+
+function AnnouncementManager() {
+  const queryClient = useQueryClient();
+  const [editing, setEditing] = useState<SiteAnnouncement | null>(null);
+  const [savingAnnouncement, setSavingAnnouncement] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = supabase as any;
+  const announcementsQuery = useQuery({
+    queryKey: ["admin-site-announcements"],
+    queryFn: async (): Promise<SiteAnnouncement[]> => {
+      const { data, error } = await db
+        .from("site_announcements")
+        .select("id,title,body,severity,status,starts_at,ends_at,created_at")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const saveAnnouncement = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fd = new FormData(form);
+    const title = String(fd.get("title") ?? "").trim();
+    const body = String(fd.get("body") ?? "").trim();
+    const severity = String(fd.get("severity") ?? "info");
+    const status = String(fd.get("status") ?? "draft");
+    const startsValue = String(fd.get("starts_at") ?? "");
+    const endsValue = String(fd.get("ends_at") ?? "");
+    if (title.length < 3 || body.length < 3) {
+      toast.error("Add a title and message before saving.");
+      return;
+    }
+    if (startsValue && endsValue && new Date(endsValue) <= new Date(startsValue)) {
+      toast.error("The end date must be later than the start date.");
+      return;
+    }
+    setSavingAnnouncement(true);
+    try {
+      const payload = {
+        title,
+        body,
+        severity,
+        status,
+        starts_at: startsValue ? new Date(startsValue).toISOString() : null,
+        ends_at: endsValue ? new Date(endsValue).toISOString() : null,
+        updated_at: new Date().toISOString(),
+      };
+      const result = editing
+        ? await db.from("site_announcements").update(payload).eq("id", editing.id)
+        : await db.from("site_announcements").insert({
+            ...payload,
+            created_by: (await supabase.auth.getUser()).data.user?.id ?? null,
+          });
+      if (result.error) throw result.error;
+      await queryClient.invalidateQueries({ queryKey: ["admin-site-announcements"] });
+      await queryClient.invalidateQueries({ queryKey: ["public-site-announcements"] });
+      toast.success(status === "published" ? "Announcement published." : "Announcement saved.");
+      setEditing(null);
+      form.reset();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Announcement could not be saved.");
+    } finally {
+      setSavingAnnouncement(false);
+    }
+  };
+
+  const archiveAnnouncement = async (id: string) => {
+    try {
+      const { error } = await db
+        .from("site_announcements")
+        .update({ status: "archived", updated_at: new Date().toISOString() })
+        .eq("id", id);
+      if (error) throw error;
+      await queryClient.invalidateQueries({ queryKey: ["admin-site-announcements"] });
+      await queryClient.invalidateQueries({ queryKey: ["public-site-announcements"] });
+      toast.success("Announcement archived.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Announcement could not be archived.");
+    }
+  };
+
+  const items = announcementsQuery.data ?? [];
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <form onSubmit={saveAnnouncement} className="space-y-4 rounded-2xl border bg-card p-5">
+        <div>
+          <h2 className="text-xl font-semibold">{editing ? "Edit announcement" : "Create announcement"}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Send a notice to visitors and users on every public page of the website.
+          </p>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="announcement-title">Title</Label>
+          <Input id="announcement-title" name="title" required minLength={3} maxLength={160} defaultValue={editing?.title ?? ""} key={editing?.id ?? "new-title"} placeholder="Important website update" />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="announcement-body">Message</Label>
+          <Textarea id="announcement-body" name="body" required minLength={3} maxLength={5000} rows={5} defaultValue={editing?.body ?? ""} key={editing?.id ?? "new-body"} placeholder="Write the information you want users to see…" />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="announcement-severity">Message style</Label>
+            <select id="announcement-severity" name="severity" className={selectCls} defaultValue={editing?.severity ?? "info"} key={editing?.id ?? "new-severity"}>
+              <option value="info">Information</option>
+              <option value="success">Good news</option>
+              <option value="warning">Important warning</option>
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="announcement-status">Publication</Label>
+            <select id="announcement-status" name="status" className={selectCls} defaultValue={editing?.status === "archived" ? "draft" : editing?.status ?? "draft"} key={editing?.id ?? "new-status"}>
+              <option value="draft">Save as draft</option>
+              <option value="published">Publish now / schedule</option>
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="announcement-start">Show from (optional)</Label>
+            <Input id="announcement-start" name="starts_at" type="datetime-local" defaultValue={toLocalDateTime(editing?.starts_at ?? null)} key={editing?.id ?? "new-start"} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="announcement-end">Hide after (optional)</Label>
+            <Input id="announcement-end" name="ends_at" type="datetime-local" defaultValue={toLocalDateTime(editing?.ends_at ?? null)} key={editing?.id ?? "new-end"} />
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" disabled={savingAnnouncement}>{savingAnnouncement ? "Saving…" : editing ? "Save changes" : "Save announcement"}</Button>
+          {editing && <Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel edit</Button>}
+        </div>
+      </form>
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-semibold">Previous announcements</h2>
+          <Button type="button" variant="outline" size="sm" onClick={() => void announcementsQuery.refetch()}>Refresh</Button>
+        </div>
+        {announcementsQuery.isPending ? <p>Loading announcements…</p> : announcementsQuery.isError ? (
+          <p role="alert" className="rounded-xl border p-4 text-destructive">Announcements could not be loaded. Check that the announcement migration has been applied.</p>
+        ) : items.length ? items.map((item) => (
+          <article key={item.id} className="space-y-3 rounded-xl border bg-card p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="font-semibold">{item.title}</h3>
+              <Badge variant={item.status === "published" ? "default" : "secondary"}>{item.status}</Badge>
+              <Badge variant="outline">{item.severity}</Badge>
+            </div>
+            <p className="whitespace-pre-wrap text-sm text-muted-foreground">{item.body}</p>
+            {(item.starts_at || item.ends_at) && <p className="text-xs text-muted-foreground">Schedule: {item.starts_at ? dateFmt.format(new Date(item.starts_at)) : "Immediately"} – {item.ends_at ? dateFmt.format(new Date(item.ends_at)) : "No end date"}</p>}
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" size="sm" variant="outline" onClick={() => setEditing(item)}>Edit</Button>
+              {item.status !== "archived" && <Button type="button" size="sm" variant="ghost" onClick={() => void archiveAnnouncement(item.id)}>Archive</Button>}
+            </div>
+          </article>
+        )) : <p className="rounded-xl border p-6 text-center text-sm text-muted-foreground">No announcements created yet.</p>}
+      </section>
     </div>
   );
 }
