@@ -24,7 +24,11 @@ type Copy = {
   availability: string;
 };
 type ServiceId =
-  "ai-chatbot" | "sales-automation" | "content-package" | "business-website" | "whatsapp-workflow";
+  | "ai-chatbot"
+  | "sales-automation"
+  | "content-package"
+  | "business-website"
+  | "whatsapp-workflow";
 type Service = {
   id: ServiceId;
   category: Exclude<Category, "all">;
