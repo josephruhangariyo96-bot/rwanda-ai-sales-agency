@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { generateStudioContent } from "@/lib/ai.functions";
-import { CalendarDays, Check, Copy, Image, Lightbulb, PenLine, Sparkles } from "lucide-react";
+import { generateStudioAudio, generateStudioContent } from "@/lib/ai.functions";
+import { AudioLines, CalendarDays, Check, Copy, Download, Image, Lightbulb, PenLine, Sparkles, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/studio")({
   component: Studio,
 });
 
-type Tool = "writer" | "calendar" | "image";
+type Tool = "writer" | "calendar" | "image" | "media";
 const examples = [
   { title: "Social media post", text: "Write a friendly social media post introducing [business/product]. Highlight [main benefit], include a clear call to action, and keep it concise." },
   { title: "Product description", text: "Describe [product] for [target customer]. Explain its key benefits: [benefits]. Use clear, trustworthy language and finish with a call to action." },
@@ -38,7 +38,7 @@ function Studio() {
   const [imageRatio, setImageRatio] = useState("1:1");
   const [saved, setSaved] = useState<string[]>([]);
   const [post, setPost] = useState("");
-  const [date, setDate] = useState("");
+  const [date, setDate] = useState("");\n  const [audioText, setAudioText] = useState("");\n  const [audioVoice, setAudioVoice] = useState("Kore");\n  const [audioStyle, setAudioStyle] = useState("Clear, warm, natural narration.");\n  const [audioBase64, setAudioBase64] = useState("");\n  const [audioBusy, setAudioBusy] = useState(false);\n  const [audioMessage, setAudioMessage] = useState("");\n  const generateAudio = useServerFn(generateStudioAudio);
 
   const prompt = useMemo(() => {
     const template = examples.find((item) => item.title === kind)?.text ?? examples[0].text;
@@ -119,7 +119,7 @@ function Studio() {
         <p className="mt-4 text-muted-foreground">A practical workspace to prepare marketing content, plan posts and create detailed image prompts for your business.</p>
       </div>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-3">
+      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <button type="button" onClick={() => setTool("writer")} className={`rounded-2xl border p-4 text-left transition-colors ${tool === "writer" ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/50"}`}>
           <PenLine className="size-5 text-primary" /><span className="mt-3 block font-semibold">Content drafts</span><span className="mt-1 block text-sm text-muted-foreground">Social posts, ads, emails and scripts</span>
         </button>
@@ -149,8 +149,50 @@ function Studio() {
         <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
           <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-bold">Your editable draft</h2>{draft && <Button size="sm" variant="outline" onClick={() => copy(draft)}><Copy className="mr-2 size-4" /> Copy</Button>}</div>
           <Textarea className="mt-4 min-h-64" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Your draft will appear here. Edit it before publishing." />
-          <div className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground"><strong className="text-foreground">AI connection status:</strong> AI generation runs securely on the server. It tries OpenRouter first and Gemini as a fallback. Provider credentials stay on the server. You must be signed in, and requests are limited to 5 per minute.</div>
+          <div className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground"><strong className="text-foreground">AI connection status:</strong> AI generation runs securely on the server. It tries Gemini first and OpenRouter as a fallback. Provider credentials stay on the server. You must be signed in, and requests are limited to 5 per minute.</div>
           <div className="mt-4 rounded-xl border border-border p-4"><p className="text-sm font-semibold">Prompt for an AI provider</p><p className="mt-2 whitespace-pre-wrap text-xs text-muted-foreground">{prompt}</p><Button size="sm" variant="outline" className="mt-3" onClick={() => copy(prompt)}><Copy className="mr-2 size-4" /> Copy prompt</Button></div>
+        </div>
+      </section>}
+
+      {tool === "media" && <section className="mt-6 grid gap-6 lg:grid-cols-2">
+        <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
+          <div className="flex items-center gap-2"><Video className="size-5 text-primary" /><h2 className="text-xl font-bold">Video script & storyboard</h2></div>
+          <p className="mt-2 text-sm text-muted-foreground">Generate a spoken video script in your selected language, then edit it before recording or production.</p>
+          <label className="mt-4 block text-sm font-medium">Video topic / product<textarea className="mt-1.5 min-h-24 w-full rounded-md border border-input bg-background px-3 py-2" value={brief} onChange={(event) => setBrief(event.target.value)} placeholder="Describe the video you want to make..." /></label>
+          <Button className="mt-4 w-full" disabled={aiBusy || brief.trim().length < 3} onClick={async () => {
+            setAiMessage("");
+            setAiBusy(true);
+            try {
+              const result = await generateContent({ data: { kind: "Video script", brief, audience: audience || "general customers", tone, language: language as "English" | "French" | "Kinyarwanda" } });
+              if (result.ok) setDraft(result.content);
+              else setAiMessage(result.error === "not_configured" ? "Add GEMINI_API_KEY or OPENROUTER_API_KEY in the server environment to enable AI script generation." : "AI could not complete this script. Check provider access and try again.");
+            } catch { setAiMessage("Sign in is required, or the AI server is not ready."); }
+            finally { setAiBusy(false); }
+          }}><Sparkles className="mr-2 size-4" />{aiBusy ? "Creating script..." : "Create video script with AI"}</Button>
+          <label className="mt-4 block text-sm font-medium">Editable script<textarea className="mt-1.5 min-h-48 w-full rounded-md border border-input bg-background px-3 py-2" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Your generated video script will appear here." /></label>
+          <Button className="mt-3" variant="outline" disabled={!draft.trim()} onClick={() => copy(draft)}><Copy className="mr-2 size-4" />Copy script</Button>
+          <p className="mt-3 text-xs text-muted-foreground">This creates a script/storyboard draft, not a rendered AI video. Direct video generation needs a Google Cloud Agent Platform project and server-side cloud authentication; a Gemini API key alone does not enable Veo/Omni video generation.</p>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
+          <div className="flex items-center gap-2"><AudioLines className="size-5 text-primary" /><h2 className="text-xl font-bold">AI voice-over creator</h2></div>
+          <p className="mt-2 text-sm text-muted-foreground">Turn your approved text into a downloadable WAV narration using Gemini speech generation.</p>
+          <label className="mt-4 block text-sm font-medium">Text to speak<textarea className="mt-1.5 min-h-36 w-full rounded-md border border-input bg-background px-3 py-2" maxLength={3000} value={audioText} onChange={(event) => setAudioText(event.target.value)} placeholder="Paste your video narration, advert, podcast intro or announcement..." /></label>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm font-medium">Voice<select className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3" value={audioVoice} onChange={(event) => setAudioVoice(event.target.value)}>{["Kore","Puck","Charon","Aoede","Leda","Orus","Zephyr","Fenrir"].map((voice) => <option key={voice}>{voice}</option>)}</select></label>
+            <label className="block text-sm font-medium">Delivery style<input className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3" maxLength={240} value={audioStyle} onChange={(event) => setAudioStyle(event.target.value)} /></label>
+          </div>
+          <Button className="mt-4 w-full" disabled={audioBusy || audioText.trim().length < 3} onClick={async () => {
+            setAudioBusy(true); setAudioMessage(""); setAudioBase64("");
+            try {
+              const result = await generateAudio({ data: { text: audioText, voice: audioVoice as "Kore" | "Puck" | "Charon" | "Aoede" | "Leda" | "Orus" | "Zephyr" | "Fenrir", style: audioStyle } });
+              if (result.ok) setAudioBase64(result.audioBase64);
+              else setAudioMessage(result.error === "not_configured" ? "GEMINI_API_KEY is not configured on the server. Add it in Vercel environment variables and redeploy." : result.error === "rate_limited" ? "You have reached the limit of 5 AI requests per minute. Wait and try again." : "Gemini could not generate audio. Check the API key, TTS model access and usage limits.");
+            } catch { setAudioMessage("Sign in is required, or the audio service is not ready."); }
+            finally { setAudioBusy(false); }
+          }}><AudioLines className="mr-2 size-4" />{audioBusy ? "Generating audio..." : "Generate AI voice-over"}</Button>
+          {audioMessage && <p role="status" className="mt-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">{audioMessage}</p>}
+          {audioBase64 && <div className="mt-4 rounded-xl border border-border p-4"><p className="text-sm font-semibold">Your generated narration</p><audio className="mt-3 w-full" controls src={`data:audio/wav;base64,${audioBase64}`} /><a className="mt-3 inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" href={`data:audio/wav;base64,${audioBase64}`} download="ai-world-studio-voiceover.wav"><Download className="mr-2 size-4" />Download WAV</a></div>}
+          <p className="mt-3 text-xs text-muted-foreground">Requires a working Gemini API key with speech-generation access. Audio is returned to this browser for playback/download and is not saved to the agency database.</p>
         </div>
       </section>}
 
