@@ -979,6 +979,9 @@ function LeadCard({
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-semibold">{lead.name}</h2>
             <Badge variant="outline">{lead.kind}</Badge>
+            {lead.service === "seller-onboarding" && (
+              <Badge variant="default">Seller application</Badge>
+            )}
             <Badge variant="secondary">{lead.status}</Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
