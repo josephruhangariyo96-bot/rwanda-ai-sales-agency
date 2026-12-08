@@ -22,19 +22,23 @@ function adminClient() {
   });
 }
 
-
 async function enforcePairingRateLimit(db: ReturnType<typeof adminClient>) {
   const requestIp = getRequestHeader("x-real-ip")?.trim();
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASESERVICEROLEKEY;
   if (!requestIp || requestIp.length > 128 || !serviceKey) {
-    throw new Error("Pairing security check is unavailable. Please try again from the official website.");
+    throw new Error(
+      "Pairing security check is unavailable. Please try again from the official website.",
+    );
   }
   const ipHash = createHmac("sha256", serviceKey).update(requestIp).digest("hex");
   // The RPC is private to service_role. Fail closed if the rate-limit service is unavailable.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data, error } = await (db as any).rpc("consume_crypto_pairing_rate_limit", { p_ip_hash: ipHash });
+  const { data, error } = await (db as any).rpc("consume_crypto_pairing_rate_limit", {
+    p_ip_hash: ipHash,
+  });
   if (error) throw new Error("Pairing security check failed. Please try again later.");
-  if (data !== true) throw new Error("Too many pairing attempts. Wait 10 minutes before trying again.");
+  if (data !== true)
+    throw new Error("Too many pairing attempts. Wait 10 minutes before trying again.");
 }
 
 function sha256(value: string) {
@@ -55,7 +59,7 @@ function randomCode() {
 }
 
 export const startCryptoDevicePairing = createServerFn({ method: "POST" })
-  .inputValidator((data: DeviceInput) => cleanDeviceInput(data))
+  .validator((data: DeviceInput) => cleanDeviceInput(data))
   .handler(async ({ data }) => {
     const db = adminClient();
     await enforcePairingRateLimit(db);
@@ -78,12 +82,13 @@ export const startCryptoDevicePairing = createServerFn({ method: "POST" })
       challengeSecret,
       expiresAt,
       pollIntervalSeconds: 3,
-      message: "Enter the displayed pairing code in your signed-in Crypto Harvest Hub account. Keep the challenge secret on this device.",
+      message:
+        "Enter the displayed pairing code in your signed-in Crypto Harvest Hub account. Keep the challenge secret on this device.",
     };
   });
 
 export const approveCryptoDevicePairing = createServerFn({ method: "POST" })
-  .inputValidator((data: { code: string }) => {
+  .validator((data: { code: string }) => {
     return { code: validatePairingCode(data?.code) };
   })
   .middleware([cryptoDeviceClientAuth, requireSupabaseAuth])
@@ -99,7 +104,8 @@ export const approveCryptoDevicePairing = createServerFn({ method: "POST" })
       .gt("expires_at", now)
       .maybeSingle();
 
-    if (lookupError || !challenge) throw new Error("Pairing code is invalid, expired, or already used.");
+    if (lookupError || !challenge)
+      throw new Error("Pairing code is invalid, expired, or already used.");
 
     const { data: approved, error } = await db
       .from("crypto_device_pairing_challenges")
@@ -110,13 +116,17 @@ export const approveCryptoDevicePairing = createServerFn({ method: "POST" })
       .select("id")
       .maybeSingle();
 
-    if (error || !approved) throw new Error("This pairing code was already approved or expired. Generate a new code.");
-    return { approved: true, deviceName: challenge.device_name, operatingSystem: challenge.operating_system };
+    if (error || !approved)
+      throw new Error("This pairing code was already approved or expired. Generate a new code.");
+    return {
+      approved: true,
+      deviceName: challenge.device_name,
+      operatingSystem: challenge.operating_system,
+    };
   });
 
-
 export const getCryptoDevicePairingStatus = createServerFn({ method: "POST" })
-  .inputValidator((data: { code: string; challengeSecret: string }) => {
+  .validator((data: { code: string; challengeSecret: string }) => {
     return {
       code: validatePairingCode(data?.code),
       challengeSecret: validateChallengeSecret(data?.challengeSecret),
@@ -129,7 +139,11 @@ export const getCryptoDevicePairingStatus = createServerFn({ method: "POST" })
       .select("status,expires_at,challenge_secret_hash")
       .eq("code_hash", sha256(data.code))
       .maybeSingle();
-    if (error || !challenge || !safeHashEqual(challenge.challenge_secret_hash, sha256(data.challengeSecret))) {
+    if (
+      error ||
+      !challenge ||
+      !safeHashEqual(challenge.challenge_secret_hash, sha256(data.challengeSecret))
+    ) {
       throw new Error("Pairing request not found or device proof is invalid.");
     }
     if (challenge.status === "pending" && new Date(challenge.expires_at).getTime() <= Date.now()) {
@@ -137,12 +151,13 @@ export const getCryptoDevicePairingStatus = createServerFn({ method: "POST" })
     }
     return {
       status: challenge.status as "pending" | "approved" | "consumed" | "expired" | "revoked",
-      canExchange: challenge.status === "approved" && new Date(challenge.expires_at).getTime() > Date.now(),
+      canExchange:
+        challenge.status === "approved" && new Date(challenge.expires_at).getTime() > Date.now(),
     };
   });
 
 export const exchangeCryptoDevicePairing = createServerFn({ method: "POST" })
-  .inputValidator((data: { code: string; challengeSecret: string; appVersion?: string }) => {
+  .validator((data: { code: string; challengeSecret: string; appVersion?: string }) => {
     const code = validatePairingCode(data?.code);
     const challengeSecret = validateChallengeSecret(data?.challengeSecret);
     const appVersion = typeof data.appVersion === "string" ? data.appVersion.slice(0, 40) : null;
@@ -159,20 +174,30 @@ export const exchangeCryptoDevicePairing = createServerFn({ method: "POST" })
       .gt("expires_at", new Date().toISOString())
       .maybeSingle();
 
-    if (lookupError || !challenge || !challenge.user_id || !safeHashEqual(challenge.challenge_secret_hash, sha256(data.challengeSecret))) {
-      throw new Error("Pairing has not been approved, has expired, or the device proof is invalid.");
+    if (
+      lookupError ||
+      !challenge ||
+      !challenge.user_id ||
+      !safeHashEqual(challenge.challenge_secret_hash, sha256(data.challengeSecret))
+    ) {
+      throw new Error(
+        "Pairing has not been approved, has expired, or the device proof is invalid.",
+      );
     }
 
     // One database transaction consumes the challenge and registers the device.
     // If the insert fails, PostgreSQL rolls back the challenge consumption as well.
     const credential = randomBytes(32).toString("base64url");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: deviceId, error: pairingError } = await (db as any).rpc("complete_crypto_device_pairing", {
-      p_challenge_id: challenge.id,
-      p_challenge_secret_hash: sha256(data.challengeSecret),
-      p_credential_hash: sha256(credential),
-      p_app_version: data.appVersion,
-    });
+    const { data: deviceId, error: pairingError } = await (db as any).rpc(
+      "complete_crypto_device_pairing",
+      {
+        p_challenge_id: challenge.id,
+        p_challenge_secret_hash: sha256(data.challengeSecret),
+        p_credential_hash: sha256(credential),
+        p_app_version: data.appVersion,
+      },
+    );
 
     if (pairingError || typeof deviceId !== "string") {
       throw new Error("Pairing could not be completed safely. Start a new pairing request.");
@@ -182,7 +207,8 @@ export const exchangeCryptoDevicePairing = createServerFn({ method: "POST" })
       deviceId,
       deviceCredential: credential,
       issuedAt: new Date().toISOString(),
-      message: "Store this credential in the operating system secure credential vault. It is shown only once.",
+      message:
+        "Store this credential in the operating system secure credential vault. It is shown only once.",
     };
   });
 
@@ -192,7 +218,9 @@ export const listMyCryptoDevices = createServerFn({ method: "GET" })
     const db = adminClient();
     const { data, error } = await db
       .from("crypto_devices")
-      .select("id,device_name,operating_system,app_version,status,created_at,last_seen_at,revoked_at")
+      .select(
+        "id,device_name,operating_system,app_version,status,created_at,last_seen_at,revoked_at",
+      )
       .eq("user_id", context.userId)
       .order("created_at", { ascending: false })
       .limit(50);
@@ -201,7 +229,7 @@ export const listMyCryptoDevices = createServerFn({ method: "GET" })
   });
 
 export const revokeMyCryptoDevice = createServerFn({ method: "POST" })
-  .inputValidator((data: { deviceId: string }) => {
+  .validator((data: { deviceId: string }) => {
     return { deviceId: validateDeviceId(data?.deviceId) };
   })
   .middleware([cryptoDeviceClientAuth, requireSupabaseAuth])
@@ -221,7 +249,7 @@ export const revokeMyCryptoDevice = createServerFn({ method: "POST" })
   });
 
 export const heartbeatCryptoDevice = createServerFn({ method: "POST" })
-  .inputValidator((data: { deviceCredential: string; appVersion?: string }) => {
+  .validator((data: { deviceCredential: string; appVersion?: string }) => {
     return {
       deviceCredential: validateDeviceCredential(data?.deviceCredential),
       appVersion: typeof data.appVersion === "string" ? data.appVersion.slice(0, 40) : null,
