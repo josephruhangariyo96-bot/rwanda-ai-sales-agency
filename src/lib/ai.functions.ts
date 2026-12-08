@@ -24,7 +24,7 @@ const recentCalls = new Map<string, number[]>();
 
 export const generateStudioContent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((value: unknown) => inputSchema.parse(value))
+  .validator((value: unknown) => inputSchema.parse(value))
   .handler(async ({ context, data }) => {
     // Providers run server-side only. Prefer configured Gemini; use OpenRouter only as a fallback.
     // This prevents a rejected OpenRouter key from blocking a valid Gemini configuration.
@@ -115,7 +115,7 @@ const audioInputSchema = z.object({
 
 export const generateStudioAudio = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((value: unknown) => audioInputSchema.parse(value))
+  .validator((value: unknown) => audioInputSchema.parse(value))
   .handler(async ({ context, data }) => {
     const apiKey = process.env["GEMINI_API_KEY"]?.trim();
     if (!apiKey) return { ok: false as const, error: "not_configured" as const };
