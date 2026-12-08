@@ -55,7 +55,7 @@ function randomCode() {
 }
 
 export const startCryptoDevicePairing = createServerFn({ method: "POST" })
-  .inputValidator((data: DeviceInput) => cleanDeviceInput(data))
+  .validator((data: DeviceInput) => cleanDeviceInput(data))
   .handler(async ({ data }) => {
     const db = adminClient();
     await enforcePairingRateLimit(db);
@@ -83,7 +83,7 @@ export const startCryptoDevicePairing = createServerFn({ method: "POST" })
   });
 
 export const approveCryptoDevicePairing = createServerFn({ method: "POST" })
-  .inputValidator((data: { code: string }) => {
+  .validator((data: { code: string }) => {
     return { code: validatePairingCode(data?.code) };
   })
   .middleware([cryptoDeviceClientAuth, requireSupabaseAuth])
@@ -116,7 +116,7 @@ export const approveCryptoDevicePairing = createServerFn({ method: "POST" })
 
 
 export const getCryptoDevicePairingStatus = createServerFn({ method: "POST" })
-  .inputValidator((data: { code: string; challengeSecret: string }) => {
+  .validator((data: { code: string; challengeSecret: string }) => {
     return {
       code: validatePairingCode(data?.code),
       challengeSecret: validateChallengeSecret(data?.challengeSecret),
@@ -142,7 +142,7 @@ export const getCryptoDevicePairingStatus = createServerFn({ method: "POST" })
   });
 
 export const exchangeCryptoDevicePairing = createServerFn({ method: "POST" })
-  .inputValidator((data: { code: string; challengeSecret: string; appVersion?: string }) => {
+  .validator((data: { code: string; challengeSecret: string; appVersion?: string }) => {
     const code = validatePairingCode(data?.code);
     const challengeSecret = validateChallengeSecret(data?.challengeSecret);
     const appVersion = typeof data.appVersion === "string" ? data.appVersion.slice(0, 40) : null;
@@ -201,7 +201,7 @@ export const listMyCryptoDevices = createServerFn({ method: "GET" })
   });
 
 export const revokeMyCryptoDevice = createServerFn({ method: "POST" })
-  .inputValidator((data: { deviceId: string }) => {
+  .validator((data: { deviceId: string }) => {
     return { deviceId: validateDeviceId(data?.deviceId) };
   })
   .middleware([cryptoDeviceClientAuth, requireSupabaseAuth])
@@ -221,7 +221,7 @@ export const revokeMyCryptoDevice = createServerFn({ method: "POST" })
   });
 
 export const heartbeatCryptoDevice = createServerFn({ method: "POST" })
-  .inputValidator((data: { deviceCredential: string; appVersion?: string }) => {
+  .validator((data: { deviceCredential: string; appVersion?: string }) => {
     return {
       deviceCredential: validateDeviceCredential(data?.deviceCredential),
       appVersion: typeof data.appVersion === "string" ? data.appVersion.slice(0, 40) : null,
