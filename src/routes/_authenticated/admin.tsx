@@ -28,8 +28,7 @@ type Access = "loading" | "denied" | "admin";
 type Lead = Awaited<ReturnType<typeof listLeads>>[number];
 function isFollowUpDue(lead: Lead) {
   if (lead.status !== "new" && lead.status !== "contacted") return false;
-  const followUpAnchor =
-    lead.status === "contacted" ? lead.updated_at ?? lead.created_at : lead.created_at;
+  const followUpAnchor = lead.status === "contacted" ? lead.updated_at ?? lead.created_at : lead.created_at;
   const ageMs = Date.now() - new Date(followUpAnchor).getTime();
   return Number.isFinite(ageMs) && ageMs >= 24 * 60 * 60 * 1000;
 }
