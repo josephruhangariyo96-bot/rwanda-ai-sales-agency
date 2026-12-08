@@ -173,11 +173,10 @@ describe("Gemini text-to-speech generation", () => {
       async (_url: string, _init: RequestInit) =>
         new Response(
           JSON.stringify({
-            candidates: [
+            steps: [
               {
-                content: {
-                  parts: [{ inlineData: { data: "d2F2LWRhdGE=", mimeType: "audio/wav" } }],
-                },
+                type: "model_output",
+                content: [{ type: "audio", data: "d2F2LWRhdGE=" }],
               },
             ],
           }),
@@ -197,19 +196,17 @@ describe("Gemini text-to-speech generation", () => {
 
     expect(result).toEqual({ ok: true, audioBase64: "d2F2LWRhdGE=" });
     const [url, init] = fetcher.mock.calls[0];
-    expect(url).toBe(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent",
-    );
+    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/interactions");
     expect(new Headers(init.headers).get("x-goog-api-key")).toBe("server-only-test-key");
     const body = JSON.parse(String(init.body));
-    expect(body.contents[0].parts[0]).toEqual({
+    expect(body.model).toBe("gemini-3.8-flash-lite-tts");
+    expect(body.input[0].content[0]).toEqual({
+      type: "text",
       text: "Hello there.",
-      speechMetadata: { style: "Warm and clear." },
+      annotations: [{ type: "speech_metadata", style: "Warm and clear." }],
     });
-    expect(body.generationConfig).toEqual({
-      responseModalities: ["AUDIO"],
-      speechConfig: { voiceConfig: { voice: "Kore" } },
-    });
+    expect(body.response_format).toEqual({ type: "audio" });
+    expect(body.generation_config).toEqual({ speech_config: [{ voice: "Kore" }] });
   });
 
   it("rejects a missing API key without calling the provider", async () => {
