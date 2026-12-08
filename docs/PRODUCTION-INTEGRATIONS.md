@@ -8,10 +8,10 @@
 - The existing payment page supports payment requests and manual proof submission for MTN Mobile Money and (when enabled) USDT TRC20. Admin verification remains manual.
 
 1. Configure `GEMINI_API_KEY` as a server-only environment variable for the preferred direct Gemini provider.
-2. Optionally configure `OPENROUTER_API_KEY` as a server-only fallback. OpenRouter free-model availability and limits are provider-controlled and may change.
-3. Redeploy after any environment-variable change.
-4. Sign in to the website and test AI Studio with non-sensitive sample text.
-5. Monitor provider usage and costs. Do not enable paid credits until metering and an immutable credit ledger are implemented.
+1. Optionally configure `OPENROUTER_API_KEY` as a server-only fallback. OpenRouter free-model availability and limits are provider-controlled and may change.
+1. Redeploy after any environment-variable change.
+1. Sign in to the website and test AI Studio with non-sensitive sample text.
+1. Monitor provider usage and costs. Do not enable paid credits until metering and an immutable credit ledger are implemented.
 
 Do not paste API keys into GitHub, source code, a browser form, or this chat.
 
@@ -39,11 +39,11 @@ Credits are intentionally **not sold or deducted yet**. A safe credit system nee
 
 Recommended order:
 1. Apply and test a database migration for credit accounts and immutable ledger entries.
-2. Add server-only atomic functions to reserve credits before generation and refund them on provider failure.
-3. Record provider usage and cost for every completed request.
-4. Grant purchased credits only from verified MTN/crypto provider events or an authorized admin action.
-5. Add idempotency keys, abuse controls, and reconciliation reports.
-6. Only then publish credit packs or subscriptions.
+1. Add server-only atomic functions to reserve credits before generation and refund them on provider failure.
+1. Record provider usage and cost for every completed request.
+1. Grant purchased credits only from verified MTN/crypto provider events or an authorized admin action.
+1. Add idempotency keys, abuse controls, and reconciliation reports.
+1. Only then publish credit packs or subscriptions.
 
 ## Environment variables
 
