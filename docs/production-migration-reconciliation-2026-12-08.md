@@ -6,6 +6,23 @@ Read-only comparison of the production Supabase migration history with the SQL f
 
 No production DDL was executed, no rows were inserted into `supabase_migrations.schema_migrations`, and no payment, reward, wallet, or withdrawal data was changed.
 
+## Current `main` follow-up audit (2026-12-08 02:36 UTC)
+
+The inventory below is the original historical comparison against the release branch named above. It is not a current-`main` inventory. A fresh read-only comparison against Supabase applied history and the repository's current `main` migration directory found:
+
+| Measure | Current result |
+|---|---:|
+| Applied migrations in Supabase | 68 |
+| SQL migration files on `main` | 45 |
+| Exact version-and-name matches | 16 |
+| Applied migrations with same-name files but different versions | 26 |
+| Applied migrations without an exact source file on `main` | 52 |
+| Of those 52, no same-name file exists on `main` | 26 |
+
+PR #78 changes 32 migration files. Of these, 30 restore applied migration versions that are currently missing from `main`; the other 2 are already present on `main` and must be reviewed as modifications rather than counted as newly recovered sources. Therefore, after the 30 missing-source recoveries in PR #78, **22 applied migration versions would still lack exact-version source files on `main`**. The 26 same-name/different-version pairs also require SQL-level equivalence review; filename similarity is not proof of equivalence.
+
+This follow-up was computed from the live migration version/name list and the current `main` directory listing. It did not execute SQL or change production state. Keep the historical release-branch inventory below for audit traceability, but use this follow-up section for current-`main` planning.
+
 ## Inventory
 
 | Measure | Count |
