@@ -263,7 +263,7 @@ export async function generateWithGeminiTTS(
   const timeout = setTimeout(() => controller.abort(), 60_000);
   try {
     const response = await fetchImpl(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/interactions",
       {
         method: "POST",
         headers: {
@@ -271,23 +271,21 @@ export async function generateWithGeminiTTS(
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          contents: [
+          model: "gemini-3.8-flash-lite-tts",
+          input: [
             {
-              role: "user",
-              parts: [
+              type: "user_input",
+              content: [
                 {
+                  type: "text",
                   text: input.text,
-                  speechMetadata: { style: input.style },
+                  annotations: [{ type: "speech_metadata", style: input.style }],
                 },
               ],
             },
           ],
-          generationConfig: {
-            responseModalities: ["AUDIO"],
-            speechConfig: {
-              voiceConfig: { voice: input.voice },
-            },
-          },
+          response_format: { type: "audio" },
+          generation_config: { speech_config: [{ voice: input.voice }] },
         }),
         signal: controller.signal,
       },
@@ -303,15 +301,14 @@ export async function generateWithGeminiTTS(
     }
 
     const payload = (await response.json()) as {
-      candidates?: Array<{
-        content?: {
-          parts?: Array<{ inlineData?: { data?: string; mimeType?: string } }>;
-        };
-      }>;
+      output_audio?: { data?: string };
+      steps?: Array<{ type?: string; content?: Array<{ type?: string; data?: string }> }>;
     };
-    const audioBase64 = payload.candidates?.[0]?.content?.parts?.find(
-      (part) => part.inlineData?.data,
-    )?.inlineData?.data;
+    const audioBase64 =
+      payload.output_audio?.data ??
+      payload.steps
+        ?.find((step) => step.type === "model_output")
+        ?.content?.find((part) => part.type === "audio")?.data;
 
     if (!audioBase64) return { ok: false, error: "empty_response" };
     return { ok: true, audioBase64 };
