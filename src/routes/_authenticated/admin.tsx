@@ -171,6 +171,7 @@ function AdminPage() {
       if (leadStatus !== "all" && leadStatus !== "follow-up" && lead.status !== leadStatus)
         return false;
       if (leadService === "marketing" && lead.service !== "marketing") return false;
+      if (leadService === "seller-onboarding" && lead.service !== "seller-onboarding") return false;
       return (
         !q ||
         [
@@ -358,6 +359,12 @@ function AdminPage() {
           <p className="mt-1 text-2xl font-bold">{leads.length}</p>
         </div>
         <div className="rounded-xl border bg-card p-4">
+          <p className="text-sm text-muted-foreground">AI Market seller applications</p>
+          <p className="mt-1 text-2xl font-bold">
+            {leads.filter((lead) => lead.service === "seller-onboarding").length}
+          </p>
+        </div>
+        <div className="rounded-xl border bg-card p-4">
           <p className="text-sm text-muted-foreground">AI Africa Business Hub enquiries</p>
           <p className="mt-1 text-2xl font-bold">
             {leads.filter((lead) => lead.service === "marketing").length}
@@ -420,6 +427,7 @@ function AdminPage() {
             >
               <option value="all">All services</option>
               <option value="marketing">AI Africa Business Hub</option>
+              <option value="seller-onboarding">AI Market seller applications</option>
             </select>
             <Button variant="outline" onClick={exportLeads} disabled={!filteredLeads.length}>
               <Download />
@@ -979,6 +987,9 @@ function LeadCard({
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-semibold">{lead.name}</h2>
             <Badge variant="outline">{lead.kind}</Badge>
+            {lead.service === "seller-onboarding" && (
+              <Badge variant="default">Seller application</Badge>
+            )}
             <Badge variant="secondary">{lead.status}</Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -1010,6 +1021,16 @@ function LeadCard({
           {lead.budget || "No budget"} · {lead.timeline || "No timeline"}
         </p>
       </div>
+      {lead.service === "seller-onboarding" && (
+        <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
+          <strong>Seller review checklist</strong>
+          <p className="mt-1 text-muted-foreground">
+            Confirm the applicant’s business identity, service category, portfolio or work samples,
+            country, delivery terms and support contact before considering onboarding. This enquiry
+            does not grant seller access or approve products automatically.
+          </p>
+        </div>
+      )}
       <p className="mt-4 whitespace-pre-wrap rounded-xl bg-background p-4 text-sm">
         {lead.message}
       </p>
