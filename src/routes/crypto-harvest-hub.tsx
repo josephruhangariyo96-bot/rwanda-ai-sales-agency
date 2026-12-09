@@ -101,7 +101,7 @@ function MiningProfitabilityCalculator() {
               <div><p className="text-xs text-muted-foreground">Estimated net / day</p><p className={`mt-1 text-xl font-bold tabular-nums ${netDaily >= 0 ? "text-emerald-600" : "text-destructive"}`}>{formatUsd(netDaily)}</p></div>
               <div><p className="text-xs text-muted-foreground">Estimated net / 30 days</p><p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(netDaily * 30)}</p></div>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">Estimated production: {estimatedCoinsPerDay.toFixed(8)} coin/day · Pool fee: {formatUsd(poolCost)}/day · Hardware break-even: {netDaily > 0 ? `${(Number(hardwareCost) / netDaily).toFixed(0)} days (before maintenance and other costs)` : "not reached with these assumptions"}.</p>
+            <p className="mt-4 text-sm text-muted-foreground">Estimated production: {estimatedCoinsPerDay.toFixed(8)} coin/day · Pool fee: {formatUsd(poolCost)}/day · Hardware break-even: {netDaily > 0 ? `${(Number(hardwareCost) / netDaily).toFixed(0)} days (including entered operating costs; excludes depreciation and taxes)` : "not reached with these assumptions"}.</p>
           </>
         )}
       </div>
