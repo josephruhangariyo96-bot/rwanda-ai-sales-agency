@@ -1,6 +1,9 @@
 export type AutomationMode = "automatic" | "suggest_only" | "manual";
 
-export type AutomationActionRisk = "read_only" | "reversible_internal" | "external_or_financial";
+export type AutomationActionRisk =
+  | "read_only"
+  | "reversible_internal"
+  | "external_or_financial";
 
 export type AutomationModule =
   | "core"
@@ -31,13 +34,48 @@ export interface AutomationWorkflowDefinition {
  * It is policy metadata, not a scheduler and does not execute any workflow.
  */
 export const AUTOMATION_WORKFLOWS: readonly AutomationWorkflowDefinition[] = [
-  { key: "lead_triage", module: "core", defaultMode: "suggest_only", risk: "read_only" },
-  { key: "content_draft", module: "ai_world_studio", defaultMode: "suggest_only", risk: "reversible_internal" },
-  { key: "stale_order_reminder_draft", module: "core", defaultMode: "suggest_only", risk: "reversible_internal" },
-  { key: "operations_report", module: "core", defaultMode: "suggest_only", risk: "read_only" },
-  { key: "metrics_aggregation", module: "core", defaultMode: "suggest_only", risk: "read_only" },
-  { key: "duplicate_detection", module: "ai_market", defaultMode: "suggest_only", risk: "read_only" },
-  { key: "admin_notification", module: "core", defaultMode: "suggest_only", risk: "reversible_internal" },
+  {
+    key: "lead_triage",
+    module: "core",
+    defaultMode: "suggest_only",
+    risk: "read_only",
+  },
+  {
+    key: "content_draft",
+    module: "ai_world_studio",
+    defaultMode: "suggest_only",
+    risk: "reversible_internal",
+  },
+  {
+    key: "stale_order_reminder_draft",
+    module: "core",
+    defaultMode: "suggest_only",
+    risk: "reversible_internal",
+  },
+  {
+    key: "operations_report",
+    module: "core",
+    defaultMode: "suggest_only",
+    risk: "read_only",
+  },
+  {
+    key: "metrics_aggregation",
+    module: "core",
+    defaultMode: "suggest_only",
+    risk: "read_only",
+  },
+  {
+    key: "duplicate_detection",
+    module: "ai_market",
+    defaultMode: "suggest_only",
+    risk: "read_only",
+  },
+  {
+    key: "admin_notification",
+    module: "core",
+    defaultMode: "suggest_only",
+    risk: "reversible_internal",
+  },
 ] as const;
 
 export type AutomationDecision =
