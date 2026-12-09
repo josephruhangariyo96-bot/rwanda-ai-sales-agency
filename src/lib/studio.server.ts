@@ -36,12 +36,13 @@ Return ONLY valid JSON matching this schema, with no markdown fences or extra te
 
   const userPrompt = `Sales goals: ${input.goals}\nBudget: ${input.budget}\nCurrent tools: ${input.tools || "not stated"}`;
 
-  let generated = openRouterKey
-    ? await generateWithOpenRouter({ apiKey: openRouterKey, systemPrompt, userPrompt })
+  // Match the primary Studio generation path: Gemini first, OpenRouter fallback.
+  let generated = geminiKey
+    ? await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt })
     : { ok: false as const, error: "not_configured" as const };
 
-  if (!generated.ok && geminiKey && generated.error !== "provider_timeout") {
-    generated = await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt });
+  if (!generated.ok && openRouterKey) {
+    generated = await generateWithOpenRouter({ apiKey: openRouterKey, systemPrompt, userPrompt });
   }
 
   if (!generated.ok) {
