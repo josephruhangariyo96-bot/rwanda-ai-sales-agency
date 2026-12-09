@@ -107,6 +107,23 @@ describe("AI Market product input policy", () => {
     expect(result).toEqual({ valid: true, value: validProduct });
   });
 
+  it("rejects oversized product fields", () => {
+    const title = validateProductDraft({
+      ...validProduct,
+      title: "x".repeat(121),
+    });
+    const description = validateProductDraft({
+      ...validProduct,
+      description: "x".repeat(5001),
+    });
+
+    expect(title).toEqual({ valid: false, reason: "invalid_title" });
+    expect(description).toEqual({
+      valid: false,
+      reason: "invalid_description",
+    });
+  });
+
   it("rejects invalid prices and currencies", () => {
     const negativePrice = validateProductDraft({
       ...validProduct,
