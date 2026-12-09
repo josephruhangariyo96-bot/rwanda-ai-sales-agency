@@ -58,3 +58,7 @@ Never commit wallet seed phrases, private keys, API secrets, or environment file
 5. Independently verify the business TRON receiving address and configure a trusted blockchain verification provider before enabling automatic USDT verification.
 6. Implement and test persistent user content, credit ledger, admin authorization, and payment callbacks before selling subscriptions or AI credits.
 7. Verify all customer-facing flows end-to-end before announcing them as live.
+
+## Supabase migration history
+
+The repository's `supabase/migrations/` directory must retain the exact source for every migration already recorded in the linked Supabase project. Some recovered SQL files are historical sources for migrations that are already applied; do not execute them again or reset production to reconcile history. See [the production migration reconciliation report](docs/production-migration-reconciliation-2026-12-08.md) for the recovery inventory and remaining gaps.
