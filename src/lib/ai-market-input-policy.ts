@@ -62,6 +62,7 @@ function recordOf(input: unknown): Record<string, unknown> | null {
 function boundedText(value: unknown, min: number, max: number): string | null {
   if (typeof value !== "string") return null;
   const normalized = value.normalize("NFC").trim();
+  // Block control and bidirectional override characters in public text fields.
   const containsUnsafeControl = Array.from(normalized).some((character) => {
     const codePoint = character.codePointAt(0) ?? 0;
     return (
