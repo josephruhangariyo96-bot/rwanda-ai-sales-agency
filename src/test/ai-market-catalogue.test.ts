@@ -12,7 +12,11 @@ const catalogue: AIMarketSearchableService[] = [
     copy: {
       en: { title: "AI assistant", summary: "Customer support", includes: ["FAQ setup"] },
       fr: { title: "Assistant IA", summary: "Service client", includes: ["Configuration FAQ"] },
-      rw: { title: "Umufasha wa AI", summary: "Serivisi ku bakiriya", includes: ["Ibibazo bikunze kubazwa"] },
+      rw: {
+        title: "Umufasha wa AI",
+        summary: "Serivisi ku bakiriya",
+        includes: ["Ibibazo bikunze kubazwa"],
+      },
     },
   },
   {
@@ -20,7 +24,11 @@ const catalogue: AIMarketSearchableService[] = [
     copy: {
       en: { title: "Video package", summary: "Short video scripts", includes: ["Social media"] },
       fr: { title: "Pack vidéo", summary: "Scripts vidéo courts", includes: ["Réseaux sociaux"] },
-      rw: { title: "Videwo", summary: "Inyandiko za videwo ngufi", includes: ["Imbuga nkoranyambaga"] },
+      rw: {
+        title: "Videwo",
+        summary: "Inyandiko za videwo ngufi",
+        includes: ["Imbuga nkoranyambaga"],
+      },
     },
   },
 ];
@@ -37,7 +45,9 @@ describe("AI Market catalogue filtering", () => {
     expect(filterAIMarketServices(catalogue, "all", "  FAQ  ", "fr")).toEqual([
       catalogue[0],
     ]);
-    expect(filterAIMarketServices(catalogue, "all", "NGORANYAMBAGA", "rw")).toEqual([
+    expect(
+      filterAIMarketServices(catalogue, "all", "NKORANYAMBAGA", "rw"),
+    ).toEqual([
       catalogue[1],
     ]);
   });
