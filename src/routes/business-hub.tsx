@@ -72,54 +72,85 @@ const offers = [
   },
 ];
 
-
-const pageCopy: Record<Lang, {
-  title: string; subtitle: string; eyebrow: string; hero: string; intro: string;
-  brief: string; services: string; asideTitle: string; aside: string;
-  oneSite: string; leads: string; validate: string; deliver: string; deliverIntro: string;
-}> = {
+const pageCopy: Record<
+  Lang,
+  {
+    title: string;
+    subtitle: string;
+    eyebrow: string;
+    hero: string;
+    intro: string;
+    brief: string;
+    services: string;
+    asideTitle: string;
+    aside: string;
+    oneSite: string;
+    leads: string;
+    validate: string;
+    deliver: string;
+    deliverIntro: string;
+  }
+> = {
   en: {
     title: "AI Africa Business Hub",
-    subtitle: "A global-facing business growth hub from Rwanda AI Sales Agency — combining practical AI services, digital marketing and software delivery.",
+    subtitle:
+      "A global-facing business growth hub from Rwanda AI Sales Agency — combining practical AI services, digital marketing and software delivery.",
     eyebrow: "Built in Rwanda. Serving the world.",
     hero: "Make your business easier to find, serve and grow.",
-    intro: "We help small and growing businesses use automation, content and practical software to improve customer experience and sales operations.",
-    brief: "Tell us about your project", services: "Explore existing services",
+    intro:
+      "We help small and growing businesses use automation, content and practical software to improve customer experience and sales operations.",
+    brief: "Tell us about your project",
+    services: "Explore existing services",
     asideTitle: "One connected business",
-    aside: "AI Africa Business Hub is an expansion of Rwanda AI Sales Agency, not a separate website or duplicate customer system.",
-    oneSite: "One website and customer enquiry flow", leads: "Existing leads and accounts remain in place",
+    aside:
+      "AI Africa Business Hub is an expansion of Rwanda AI Sales Agency, not a separate website or duplicate customer system.",
+    oneSite: "One website and customer enquiry flow",
+    leads: "Existing leads and accounts remain in place",
     validate: "Services first; software products follow validated demand",
     deliver: "What the hub delivers",
-    deliverIntro: "Start with services customers can buy now. Build larger products only after real demand and delivery costs are understood."
+    deliverIntro:
+      "Start with services customers can buy now. Build larger products only after real demand and delivery costs are understood.",
   },
   fr: {
     title: "Pôle commercial IA Afrique",
-    subtitle: "Un pôle de croissance tourné vers le monde, proposé par Rwanda AI Sales Agency : services IA, marketing numérique et développement logiciel.",
+    subtitle:
+      "Un pôle de croissance tourné vers le monde, proposé par Rwanda AI Sales Agency : services IA, marketing numérique et développement logiciel.",
     eyebrow: "Créé au Rwanda. Au service du monde.",
     hero: "Aidez votre entreprise à être trouvée, à mieux servir et à se développer.",
-    intro: "Nous aidons les petites entreprises et les entreprises en croissance à utiliser l'automatisation, le contenu et des logiciels pratiques pour améliorer l'expérience client et les ventes.",
-    brief: "Présenter votre projet", services: "Voir les services disponibles",
+    intro:
+      "Nous aidons les petites entreprises et les entreprises en croissance à utiliser l'automatisation, le contenu et des logiciels pratiques pour améliorer l'expérience client et les ventes.",
+    brief: "Présenter votre projet",
+    services: "Voir les services disponibles",
     asideTitle: "Une seule entreprise connectée",
-    aside: "AI Africa Business Hub est une extension de Rwanda AI Sales Agency, et non un site ou un système client séparé.",
-    oneSite: "Un seul site et un seul parcours de demande", leads: "Les prospects et comptes existants sont conservés",
+    aside:
+      "AI Africa Business Hub est une extension de Rwanda AI Sales Agency, et non un site ou un système client séparé.",
+    oneSite: "Un seul site et un seul parcours de demande",
+    leads: "Les prospects et comptes existants sont conservés",
     validate: "Les services d'abord; les logiciels suivent une demande validée",
     deliver: "Ce que propose le pôle",
-    deliverIntro: "Commencez par les services disponibles. Les produits plus importants seront développés après validation de la demande et des coûts."
+    deliverIntro:
+      "Commencez par les services disponibles. Les produits plus importants seront développés après validation de la demande et des coûts.",
   },
   rw: {
     title: "AI Africa Business Hub",
-    subtitle: "Ihuriro ry'iterambere ry'ubucuruzi rya Rwanda AI Sales Agency rikorera ku rwego mpuzamahanga, rihuza serivisi za AI, kwamamaza kuri internet no gukora porogaramu.",
+    subtitle:
+      "Ihuriro ry'iterambere ry'ubucuruzi rya Rwanda AI Sales Agency rikorera ku rwego mpuzamahanga, rihuza serivisi za AI, kwamamaza kuri internet no gukora porogaramu.",
     eyebrow: "Byubakiwe mu Rwanda. Bikorerwa isi yose.",
     hero: "Fasha ubucuruzi bwawe kumenyekana, kwita ku bakiriya no gutera imbere.",
-    intro: "Dufasha ubucuruzi buto n'uburi gukura gukoresha automation, ibirimo n'ikoranabuhanga mu kunoza serivisi ku bakiriya no kugurisha.",
-    brief: "Tumenyeshe umushinga wawe", services: "Reba serivisi zisanzwe",
+    intro:
+      "Dufasha ubucuruzi buto n'uburi gukura gukoresha automation, ibirimo n'ikoranabuhanga mu kunoza serivisi ku bakiriya no kugurisha.",
+    brief: "Tumenyeshe umushinga wawe",
+    services: "Reba serivisi zisanzwe",
     asideTitle: "Ubucuruzi bumwe buhujwe",
-    aside: "AI Africa Business Hub ni igice cyagutse cya Rwanda AI Sales Agency; si urubuga cyangwa sisitemu y'abakiriya byigenga.",
-    oneSite: "Urubuga rumwe n'uburyo bumwe bwo kwakira ubusabe", leads: "Ubusabe n'konti bisanzwe birakomeza gukoreshwa",
+    aside:
+      "AI Africa Business Hub ni igice cyagutse cya Rwanda AI Sales Agency; si urubuga cyangwa sisitemu y'abakiriya byigenga.",
+    oneSite: "Urubuga rumwe n'uburyo bumwe bwo kwakira ubusabe",
+    leads: "Ubusabe n'konti bisanzwe birakomeza gukoreshwa",
     validate: "Tubanza serivisi; porogaramu nshya zikurikira ibyifuzo byemejwe",
     deliver: "Ibyo iri huriro ritanga",
-    deliverIntro: "Tangira kuri serivisi zishobora kugurwa ubu. Ibicuruzwa binini bya porogaramu bizubakwa ari uko ibyifuzo n'ikiguzi cyo kubitanga bimaze gusuzumwa."
-  }
+    deliverIntro:
+      "Tangira kuri serivisi zishobora kugurwa ubu. Ibicuruzwa binini bya porogaramu bizubakwa ari uko ibyifuzo n'ikiguzi cyo kubitanga bimaze gusuzumwa.",
+  },
 };
 
 function BusinessHubPage() {
@@ -127,22 +158,15 @@ function BusinessHubPage() {
   const t = pageCopy[lang];
   return (
     <>
-      <PageHeader
-        title={t.title}
-        subtitle={t.subtitle}
-      />
+      <PageHeader title={t.title} subtitle={t.subtitle} />
 
       <section className="mx-auto grid max-w-6xl gap-8 px-4 py-12 lg:grid-cols-[1.4fr_0.6fr]">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
             {t.eyebrow}
           </p>
-          <h2 className="mt-4 max-w-3xl text-3xl font-bold leading-tight sm:text-5xl">
-            {t.hero}
-          </h2>
-          <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
-            {t.intro}
-          </p>
+          <h2 className="mt-4 max-w-3xl text-3xl font-bold leading-tight sm:text-5xl">{t.hero}</h2>
+          <p className="mt-5 max-w-2xl text-lg text-muted-foreground">{t.intro}</p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg" className="bg-gradient-brand">
               <Link to="/brief">
@@ -157,15 +181,9 @@ function BusinessHubPage() {
 
         <aside className="rounded-3xl border border-border bg-card p-6">
           <h3 className="text-lg font-semibold">{t.asideTitle}</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t.aside}
-          </p>
+          <p className="mt-2 text-sm text-muted-foreground">{t.aside}</p>
           <ul className="mt-5 space-y-3 text-sm">
-            {[
-              t.oneSite,
-              t.leads,
-              t.validate,
-            ].map((item) => (
+            {[t.oneSite, t.leads, t.validate].map((item) => (
               <li key={item} className="flex gap-2">
                 <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
                 {item}
@@ -179,9 +197,7 @@ function BusinessHubPage() {
         <div className="mx-auto max-w-6xl px-4 py-14">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-bold sm:text-3xl">{t.deliver}</h2>
-            <p className="mt-3 text-muted-foreground">
-              {t.deliverIntro}
-            </p>
+            <p className="mt-3 text-muted-foreground">{t.deliverIntro}</p>
           </div>
           <div className="mt-8 grid gap-5 md:grid-cols-2">
             {offers.map((offer) => {
