@@ -76,7 +76,10 @@ export function AutomationCentrePanel() {
         </p>
         <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {workflows.map((workflow) => (
-            <article key={workflow.title} className="rounded-xl border bg-card p-4">
+            <article
+              key={workflow.title}
+              className="rounded-xl border bg-card p-4"
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-medium text-muted-foreground">
                   {workflow.module}
