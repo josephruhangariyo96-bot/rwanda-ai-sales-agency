@@ -219,7 +219,10 @@ describe("AI Market validation boundary cases", () => {
     for (const buyerPhone of ["123456", "+1234567890123456"]) {
       expect(
         validateMarketplaceEnquiry({ ...valid, buyerPhone }),
-      ).toEqual({ valid: false, reason: "invalid_phone" });
+      ).toEqual({
+        valid: false,
+        reason: "invalid_phone",
+      });
     }
 
     for (const buyerPhone of ["1234567", "+123456789012345"]) {
@@ -246,7 +249,7 @@ describe("AI Market text normalization policy", () => {
     expect(
       validateSellerApplication({
         ...valid,
-        storeName: "Cafe\\u0301 Digital",
+        storeName: "Cafe\u0301 Digital",
       }),
     ).toEqual({
       valid: true,
@@ -258,7 +261,7 @@ describe("AI Market text normalization policy", () => {
     expect(
       validateSellerApplication({
         ...valid,
-        description: "Valid description\\u0000 hidden",
+        description: "Valid description\u0000 hidden",
       }),
     ).toEqual({ valid: false, reason: "invalid_description" });
   });
