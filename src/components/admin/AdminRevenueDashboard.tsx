@@ -89,10 +89,7 @@ export function AdminRevenueDashboard() {
         </p>
         <ul className="mt-4 grid gap-2 sm:grid-cols-3">
           {ownerDestinations.map((destination) => (
-            <li
-              key={destination}
-              className="rounded-lg border bg-card p-3 text-sm"
-            >
+            <li key={destination} className="rounded-lg border bg-card p-3 text-sm">
               <p className="font-medium">{destination}</p>
               <p className="mt-2 text-xs text-muted-foreground">
                 Not configured
