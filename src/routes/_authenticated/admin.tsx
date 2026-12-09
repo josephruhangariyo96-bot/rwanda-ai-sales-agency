@@ -563,6 +563,9 @@ function AdminPage() {
         <TabsContent value="ai-copilot" className="mt-6">
           <AdminAICopilotPanel />
         </TabsContent>
+        <TabsContent value="pricing-ai" className="mt-6">
+          <RevenuePricingCalculator />
+        </TabsContent>
         <TabsContent value="settings" className="mt-6">
           {settingsQuery.isPending ? (
             <p>Loading settings…</p>
