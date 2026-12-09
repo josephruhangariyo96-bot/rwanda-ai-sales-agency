@@ -11,6 +11,24 @@ const money = (value: number, currency: string) =>
     maximumFractionDigits: 2,
   }).format(Number.isFinite(value) ? value : 0);
 
+const businessProfitNote = [
+  "Estimate operating profit from actual sales and costs.",
+  "This is a planning estimate, not an accounting or tax statement.",
+].join(" ");
+const paymentTaxNote = [
+  "Payment fees and tax reserve are calculated as percentages of sales.",
+  "Enter only a tax rate confirmed for your business.",
+].join(" ");
+const advertisingNote = [
+  "Model clicks, customer conversions and estimated sales using your own campaign assumptions.",
+  "Results are not guaranteed.",
+].join(" ");
+const advertisingCaution = [
+  "ROAS is revenue divided by ad spend; it is not profit.",
+  "Deduct product costs, payment fees, taxes, refunds and fulfilment before deciding whether a campaign is profitable.",
+  "Keep client ad budgets prepaid and obtain written approval before launching.",
+].join(" ");
+
 type NumberFieldProps = {
   id: string;
   label: string;
@@ -83,10 +101,7 @@ export function BusinessProfitAndAdCalculator() {
           <Calculator className="size-5 text-primary" />
           <h2 className="text-xl font-semibold">Business Profit Calculator</h2>
         </div>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Estimate operating profit from actual sales and costs. This is a
-          planning estimate, not an accounting or tax statement.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{businessProfitNote}</p>
         <div className="mt-4 flex max-w-xs items-center gap-3">
           <Label htmlFor="business-currency">Currency</Label>
           <select
@@ -163,21 +178,14 @@ export function BusinessProfitAndAdCalculator() {
             </p>
           </div>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">
-          Payment fees and tax reserve are calculated as percentages
-          of sales. Enter only a tax rate confirmed for your business.
-        </p>
+        <p className="mt-3 text-xs text-muted-foreground">{paymentTaxNote}</p>
       </div>
       <div className="rounded-2xl border bg-card p-5">
         <div className="flex items-center gap-2">
           <Megaphone className="size-5 text-primary" />
           <h2 className="text-xl font-semibold">Advertising Budget &amp; ROAS Calculator</h2>
         </div>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Model clicks, customer conversions and estimated sales using your own campaign
-          assumptions. Results are not guaranteed.
-          Results are not guaranteed.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{advertisingNote}</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <NumberField id="ad-budget" label="Ad budget" value={budget} onChange={setBudget} />
           <NumberField
@@ -241,13 +249,7 @@ export function BusinessProfitAndAdCalculator() {
             </strong>
           </span>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">
-          ROAS is revenue divided by ad spend; it is not profit.
-          Deduct product costs, payment fees, taxes, refunds and
-          fulfilment before deciding whether a campaign is profitable.
-          Keep client ad budgets prepaid and obtain written approval
-          before launching.
-        </p>
+        <p className="mt-3 text-xs text-muted-foreground">{advertisingCaution}</p>
       </div>
     </section>
   );
