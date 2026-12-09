@@ -13,19 +13,16 @@ describe("AI Market seller application input policy", () => {
     countryCode: "RW",
   };
 
-  it(
-    "accepts bounded public fields and strips caller-controlled identity and review fields",
-    () => {
-      expect(
-        validateSellerApplication({
-          ...valid,
-          userId: "forged-user",
-          status: "approved",
-          reviewedBy: "forged-admin",
-        }),
-      ).toEqual({ valid: true, value: valid });
-    },
-  );
+  it("strips caller-controlled identity and review fields", () => {
+    expect(
+      validateSellerApplication({
+        ...valid,
+        userId: "forged-user",
+        status: "approved",
+        reviewedBy: "forged-admin",
+      }),
+    ).toEqual({ valid: true, value: valid });
+  });
 
   it("rejects malformed seller slugs, email and country codes", () => {
     expect(validateSellerApplication({ ...valid, storeSlug: "../admin" })).toEqual({
