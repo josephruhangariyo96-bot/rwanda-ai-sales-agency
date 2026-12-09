@@ -29,12 +29,8 @@ export function AdminRevenueDashboard() {
   return (
     <section className="space-y-6">
       <div className="rounded-2xl border border-warning/50 bg-warning/10 p-5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-warning">
-          Financial data connection
-        </p>
-        <h2 className="mt-1 text-xl font-bold">
-          Revenue dashboard · verification required
-        </h2>
+        <p className="text-xs font-semibold uppercase tracking-wide text-warning">Financial data connection</p>
+        <h2 className="mt-1 text-xl font-bold">Revenue dashboard · verification required</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           This is a safe dashboard foundation. No mining, referral or owner payout
           ledger is connected yet, so this panel intentionally shows no balances or
@@ -44,9 +40,7 @@ export function AdminRevenueDashboard() {
 
       <div className="grid gap-3 md:grid-cols-2">
         <article className="rounded-xl border bg-card p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Owner platform service fee
-          </p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Owner platform service fee</p>
           <p className="mt-2 text-3xl font-bold tabular-nums">0%</p>
           <p className="mt-2 text-sm text-muted-foreground">
             Policy target: no platform service fee on the owner's own verified mining
@@ -55,9 +49,7 @@ export function AdminRevenueDashboard() {
           </p>
         </article>
         <article className="rounded-xl border bg-card p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Owner referral commission basis
-          </p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Owner referral commission basis</p>
           <p className="mt-2 text-lg font-bold">Verified net proceeds only</p>
           <p className="mt-2 text-sm text-muted-foreground">
             No commission for signups, deposits, purchases or referrals alone. Provider
@@ -91,18 +83,14 @@ export function AdminRevenueDashboard() {
           {ownerDestinations.map((destination) => (
             <li key={destination} className="rounded-lg border bg-card p-3 text-sm">
               <p className="font-medium">{destination}</p>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Not configured
-              </p>
+              <p className="mt-2 text-xs text-muted-foreground">Not configured</p>
             </li>
           ))}
         </ul>
       </section>
 
       <section className="rounded-xl border p-5">
-        <h3 className="font-semibold">
-          Required evidence before marking revenue paid
-        </h3>
+        <h3 className="font-semibold">Required evidence before marking revenue paid</h3>
         <ul className="mt-3 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
           <li>Provider or payment-rail confirmation</li>
           <li>Exact amount and original asset/currency</li>
