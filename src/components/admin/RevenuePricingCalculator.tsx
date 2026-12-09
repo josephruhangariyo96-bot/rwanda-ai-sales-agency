@@ -151,10 +151,15 @@ export function RevenuePricingCalculator() {
         `Calculated target quote: ${money(result.price)}`,
         `Estimated net profit: ${money(result.profit)}`,
         `Estimated net margin: ${result.margin.toFixed(1)}%`,
-        "Review the assumptions and arithmetic for commercial risks. Suggest conservative pricing tests, scope controls, and questions to validate with real customers. Do not invent competitor prices, tax rates, demand, conversion rates or guaranteed profits. Flag that tax and legal treatment must be confirmed locally. Keep client ad spend separate and recommend written approval before campaign launch."
+        "Review the assumptions and arithmetic for commercial risks. Suggest conservative pricing tests, scope controls, and questions to validate with real customers. Do not invent competitor prices, tax rates, demand, conversion rates or guaranteed profits. Flag that tax and legal treatment must be confirmed locally. Keep client ad spend separate and recommend written approval before campaign launch.",
       ].join("\\n");
       const response = await runAi({
-        data: { activity: "pricing_analysis", brief, language: aiLanguage, tone: "cautious, quantitative and practical" },
+        data: {
+          activity: "pricing_analysis",
+          brief,
+          language: aiLanguage,
+          tone: "cautious, quantitative and practical",
+        },
       });
       if (!response.ok) {
         const messages: Record<string, string> = {
@@ -304,20 +309,41 @@ export function RevenuePricingCalculator() {
           <div className="rounded-2xl border bg-card p-5">
             <h3 className="font-semibold">AI pricing review</h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              Ask the configured AI provider to review your assumptions, identify missing costs and suggest safe pricing experiments.
-              The AI cannot verify tax obligations, competitor prices or customer demand from these inputs alone.
+              Ask the configured AI provider to review your assumptions, identify missing costs and
+              suggest safe pricing experiments. The AI cannot verify tax obligations, competitor
+              prices or customer demand from these inputs alone.
             </p>
             <div className="mt-4 space-y-3">
               <div className="space-y-1.5">
                 <Label htmlFor="pricing-ai-language">Review language</Label>
-                <select id="pricing-ai-language" className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={aiLanguage} onChange={(e) => setAiLanguage(e.target.value as typeof aiLanguage)}>
-                  <option>English</option><option>French</option><option>Kinyarwanda</option>
+                <select
+                  id="pricing-ai-language"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  value={aiLanguage}
+                  onChange={(e) => setAiLanguage(e.target.value as typeof aiLanguage)}
+                >
+                  <option>English</option>
+                  <option>French</option>
+                  <option>Kinyarwanda</option>
                 </select>
               </div>
-              <Button className="w-full" variant="outline" onClick={() => void reviewWithAi()} disabled={aiBusy || !result.valid || result.denominator <= 0}>
-                <Sparkles className="mr-2 size-4" />{aiBusy ? "Reviewing assumptions…" : "Review this price with AI"}
+              <Button
+                className="w-full"
+                variant="outline"
+                onClick={() => void reviewWithAi()}
+                disabled={aiBusy || !result.valid || result.denominator <= 0}
+              >
+                <Sparkles className="mr-2 size-4" />
+                {aiBusy ? "Reviewing assumptions…" : "Review this price with AI"}
               </Button>
-              {aiReview && <div className="rounded-xl border bg-background p-4"><p className="mb-2 text-sm font-semibold">AI review — advisory only</p><pre className="whitespace-pre-wrap break-words font-sans text-sm leading-6">{aiReview}</pre></div>}
+              {aiReview && (
+                <div className="rounded-xl border bg-background p-4">
+                  <p className="mb-2 text-sm font-semibold">AI review — advisory only</p>
+                  <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-6">
+                    {aiReview}
+                  </pre>
+                </div>
+              )}
             </div>
           </div>
           <div className="rounded-2xl border border-warning/40 bg-warning/10 p-4 text-sm leading-6">
