@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Gift, Pickaxe, ShieldCheck, Users, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
+import { calculateMiningProfitability } from "@/lib/crypto-harvest-calculator";
 
 export const Route = createFileRoute("/crypto-harvest-hub")({
   head: () =>
@@ -66,73 +67,32 @@ function MiningProfitabilityCalculator() {
   const [maintenanceDaily, setMaintenanceDaily] = useState("0");
   const [coolingDaily, setCoolingDaily] = useState("0");
 
-  const rawInputs = [
-    hashrate,
-    networkHashrate,
-    blockReward,
-    blocksPerDay,
-    coinPrice,
-    poolFee,
-    uptime,
-    powerWatts,
-    electricityRate,
-    hardwareCost,
-    hardwareLifeMonths,
-    maintenanceDaily,
-    coolingDaily,
-  ];
-  const values = [
-    hashrate,
-    networkHashrate,
-    blockReward,
-    blocksPerDay,
-    coinPrice,
-    poolFee,
-    uptime,
-    powerWatts,
-    electricityRate,
-    hardwareCost,
-    hardwareLifeMonths,
-    maintenanceDaily,
-    coolingDaily,
-  ].map(Number);
-  // Bound raw inputs as well as checking derived values: finite inputs can still
-  // overflow when multiplied together in the estimate.
-  const valid =
-    rawInputs.every((value) => value.trim().length > 0) &&
-    values.every((value) => Number.isFinite(value) && value >= 0 && value <= 1e12) &&
-    Number(networkHashrate) > 0 &&
-    Number(blocksPerDay) > 0 &&
-    Number(hardwareLifeMonths) > 0 &&
-    Number(uptime) <= 100 &&
-    Number(poolFee) <= 100;
-  const share = valid ? Number(hashrate) / Number(networkHashrate) : 0;
-  const estimatedCoinsPerDay =
-    share * Number(blockReward) * Number(blocksPerDay) * (Number(uptime) / 100);
-  const grossDaily = estimatedCoinsPerDay * Number(coinPrice);
-  const poolCost = grossDaily * (Number(poolFee) / 100);
-  const electricityCost = (Number(powerWatts) / 1000) * 24 * Number(electricityRate);
-  const operatingExtras = Number(maintenanceDaily) + Number(coolingDaily);
-  const operatingNetDaily = grossDaily - poolCost - electricityCost - operatingExtras;
-  const hardwareDepreciationDaily = Number(hardwareCost) / (Number(hardwareLifeMonths) * 30);
-  const netDaily = operatingNetDaily - hardwareDepreciationDaily;
-  const calculationsValid = [
-    share,
+  const {
+    valid,
+    calculationsValid,
     estimatedCoinsPerDay,
     grossDaily,
     poolCost,
     electricityCost,
     operatingExtras,
-    operatingNetDaily,
     hardwareDepreciationDaily,
     netDaily,
-    netDaily * 30,
-    ...(operatingNetDaily > 0 ? [Number(hardwareCost) / operatingNetDaily] : []),
-  ].every(Number.isFinite);
-  const hardwarePayback =
-    operatingNetDaily > 0
-      ? `${(Number(hardwareCost) / operatingNetDaily).toFixed(0)} days before depreciation/tax`
-      : "not reached with these assumptions";
+    hardwarePayback,
+  } = calculateMiningProfitability({
+    hashrate,
+    networkHashrate,
+    blockReward,
+    blocksPerDay,
+    coinPrice,
+    poolFee,
+    uptime,
+    powerWatts,
+    electricityRate,
+    hardwareCost,
+    hardwareLifeMonths,
+    maintenanceDaily,
+    coolingDaily,
+  });
   const formatUsd = (amount: number) =>
     new Intl.NumberFormat("en-US", {
       style: "currency",
