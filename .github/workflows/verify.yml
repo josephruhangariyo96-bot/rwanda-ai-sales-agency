@@ -47,3 +47,17 @@ jobs:
           git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' | xargs -r bunx eslint
       - run: bun run test
       - run: bun run build
+      - name: Verify generated route tree includes registered application routes
+        shell: bash
+        run: |
+          route_tree="src/routeTree.gen.ts"
+          if [[ ! -f "$route_tree" ]]; then
+            echo "::error::TanStack route generator did not produce $route_tree during the build."
+            exit 1
+          fi
+          for route in '"/jobs-careers"' '"/daily-morning"' '"/api/daily-morning"'; do
+            if ! grep -Fq "$route" "$route_tree"; then
+              echo "::error::Generated route tree is missing $route"
+              exit 1
+            fi
+          done
