@@ -90,6 +90,7 @@ const pageCopy: Record<
     validate: string;
     deliver: string;
     deliverIntro: string;
+    requestService: string;
   }
 > = {
   en: {
@@ -111,6 +112,7 @@ const pageCopy: Record<
     deliver: "What the hub delivers",
     deliverIntro:
       "Start with services customers can buy now. Build larger products only after real demand and delivery costs are understood.",
+    requestService: "Request this service",
   },
   fr: {
     title: "Pôle commercial IA Afrique",
@@ -131,6 +133,7 @@ const pageCopy: Record<
     deliver: "Ce que propose le pôle",
     deliverIntro:
       "Commencez par les services disponibles. Les produits plus importants seront développés après validation de la demande et des coûts.",
+    requestService: "Demander ce service",
   },
   rw: {
     title: "AI Africa Business Hub",
@@ -151,6 +154,7 @@ const pageCopy: Record<
     deliver: "Ibyo iri huriro ritanga",
     deliverIntro:
       "Tangira kuri serivisi zishobora kugurwa ubu. Ibicuruzwa binini bya porogaramu bizubakwa ari uko ibyifuzo n'ikiguzi cyo kubitanga bimaze gusuzumwa.",
+    requestService: "Saba iyi serivisi",
   },
 };
 
@@ -229,7 +233,7 @@ function BusinessHubPage() {
                   {offer.requestService && (
                     <Button asChild className="mt-4 w-full" variant="outline">
                       <Link to="/contact" search={{ service: offer.requestService }}>
-                        Request this service <ArrowRight className="ml-2 size-4" />
+                        {t.requestService} <ArrowRight className="ml-2 size-4" />
                       </Link>
                     </Button>
                   )}
