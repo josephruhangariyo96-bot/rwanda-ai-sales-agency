@@ -12,15 +12,26 @@ type Edition = {
   language: "rw" | "en" | "fr";
   title: string;
   summary: string | null;
-  content: { body?: string } | null;
+  content: Array<{ type: "text"; body: string }>;
   status: "draft" | "published";
   published_at: string | null;
   created_at: string;
 };
 
+function getKigaliDate() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Kigali",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
 export function DailyMorningAdminPanel() {
   const client = useQueryClient();
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(getKigaliDate);
   const [language, setLanguage] = useState<"rw" | "en" | "fr">("rw");
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
@@ -51,8 +62,8 @@ export function DailyMorningAdminPanel() {
   };
 
   const save = async (status: "draft" | "published") => {
-    if (!title.trim() || !body.trim()) {
-      toast.error("Add a title and edition content first.");
+    if (!date || !title.trim() || !body.trim()) {
+      toast.error("Add an edition date, title and content first.");
       return;
     }
     setSaving(true);
@@ -63,23 +74,23 @@ export function DailyMorningAdminPanel() {
         language,
         title: title.trim(),
         summary: summary.trim() || null,
-        content: { body: body.trim() },
+        content: [{ type: "text" as const, body: body.trim() }],
         status,
         created_by: auth.user?.id ?? null,
-        published_at:
-          status === "published" ? new Date().toISOString() : null,
+        published_at: status === "published" ? new Date().toISOString() : null,
       };
       const { error } = await db
         .from("daily_morning_editions")
-        .upsert(payload, {
-          onConflict: "edition_date,language",
-        });
+        .upsert(payload, { onConflict: "edition_date,language" });
       if (error) throw error;
       toast.success(
         status === "published" ? "Edition published." : "Draft saved.",
       );
       await client.invalidateQueries({
         queryKey: ["admin-daily-morning-editions"],
+      });
+      await client.invalidateQueries({
+        queryKey: ["daily-morning-published-editions"],
       });
       reset();
     } catch (error) {
@@ -113,6 +124,9 @@ export function DailyMorningAdminPanel() {
       await client.invalidateQueries({
         queryKey: ["admin-daily-morning-editions"],
       });
+      await client.invalidateQueries({
+        queryKey: ["daily-morning-published-editions"],
+      });
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -136,7 +150,9 @@ export function DailyMorningAdminPanel() {
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          void save("draft");
+          const submitter = (event.nativeEvent as SubmitEvent)
+            .submitter as HTMLButtonElement | null;
+          void save(submitter?.value === "published" ? "published" : "draft");
         }}
         className="grid gap-4 rounded-2xl border bg-card p-5"
       >
@@ -197,16 +213,20 @@ export function DailyMorningAdminPanel() {
           />
         </label>
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" variant="outline" disabled={saving}>
+          <Button
+            type="submit"
+            name="intent"
+            value="draft"
+            variant="outline"
+            disabled={saving}
+          >
             {saving ? "Saving…" : "Save draft"}
           </Button>
           <Button
-            type="button"
+            type="submit"
+            name="intent"
+            value="published"
             disabled={saving}
-            onClick={(event) => {
-              const form = event.currentTarget.form;
-              if (form) void save("published");
-            }}
           >
             Publish edition
           </Button>
@@ -265,9 +285,7 @@ export function DailyMorningAdminPanel() {
         {!editions.isPending &&
         !editions.isError &&
         !(editions.data ?? []).length ? (
-          <p
-            className="rounded-xl border p-6 text-center text-sm text-muted-foreground"
-          >
+          <p className="rounded-xl border p-6 text-center text-sm text-muted-foreground">
             No editions saved yet.
           </p>
         ) : null}
