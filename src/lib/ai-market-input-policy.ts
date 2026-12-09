@@ -28,6 +28,28 @@ export type Validation<T, R extends string> =
   | { valid: true; value: T }
   | { valid: false; reason: R };
 
+type SellerError =
+  | "invalid_payload"
+  | "invalid_store_name"
+  | "invalid_slug"
+  | "invalid_description"
+  | "invalid_email"
+  | "invalid_country";
+type ProductError =
+  | "invalid_payload"
+  | "invalid_title"
+  | "invalid_description"
+  | "invalid_category"
+  | "invalid_price"
+  | "invalid_currency";
+type EnquiryError =
+  | "invalid_payload"
+  | "invalid_product"
+  | "invalid_buyer_name"
+  | "invalid_email"
+  | "invalid_phone"
+  | "invalid_message";
+
 const currencies = new Set<MarketplaceCurrency>(["RWF", "USD", "EUR"]);
 const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -41,26 +63,13 @@ function recordOf(input: unknown): Record<string, unknown> | null {
 function boundedText(value: unknown, min: number, max: number): string | null {
   if (typeof value !== "string") return null;
   const normalized = value.trim();
-  return normalized.length >= min && normalized.length <= max
-    ? normalized
-    : null;
+  return normalized.length >= min && normalized.length <= max ? normalized : null;
 }
 
-/**
- * Validates public seller-application fields only. Identity, status, ownership and
- * review metadata are deliberately excluded and must be derived by a trusted server.
- */
+/** Identity, ownership and review metadata must be derived by a trusted server. */
 export function validateSellerApplication(
   input: unknown,
-): Validation<
-  SellerApplicationInput,
-  | "invalid_payload"
-  | "invalid_store_name"
-  | "invalid_slug"
-  | "invalid_description"
-  | "invalid_email"
-  | "invalid_country"
-> {
+): Validation<SellerApplicationInput, SellerError> {
   const candidate = recordOf(input);
   if (!candidate) return { valid: false, reason: "invalid_payload" };
 
@@ -91,21 +100,10 @@ export function validateSellerApplication(
   };
 }
 
-/**
- * Validates editable listing content and price shape. Seller ID, moderation state,
- * availability and publication status are intentionally never accepted as output.
- */
+/** Seller ID, moderation, availability and publication state are never accepted. */
 export function validateProductDraft(
   input: unknown,
-): Validation<
-  ProductDraftInput,
-  | "invalid_payload"
-  | "invalid_title"
-  | "invalid_description"
-  | "invalid_category"
-  | "invalid_price"
-  | "invalid_currency"
-> {
+): Validation<ProductDraftInput, ProductError> {
   const candidate = recordOf(input);
   if (!candidate) return { valid: false, reason: "invalid_payload" };
 
@@ -146,18 +144,10 @@ export function validateProductDraft(
   };
 }
 
-/** Validates enquiry content; seller ownership must be resolved from productId server-side. */
+/** Seller ownership must be resolved from productId on the server. */
 export function validateMarketplaceEnquiry(
   input: unknown,
-): Validation<
-  EnquiryInput,
-  | "invalid_payload"
-  | "invalid_product"
-  | "invalid_buyer_name"
-  | "invalid_email"
-  | "invalid_phone"
-  | "invalid_message"
-> {
+): Validation<EnquiryInput, EnquiryError> {
   const candidate = recordOf(input);
   if (!candidate) return { valid: false, reason: "invalid_payload" };
 
