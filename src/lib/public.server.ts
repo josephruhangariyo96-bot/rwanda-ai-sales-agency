@@ -62,7 +62,9 @@ export async function ipHash(): Promise<string> {
 }
 
 export async function getAdmin() {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { supabaseAdmin } = await import(
+    "@/integrations/supabase/client.server"
+  );
   return supabaseAdmin;
 }
 
@@ -83,7 +85,7 @@ export async function isRateLimited(
 
   if (error) {
     console.error("rate limit check failed", error.message);
-    return false;
+    return true;
   }
   return (count ?? 0) >= MAX_PER_WINDOW;
 }
