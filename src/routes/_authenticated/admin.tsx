@@ -172,6 +172,7 @@ function AdminPage() {
         return false;
       if (leadService === "marketing" && lead.service !== "marketing") return false;
       if (leadService === "seller-onboarding" && lead.service !== "seller-onboarding") return false;
+      if (leadService === "jobs-careers" && lead.service !== "jobs-careers") return false;
       return (
         !q ||
         [
@@ -428,6 +429,7 @@ function AdminPage() {
               <option value="all">All services</option>
               <option value="marketing">AI Africa Business Hub</option>
               <option value="seller-onboarding">AI Market seller applications</option>
+              <option value="jobs-careers">Jobs &amp; Careers applications</option>
             </select>
             <Button variant="outline" onClick={exportLeads} disabled={!filteredLeads.length}>
               <Download />
@@ -987,8 +989,20 @@ function LeadCard({
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-semibold">{lead.name}</h2>
             <Badge variant="outline">{lead.kind}</Badge>
-            {lead.service === "seller-onboarding" && (
+            {lead.service === "jobs-careers" && (
+        <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
+          <strong>Candidate review checklist</strong>
+          <p className="mt-1 text-muted-foreground">
+            Review the candidate’s skills, experience, location, availability and contact details.
+            This is an application enquiry only; it does not promise a vacancy, interview or job offer.
+          </p>
+        </div>
+      )}
+      {lead.service === "seller-onboarding" && (
               <Badge variant="default">Seller application</Badge>
+            )}
+            {lead.service === "jobs-careers" && (
+              <Badge variant="default">Jobs &amp; Careers</Badge>
             )}
             <Badge variant="secondary">{lead.status}</Badge>
           </div>
