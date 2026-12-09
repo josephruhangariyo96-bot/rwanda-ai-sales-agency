@@ -239,27 +239,30 @@ function BusinessHubPage() {
             Explore the Rwanda AI Sales Agency ecosystem
           </h2>
           <p className="mt-3 text-muted-foreground">
-            Each initiative is a connected module of the same platform, with one account system
-            and a single team review process.
+            Each initiative is a connected module of the same platform, with one account system and
+            a single team review process.
           </p>
         </div>
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
             {
               title: "AI Market",
-              description: "Discover agency-managed digital services and submit seller applications for admin review.",
+              description:
+                "Discover agency-managed digital services and submit seller applications for admin review.",
               to: "/ai-market",
               action: "Explore AI Market",
             },
             {
               title: "AI World Studio",
-              description: "Prepare marketing copy, translations, campaign ideas and video scripts with AI.",
+              description:
+                "Prepare marketing copy, translations, campaign ideas and video scripts with AI.",
               to: "/ai-world-studio",
               action: "Open the Studio",
             },
             {
               title: "Crypto Harvest Hub",
-              description: "Explore reviewed crypto education and opportunity information without promised returns.",
+              description:
+                "Explore reviewed crypto education and opportunity information without promised returns.",
               to: "/crypto-harvest-hub",
               action: "Explore Crypto Hub",
             },
@@ -271,7 +274,8 @@ function BusinessHubPage() {
             },
             {
               title: "Rwanda Daily Morning",
-              description: "Read published editions and verified information from the daily news module.",
+              description:
+                "Read published editions and verified information from the daily news module.",
               to: "/daily-morning",
               action: "Read Daily Morning",
             },
