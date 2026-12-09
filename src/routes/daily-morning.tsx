@@ -189,9 +189,7 @@ function LiveHeadlines() {
         <div className="grid gap-3 md:grid-cols-2">
           {articles.map((article) => (
             <article key={article.url} className="rounded-2xl border border-border bg-card p-5">
-              <div
-              className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
-            >
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <span className="rounded-full bg-primary/10 px-2.5 py-1 font-semibold text-primary">
                   {categoryLabels[article.category] ?? "News"}
                 </span>
