@@ -1,0 +1,24 @@
+name: Temporary AI Africa CI trigger
+on:
+  push:
+    branches:
+      - feat/global-business-promotion-branding
+    paths:
+      - ".github/workflows/temp-ci-ai-africa.yml"
+permissions:
+  contents: write
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/global-business-promotion-branding
+      - name: Remove temporary trigger
+        run: |
+          rm .github/workflows/temp-ci-ai-africa.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/workflows/temp-ci-ai-africa.yml
+          git commit -m "chore: remove temporary CI trigger"
+          git push
