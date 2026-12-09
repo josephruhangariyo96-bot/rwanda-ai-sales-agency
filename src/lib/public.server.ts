@@ -27,9 +27,7 @@ export function publicClient() {
  */
 export async function ipHash(): Promise<string> {
   const ip = getRequestIP({ xForwardedFor: true });
-  const secret =
-    process.env["SUPABASE_SERVICE_ROLE_KEY"] ??
-    process.env["SUPABASESERVICEROLEKEY"];
+  const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? process.env["SUPABASESERVICEROLEKEY"];
   if (!ip || !secret) {
     throw new Error("Cannot derive a trusted rate-limit identity.");
   }
@@ -42,11 +40,7 @@ export async function ipHash(): Promise<string> {
     false,
     ["sign"],
   );
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    encoder.encode(`raisa:ip:${ip}`),
-  );
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(`raisa:ip:${ip}`));
   return Array.from(new Uint8Array(signature))
     .map((byte) => byte.toString(16).padStart(2, "0"))
     .join("");
