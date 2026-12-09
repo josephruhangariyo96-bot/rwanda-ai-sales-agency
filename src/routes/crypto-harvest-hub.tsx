@@ -37,12 +37,26 @@ function MiningProfitabilityCalculator() {
   const [maintenanceDaily, setMaintenanceDaily] = useState("0");
   const [coolingDaily, setCoolingDaily] = useState("0");
 
-  const values = [hashrate, networkHashrate, blockReward, blocksPerDay, coinPrice, poolFee, uptime, powerWatts, electricityRate, hardwareCost, maintenanceDaily, coolingDaily].map(Number);
-  const valid = values.every((value) => Number.isFinite(value) && value >= 0)
-    && Number(networkHashrate) > 0
-    && Number(blocksPerDay) > 0
-    && Number(uptime) <= 100
-    && Number(poolFee) <= 100;
+  const values = [
+    hashrate,
+    networkHashrate,
+    blockReward,
+    blocksPerDay,
+    coinPrice,
+    poolFee,
+    uptime,
+    powerWatts,
+    electricityRate,
+    hardwareCost,
+    maintenanceDaily,
+    coolingDaily,
+  ].map(Number);
+  const valid =
+    values.every((value) => Number.isFinite(value) && value >= 0) &&
+    Number(networkHashrate) > 0 &&
+    Number(blocksPerDay) > 0 &&
+    Number(uptime) <= 100 &&
+    Number(poolFee) <= 100;
   const share = valid ? Number(hashrate) / Number(networkHashrate) : 0;
   const estimatedCoinsPerDay = share * Number(blockReward) * Number(blocksPerDay) * (Number(uptime) / 100);
   const grossDaily = estimatedCoinsPerDay * Number(coinPrice);
@@ -50,7 +64,12 @@ function MiningProfitabilityCalculator() {
   const electricityCost = (Number(powerWatts) / 1000) * 24 * Number(electricityRate);
   const operatingExtras = Number(maintenanceDaily) + Number(coolingDaily);
   const netDaily = grossDaily - poolCost - electricityCost - operatingExtras;
-  const formatUsd = (amount: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(amount);
+  const formatUsd = (amount: number) =>
+    new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 2,
+    }).format(amount);
   const fieldClass = "mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm";
   const fields = [
     { label: "Hashrate ya miner (TH/s)", value: hashrate, set: setHashrate, step: "any" },
@@ -95,11 +114,28 @@ function MiningProfitabilityCalculator() {
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div><p className="text-xs text-muted-foreground">Estimated gross / day</p><p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(grossDaily)}</p></div>
-              <div><p className="text-xs text-muted-foreground">Electricity / day</p><p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(electricityCost)}</p></div>
-              <div><p className="text-xs text-muted-foreground">Maintenance + cooling / day</p><p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(operatingExtras)}</p></div>
-              <div><p className="text-xs text-muted-foreground">Estimated net / day</p><p className={`mt-1 text-xl font-bold tabular-nums ${netDaily >= 0 ? "text-emerald-600" : "text-destructive"}`}>{formatUsd(netDaily)}</p></div>
-              <div><p className="text-xs text-muted-foreground">Estimated net / 30 days</p><p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(netDaily * 30)}</p></div>
+              <div>
+                <p className="text-xs text-muted-foreground">Estimated gross / day</p>
+                <p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(grossDaily)}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Electricity / day</p>
+                <p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(electricityCost)}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Maintenance + cooling / day</p>
+                <p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(operatingExtras)}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Estimated net / day</p>
+                <p className={`mt-1 text-xl font-bold tabular-nums ${netDaily >= 0 ? "text-emerald-600" : "text-destructive"}`}>
+                  {formatUsd(netDaily)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Estimated net / 30 days</p>
+                <p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(netDaily * 30)}</p>
+              </div>
             </div>
             <p className="mt-4 text-sm text-muted-foreground">Estimated production: {estimatedCoinsPerDay.toFixed(8)} coin/day · Pool fee: {formatUsd(poolCost)}/day · Hardware break-even: {netDaily > 0 ? `${(Number(hardwareCost) / netDaily).toFixed(0)} days (including entered operating costs; excludes depreciation and taxes)` : "not reached with these assumptions"}.</p>
           </>
