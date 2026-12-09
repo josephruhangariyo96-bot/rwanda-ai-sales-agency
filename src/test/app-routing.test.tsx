@@ -17,17 +17,14 @@ describe("App routing", () => {
     "/ai-world-studio",
     "/jobs-careers",
     "/crypto-harvest-hub",
-  ])(
-    "matches a page for %s instead of falling back to not found",
-    (path) => {
-      const router = createRouter({
-        routeTree,
-        context: { queryClient: new QueryClient() },
-      });
+  ])("matches a page for %s instead of falling back to not found", (path) => {
+    const router = createRouter({
+      routeTree,
+      context: { queryClient: new QueryClient() },
+    });
 
-      const matches = router.matchRoutes(path);
+    const matches = router.matchRoutes(path);
 
-      expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
-    },
-  );
+    expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+  });
 });
