@@ -7,17 +7,13 @@ import {
 describe("admin automation safety policy", () => {
   it("defaults every registered workflow to suggest-only", () => {
     expect(AUTOMATION_WORKFLOWS.length).toBeGreaterThan(0);
-    expect(
-      AUTOMATION_WORKFLOWS.every(
-        (workflow) => workflow.defaultMode === "suggest_only",
-      ),
-    ).toBe(true);
+    expect(AUTOMATION_WORKFLOWS.every((workflow) => workflow.defaultMode === "suggest_only")).toBe(
+      true,
+    );
   });
 
   it("covers each requested business module with a safe workflow candidate", () => {
-    const coveredModules = new Set(
-      AUTOMATION_WORKFLOWS.map((workflow) => workflow.module),
-    );
+    const coveredModules = new Set(AUTOMATION_WORKFLOWS.map((workflow) => workflow.module));
     expect(coveredModules).toEqual(
       new Set([
         "core",
@@ -31,9 +27,7 @@ describe("admin automation safety policy", () => {
   });
 
   it("allows automatic mode only for safe internal or read-only work", () => {
-    expect(
-      decideAutomation({ mode: "automatic", risk: "read_only" }),
-    ).toEqual({
+    expect(decideAutomation({ mode: "automatic", risk: "read_only" })).toEqual({
       outcome: "execute_safe",
       reason: "automatic_safe_action",
     });
@@ -47,9 +41,7 @@ describe("admin automation safety policy", () => {
 
   it("always requires approval for external or financial actions", () => {
     for (const mode of ["automatic", "suggest_only", "manual"] as const) {
-      expect(
-        decideAutomation({ mode, risk: "external_or_financial" }),
-      ).toEqual({
+      expect(decideAutomation({ mode, risk: "external_or_financial" })).toEqual({
         outcome: "approval_required",
         reason: "high_impact_action",
       });
@@ -80,20 +72,18 @@ describe("admin automation safety policy", () => {
   });
 
   it("never executes in suggest-only or manual mode", () => {
-    expect(
-      decideAutomation({ mode: "suggest_only", risk: "read_only" }).outcome,
-    ).toBe("suggest_only");
-    expect(
-      decideAutomation({ mode: "manual", risk: "read_only" }).outcome,
-    ).toBe("approval_required");
+    expect(decideAutomation({ mode: "suggest_only", risk: "read_only" }).outcome).toBe(
+      "suggest_only",
+    );
+    expect(decideAutomation({ mode: "manual", risk: "read_only" }).outcome).toBe(
+      "approval_required",
+    );
   });
 });
 
 describe("automation approval lifecycle policy", () => {
   it("allows only an admin to make an approval decision", async () => {
-    const { decideApprovalTransition } = await import(
-      "@/lib/automation-approval-policy"
-    );
+    const { decideApprovalTransition } = await import("@/lib/automation-approval-policy");
     expect(
       decideApprovalTransition({
         status: "pending",
@@ -104,9 +94,7 @@ describe("automation approval lifecycle policy", () => {
   });
 
   it("allows an admin to approve, reject, or cancel a pending request", async () => {
-    const { decideApprovalTransition } = await import(
-      "@/lib/automation-approval-policy"
-    );
+    const { decideApprovalTransition } = await import("@/lib/automation-approval-policy");
     expect(
       decideApprovalTransition({
         status: "pending",
@@ -131,9 +119,7 @@ describe("automation approval lifecycle policy", () => {
   });
 
   it("prevents changing a decision after the request leaves pending", async () => {
-    const { decideApprovalTransition } = await import(
-      "@/lib/automation-approval-policy"
-    );
+    const { decideApprovalTransition } = await import("@/lib/automation-approval-policy");
     for (const status of ["approved", "rejected", "cancelled"] as const) {
       expect(
         decideApprovalTransition({
@@ -164,9 +150,7 @@ describe("automation approval request contract", () => {
   });
 
   it("rejects empty titles and oversized summaries", () => {
-    expect(
-      validateApprovalRequest({ ...validRequest, title: "  " }),
-    ).toEqual({
+    expect(validateApprovalRequest({ ...validRequest, title: "  " })).toEqual({
       valid: false,
       reason: "invalid_title",
     });
@@ -202,27 +186,19 @@ describe("automation approval request contract", () => {
       valid: false,
       reason: "invalid_module",
     });
-    expect(
-      validateApprovalRequest({ ...validRequest, title: 42 }),
-    ).toEqual({
+    expect(validateApprovalRequest({ ...validRequest, title: 42 })).toEqual({
       valid: false,
       reason: "invalid_title",
     });
-    expect(
-      validateApprovalRequest({ ...validRequest, summary: null }),
-    ).toEqual({
+    expect(validateApprovalRequest({ ...validRequest, summary: null })).toEqual({
       valid: false,
       reason: "invalid_summary",
     });
-    expect(
-      validateApprovalRequest({ ...validRequest, requestedBy: {} }),
-    ).toEqual({
+    expect(validateApprovalRequest({ ...validRequest, requestedBy: {} })).toEqual({
       valid: false,
       reason: "invalid_requester",
     });
-    expect(
-      validateApprovalRequest({ ...validRequest, idempotencyKey: [] }),
-    ).toEqual({
+    expect(validateApprovalRequest({ ...validRequest, idempotencyKey: [] })).toEqual({
       valid: false,
       reason: "invalid_idempotency_key",
     });

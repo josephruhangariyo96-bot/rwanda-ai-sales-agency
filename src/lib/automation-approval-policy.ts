@@ -1,12 +1,7 @@
 export type ApprovalStatus = "pending" | "approved" | "rejected" | "cancelled";
 export type ApprovalDecision = "approve" | "reject" | "cancel";
 export type ApprovalModule =
-  | "core"
-  | "ai_africa"
-  | "ai_market"
-  | "ai_world_studio"
-  | "jobs_careers"
-  | "crypto_harvest";
+  "core" | "ai_africa" | "ai_market" | "ai_world_studio" | "jobs_careers" | "crypto_harvest";
 export type ApprovalAction =
   | "customer_message"
   | "publish_content"
@@ -66,24 +61,16 @@ const actions = new Set<ApprovalAction>([
 ]);
 
 /** Validates a display-safe request envelope; it does not authenticate, persist, approve, or execute work. */
-export function validateApprovalRequest(
-  input: unknown,
-): ApprovalRequestValidation {
+export function validateApprovalRequest(input: unknown): ApprovalRequestValidation {
   if (typeof input !== "object" || input === null || Array.isArray(input)) {
     return { valid: false, reason: "invalid_module" };
   }
 
   const candidate = input as Record<string, unknown>;
-  if (
-    typeof candidate.module !== "string" ||
-    !modules.has(candidate.module as ApprovalModule)
-  ) {
+  if (typeof candidate.module !== "string" || !modules.has(candidate.module as ApprovalModule)) {
     return { valid: false, reason: "invalid_module" };
   }
-  if (
-    typeof candidate.action !== "string" ||
-    !actions.has(candidate.action as ApprovalAction)
-  ) {
+  if (typeof candidate.action !== "string" || !actions.has(candidate.action as ApprovalAction)) {
     return { valid: false, reason: "invalid_action" };
   }
   if (typeof candidate.title !== "string") {
