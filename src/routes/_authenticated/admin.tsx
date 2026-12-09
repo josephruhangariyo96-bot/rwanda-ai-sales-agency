@@ -3,12 +3,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   CheckCircle2,
+  Copy,
   Download,
   ExternalLink,
   KeyRound,
   LogOut,
   Search,
   Settings2,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
@@ -24,6 +26,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import {
   deleteLead,
+  generateLeadFollowUpDraft,
   getAdminSettings,
   getMyAccess,
   listLeads,
@@ -999,6 +1002,46 @@ function LeadCard({
   onSave: (e: FormEvent<HTMLFormElement>) => void;
   onDelete: (id: string) => void;
 }) {
+  const createFollowUp = useServerFn(generateLeadFollowUpDraft);
+  const [draft, setDraft] = useState("");
+  const [draftProvider, setDraftProvider] = useState("");
+  const [drafting, setDrafting] = useState(false);
+
+  const createDraft = async () => {
+    setDrafting(true);
+    setDraft("");
+    try {
+      const result = await createFollowUp({ data: { id: lead.id } });
+      if (result.ok) {
+        setDraft(result.draft);
+        setDraftProvider(result.provider);
+      } else {
+        toast.error(
+          result.error === "not_configured"
+            ? "Configure Gemini or OpenRouter on the server to enable AI drafts."
+            : result.error === "rate_limited"
+              ? "AI draft limit reached. Wait one minute and try again."
+              : result.error === "lead_not_found"
+                ? "This lead could not be found."
+                : "Could not create a follow-up draft.",
+        );
+      }
+    } catch {
+      toast.error("Could not create a follow-up draft. Check your admin session and try again.");
+    } finally {
+      setDrafting(false);
+    }
+  };
+
+  const copyDraft = async () => {
+    try {
+      await navigator.clipboard.writeText(draft);
+      toast.success("Draft copied. Review it before sending.");
+    } catch {
+      toast.error("Clipboard access is unavailable. Select and copy the draft manually.");
+    }
+  };
+
   return (
     <form onSubmit={onSave} className="rounded-2xl border bg-card p-5">
       <input type="hidden" name="id" value={lead.id} />
@@ -1065,6 +1108,41 @@ function LeadCard({
       <p className="mt-4 whitespace-pre-wrap rounded-xl bg-background p-4 text-sm">
         {lead.message}
       </p>
+      <section className="mt-4 rounded-xl border p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-sm font-semibold">AI follow-up draft</p>
+            <p className="text-xs text-muted-foreground">
+              Creates a draft only. Nothing is sent automatically.
+            </p>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={drafting}
+            onClick={() => void createDraft()}
+          >
+            <Sparkles className="mr-2 size-4" />
+            {drafting ? "Creating…" : "Generate draft"}
+          </Button>
+        </div>
+        {draft && (
+          <div className="mt-3 space-y-2">
+            <p className="text-xs text-muted-foreground">Generated with {draftProvider}</p>
+            <Textarea
+              aria-label={`AI follow-up draft for ${lead.name}`}
+              value={draft}
+              readOnly
+              rows={5}
+            />
+            <Button type="button" size="sm" variant="outline" onClick={() => void copyDraft()}>
+              <Copy className="mr-2 size-4" />
+              Copy draft
+            </Button>
+          </div>
+        )}
+      </section>
       <div className="mt-4 grid gap-3 sm:grid-cols-[180px_1fr_auto]">
         <select
           name="status"
