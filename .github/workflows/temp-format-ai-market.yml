@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feat/ai-market-input-validation-20261209
+# One-time formatter helper for this feature branch.
 permissions:
   contents: read
 jobs:
