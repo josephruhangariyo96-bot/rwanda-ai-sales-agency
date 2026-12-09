@@ -67,8 +67,9 @@ export function AdminPlatformModules() {
       <div>
         <h2 className="text-xl font-semibold">Platform modules</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          One Rwanda AI Sales Agency platform. Open modules from this secure admin
-          workspace. Features needing settlement or external providers stay gated.
+          One Rwanda AI Sales Agency platform. Open modules from this secure
+          admin workspace. Features needing settlement or external providers stay
+          gated.
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
