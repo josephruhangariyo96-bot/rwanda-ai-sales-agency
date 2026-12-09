@@ -130,6 +130,31 @@ describe("automation approval request contract", () => {
     });
   });
 
+
+  it("rejects malformed runtime payloads without throwing", () => {
+    expect(validateApprovalRequest(null)).toEqual({ valid: false, reason: "invalid_module" });
+    expect(validateApprovalRequest("not-an-object")).toEqual({
+      valid: false,
+      reason: "invalid_module",
+    });
+    expect(validateApprovalRequest({ ...validRequest, title: 42 })).toEqual({
+      valid: false,
+      reason: "invalid_title",
+    });
+    expect(validateApprovalRequest({ ...validRequest, summary: null })).toEqual({
+      valid: false,
+      reason: "invalid_summary",
+    });
+    expect(validateApprovalRequest({ ...validRequest, requestedBy: {} })).toEqual({
+      valid: false,
+      reason: "invalid_requester",
+    });
+    expect(validateApprovalRequest({ ...validRequest, idempotencyKey: [] })).toEqual({
+      valid: false,
+      reason: "invalid_idempotency_key",
+    });
+  });
+
   it("keeps privileged decisions admin-only and terminal", () => {
     expect(
       decideApprovalTransition({ status: "pending", decision: "approve", actorIsAdmin: false }),
