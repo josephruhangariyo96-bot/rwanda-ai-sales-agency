@@ -61,3 +61,35 @@ describe("admin automation safety policy", () => {
     );
   });
 });
+
+
+describe("automation approval lifecycle policy", () => {
+  it("allows only an admin to make an approval decision", async () => {
+    const { decideApprovalTransition } = await import("@/lib/automation-approval-policy");
+    expect(
+      decideApprovalTransition({ status: "pending", decision: "approve", actorIsAdmin: false }),
+    ).toEqual({ allowed: false, reason: "admin_required" });
+  });
+
+  it("allows an admin to approve, reject, or cancel a pending request", async () => {
+    const { decideApprovalTransition } = await import("@/lib/automation-approval-policy");
+    expect(
+      decideApprovalTransition({ status: "pending", decision: "approve", actorIsAdmin: true }),
+    ).toEqual({ allowed: true, nextStatus: "approved" });
+    expect(
+      decideApprovalTransition({ status: "pending", decision: "reject", actorIsAdmin: true }),
+    ).toEqual({ allowed: true, nextStatus: "rejected" });
+    expect(
+      decideApprovalTransition({ status: "pending", decision: "cancel", actorIsAdmin: true }),
+    ).toEqual({ allowed: true, nextStatus: "cancelled" });
+  });
+
+  it("prevents changing a decision after the request leaves pending", async () => {
+    const { decideApprovalTransition } = await import("@/lib/automation-approval-policy");
+    for (const status of ["approved", "rejected", "cancelled"] as const) {
+      expect(
+        decideApprovalTransition({ status, decision: "approve", actorIsAdmin: true }),
+      ).toEqual({ allowed: false, reason: "not_pending" });
+    }
+  });
+});
