@@ -72,7 +72,9 @@ export function DailyMorningAdminPanel() {
         onConflict: "edition_date,language",
       });
       if (error) throw error;
-      toast.success(status === "published" ? "Edition published." : "Draft saved.");
+      toast.success(
+        status === "published" ? "Edition published." : "Draft saved.",
+      );
       await client.invalidateQueries({
         queryKey: ["admin-daily-morning-editions"],
       });
@@ -86,7 +88,10 @@ export function DailyMorningAdminPanel() {
     }
   };
 
-  const changeStatus = async (edition: Edition, status: "draft" | "published") => {
+  const changeStatus = async (
+    edition: Edition,
+    status: "draft" | "published",
+  ) => {
     setSaving(true);
     try {
       const { error } = await db
