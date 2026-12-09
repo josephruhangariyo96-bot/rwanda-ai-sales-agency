@@ -231,6 +231,67 @@ function BusinessHubPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-14">
+        <div className="max-w-3xl">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
+            One connected platform
+          </p>
+          <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
+            Explore the Rwanda AI Sales Agency ecosystem
+          </h2>
+          <p className="mt-3 text-muted-foreground">
+            Each initiative is a connected module of the same platform, with one account system
+            and a single team review process.
+          </p>
+        </div>
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            {
+              title: "AI Market",
+              description: "Discover agency-managed digital services and submit seller applications for admin review.",
+              to: "/ai-market",
+              action: "Explore AI Market",
+            },
+            {
+              title: "AI World Studio",
+              description: "Prepare marketing copy, translations, campaign ideas and video scripts with AI.",
+              to: "/ai-world-studio",
+              action: "Open the Studio",
+            },
+            {
+              title: "Crypto Harvest Hub",
+              description: "Explore reviewed crypto education and opportunity information without promised returns.",
+              to: "/crypto-harvest-hub",
+              action: "Explore Crypto Hub",
+            },
+            {
+              title: "Jobs & Careers",
+              description: "Share your skills and career interests for review by the agency team.",
+              to: "/jobs-careers",
+              action: "View career enquiries",
+            },
+            {
+              title: "Rwanda Daily Morning",
+              description: "Read published editions and verified information from the daily news module.",
+              to: "/daily-morning",
+              action: "Read Daily Morning",
+            },
+          ].map((module) => (
+            <article key={module.to} className="rounded-2xl border border-border bg-card p-5">
+              <h3 className="font-semibold">{module.title}</h3>
+              <p className="mt-2 min-h-12 text-sm leading-6 text-muted-foreground">
+                {module.description}
+              </p>
+              <Button asChild variant="outline" className="mt-4 w-full">
+                <Link to={module.to}>
+                  {module.action} <ArrowRight className="ml-2 size-4" />
+                </Link>
+              </Button>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-14">
         <div className="rounded-3xl bg-gradient-brand p-8 text-primary-foreground sm:p-12">
           <h2 className="text-2xl font-bold sm:text-3xl">
             Have a business problem we can help solve?
