@@ -2,10 +2,7 @@ import { useMemo, useState } from "react";
 import { Calculator, Megaphone, TrendingUp } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  calculateAdvertising,
-  calculateBusinessProfit,
-} from "@/lib/admin-calculations";
+import { calculateAdvertising, calculateBusinessProfit } from "@/lib/admin-calculations";
 
 const money = (value: number, currency: string) =>
   new Intl.NumberFormat("en-US", {
@@ -149,19 +146,11 @@ export function BusinessProfitAndAdCalculator() {
             value={fees}
             onChange={setFees}
           />
-          <NumberField
-            id="bp-tax"
-            label="Tax reserve"
-            suffix="%"
-            value={tax}
-            onChange={setTax}
-          />
+          <NumberField id="bp-tax" label="Tax reserve" suffix="%" value={tax} onChange={setTax} />
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl bg-muted/50 p-4">
-            <p className="text-sm text-muted-foreground">
-              Estimated net operating profit
-            </p>
+            <p className="text-sm text-muted-foreground">Estimated net operating profit</p>
             <p
               className={`mt-1 text-2xl font-bold ${
                 business.profit >= 0 ? "text-success" : "text-destructive"
@@ -177,9 +166,7 @@ export function BusinessProfitAndAdCalculator() {
             </p>
           </div>
           <div className="rounded-xl bg-muted/50 p-4">
-            <p className="text-sm text-muted-foreground">
-              Break-even sales target
-            </p>
+            <p className="text-sm text-muted-foreground">Break-even sales target</p>
             <p className="mt-1 text-2xl font-bold">
               {business.valid ? money(business.breakEven, currency) : "—"}
             </p>
@@ -194,18 +181,8 @@ export function BusinessProfitAndAdCalculator() {
         </div>
         <p className="mt-2 text-sm text-muted-foreground">{advertisingNote}</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <NumberField
-            id="ad-budget"
-            label="Ad budget"
-            value={budget}
-            onChange={setBudget}
-          />
-          <NumberField
-            id="ad-cpc"
-            label="Expected cost per click"
-            value={cpc}
-            onChange={setCpc}
-          />
+          <NumberField id="ad-budget" label="Ad budget" value={budget} onChange={setBudget} />
+          <NumberField id="ad-cpc" label="Expected cost per click" value={cpc} onChange={setCpc} />
           <NumberField
             id="ad-conversion"
             label="Click-to-customer conversion"
