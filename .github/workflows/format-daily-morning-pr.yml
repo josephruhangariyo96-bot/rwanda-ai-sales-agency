@@ -28,4 +28,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/components/admin/DailyMorningAdminPanel.tsx src/components/daily-morning/PublishedEditions.tsx src/routes/daily-morning.tsx
           git diff --cached --quiet || git commit -m "style(daily-morning): apply Prettier formatting"
+          git pull --rebase origin feat/daily-morning-admin-editions
           git push
