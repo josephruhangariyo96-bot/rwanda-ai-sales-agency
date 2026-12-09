@@ -44,6 +44,7 @@ import { F2PoolReadOnlyPanel } from "@/components/admin/F2PoolReadOnlyPanel";
 import { DailyMorningAdminPanel } from "@/components/admin/DailyMorningAdminPanel";
 import { AdminAICopilotPanel } from "@/components/admin/AdminAICopilotPanel";
 import { RevenuePricingCalculator } from "@/components/admin/RevenuePricingCalculator";
+import { AdminPlatformModules } from "@/components/admin/AdminPlatformModules";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () =>
@@ -379,6 +380,7 @@ function AdminPage() {
         </Button>
       </div>
       <SetupChecklist />
+      <AdminPlatformModules />
       <div className="mb-6 flex flex-wrap gap-3">
         <Button asChild variant="outline">
           <Link to="/crypto-admin">
