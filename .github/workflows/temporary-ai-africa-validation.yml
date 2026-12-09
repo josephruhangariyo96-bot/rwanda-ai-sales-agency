@@ -1,0 +1,25 @@
+name: Temporary AI Africa validation
+on:
+  push:
+    branches:
+      - feat/ai-africa-merchant-promotion-20261209
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/ai-africa-merchant-promotion-20261209
+      - uses: oven-sh/setup-bun@v2
+      - name: Install dependencies
+        run: bun install --no-save
+      - name: Check formatting
+        run: bunx prettier --check README.md docs/GLOBAL-BUSINESS-VISIBILITY-AND-MERCHANT-PROMOTION.md docs/GLOBAL-MERCHANT-MARKETPLACE-DATA-MODEL.md docs/MERCHANT-CAMPAIGN-OPERATIONS.md src/components/site/Footer.tsx src/routes/__root.tsx src/routes/business-hub.tsx
+      - name: Lint changed TypeScript files
+        run: bunx eslint src/components/site/Footer.tsx src/routes/__root.tsx src/routes/business-hub.tsx
+      - name: Run tests
+        run: bun run test
+      - name: Build production app
+        run: bun run build
