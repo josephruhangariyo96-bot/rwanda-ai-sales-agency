@@ -66,26 +66,41 @@ const actions = new Set<ApprovalAction>([
 ]);
 
 /** Validates a display-safe request envelope; it does not authenticate, persist, approve, or execute work. */
-export function validateApprovalRequest(input: ApprovalRequestInput): ApprovalRequestValidation {
-  if (!modules.has(input.module)) return { valid: false, reason: "invalid_module" };
-  if (!actions.has(input.action)) return { valid: false, reason: "invalid_action" };
+export function validateApprovalRequest(input: unknown): ApprovalRequestValidation {
+  if (typeof input !== "object" || input === null || Array.isArray(input)) {
+    return { valid: false, reason: "invalid_module" };
+  }
 
-  const title = input.title.trim();
+  const candidate = input as Record<string, unknown>;
+  if (typeof candidate.module !== "string" || !modules.has(candidate.module as ApprovalModule)) {
+    return { valid: false, reason: "invalid_module" };
+  }
+  if (typeof candidate.action !== "string" || !actions.has(candidate.action as ApprovalAction)) {
+    return { valid: false, reason: "invalid_action" };
+  }
+  if (typeof candidate.title !== "string") return { valid: false, reason: "invalid_title" };
+  if (typeof candidate.summary !== "string") return { valid: false, reason: "invalid_summary" };
+  if (typeof candidate.requestedBy !== "string") return { valid: false, reason: "invalid_requester" };
+  if (typeof candidate.idempotencyKey !== "string") {
+    return { valid: false, reason: "invalid_idempotency_key" };
+  }
+
+  const title = candidate.title.trim();
   if (title.length < 3 || title.length > 120) {
     return { valid: false, reason: "invalid_title" };
   }
 
-  const summary = input.summary.trim();
+  const summary = candidate.summary.trim();
   if (summary.length < 1 || summary.length > 1000) {
     return { valid: false, reason: "invalid_summary" };
   }
 
-  const requestedBy = input.requestedBy.trim();
+  const requestedBy = candidate.requestedBy.trim();
   if (requestedBy.length < 1 || requestedBy.length > 128) {
     return { valid: false, reason: "invalid_requester" };
   }
 
-  const idempotencyKey = input.idempotencyKey.trim();
+  const idempotencyKey = candidate.idempotencyKey.trim();
   if (!/^[A-Za-z0-9:_-]{12,128}$/.test(idempotencyKey)) {
     return { valid: false, reason: "invalid_idempotency_key" };
   }
@@ -93,8 +108,8 @@ export function validateApprovalRequest(input: ApprovalRequestInput): ApprovalRe
   return {
     valid: true,
     value: {
-      module: input.module,
-      action: input.action,
+      module: candidate.module as ApprovalModule,
+      action: candidate.action as ApprovalAction,
       title,
       summary,
       requestedBy,
