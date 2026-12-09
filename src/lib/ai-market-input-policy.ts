@@ -51,7 +51,7 @@ type EnquiryError =
   | "invalid_message";
 
 const currencies = new Set<MarketplaceCurrency>(["RWF", "USD", "EUR"]);
-const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function recordOf(input: unknown): Record<string, unknown> | null {
