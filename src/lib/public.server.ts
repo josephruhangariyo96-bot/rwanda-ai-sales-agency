@@ -18,16 +18,38 @@ export function publicClient() {
   });
 }
 
+/**
+ * Return a keyed, server-only IP digest for abuse controls.
+ * The service-role secret is used only as an HMAC key and is never returned.
+ * Fail closed if trusted request IP or the server secret is unavailable.
+ */
 export async function ipHash(): Promise<string> {
-  let ip = "unknown";
-  try {
-    ip = getRequestIP({ xForwardedFor: true }) ?? "unknown";
-  } catch {
-    /* no request context */
+  const ip = getRequestIP({ xForwardedFor: true });
+  const secret =
+    process.env["SUPABASE_SERVICE_ROLE_KEY"] ??
+    process.env["SUPABASESERVICEROLEKEY"];
+
+  if (!ip || !secret) {
+    throw new Error("Cannot derive a trusted rate-limit identity.");
   }
-  const data = new TextEncoder().encode(`raisa:${ip}`);
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    encoder.encode(`raisa:ip:${ip}`),
+  );
+
+  return Array.from(new Uint8Array(signature))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 export async function getAdmin() {
