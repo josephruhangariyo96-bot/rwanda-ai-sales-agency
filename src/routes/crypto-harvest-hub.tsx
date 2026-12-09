@@ -114,7 +114,7 @@ function MiningProfitabilityCalculator() {
   const netDaily = operatingNetDaily - hardwareDepreciationDaily;
   const hardwarePayback =
     operatingNetDaily > 0
-      ? `${(Number(hardwareCost) / operatingNetDaily).toFixed(0)} days before depreciation and taxes`
+      ? `${(Number(hardwareCost) / operatingNetDaily).toFixed(0)} days before depreciation/tax`
       : "not reached with these assumptions";
   const formatUsd = (amount: number) =>
     new Intl.NumberFormat("en-US", {
@@ -376,8 +376,8 @@ function CryptoHarvestLanding() {
 
         <div className="rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
           <div
-          className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"
-        >
+            className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"
+          >
             <ShieldCheck className="size-6" />
           </div>
           <h2 className="mt-5 text-2xl font-bold">Umutekano ubanza</h2>
