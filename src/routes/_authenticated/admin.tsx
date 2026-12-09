@@ -1031,7 +1031,8 @@ function LeadCard({
           <strong>Candidate review checklist</strong>
           <p className="mt-1 text-muted-foreground">
             Review the candidate’s skills, experience, location, availability and contact details.
-            This is an application enquiry only; it does not promise a vacancy, interview or job offer.
+            This is an application enquiry only; it does not promise a vacancy, interview or job
+            offer.
           </p>
         </div>
       )}
