@@ -37,9 +37,20 @@ const copy: Record<
       "This application enters the agency's existing lead and CRM review process. It does not create a seller account, publish a storefront or accept customer payments automatically.",
     stepsTitle: "What happens next",
     steps: [
-      { title: "Application received", description: "Your details are recorded as a seller enquiry for the team to review." },
-      { title: "Manual review", description: "The team may contact you to clarify your business, catalogue, fulfilment and support arrangements." },
-      { title: "Listing decision", description: "If approved, the team will explain the next onboarding steps. No listing or sales are guaranteed." },
+      {
+        title: "Application received",
+        description: "Your details are recorded as a seller enquiry for the team to review.",
+      },
+      {
+        title: "Manual review",
+        description:
+          "The team may contact you to clarify your business, catalogue, fulfilment and support arrangements.",
+      },
+      {
+        title: "Listing decision",
+        description:
+          "If approved, the team will explain the next onboarding steps. No listing or sales are guaranteed.",
+      },
     ],
     safetyTitle: "Seller and payment safety",
     safety:
