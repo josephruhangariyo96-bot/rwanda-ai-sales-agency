@@ -16,14 +16,14 @@ Grow one integrated platform from Rwanda to international customers. Discovery w
 
 ## Module-to-customer journeys
 
-| Module                   | Visitor intent                                     | Safe first conversion                                                           |
-| ------------------------ | -------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Core Agency              | Needs AI, website, marketing or sales support      | Project enquiry and written quotation                                           |
-| AI Market                | Wants to discover digital services                 | Service enquiry; seller applications stay admin-reviewed                        |
-| AI Africa Business Hub   | Wants help growing a business                      | Business brief and consultation request                                         |
-| AI World Studio          | Needs creative or content production               | Creative brief and scoped quote                                                 |
-| Jobs & Careers           | Wants career opportunities                         | Verified vacancy details and application enquiry                               |
-| Crypto Harvest Hub       | Wants crypto education and provider information    | Transparent resource discovery; no promised returns or fake mining balances     |
+| Module                 | Visitor intent                                  | Safe first conversion                                                       |
+| ---------------------- | ----------------------------------------------- | --------------------------------------------------------------------------- |
+| Core Agency            | Needs AI, website, marketing or sales support   | Project enquiry and written quotation                                       |
+| AI Market              | Wants to discover digital services              | Service enquiry; seller applications stay admin-reviewed                    |
+| AI Africa Business Hub | Wants help growing a business                   | Business brief and consultation request                                     |
+| AI World Studio        | Needs creative or content production            | Creative brief and scoped quote                                             |
+| Jobs & Careers         | Wants career opportunities                      | Verified vacancy details and application enquiry                            |
+| Crypto Harvest Hub     | Wants crypto education and provider information | Transparent resource discovery; no promised returns or fake mining balances |
 
 ## Organic distribution
 
