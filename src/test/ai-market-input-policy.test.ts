@@ -16,22 +16,27 @@ describe("AI Market seller application input policy", () => {
   it(
     "accepts bounded public fields and strips caller-controlled identity and review fields",
     () => {
-    expect(
-      validateSellerApplication({
-        ...valid,
-        userId: "forged-user",
-        status: "approved",
-        reviewedBy: "forged-admin",
-      }),
-    ).toEqual({ valid: true, value: valid });
-  });
+      expect(
+        validateSellerApplication({
+          ...valid,
+          userId: "forged-user",
+          status: "approved",
+          reviewedBy: "forged-admin",
+        }),
+      ).toEqual({ valid: true, value: valid });
+    },
+  );
 
   it("rejects malformed seller slugs, email and country codes", () => {
-    expect(validateSellerApplication({ ...valid, storeSlug: "../admin" })).toEqual({
+    expect(
+      validateSellerApplication({ ...valid, storeSlug: "../admin" }),
+    ).toEqual({
       valid: false,
       reason: "invalid_slug",
     });
-    expect(validateSellerApplication({ ...valid, contactEmail: "not-an-email" })).toEqual({
+    expect(
+      validateSellerApplication({ ...valid, contactEmail: "not-an-email" }),
+    ).toEqual({
       valid: false,
       reason: "invalid_email",
     });
@@ -50,7 +55,9 @@ describe("AI Market seller application input policy", () => {
       valid: false,
       reason: "invalid_store_name",
     });
-    expect(validateSellerApplication({ ...valid, description: "short" })).toEqual({
+    expect(
+      validateSellerApplication({ ...valid, description: "short" }),
+    ).toEqual({
       valid: false,
       reason: "invalid_description",
     });
@@ -66,7 +73,9 @@ describe("AI Market product draft input policy", () => {
     currency: "USD" as const,
   };
 
-  it("accepts a valid listing draft but never returns ownership or moderation fields", () => {
+  it(
+    "accepts a valid listing draft but never returns ownership or moderation fields",
+    () => {
     expect(
       validateProductDraft({
         ...valid,
@@ -107,7 +116,9 @@ describe("AI Market enquiry input policy", () => {
     message: "Please send me the scope and delivery timeline.",
   };
 
-  it("accepts enquiry content while stripping a forged seller and buyer identity", () => {
+  it(
+    "accepts enquiry content while stripping a forged seller and buyer identity",
+    () => {
     expect(
       validateMarketplaceEnquiry({
         ...valid,
@@ -132,7 +143,9 @@ describe("AI Market enquiry input policy", () => {
   });
 
   it("rejects invalid contact data and oversized messages", () => {
-    expect(validateMarketplaceEnquiry({ ...valid, buyerEmail: "bad" })).toEqual({
+    expect(
+      validateMarketplaceEnquiry({ ...valid, buyerEmail: "bad" }),
+    ).toEqual({
       valid: false,
       reason: "invalid_email",
     });
@@ -140,11 +153,15 @@ describe("AI Market enquiry input policy", () => {
       valid: false,
       reason: "invalid_phone",
     });
-    expect(validateMarketplaceEnquiry({ ...valid, buyerPhone: "not-a-phone" })).toEqual({
+    expect(
+      validateMarketplaceEnquiry({ ...valid, buyerPhone: "not-a-phone" }),
+    ).toEqual({
       valid: false,
       reason: "invalid_phone",
     });
-    expect(validateMarketplaceEnquiry({ ...valid, buyerPhone: "+250 700 000 000" })).toEqual({
+    expect(
+      validateMarketplaceEnquiry({ ...valid, buyerPhone: "+250 700 000 000" }),
+    ).toEqual({
       valid: true,
       value: { ...valid, buyerPhone: "+250 700 000 000" },
     });
