@@ -16,7 +16,34 @@ describe("calculateBusinessProfit", () => {
     expect(result.taxReserve).toBe(20);
     expect(result.profit).toBe(400);
     expect(result.margin).toBe(40);
-    expect(result.breakEven).toBeCloseTo(550 / 0.95);
+    expect(result.breakEven).toBeCloseTo(250 / 0.65);
+  });
+
+  it("uses fixed costs as the break-even target when revenue and variable costs are zero", () => {
+    const result = calculateBusinessProfit({
+      revenue: 0,
+      directCosts: 0,
+      operatingCosts: 150,
+      marketingCosts: 100,
+      paymentFeePercent: 3,
+      taxReservePercent: 2,
+    });
+    expect(result.valid).toBe(true);
+    expect(result.profit).toBe(-250);
+    expect(result.breakEven).toBe(250);
+  });
+
+  it("returns zero break-even when variable costs leave no contribution margin", () => {
+    const result = calculateBusinessProfit({
+      revenue: 100,
+      directCosts: 95,
+      operatingCosts: 10,
+      marketingCosts: 0,
+      paymentFeePercent: 3,
+      taxReservePercent: 2,
+    });
+    expect(result.valid).toBe(true);
+    expect(result.breakEven).toBe(0);
   });
 
   it("rejects percentage deductions that consume all revenue", () => {
