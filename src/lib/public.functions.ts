@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { cryptoProofSchema, leadSchema, paymentCreateSchema, paymentProofSchema } from "./schemas";
 import type { PaymentMethod, PaymentStatus } from "./payments";
-import { getAdmin, ipHash, publicClient } from "./public.server";
+import { getAdmin, ipHash, isRateLimited, publicClient } from "./public.server";
 
 type Result<T = object> =
   | ({ ok: true } & T)
@@ -79,10 +79,14 @@ export const submitLead = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result> => {
     const { website: _hp, ...payload } = data;
     try {
+      const hash = await ipHash();
+      if (await isRateLimited("leads", hash)) {
+        return { ok: false, error: "rate_limited" };
+      }
       const db = await getAdmin();
       const { data: result, error } = await db.rpc("submit_lead", {
         p_payload: payload,
-        p_ip_hash: await ipHash(),
+        p_ip_hash: hash,
       });
       if (error) {
         console.error("lead submission failed", error.message);
@@ -103,6 +107,10 @@ export const createPaymentRequest = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result<{ reference: string; amountUsd: number }>> => {
     const { website: _hp, ...payload } = data;
     try {
+      const hash = await ipHash();
+      if (await isRateLimited("payment_requests", hash)) {
+        return { ok: false, error: "rate_limited" };
+      }
       const db = await getAdmin();
       const { data: result, error } = await db.rpc("create_payment_request", {
         p_payload: payload,
