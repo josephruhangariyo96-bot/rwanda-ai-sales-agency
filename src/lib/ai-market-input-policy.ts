@@ -25,8 +25,7 @@ export interface EnquiryInput {
 }
 
 export type Validation<T, R extends string> =
-  | { valid: true; value: T }
-  | { valid: false; reason: R };
+  { valid: true; value: T } | { valid: false; reason: R };
 
 type SellerError =
   | "invalid_payload"
@@ -101,9 +100,7 @@ export function validateSellerApplication(
 }
 
 /** Seller ID, moderation, availability and publication state are never accepted. */
-export function validateProductDraft(
-  input: unknown,
-): Validation<ProductDraftInput, ProductError> {
+export function validateProductDraft(input: unknown): Validation<ProductDraftInput, ProductError> {
   const candidate = recordOf(input);
   if (!candidate) return { valid: false, reason: "invalid_payload" };
 
@@ -145,9 +142,7 @@ export function validateProductDraft(
 }
 
 /** Seller ownership must be resolved from productId on the server. */
-export function validateMarketplaceEnquiry(
-  input: unknown,
-): Validation<EnquiryInput, EnquiryError> {
+export function validateMarketplaceEnquiry(input: unknown): Validation<EnquiryInput, EnquiryError> {
   const candidate = recordOf(input);
   if (!candidate) return { valid: false, reason: "invalid_payload" };
 
