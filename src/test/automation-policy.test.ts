@@ -95,7 +95,6 @@ describe("automation approval lifecycle policy", () => {
   });
 });
 
-
 describe("automation approval request contract", () => {
   const validRequest = {
     module: "ai_market" as const,
@@ -107,20 +106,36 @@ describe("automation approval request contract", () => {
   };
 
   it("accepts a bounded, allowlisted request envelope", () => {
-    expect(validateApprovalRequest(validRequest)).toEqual({ valid: true, value: validRequest });
+    expect(validateApprovalRequest(validRequest)).toEqual({
+      valid: true,
+      value: validRequest,
+    });
   });
 
   it("rejects empty titles and oversized summaries", () => {
-    expect(validateApprovalRequest({ ...validRequest, title: "  " })).toEqual({ valid: false, reason: "invalid_title" });
-    expect(validateApprovalRequest({ ...validRequest, summary: "x".repeat(1001) })).toEqual({ valid: false, reason: "invalid_summary" });
+    expect(validateApprovalRequest({ ...validRequest, title: "  " })).toEqual({
+      valid: false,
+      reason: "invalid_title",
+    });
+    expect(validateApprovalRequest({ ...validRequest, summary: "x".repeat(1001) })).toEqual({
+      valid: false,
+      reason: "invalid_summary",
+    });
   });
 
   it("requires a stable idempotency key", () => {
-    expect(validateApprovalRequest({ ...validRequest, idempotencyKey: "short" })).toEqual({ valid: false, reason: "invalid_idempotency_key" });
+    expect(validateApprovalRequest({ ...validRequest, idempotencyKey: "short" })).toEqual({
+      valid: false,
+      reason: "invalid_idempotency_key",
+    });
   });
 
   it("keeps privileged decisions admin-only and terminal", () => {
-    expect(decideApprovalTransition({ status: "pending", decision: "approve", actorIsAdmin: false })).toEqual({ allowed: false, reason: "admin_required" });
-    expect(decideApprovalTransition({ status: "approved", decision: "reject", actorIsAdmin: true })).toEqual({ allowed: false, reason: "not_pending" });
+    expect(
+      decideApprovalTransition({ status: "pending", decision: "approve", actorIsAdmin: false }),
+    ).toEqual({ allowed: false, reason: "admin_required" });
+    expect(
+      decideApprovalTransition({ status: "approved", decision: "reject", actorIsAdmin: true }),
+    ).toEqual({ allowed: false, reason: "not_pending" });
   });
 });
