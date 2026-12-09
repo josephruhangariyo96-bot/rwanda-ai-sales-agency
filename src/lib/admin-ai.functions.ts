@@ -11,6 +11,17 @@ const adminAiSchema = z.object({
     "customer_reply",
     "operations_report",
     "studio_script",
+    "lead_management",
+    "order_management",
+    "payment_review",
+    "membership_access",
+    "ai_market",
+    "ai_africa",
+    "crypto_harvest",
+    "jobs_careers",
+    "daily_morning",
+    "campaign_planning",
+    "security_review",
   ]),
   brief: z.string().trim().min(5).max(4000),
   language: z.enum(["English", "French", "Kinyarwanda"]).default("English"),
@@ -56,6 +67,28 @@ export const generateAdminAi = createServerFn({ method: "POST" })
         "Produce a concise operational report template with status, risks, blockers, owner, and recommended next action. Clearly mark unknown facts.",
       studio_script:
         "Create a practical video or audio script with a hook, clear structure, natural spoken language, and a call to action.",
+      lead_management:
+        "Help triage and manage sales leads. Suggest prioritization criteria, follow-up sequences and draft messages. Never invent a lead record or send a message.",
+      order_management:
+        "Help plan customer order fulfilment, status communication, exception handling and service quality. Never mark an order complete, cancel it or change its status.",
+      payment_review:
+        "Help prepare a payment-review checklist and customer communication. Never decide that a payment is settled, verify a transaction, reject a payment or change a payment record.",
+      membership_access:
+        "Help with membership onboarding, support and access-policy workflows. Never approve a member, grant access, change a role or bypass the sole-admin rule.",
+      ai_market:
+        "Help with marketplace seller onboarding, product listing quality, seller communications, moderation criteria and customer support. Never publish a seller or listing or release money.",
+      ai_africa:
+        "Help with business-hub merchant onboarding, campaign briefs, promotion calendars, client acquisition and performance reporting. Do not invent campaign results, merchant consent or ad spend.",
+      crypto_harvest:
+        "Help with safe crypto opportunity research, device support, telemetry interpretation and user education. Clearly distinguish simulated/testnet credits, observed hashrate and independently verified payouts. Never claim unverified mining income, alter balances, approve withdrawals or handle private keys.",
+      jobs_careers:
+        "Help prepare job listings, application workflows, candidate communication and recruitment content. Do not invent qualifications or make hiring decisions.",
+      daily_morning:
+        "Help research, outline, edit and translate a daily news edition. Distinguish verified facts from unconfirmed claims and never publish an edition.",
+      campaign_planning:
+        "Create a measurable marketing campaign plan with audience, channels, content calendar, budget assumptions, success metrics and risks. Clearly label estimates and never claim campaigns have run.",
+      security_review:
+        "Review a described workflow for authentication, authorization, RLS, data minimization, abuse prevention, audit logging and rollback. Never ask for credentials or recommend weakening access controls.",
     };
     const systemPrompt = [
       "You are the private AI operations copilot for Rwanda AI Sales Agency.",
@@ -66,6 +99,8 @@ export const generateAdminAi = createServerFn({ method: "POST" })
       "Do not request or expose passwords, API keys, seed phrases, private keys, or full payment credentials.",
       "AI output is advisory only. Do not execute database changes, send messages, publish content, approve memberships, verify payments, move funds, or change access.",
       "Any consequential action requires explicit administrator review and approval. Keep the response structured and actionable.",
+      "For customer, candidate, seller or payment examples, use anonymized summaries only. Do not ask for names, phone numbers, email addresses, full transaction references, account identifiers or private notes.",
+      "When designing automation, include a human approval checkpoint before any external communication, publishing, payment, refund, membership change, financial ledger update or account-permission change.",
     ].join("\n");
     const userPrompt = `Activity: ${data.activity}\nTone: ${data.tone}\nRequest:\n${data.brief}`;
 
