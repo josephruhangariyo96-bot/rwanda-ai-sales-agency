@@ -3,7 +3,9 @@ import { AUTOMATION_WORKFLOWS, decideAutomation } from "@/lib/automation-policy"
 describe("admin automation safety policy", () => {
   it("defaults every registered workflow to suggest-only", () => {
     expect(AUTOMATION_WORKFLOWS.length).toBeGreaterThan(0);
-    expect(AUTOMATION_WORKFLOWS.every((workflow) => workflow.defaultMode === "suggest_only")).toBe(true);
+    expect(
+      AUTOMATION_WORKFLOWS.every((workflow) => workflow.defaultMode === "suggest_only"),
+    ).toBe(true);
   });
 
   it("covers each requested business module with a safe workflow candidate", () => {
