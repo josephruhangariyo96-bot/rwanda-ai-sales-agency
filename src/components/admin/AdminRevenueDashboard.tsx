@@ -42,6 +42,30 @@ export function AdminRevenueDashboard() {
         </p>
       </div>
 
+      <div className="grid gap-3 md:grid-cols-2">
+        <article className="rounded-xl border bg-card p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Owner platform service fee
+          </p>
+          <p className="mt-2 text-3xl font-bold tabular-nums">0%</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Policy target: no platform service fee on the owner's own verified mining
+            proceeds or eligible referral commissions. This does not waive third-party
+            or operating costs.
+          </p>
+        </article>
+        <article className="rounded-xl border bg-card p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Owner referral commission basis
+          </p>
+          <p className="mt-2 text-lg font-bold">Verified net proceeds only</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            No commission for signups, deposits, purchases or referrals alone. Provider
+            terms, member disclosure and applicable law must permit the commission.
+          </p>
+        </article>
+      </div>
+
       <div className="grid gap-3 md:grid-cols-3">
         {revenueStreams.map((stream) => (
           <article key={stream.title} className="rounded-xl border bg-card p-4">
