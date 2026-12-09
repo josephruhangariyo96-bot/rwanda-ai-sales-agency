@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { generateWithGemini, generateWithOpenRouter } from "./ai-provider";
+import { generateWithGemini, generateWithGeminiTTS, generateWithOpenRouter } from "./ai-provider";
 
 const inputSchema = z.object({
   kind: z.enum([
@@ -105,4 +105,37 @@ Create the requested content using the instructions. Make the result coherent an
       return { ok: false as const, error: generated.error };
     }
     return { ok: true as const, content: generated.content };
+  });
+
+const audioInputSchema = z.object({
+  text: z.string().trim().min(3).max(700),
+  voice: z.enum(["Kore", "Puck", "Charon", "Aoede", "Leda", "Orus", "Zephyr", "Fenrir"]),
+  style: z.string().trim().min(3).max(240).default("Clear, warm, natural narration."),
+});
+
+export const generateStudioAudio = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((value: unknown) => audioInputSchema.parse(value))
+  .handler(async ({ context, data }) => {
+    const apiKey = process.env["GEMINI_API_KEY"]?.trim();
+    if (!apiKey) return { ok: false as const, error: "not_configured" as const };
+
+    const now = Date.now();
+    const calls = (recentCalls.get(context.userId) ?? []).filter((time) => now - time < 60_000);
+    if (calls.length >= 5) return { ok: false as const, error: "rate_limited" as const };
+    calls.push(now);
+    recentCalls.set(context.userId, calls);
+
+    const generated = await generateWithGeminiTTS({
+      apiKey,
+      text: data.text,
+      voice: data.voice,
+      style: data.style,
+    });
+    if (!generated.ok) return generated;
+    return {
+      ok: true as const,
+      audioBase64: generated.audioBase64,
+      mimeType: generated.mimeType,
+    };
   });

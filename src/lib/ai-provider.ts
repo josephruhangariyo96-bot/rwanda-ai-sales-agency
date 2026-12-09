@@ -10,9 +10,7 @@ export type GatewayFailure =
   | "provider_error"
   | "empty_response";
 
-export type GatewayResult =
-  | { ok: true; content: string }
-  | { ok: false; error: GatewayFailure };
+export type GatewayResult = { ok: true; content: string } | { ok: false; error: GatewayFailure };
 
 type GatewayFetch = (input: string, init: RequestInit) => Promise<Response>;
 
@@ -45,7 +43,8 @@ export async function generateWithGateway(
     });
 
     if (!response.ok) {
-      if (response.status === 401 || response.status === 403) return { ok: false, error: "gateway_access_denied" };
+      if (response.status === 401 || response.status === 403)
+        return { ok: false, error: "gateway_access_denied" };
       if (response.status === 402) return { ok: false, error: "credits" };
       if (response.status === 429) return { ok: false, error: "provider_busy" };
       return { ok: false, error: "provider_error" };
@@ -53,7 +52,7 @@ export async function generateWithGateway(
 
     let payload: { choices?: Array<{ message?: { content?: string | null } }> };
     try {
-      payload = await response.json() as typeof payload;
+      payload = (await response.json()) as typeof payload;
     } catch {
       return { ok: false, error: "provider_error" };
     }
@@ -61,14 +60,14 @@ export async function generateWithGateway(
     if (!content) return { ok: false, error: "empty_response" };
     return { ok: true, content };
   } catch (error) {
-    const errorName = typeof error === "object" && error !== null && "name" in error ? error.name : undefined;
+    const errorName =
+      typeof error === "object" && error !== null && "name" in error ? error.name : undefined;
     if (errorName === "AbortError") return { ok: false, error: "provider_timeout" };
     return { ok: false, error: "provider_error" };
   } finally {
     clearTimeout(timeout);
   }
 }
-
 
 /** Direct Gemini text generation provider. */
 export async function generateWithGemini(
@@ -101,7 +100,8 @@ export async function generateWithGemini(
     if (!response.ok) {
       // Log provider identity and HTTP status only; never log keys, prompts, or response bodies.
       console.warn("[AI][Gemini] provider response rejected", { status: response.status });
-      if (response.status === 401 || response.status === 403) return { ok: false, error: "gemini_access_denied" };
+      if (response.status === 401 || response.status === 403)
+        return { ok: false, error: "gemini_access_denied" };
       if (response.status === 402) return { ok: false, error: "credits" };
       if (response.status === 429) return { ok: false, error: "provider_busy" };
       return { ok: false, error: "provider_error" };
@@ -109,7 +109,7 @@ export async function generateWithGemini(
 
     let payload: { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
     try {
-      payload = await response.json() as typeof payload;
+      payload = (await response.json()) as typeof payload;
     } catch {
       return { ok: false, error: "provider_error" };
     }
@@ -120,15 +120,17 @@ export async function generateWithGemini(
     if (!content) return { ok: false, error: "empty_response" };
     return { ok: true, content };
   } catch (error) {
-    const errorName = typeof error === "object" && error !== null && "name" in error ? error.name : undefined;
-    console.warn("[AI][Gemini] request failed", { errorName: typeof errorName === "string" ? errorName : "unknown" });
+    const errorName =
+      typeof error === "object" && error !== null && "name" in error ? error.name : undefined;
+    console.warn("[AI][Gemini] request failed", {
+      errorName: typeof errorName === "string" ? errorName : "unknown",
+    });
     if (errorName === "AbortError") return { ok: false, error: "provider_timeout" };
     return { ok: false, error: "provider_error" };
   } finally {
     clearTimeout(timeout);
   }
 }
-
 
 /** OpenRouter's free-model router. Requires a server-side key; free model availability and limits are provider-controlled. */
 export async function generateWithOpenRouter(
@@ -164,7 +166,8 @@ export async function generateWithOpenRouter(
     if (!response.ok) {
       // Log provider identity and HTTP status only; never log keys, prompts, or response bodies.
       console.warn("[AI][OpenRouter] provider response rejected", { status: response.status });
-      if (response.status === 401 || response.status === 403) return { ok: false, error: "openrouter_access_denied" };
+      if (response.status === 401 || response.status === 403)
+        return { ok: false, error: "openrouter_access_denied" };
       if (response.status === 402) return { ok: false, error: "credits" };
       if (response.status === 429) return { ok: false, error: "provider_busy" };
       return { ok: false, error: "provider_error" };
@@ -172,7 +175,7 @@ export async function generateWithOpenRouter(
 
     let payload: { choices?: Array<{ message?: { content?: string | null } }> };
     try {
-      payload = await response.json() as typeof payload;
+      payload = (await response.json()) as typeof payload;
     } catch {
       return { ok: false, error: "provider_error" };
     }
@@ -180,15 +183,17 @@ export async function generateWithOpenRouter(
     if (!content) return { ok: false, error: "empty_response" };
     return { ok: true, content };
   } catch (error) {
-    const errorName = typeof error === "object" && error !== null && "name" in error ? error.name : undefined;
-    console.warn("[AI][OpenRouter] request failed", { errorName: typeof errorName === "string" ? errorName : "unknown" });
+    const errorName =
+      typeof error === "object" && error !== null && "name" in error ? error.name : undefined;
+    console.warn("[AI][OpenRouter] request failed", {
+      errorName: typeof errorName === "string" ? errorName : "unknown",
+    });
     if (errorName === "AbortError") return { ok: false, error: "provider_timeout" };
     return { ok: false, error: "provider_error" };
   } finally {
     clearTimeout(timeout);
   }
 }
-
 
 /** Direct OpenAI API provider. ChatGPT subscriptions and API billing are separate. */
 export async function generateWithOpenAI(
@@ -220,7 +225,8 @@ export async function generateWithOpenAI(
     });
 
     if (!response.ok) {
-      if (response.status === 401 || response.status === 403) return { ok: false, error: "openai_access_denied" };
+      if (response.status === 401 || response.status === 403)
+        return { ok: false, error: "openai_access_denied" };
       if (response.status === 402) return { ok: false, error: "credits" };
       if (response.status === 429) return { ok: false, error: "provider_busy" };
       return { ok: false, error: "provider_error" };
@@ -228,7 +234,7 @@ export async function generateWithOpenAI(
 
     let payload: { choices?: Array<{ message?: { content?: string | null } }> };
     try {
-      payload = await response.json() as typeof payload;
+      payload = (await response.json()) as typeof payload;
     } catch {
       return { ok: false, error: "provider_error" };
     }
@@ -236,7 +242,92 @@ export async function generateWithOpenAI(
     if (!content) return { ok: false, error: "empty_response" };
     return { ok: true, content };
   } catch (error) {
-    const errorName = typeof error === "object" && error !== null && "name" in error ? error.name : undefined;
+    const errorName =
+      typeof error === "object" && error !== null && "name" in error ? error.name : undefined;
+    if (errorName === "AbortError") return { ok: false, error: "provider_timeout" };
+    return { ok: false, error: "provider_error" };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/** Generate a complete WAV narration using Gemini TTS via the Gemini Developer API. */
+export async function generateWithGeminiTTS(
+  input: { apiKey: string; text: string; voice: string; style: string },
+  fetchImpl: GatewayFetch = fetch,
+): Promise<
+  { ok: true; audioBase64: string; mimeType: string } | { ok: false; error: GatewayFailure }
+> {
+  const apiKey = input.apiKey.trim();
+  if (!apiKey) return { ok: false, error: "not_configured" };
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 60_000);
+  try {
+    const response = await fetchImpl(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent",
+      {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              role: "user",
+              parts: [{ text: input.text, speechMetadata: { style: input.style } }],
+            },
+          ],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: input.voice },
+              },
+            },
+          },
+        }),
+        signal: controller.signal,
+      },
+    );
+
+    if (!response.ok) {
+      console.warn("[AI][Gemini TTS] provider response rejected", { status: response.status });
+      if (response.status === 401 || response.status === 403)
+        return { ok: false, error: "gemini_access_denied" };
+      if (response.status === 402) return { ok: false, error: "credits" };
+      if (response.status === 429) return { ok: false, error: "provider_busy" };
+      return { ok: false, error: "provider_error" };
+    }
+
+    let payload: {
+      candidates?: Array<{
+        content?: {
+          parts?: Array<{
+            inlineData?: { data?: string; mimeType?: string };
+          }>;
+        };
+      }>;
+    };
+    try {
+      payload = (await response.json()) as typeof payload;
+    } catch {
+      return { ok: false, error: "provider_error" };
+    }
+
+    const audioPart = payload.candidates?.[0]?.content?.parts?.find(
+      (part) => typeof part.inlineData?.data === "string" && part.inlineData.data.length > 0,
+    );
+    if (!audioPart?.inlineData?.data) return { ok: false, error: "empty_response" };
+    return {
+      ok: true,
+      audioBase64: audioPart.inlineData.data,
+      mimeType: audioPart.inlineData.mimeType ?? "audio/wav",
+    };
+  } catch (error) {
+    const errorName =
+      typeof error === "object" && error !== null && "name" in error ? error.name : undefined;
     if (errorName === "AbortError") return { ok: false, error: "provider_timeout" };
     return { ok: false, error: "provider_error" };
   } finally {

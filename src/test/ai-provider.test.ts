@@ -1,13 +1,23 @@
 import { describe, expect, it, vi } from "vitest";
-import { generateWithGateway, generateWithGemini, generateWithOpenRouter } from "@/lib/ai-provider";
+import {
+  generateWithGateway,
+  generateWithGemini,
+  generateWithGeminiTTS,
+  generateWithOpenRouter,
+} from "@/lib/ai-provider";
 
-const INPUT = { apiKey: "server-only-test-key", systemPrompt: "Be accurate.", userPrompt: "Write a short post." };
+const INPUT = {
+  apiKey: "server-only-test-key",
+  systemPrompt: "Be accurate.",
+  userPrompt: "Write a short post.",
+};
 const successBody = { choices: [{ message: { content: "A polished draft." } }] };
 
 describe("Vercel AI Gateway content generation", () => {
   it("sends the configured server key and returns generated content", async () => {
-    const fetcher = vi.fn(async (_url: string, _init: RequestInit) =>
-      new Response(JSON.stringify(successBody), { status: 200 }),
+    const fetcher = vi.fn(
+      async (_url: string, _init: RequestInit) =>
+        new Response(JSON.stringify(successBody), { status: 200 }),
     );
     const result = await generateWithGateway(INPUT, fetcher);
     expect(result).toEqual({ ok: true, content: "A polished draft." });
@@ -21,13 +31,19 @@ describe("Vercel AI Gateway content generation", () => {
 
   it("rejects a missing key without calling the provider", async () => {
     const fetcher = vi.fn(async () => new Response("unexpected", { status: 200 }));
-    expect(await generateWithGateway({ ...INPUT, apiKey: " " }, fetcher)).toEqual({ ok: false, error: "not_configured" });
+    expect(await generateWithGateway({ ...INPUT, apiKey: " " }, fetcher)).toEqual({
+      ok: false,
+      error: "not_configured",
+    });
     expect(fetcher).not.toHaveBeenCalled();
   });
 
   it.each([401, 403])("reports HTTP %i as a gateway key or access problem", async (status) => {
     const fetcher = vi.fn(async () => new Response("denied", { status }));
-    expect(await generateWithGateway(INPUT, fetcher)).toEqual({ ok: false, error: "gateway_access_denied" });
+    expect(await generateWithGateway(INPUT, fetcher)).toEqual({
+      ok: false,
+      error: "gateway_access_denied",
+    });
   });
 
   it("reports insufficient provider credits", async () => {
@@ -37,60 +53,93 @@ describe("Vercel AI Gateway content generation", () => {
 
   it("reports provider rate limits", async () => {
     const fetcher = vi.fn(async () => new Response("rate limited", { status: 429 }));
-    expect(await generateWithGateway(INPUT, fetcher)).toEqual({ ok: false, error: "provider_busy" });
+    expect(await generateWithGateway(INPUT, fetcher)).toEqual({
+      ok: false,
+      error: "provider_busy",
+    });
   });
 
   it("reports provider server failures", async () => {
     const fetcher = vi.fn(async () => new Response("unavailable", { status: 503 }));
-    expect(await generateWithGateway(INPUT, fetcher)).toEqual({ ok: false, error: "provider_error" });
+    expect(await generateWithGateway(INPUT, fetcher)).toEqual({
+      ok: false,
+      error: "provider_error",
+    });
   });
 
   it("reports request timeouts distinctly", async () => {
-    const fetcher = vi.fn(async () => { throw new DOMException("Aborted", "AbortError"); });
-    expect(await generateWithGateway(INPUT, fetcher)).toEqual({ ok: false, error: "provider_timeout" });
+    const fetcher = vi.fn(async () => {
+      throw new DOMException("Aborted", "AbortError");
+    });
+    expect(await generateWithGateway(INPUT, fetcher)).toEqual({
+      ok: false,
+      error: "provider_timeout",
+    });
   });
 
   it("rejects an empty provider response", async () => {
-    const fetcher = vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: "  " } }] }), { status: 200 }));
-    expect(await generateWithGateway(INPUT, fetcher)).toEqual({ ok: false, error: "empty_response" });
+    const fetcher = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ choices: [{ message: { content: "  " } }] }), {
+          status: 200,
+        }),
+    );
+    expect(await generateWithGateway(INPUT, fetcher)).toEqual({
+      ok: false,
+      error: "empty_response",
+    });
   });
 
   it("rejects malformed JSON from the provider", async () => {
     const fetcher = vi.fn(async () => new Response("not-json", { status: 200 }));
-    expect(await generateWithGateway(INPUT, fetcher)).toEqual({ ok: false, error: "provider_error" });
+    expect(await generateWithGateway(INPUT, fetcher)).toEqual({
+      ok: false,
+      error: "provider_error",
+    });
   });
 });
 
-
 describe("Gemini content generation", () => {
   it("sends the server key and returns generated text", async () => {
-    const fetcher = vi.fn(async (_url: string, _init: RequestInit) =>
-      new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "A Gemini draft." }] } }] }), { status: 200 }),
+    const fetcher = vi.fn(
+      async (_url: string, _init: RequestInit) =>
+        new Response(
+          JSON.stringify({ candidates: [{ content: { parts: [{ text: "A Gemini draft." }] } }] }),
+          { status: 200 },
+        ),
     );
     const result = await generateWithGemini(INPUT, fetcher);
     expect(result).toEqual({ ok: true, content: "A Gemini draft." });
     const [url, init] = fetcher.mock.calls[0];
-    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent");
+    expect(url).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+    );
     expect(new Headers(init.headers).get("x-goog-api-key")).toBe("server-only-test-key");
   });
 
   it("does not call Gemini when the fallback key is missing", async () => {
     const fetcher = vi.fn(async () => new Response("unexpected", { status: 200 }));
-    expect(await generateWithGemini({ ...INPUT, apiKey: " " }, fetcher)).toEqual({ ok: false, error: "not_configured" });
+    expect(await generateWithGemini({ ...INPUT, apiKey: " " }, fetcher)).toEqual({
+      ok: false,
+      error: "not_configured",
+    });
     expect(fetcher).not.toHaveBeenCalled();
   });
 
   it("maps rejected Gemini credentials to an access error", async () => {
     const fetcher = vi.fn(async () => new Response("denied", { status: 403 }));
-    expect(await generateWithGemini(INPUT, fetcher)).toEqual({ ok: false, error: "gemini_access_denied" });
+    expect(await generateWithGemini(INPUT, fetcher)).toEqual({
+      ok: false,
+      error: "gemini_access_denied",
+    });
   });
 });
 
-
 describe("OpenRouter free-model generation", () => {
   it("sends the server key to OpenRouter's free router", async () => {
-    const fetcher = vi.fn(async (_url: string, _init: RequestInit) =>
-      new Response(JSON.stringify(successBody), { status: 200 }),
+    const fetcher = vi.fn(
+      async (_url: string, _init: RequestInit) =>
+        new Response(JSON.stringify(successBody), { status: 200 }),
     );
     const result = await generateWithOpenRouter(INPUT, fetcher);
     expect(result).toEqual({ ok: true, content: "A polished draft." });
@@ -102,12 +151,102 @@ describe("OpenRouter free-model generation", () => {
 
   it("rejects a missing key without calling OpenRouter", async () => {
     const fetcher = vi.fn(async () => new Response("unexpected", { status: 200 }));
-    expect(await generateWithOpenRouter({ ...INPUT, apiKey: " " }, fetcher)).toEqual({ ok: false, error: "not_configured" });
+    expect(await generateWithOpenRouter({ ...INPUT, apiKey: " " }, fetcher)).toEqual({
+      ok: false,
+      error: "not_configured",
+    });
     expect(fetcher).not.toHaveBeenCalled();
   });
 
   it("maps OpenRouter rate limits", async () => {
     const fetcher = vi.fn(async () => new Response("rate limited", { status: 429 }));
-    expect(await generateWithOpenRouter(INPUT, fetcher)).toEqual({ ok: false, error: "provider_busy" });
+    expect(await generateWithOpenRouter(INPUT, fetcher)).toEqual({
+      ok: false,
+      error: "provider_busy",
+    });
+  });
+});
+
+describe("Gemini text-to-speech generation", () => {
+  const ttsInput = {
+    apiKey: "server-only-test-key",
+    text: "Hello there.",
+    voice: "Kore",
+    style: "Warm and clear.",
+  };
+
+  it("uses generateContent and extracts WAV audio", async () => {
+    const fetcher = vi.fn(
+      async (_url: string, _init: RequestInit) =>
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [{ inlineData: { mimeType: "audio/wav", data: "UklGRg==" } }],
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        ),
+    );
+    const result = await generateWithGeminiTTS(ttsInput, fetcher);
+    expect(result).toEqual({ ok: true, audioBase64: "UklGRg==", mimeType: "audio/wav" });
+    const [url, init] = fetcher.mock.calls[0];
+    expect(url).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent",
+    );
+    expect(new Headers(init.headers).get("x-goog-api-key")).toBe("server-only-test-key");
+    const body = JSON.parse(String(init.body));
+    expect(body.contents[0].parts[0]).toEqual({
+      text: "Hello there.",
+      speechMetadata: { style: "Warm and clear." },
+    });
+    expect(body.generationConfig.responseModalities).toEqual(["AUDIO"]);
+    expect(body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe(
+      "Kore",
+    );
+  });
+
+  it("does not call Gemini when the TTS API key is missing", async () => {
+    const fetcher = vi.fn(async () => new Response("unexpected", { status: 200 }));
+    expect(await generateWithGeminiTTS({ ...ttsInput, apiKey: " " }, fetcher)).toEqual({
+      ok: false,
+      error: "not_configured",
+    });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("maps Gemini TTS access errors", async () => {
+    const fetcher = vi.fn(async () => new Response("denied", { status: 403 }));
+    expect(await generateWithGeminiTTS(ttsInput, fetcher)).toEqual({
+      ok: false,
+      error: "gemini_access_denied",
+    });
+  });
+
+  it("maps Gemini TTS rate limits", async () => {
+    const fetcher = vi.fn(async () => new Response("busy", { status: 429 }));
+    expect(await generateWithGeminiTTS(ttsInput, fetcher)).toEqual({
+      ok: false,
+      error: "provider_busy",
+    });
+  });
+
+  it("rejects a successful response without audio data", async () => {
+    const fetcher = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({ candidates: [{ content: { parts: [{ text: "no audio" }] } }] }),
+          {
+            status: 200,
+          },
+        ),
+    );
+    expect(await generateWithGeminiTTS(ttsInput, fetcher)).toEqual({
+      ok: false,
+      error: "empty_response",
+    });
   });
 });
