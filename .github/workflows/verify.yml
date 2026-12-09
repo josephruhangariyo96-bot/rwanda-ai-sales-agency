@@ -15,6 +15,10 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --no-save
+      - name: TEMP format diagnostic
+        run: |
+          bunx prettier --write src/components/admin/DailyMorningAdminPanel.tsx src/routes/daily-morning.tsx
+          git diff -- src/components/admin/DailyMorningAdminPanel.tsx src/routes/daily-morning.tsx
       - name: Check formatting of changed files
         shell: bash
         run: |
