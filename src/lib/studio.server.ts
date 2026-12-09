@@ -47,17 +47,12 @@ Return ONLY valid JSON matching this schema, with no markdown fences or extra te
 
   if (!generated.ok) {
     console.error("[studio] All configured AI providers failed", generated.error);
-    return {
-      ok: false,
-      error:
-        generated.error === "credits"
-          ? "credits"
-          : generated.error === "provider_busy"
-            ? "busy"
-            : generated.error === "not_configured"
-              ? "not_configured"
-              : "failed",
-    };
+    if (generated.error === "credits") return { ok: false, error: "credits" };
+    if (generated.error === "provider_busy") return { ok: false, error: "busy" };
+    if (generated.error === "not_configured") {
+      return { ok: false, error: "not_configured" };
+    }
+    return { ok: false, error: "failed" };
   }
 
   try {
