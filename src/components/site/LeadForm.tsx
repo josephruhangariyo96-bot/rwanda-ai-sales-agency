@@ -32,6 +32,12 @@ export function LeadForm({
       : lang === "rw"
         ? "Ubusabe bw’umucuruzi (busuzumwa na Admin)"
         : "Seller application (Admin review)";
+  const jobsOptionLabel =
+    lang === "fr"
+      ? "Emplois et carrières"
+      : lang === "rw"
+        ? "Akazi n'iterambere ry'umwuga"
+        : "Jobs & Careers";
   const send = useServerFn(submitLead);
   const [errors, setErrors] = useState<Errors>({});
   const [consent, setConsent] = useState(false);
@@ -143,7 +149,7 @@ export function LeadForm({
               </option>
             ))}
             <option value="seller-onboarding">{sellerOptionLabel}</option>
-            <option value="jobs-careers">Jobs &amp; Careers</option>
+            <option value="jobs-careers">{jobsOptionLabel}</option>
             <option value="other">{f.other}</option>
           </select>
         </div>
