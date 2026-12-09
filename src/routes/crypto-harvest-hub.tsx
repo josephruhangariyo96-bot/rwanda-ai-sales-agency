@@ -112,6 +112,10 @@ function MiningProfitabilityCalculator() {
   const hardwareDepreciationDaily =
     Number(hardwareCost) / (Number(hardwareLifeMonths) * 30);
   const netDaily = operatingNetDaily - hardwareDepreciationDaily;
+  const hardwarePayback =
+    operatingNetDaily > 0
+      ? `${(Number(hardwareCost) / operatingNetDaily).toFixed(0)} days before depreciation and taxes`
+      : "not reached with these assumptions";
   const formatUsd = (amount: number) =>
     new Intl.NumberFormat("en-US", {
       style: "currency",
@@ -300,9 +304,7 @@ function MiningProfitabilityCalculator() {
             <p className="mt-4 text-sm text-muted-foreground">
               Estimated production: {estimatedCoinsPerDay.toFixed(8)} coin/day
               · Pool fee: {formatUsd(poolCost)}/day · Hardware payback estimate:{" "}
-              {operatingNetDaily > 0
-                ? `${(Number(hardwareCost) / operatingNetDaily).toFixed(0)} days before depreciation and taxes`
-                : "not reached with these assumptions"}
+              {hardwarePayback}
               .
             </p>
           </>
