@@ -13,7 +13,9 @@ describe("AI Market seller application input policy", () => {
     countryCode: "RW",
   };
 
-  it("accepts bounded public fields and strips caller-controlled identity and review fields", () => {
+  it(
+    "accepts bounded public fields and strips caller-controlled identity and review fields",
+    () => {
     expect(
       validateSellerApplication({
         ...valid,
@@ -117,7 +119,12 @@ describe("AI Market enquiry input policy", () => {
   });
 
   it("accepts an enquiry without an optional phone number", () => {
-    const { buyerPhone: _ignored, ...withoutPhone } = valid;
+    const withoutPhone = {
+      productId: valid.productId,
+      buyerName: valid.buyerName,
+      buyerEmail: valid.buyerEmail,
+      message: valid.message,
+    };
     expect(validateMarketplaceEnquiry(withoutPhone)).toEqual({
       valid: true,
       value: withoutPhone,
