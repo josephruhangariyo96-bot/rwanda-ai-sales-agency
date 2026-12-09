@@ -1,14 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  BookOpen,
-  Gift,
-  Pickaxe,
-  ShieldCheck,
-  Users,
-  Wallet,
-} from "lucide-react";
+import { ArrowRight, BookOpen, Gift, Pickaxe, ShieldCheck, Users, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
 
@@ -98,19 +90,13 @@ function MiningProfitabilityCalculator() {
     Number(poolFee) <= 100;
   const share = valid ? Number(hashrate) / Number(networkHashrate) : 0;
   const estimatedCoinsPerDay =
-    share *
-    Number(blockReward) *
-    Number(blocksPerDay) *
-    (Number(uptime) / 100);
+    share * Number(blockReward) * Number(blocksPerDay) * (Number(uptime) / 100);
   const grossDaily = estimatedCoinsPerDay * Number(coinPrice);
   const poolCost = grossDaily * (Number(poolFee) / 100);
-  const electricityCost =
-    (Number(powerWatts) / 1000) * 24 * Number(electricityRate);
+  const electricityCost = (Number(powerWatts) / 1000) * 24 * Number(electricityRate);
   const operatingExtras = Number(maintenanceDaily) + Number(coolingDaily);
-  const operatingNetDaily =
-    grossDaily - poolCost - electricityCost - operatingExtras;
-  const hardwareDepreciationDaily =
-    Number(hardwareCost) / (Number(hardwareLifeMonths) * 30);
+  const operatingNetDaily = grossDaily - poolCost - electricityCost - operatingExtras;
+  const hardwareDepreciationDaily = Number(hardwareCost) / (Number(hardwareLifeMonths) * 30);
   const netDaily = operatingNetDaily - hardwareDepreciationDaily;
   const hardwarePayback =
     operatingNetDaily > 0
@@ -122,8 +108,7 @@ function MiningProfitabilityCalculator() {
       currency: "USD",
       maximumFractionDigits: 2,
     }).format(amount);
-  const fieldClass =
-    "mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm";
+  const fieldClass = "mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm";
   const fields = [
     {
       label: "Hashrate ya miner (TH/s)",
@@ -211,13 +196,11 @@ function MiningProfitabilityCalculator() {
         <p className="text-xs font-bold uppercase tracking-[.18em] text-primary">
           Free mining tool
         </p>
-        <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
-          Mining profitability calculator
-        </h2>
+        <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Mining profitability calculator</h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Gerageza kubara amafaranga ashobora kwinjira ugereranyije hashrate,
-          block reward, pool fee n'amashanyarazi. Iyi ni estimate ishingiye ku
-          mibare winjije, si payout nyayo cyangwa isezerano ry'inyungu.
+          Gerageza kubara amafaranga ashobora kwinjira ugereranyije hashrate, block reward, pool fee
+          n'amashanyarazi. Iyi ni estimate ishingiye ku mibare winjije, si payout nyayo cyangwa
+          isezerano ry'inyungu.
         </p>
       </div>
 
@@ -241,49 +224,32 @@ function MiningProfitabilityCalculator() {
       <div className="mt-6 rounded-2xl bg-muted/60 p-4 sm:p-5">
         {!valid ? (
           <p className="text-sm font-medium text-destructive">
-            Reba imibare winjije: network hashrate, blocks/day na hardware
-            lifespan bigomba kuruta zero; uptime na pool fee ntibigomba kurenga
-            100%.
+            Reba imibare winjije: network hashrate, blocks/day na hardware lifespan bigomba kuruta
+            zero; uptime na pool fee ntibigomba kurenga 100%.
           </p>
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <p className="text-xs text-muted-foreground">
-                  Estimated gross / day
-                </p>
-                <p className="mt-1 text-xl font-bold tabular-nums">
-                  {formatUsd(grossDaily)}
-                </p>
+                <p className="text-xs text-muted-foreground">Estimated gross / day</p>
+                <p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(grossDaily)}</p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">
-                  Electricity / day
-                </p>
-                <p className="mt-1 text-xl font-bold tabular-nums">
-                  {formatUsd(electricityCost)}
-                </p>
+                <p className="text-xs text-muted-foreground">Electricity / day</p>
+                <p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(electricityCost)}</p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">
-                  Maintenance + cooling / day
-                </p>
-                <p className="mt-1 text-xl font-bold tabular-nums">
-                  {formatUsd(operatingExtras)}
-                </p>
+                <p className="text-xs text-muted-foreground">Maintenance + cooling / day</p>
+                <p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(operatingExtras)}</p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">
-                  Hardware depreciation / day
-                </p>
+                <p className="text-xs text-muted-foreground">Hardware depreciation / day</p>
                 <p className="mt-1 text-xl font-bold tabular-nums">
                   {formatUsd(hardwareDepreciationDaily)}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">
-                  Estimated net / day
-                </p>
+                <p className="text-xs text-muted-foreground">Estimated net / day</p>
                 <p
                   className={`mt-1 text-xl font-bold tabular-nums ${
                     netDaily >= 0 ? "text-emerald-600" : "text-destructive"
@@ -293,33 +259,26 @@ function MiningProfitabilityCalculator() {
                 </p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">
-                  Estimated net / 30 days
-                </p>
-                <p className="mt-1 text-xl font-bold tabular-nums">
-                  {formatUsd(netDaily * 30)}
-                </p>
+                <p className="text-xs text-muted-foreground">Estimated net / 30 days</p>
+                <p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(netDaily * 30)}</p>
               </div>
             </div>
             <p className="mt-4 text-sm text-muted-foreground">
-              Estimated production: {estimatedCoinsPerDay.toFixed(8)} coin/day
-              · Pool fee: {formatUsd(poolCost)}/day · Hardware payback estimate:{" "}
-              {hardwarePayback}
-              .
+              Estimated production: {estimatedCoinsPerDay.toFixed(8)} coin/day · Pool fee:{" "}
+              {formatUsd(poolCost)}/day · Hardware payback estimate: {hardwarePayback}.
             </p>
           </>
         )}
       </div>
 
       <p className="mt-4 text-xs leading-5 text-muted-foreground">
-        Ibyo kwitondera: hash rate ya miner na network bigomba kuba mu unit imwe
-        (TH/s). Ku mibare ya EH/s, koresha 1 EH/s = 1,000,000 TH/s. Calculator
-        ntiyinjiza difficulty changes, block-fee variation, stale shares, taxes
-        cyangwa payout thresholds. Hardware depreciation ibarwa hifashishijwe
-        lifespan winjije; ntabwo ari market resale value. Maintenance na cooling
-        bigomba kwinjizwa n’ukoresha nk’ikigereranyo cya buri munsi. Hindura
-        inputs ukoresheje amakuru agezweho aturuka kuri official network na pool;
-        estimates zishobora guhinduka cyane.
+        Ibyo kwitondera: hash rate ya miner na network bigomba kuba mu unit imwe (TH/s). Ku mibare
+        ya EH/s, koresha 1 EH/s = 1,000,000 TH/s. Calculator ntiyinjiza difficulty changes,
+        block-fee variation, stale shares, taxes cyangwa payout thresholds. Hardware depreciation
+        ibarwa hifashishijwe lifespan winjije; ntabwo ari market resale value. Maintenance na
+        cooling bigomba kwinjizwa n’ukoresha nk’ikigereranyo cya buri munsi. Hindura inputs
+        ukoresheje amakuru agezweho aturuka kuri official network na pool; estimates zishobora
+        guhinduka cyane.
       </p>
     </section>
   );
@@ -337,15 +296,13 @@ function CryptoHarvestLanding() {
             Crypto Harvest Hub
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
-            Ahantu hamwe ho gushakisha no gukurikirana amahirwe ya crypto
-            asuzumwe: mining resources, airdrops, testnets, faucets,
-            learn-and-earn na staking.
+            Ahantu hamwe ho gushakisha no gukurikirana amahirwe ya crypto asuzumwe: mining
+            resources, airdrops, testnets, faucets, learn-and-earn na staking.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild>
               <Link to="/crypto">
-                Injira muri member dashboard{" "}
-                <ArrowRight className="ml-2 size-4" />
+                Injira muri member dashboard <ArrowRight className="ml-2 size-4" />
               </Link>
             </Button>
             <Button asChild variant="outline">
@@ -353,9 +310,8 @@ function CryptoHarvestLanding() {
             </Button>
           </div>
           <p className="mt-4 max-w-xl text-xs leading-6 text-muted-foreground">
-            Icyitonderwa: Amafaranga ntasezeranywa. Airdrops na testnets
-            bishobora kutagira payout. Reba eligibility, fees n'amabwiriza
-            y'official provider mbere yo gukoresha serivisi.
+            Icyitonderwa: Amafaranga ntasezeranywa. Airdrops na testnets bishobora kutagira payout.
+            Reba eligibility, fees n'amabwiriza y'official provider mbere yo gukoresha serivisi.
           </p>
           <div
             role="note"
@@ -363,33 +319,27 @@ function CryptoHarvestLanding() {
           >
             <p className="font-semibold">Kubahiriza amategeko yo mu Rwanda</p>
             <p className="mt-1 text-muted-foreground">
-              Itegeko nº 023/2026 rigenga ibikorwa by'umutungo koranabuhanga
-              rishobora gusaba uruhushya ku bikorwa bimwe na bimwe byo kwamamaza
-              cyangwa gutanga serivisi zijyanye na crypto. Kubera iyo mpamvu,
-              paid crypto promotions, kwakira deposits no gucunga amafaranga
-              y'abanyamuryango ntibikorwa muri iyi Hub kugeza habonetse isuzuma
-              ry'amategeko n'uruhushya rukenewe. Iyi Hub igenewe amakuru rusange
-              n'uburezi gusa; si inama y'ishoramari.
+              Itegeko nº 023/2026 rigenga ibikorwa by'umutungo koranabuhanga rishobora gusaba
+              uruhushya ku bikorwa bimwe na bimwe byo kwamamaza cyangwa gutanga serivisi zijyanye na
+              crypto. Kubera iyo mpamvu, paid crypto promotions, kwakira deposits no gucunga
+              amafaranga y'abanyamuryango ntibikorwa muri iyi Hub kugeza habonetse isuzuma
+              ry'amategeko n'uruhushya rukenewe. Iyi Hub igenewe amakuru rusange n'uburezi gusa; si
+              inama y'ishoramari.
             </p>
           </div>
         </div>
 
         <div className="rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
-          <div
-            className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"
-          >
+          <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <ShieldCheck className="size-6" />
           </div>
           <h2 className="mt-5 text-2xl font-bold">Umutekano ubanza</h2>
           <ul className="mt-4 space-y-3 text-sm leading-6 text-muted-foreground">
             <li>• Ntitugasaba seed phrase cyangwa private keys.</li>
             <li>
-              • Amahirwe agaragara nka verified agomba kugira official source
-              n'amakuru yagenzuwe.
+              • Amahirwe agaragara nka verified agomba kugira official source n'amakuru yagenzuwe.
             </li>
-            <li>
-              • Commissions zigaragazwa ari uko provider yemeje ko zishyuwe.
-            </li>
+            <li>• Commissions zigaragazwa ari uko provider yemeje ko zishyuwe.</li>
             <li>• Dashboard ntiyohereza crypto kandi ntiyinjira muri wallet yawe.</li>
           </ul>
         </div>
@@ -398,21 +348,17 @@ function CryptoHarvestLanding() {
       <MiningProfitabilityCalculator />
 
       <section className="mt-16">
-        <h2 className="text-2xl font-bold sm:text-3xl">
-          Ibyo uzasanga muri Hub
-        </h2>
+        <h2 className="text-2xl font-bold sm:text-3xl">Ibyo uzasanga muri Hub</h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          Intego ni ugufasha abanyamuryango gufata ibyemezo bishingiye ku
-          makuru, aho gukurikira amasezerano y'amafaranga yihuse atagenzuwe.
+          Intego ni ugufasha abanyamuryango gufata ibyemezo bishingiye ku makuru, aho gukurikira
+          amasezerano y'amafaranga yihuse atagenzuwe.
         </p>
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ icon: Icon, title, text }) => (
             <article key={title} className="rounded-2xl border bg-card p-5">
               <Icon className="size-6 text-primary" />
               <h3 className="mt-4 font-semibold">{title}</h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                {text}
-              </p>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{text}</p>
             </article>
           ))}
         </div>
@@ -422,42 +368,38 @@ function CryptoHarvestLanding() {
         <h2 className="text-xl font-bold">Uko sessions na rewards bikora</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
           <li>
-            Hitamo opportunity kandi usome official provider, eligibility,
-            fees, risk n'ibihugu yemera.
+            Hitamo opportunity kandi usome official provider, eligibility, fees, risk n'ibihugu
+            yemera.
           </li>
           <li>
-            Session ibika igihe n'ibikorwa wakoze; ntihinduka mining hashrate
-            kandi nta mafaranga yikora.
+            Session ibika igihe n'ibikorwa wakoze; ntihinduka mining hashrate kandi nta mafaranga
+            yikora.
           </li>
           <li>
-            Ohereza claim ifite provider reference cyangwa transaction
-            evidence; admin ayisuzuma.
+            Ohereza claim ifite provider reference cyangwa transaction evidence; admin ayisuzuma.
           </li>
           <li>
-            Reward yemezwa gusa iyo provider payment cyangwa blockchain
-            transaction byagenzuwe. Claim itaragenzurwa iguma kuri pending,
-            ntijye muri withdrawable balance.
+            Reward yemezwa gusa iyo provider payment cyangwa blockchain transaction byagenzuwe.
+            Claim itaragenzurwa iguma kuri pending, ntijye muri withdrawable balance.
           </li>
           <li>
-            Withdrawal iba request gusa kugeza igihe ubwishyu bwoherejwe kandi
-            reference/transaction hash byanditswe.
+            Withdrawal iba request gusa kugeza igihe ubwishyu bwoherejwe kandi reference/transaction
+            hash byanditswe.
           </li>
         </ol>
         <p className="mt-4 text-xs leading-5 text-muted-foreground">
-          Ubu Hub ni directory n'igikoresho cyo gukurikirana ibikorwa, si mining
-          pool cyangwa cloud-mining operator. Nta hashrate, mining revenue,
-          cyangwa automatic payout byemejwe muri iyi platform. Ibi bizahinduka
-          gusa nyuma yo kubona provider contract, infrastructure, verifiable
-          revenue feed na payment integration byemewe.
+          Ubu Hub ni directory n'igikoresho cyo gukurikirana ibikorwa, si mining pool cyangwa
+          cloud-mining operator. Nta hashrate, mining revenue, cyangwa automatic payout byemejwe
+          muri iyi platform. Ibi bizahinduka gusa nyuma yo kubona provider contract, infrastructure,
+          verifiable revenue feed na payment integration byemewe.
         </p>
       </section>
 
       <section className="mt-14 rounded-3xl bg-muted/50 p-6 sm:p-8">
         <h2 className="text-xl font-bold">Tangira neza</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-          Kora konti, soma ibisabwa kuri buri opportunity, kandi ukoreshe
-          official links gusa. Ntukishyure amafaranga yo gufungura payout
-          utabanje kwemeza ko provider ari uwo kwizerwa.
+          Kora konti, soma ibisabwa kuri buri opportunity, kandi ukoreshe official links gusa.
+          Ntukishyure amafaranga yo gufungura payout utabanje kwemeza ko provider ari uwo kwizerwa.
         </p>
         <Button asChild className="mt-5">
           <Link to="/auth">
