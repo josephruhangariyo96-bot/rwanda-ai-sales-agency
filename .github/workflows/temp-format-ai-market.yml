@@ -1,0 +1,17 @@
+name: Temporary AI Market formatter
+on:
+  push:
+    branches:
+      - feat/ai-market-input-validation-20261209
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --no-save
+      - run: bunx prettier --write src/test/ai-market-input-policy.test.ts
+      - name: Print formatted source for exact API update
+        run: node -e "const fs=require('node:fs'); console.log('FORMAT_B64=' + fs.readFileSync('src/test/ai-market-input-policy.test.ts').toString('base64'))"
