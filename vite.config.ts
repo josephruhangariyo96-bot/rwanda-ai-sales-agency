@@ -21,6 +21,12 @@ export default defineConfig({
   // Keep custom Vite hooks in the wrapper-documented Vite options object.
   vite: { plugins: [pwaHead] },
   tanstackStart: {
+    // Explicitly pin the documented defaults relative to srcDirectory ("src").
+    // This diagnostic verifies whether the wrapper forwards Start router options.
+    router: {
+      routesDirectory: "routes",
+      generatedRouteTree: "routeTree.gen.ts",
+    },
     server: { entry: "server" },
   },
 });
