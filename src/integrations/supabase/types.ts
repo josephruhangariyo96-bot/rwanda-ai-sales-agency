@@ -402,6 +402,45 @@ export type Database = {
         }
         Relationships: []
       }
+      site_announcements: {
+        Row: {
+          id: string
+          title: string
+          body: string
+          severity: string
+          status: string
+          starts_at: string | null
+          ends_at: string | null
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          title: string
+          body: string
+          severity?: string
+          status?: string
+          starts_at?: string | null
+          ends_at?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          title?: string
+          body?: string
+          severity?: string
+          status?: string
+          starts_at?: string | null
+          ends_at?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
