@@ -80,7 +80,9 @@ export const submitLead = createServerFn({ method: "POST" })
     const { website: _hp, ...payload } = data;
     try {
       const hash = await ipHash();
-      if (await isRateLimited("leads", hash)) return { ok: false, error: "rate_limited" };
+      if (await isRateLimited("leads", hash)) {
+        return { ok: false, error: "rate_limited" };
+      }
       const db = await getAdmin();
       const { data: result, error } = await db.rpc("submit_lead", {
         p_payload: payload,
@@ -92,7 +94,10 @@ export const submitLead = createServerFn({ method: "POST" })
       }
       return result as Result;
     } catch (error) {
-      console.error("lead submission unavailable", error instanceof Error ? error.message : "unknown error");
+      console.error(
+        "lead submission unavailable",
+        error instanceof Error ? error.message : "unknown error",
+      );
       return { ok: false, error: "server" };
     }
   });
@@ -103,7 +108,9 @@ export const createPaymentRequest = createServerFn({ method: "POST" })
     const { website: _hp, ...payload } = data;
     try {
       const hash = await ipHash();
-      if (await isRateLimited("payment_requests", hash)) return { ok: false, error: "rate_limited" };
+      if (await isRateLimited("payment_requests", hash)) {
+        return { ok: false, error: "rate_limited" };
+      }
       const db = await getAdmin();
       const { data: result, error } = await db.rpc("create_payment_request", {
         p_payload: payload,
@@ -115,7 +122,10 @@ export const createPaymentRequest = createServerFn({ method: "POST" })
       }
       return result as Result<{ reference: string; amountUsd: number }>;
     } catch (error) {
-      console.error("payment request unavailable", error instanceof Error ? error.message : "unknown error");
+      console.error(
+        "payment request unavailable",
+        error instanceof Error ? error.message : "unknown error",
+      );
       return { ok: false, error: "server" };
     }
   });
