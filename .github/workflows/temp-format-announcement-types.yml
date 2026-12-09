@@ -1,0 +1,29 @@
+name: Temporary announcement types formatting
+on:
+  push:
+    branches:
+      - feat/site-announcements-20261208
+    paths:
+      - ".github/workflows/temp-format-announcement-types.yml"
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/site-announcements-20261208
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --no-save
+      - run: bunx prettier --write src/integrations/supabase/types.ts
+      - name: Commit formatted types and remove temporary workflow
+        run: |
+          rm .github/workflows/temp-format-announcement-types.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/integrations/supabase/types.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "style: format generated announcement database types"
+            git push
+          fi
