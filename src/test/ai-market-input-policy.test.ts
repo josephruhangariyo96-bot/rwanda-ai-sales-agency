@@ -13,7 +13,9 @@ describe("AI Market seller application input policy", () => {
     countryCode: "RW",
   };
 
-  it("accepts bounded public fields and strips caller-controlled identity and review fields", () => {
+  it(
+    "accepts bounded public fields and strips caller-controlled identity and review fields",
+    () => {
     expect(
       validateSellerApplication({
         ...valid,
