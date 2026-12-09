@@ -421,7 +421,9 @@ function AdminPage() {
         <div className="rounded-xl border bg-card p-4">
           <p className="text-sm text-muted-foreground">Verified revenue (USD)</p>
           <p className="mt-1 text-2xl font-bold tabular-nums">{usd(verifiedRevenueUsd)}</p>
-          <p className="mt-1 text-xs text-muted-foreground">Gross receipts; excludes pending and rejected requests.</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Gross receipts; excludes pending and rejected requests.
+          </p>
         </div>
         <div className="rounded-xl border bg-card p-4">
           <p className="text-sm text-muted-foreground">Verified this month (USD)</p>
