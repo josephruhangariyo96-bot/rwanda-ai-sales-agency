@@ -17,8 +17,7 @@ export function AnnouncementBanner() {
   const announcements = useQuery({
     queryKey: ["public-site-announcements"],
     queryFn: async (): Promise<Announcement[]> => {
-      const db = supabase as any;
-      const { data, error } = await db
+      const { data, error } = await supabase
         .from("site_announcements")
         .select("id,title,body,severity,starts_at,ends_at")
         .eq("status", "published")
