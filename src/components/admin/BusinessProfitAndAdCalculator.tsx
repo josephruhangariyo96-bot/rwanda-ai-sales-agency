@@ -33,13 +33,13 @@ export function BusinessProfitAndAdCalculator() {
 
   const business = useMemo(() => {
     const n = [revenue, direct, operating, marketing, fees, tax].map(Number);
-    const valid = n.every((v) => Number.isFinite(v) && v >= 0) && Number(fees) <= 100 && Number(tax) <= 100;
+    const valid = n.every((v) => Number.isFinite(v) && v >= 0) && Number(fees) <= 100 && Number(tax) <= 100 && Number(fees) + Number(tax) < 100;
     const [sales, cost, fixed, promotion, feeRate, taxRate] = n;
     const paymentFees = sales * feeRate / 100;
     const taxReserve = sales * taxRate / 100;
     const profit = sales - cost - fixed - promotion - paymentFees - taxReserve;
     return { valid, paymentFees, taxReserve, profit, margin: sales > 0 ? profit / sales * 100 : 0,
-      breakEven: cost + fixed + promotion };
+      breakEven: (cost + fixed + promotion) / (1 - (feeRate + taxRate) / 100) };
   }, [revenue, direct, operating, marketing, fees, tax]);
 
   const ads = useMemo(() => {
