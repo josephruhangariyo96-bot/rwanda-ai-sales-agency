@@ -12,7 +12,10 @@ export type AutomationWorkflowKey =
   | "operations_report"
   | "metrics_aggregation"
   | "duplicate_detection"
-  | "admin_notification";
+  | "admin_notification"
+  | "merchant_listing_review_draft"
+  | "job_application_triage"
+  | "crypto_provider_status_report";
 
 export interface AutomationWorkflowDefinition {
   key: AutomationWorkflowKey;
@@ -67,6 +70,24 @@ export const AUTOMATION_WORKFLOWS: readonly AutomationWorkflowDefinition[] = [
     module: "core",
     defaultMode: "suggest_only",
     risk: "reversible_internal",
+  },
+  {
+    key: "merchant_listing_review_draft",
+    module: "ai_africa",
+    defaultMode: "suggest_only",
+    risk: "reversible_internal",
+  },
+  {
+    key: "job_application_triage",
+    module: "jobs_careers",
+    defaultMode: "suggest_only",
+    risk: "read_only",
+  },
+  {
+    key: "crypto_provider_status_report",
+    module: "crypto_harvest",
+    defaultMode: "suggest_only",
+    risk: "read_only",
   },
 ] as const;
 
