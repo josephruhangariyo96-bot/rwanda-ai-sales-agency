@@ -10,5 +10,7 @@
   <url><loc>https://rwanda-ai-sales-agency.vercel.app/studio</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://rwanda-ai-sales-agency.vercel.app/ai-world-studio</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://rwanda-ai-sales-agency.vercel.app/business-hub</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://rwanda-ai-sales-agency.vercel.app/jobs-careers</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://rwanda-ai-sales-agency.vercel.app/share.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://rwanda-ai-sales-agency.vercel.app/crypto-harvest-hub</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>
