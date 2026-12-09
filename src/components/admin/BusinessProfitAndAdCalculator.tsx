@@ -84,8 +84,8 @@ export function BusinessProfitAndAdCalculator() {
           <h2 className="text-xl font-semibold">Business Profit Calculator</h2>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          Estimate operating profit from actual sales and costs. This is a planning estimate, not an
-          accounting or tax statement.
+          Estimate operating profit from actual sales and costs. This is a
+          planning estimate, not an accounting or tax statement.
         </p>
         <div className="mt-4 flex max-w-xs items-center gap-3">
           <Label htmlFor="business-currency">Currency</Label>
@@ -164,8 +164,8 @@ export function BusinessProfitAndAdCalculator() {
           </div>
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          Payment fees and tax reserve are calculated as percentages of sales. Enter only a tax rate
-          confirmed for your business.
+          Payment fees and tax reserve are calculated as percentages
+          of sales. Enter only a tax rate confirmed for your business.
         </p>
       </div>
       <div className="rounded-2xl border bg-card p-5">
@@ -242,10 +242,11 @@ export function BusinessProfitAndAdCalculator() {
           </span>
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          ROAS is revenue divided by ad spend; it is not profit. Deduct product costs, payment fees,
-          taxes, refunds and fulfilment before deciding whether a campaign is profitable.
-          Keep client
-          ad budgets prepaid and obtain written approval before launching.
+          ROAS is revenue divided by ad spend; it is not profit.
+          Deduct product costs, payment fees, taxes, refunds and
+          fulfilment before deciding whether a campaign is profitable.
+          Keep client ad budgets prepaid and obtain written approval
+          before launching.
         </p>
       </div>
     </section>
