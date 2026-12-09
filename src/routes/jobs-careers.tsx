@@ -8,7 +8,8 @@ export const Route = createFileRoute("/jobs-careers")({
   head: () =>
     pageHead(
       "Jobs & Careers | Rwanda AI Sales Agency",
-      "Explore career enquiries and submit your skills profile to Rwanda AI Sales Agency. Opportunities are reviewed by the agency team; applications do not guarantee employment.",
+      "Explore career enquiries and submit your skills profile to Rwanda AI Sales Agency. " +
+        "Opportunities are reviewed by the agency team; applications do not guarantee employment.",
       { path: "/jobs-careers" },
     ),
   component: JobsCareers,
