@@ -13,7 +13,8 @@ import {
 const modules = [
   {
     title: "AI Market",
-    description: "Agency service catalogue and seller enquiries. Multi-vendor checkout remains gated.",
+    description:
+      "Agency service catalogue and seller enquiries. Multi-vendor checkout remains gated.",
     to: "/ai-market",
     icon: ShoppingBag,
   },
@@ -37,7 +38,8 @@ const modules = [
   },
   {
     title: "Crypto Harvest Hub",
-    description: "Review the crypto hub; observed telemetry is not verified reward income.",
+    description:
+      "Review the crypto hub; observed telemetry is not verified reward income.",
     to: "/crypto-harvest-hub",
     icon: Coins,
   },
@@ -55,7 +57,8 @@ const modules = [
   },
   {
     title: "Payments",
-    description: "Open the shared payment request flow. Settlement remains manually verified.",
+    description:
+      "Open the shared payment request flow. Settlement remains manually verified.",
     to: "/pay",
     icon: Compass,
   },
@@ -67,9 +70,9 @@ export function AdminPlatformModules() {
       <div>
         <h2 className="text-xl font-semibold">Platform modules</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          One Rwanda AI Sales Agency platform. Open each existing module from this secure admin
-          workspace; features that require marketplace settlement or external providers remain
-          unavailable until their safety checks are complete.
+          One Rwanda AI Sales Agency platform. Open each existing module from this secure
+          admin workspace; features that require marketplace settlement or external
+          providers remain unavailable until their safety checks are complete.
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -87,7 +90,9 @@ export function AdminPlatformModules() {
                 </span>
                 <h3 className="font-semibold group-hover:text-primary">{item.title}</h3>
               </div>
-              <p className="mt-3 text-sm leading-5 text-muted-foreground">{item.description}</p>
+              <p className="mt-3 text-sm leading-5 text-muted-foreground">
+                {item.description}
+              </p>
               <span className="mt-4 inline-flex items-center text-xs font-medium text-primary">
                 Open module <span className="ml-1" aria-hidden="true">→</span>
               </span>
