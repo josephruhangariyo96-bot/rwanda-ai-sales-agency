@@ -39,6 +39,7 @@ import { downloadCsv } from "@/lib/csv";
 import { pageHead } from "@/lib/seo";
 import { F2PoolReadOnlyPanel } from "@/components/admin/F2PoolReadOnlyPanel";
 import { DailyMorningAdminPanel } from "@/components/admin/DailyMorningAdminPanel";
+import { AdminAICopilotPanel } from "@/components/admin/AdminAICopilotPanel";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () =>
@@ -398,13 +399,14 @@ function AdminPage() {
         </div>
       </div>
       <Tabs defaultValue="leads">
-        <TabsList className="grid h-auto w-full grid-cols-6">
+        <TabsList className="grid h-auto w-full grid-cols-7">
           <TabsTrigger value="leads">Leads</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
           <TabsTrigger value="crypto">Crypto providers</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
           <TabsTrigger value="daily-morning">Daily Morning</TabsTrigger>
+          <TabsTrigger value="ai-copilot">AI Copilot</TabsTrigger>
         </TabsList>
         <TabsContent value="leads" className="mt-6">
           <div className="mb-5 flex flex-col gap-3 md:flex-row">
@@ -523,6 +525,9 @@ function AdminPage() {
         </TabsContent>
         <TabsContent value="daily-morning" className="mt-6">
           <DailyMorningAdminPanel />
+        </TabsContent>
+        <TabsContent value="ai-copilot" className="mt-6">
+          <AdminAICopilotPanel />
         </TabsContent>
         <TabsContent value="settings" className="mt-6">
           {settingsQuery.isPending ? (
