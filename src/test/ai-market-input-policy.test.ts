@@ -219,19 +219,13 @@ describe("AI Market validation boundary cases", () => {
     for (const buyerPhone of ["123456", "+1234567890123456"]) {
       expect(
         validateMarketplaceEnquiry({ ...valid, buyerPhone }),
-      ).toEqual({
-        valid: false,
-        reason: "invalid_phone",
-      });
+      ).toEqual({ valid: false, reason: "invalid_phone" });
     }
 
     for (const buyerPhone of ["1234567", "+123456789012345"]) {
       expect(
         validateMarketplaceEnquiry({ ...valid, buyerPhone }),
-      ).toEqual({
-        valid: true,
-        value: { ...valid, buyerPhone },
-      });
+      ).toEqual({ valid: true, value: { ...valid, buyerPhone } });
     }
   });
 });
