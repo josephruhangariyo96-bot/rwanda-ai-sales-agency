@@ -42,7 +42,11 @@ Return ONLY valid JSON matching this schema, with no markdown fences or extra te
     : { ok: false as const, error: "not_configured" as const };
 
   if (!generated.ok && openRouterKey) {
-    generated = await generateWithOpenRouter({ apiKey: openRouterKey, systemPrompt, userPrompt });
+    generated = await generateWithOpenRouter({
+      apiKey: openRouterKey,
+      systemPrompt,
+      userPrompt,
+    });
   }
 
   if (!generated.ok) {
