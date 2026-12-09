@@ -34,7 +34,9 @@ export function DailyMorningAdminPanel() {
     queryFn: async () => {
       const { data, error } = await db
         .from("daily_morning_editions")
-        .select("id, edition_date, language, title, summary, content, status, published_at, created_at")
+        .select(
+          "id, edition_date, language, title, summary, content, status, published_at, created_at",
+        )
         .order("edition_date", { ascending: false })
         .order("language");
       if (error) throw error;
@@ -71,10 +73,14 @@ export function DailyMorningAdminPanel() {
       });
       if (error) throw error;
       toast.success(status === "published" ? "Edition published." : "Draft saved.");
-      await client.invalidateQueries({ queryKey: ["admin-daily-morning-editions"] });
+      await client.invalidateQueries({
+        queryKey: ["admin-daily-morning-editions"],
+      });
       reset();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Edition could not be saved.");
+      toast.error(
+        error instanceof Error ? error.message : "Edition could not be saved.",
+      );
     } finally {
       setSaving(false);
     }
@@ -91,10 +97,20 @@ export function DailyMorningAdminPanel() {
         })
         .eq("id", edition.id);
       if (error) throw error;
-      toast.success(status === "published" ? "Edition published." : "Edition moved to draft.");
-      await client.invalidateQueries({ queryKey: ["admin-daily-morning-editions"] });
+      toast.success(
+        status === "published"
+          ? "Edition published."
+          : "Edition moved to draft.",
+      );
+      await client.invalidateQueries({
+        queryKey: ["admin-daily-morning-editions"],
+      });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Edition status could not be changed.");
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Edition status could not be changed.",
+      );
     } finally {
       setSaving(false);
     }
@@ -105,18 +121,36 @@ export function DailyMorningAdminPanel() {
       <div>
         <h2 className="text-xl font-semibold">Rwanda Daily Morning editions</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Write, save and publish the daily edition in Kinyarwanda, English or French. Only Admin can manage editions.
+          Write, save and publish the daily edition in Kinyarwanda, English or
+          French. Only Admin can manage editions.
         </p>
       </div>
-      <form onSubmit={(event) => { event.preventDefault(); void save("draft"); }} className="grid gap-4 rounded-2xl border bg-card p-5">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save("draft");
+        }}
+        className="grid gap-4 rounded-2xl border bg-card p-5"
+      >
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-sm">
             <span className="font-medium">Edition date</span>
-            <Input type="date" value={date} onChange={(event) => setDate(event.target.value)} required />
+            <Input
+              type="date"
+              value={date}
+              onChange={(event) => setDate(event.target.value)}
+              required
+            />
           </label>
           <label className="space-y-1 text-sm">
             <span className="font-medium">Language</span>
-            <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={language} onChange={(event) => setLanguage(event.target.value as "rw" | "en" | "fr")}>
+            <select
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              value={language}
+              onChange={(event) =>
+                setLanguage(event.target.value as "rw" | "en" | "fr")
+              }
+            >
               <option value="rw">Kinyarwanda</option>
               <option value="en">English</option>
               <option value="fr">Français</option>
@@ -125,49 +159,107 @@ export function DailyMorningAdminPanel() {
         </div>
         <label className="space-y-1 text-sm">
           <span className="font-medium">Edition title</span>
-          <Input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={180} required placeholder="Amakuru y'ingenzi yo muri iki gitondo" />
+          <Input
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            maxLength={180}
+            required
+            placeholder="Amakuru y'ingenzi yo muri iki gitondo"
+          />
         </label>
         <label className="space-y-1 text-sm">
           <span className="font-medium">Short summary</span>
-          <Textarea value={summary} onChange={(event) => setSummary(event.target.value)} maxLength={1000} rows={2} placeholder="Incamake y'ingenzi..." />
+          <Textarea
+            value={summary}
+            onChange={(event) => setSummary(event.target.value)}
+            maxLength={1000}
+            rows={2}
+            placeholder="Incamake y'ingenzi..."
+          />
         </label>
         <label className="space-y-1 text-sm">
           <span className="font-medium">Edition content</span>
-          <Textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={30000} rows={10} required placeholder="Andika amakuru, ibyiciro, n'amasoko yabyo..." />
+          <Textarea
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            maxLength={30000}
+            rows={10}
+            required
+            placeholder="Andika amakuru, ibyiciro, n'amasoko yabyo..."
+          />
         </label>
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" variant="outline" disabled={saving}>{saving ? "Saving…" : "Save draft"}</Button>
-          <Button type="button" disabled={saving} onClick={(event) => {
-            const form = event.currentTarget.form;
-            if (form) void save("published");
-          }}>Publish edition</Button>
+          <Button type="submit" variant="outline" disabled={saving}>
+            {saving ? "Saving…" : "Save draft"}
+          </Button>
+          <Button
+            type="button"
+            disabled={saving}
+            onClick={(event) => {
+              const form = event.currentTarget.form;
+              if (form) void save("published");
+            }}
+          >
+            Publish edition
+          </Button>
         </div>
       </form>
       <div className="space-y-3">
         <h3 className="font-semibold">Saved editions</h3>
-        {editions.isPending ? <p className="text-sm text-muted-foreground">Loading editions…</p> : null}
-        {editions.isError ? <p role="alert" className="text-sm text-destructive">Could not load editions. Check Admin access and database policies.</p> : null}
+        {editions.isPending ? (
+          <p className="text-sm text-muted-foreground">Loading editions…</p>
+        ) : null}
+        {editions.isError ? (
+          <p role="alert" className="text-sm text-destructive">
+            Could not load editions. Check Admin access and database policies.
+          </p>
+        ) : null}
         {(editions.data ?? []).map((edition) => (
           <article key={edition.id} className="rounded-xl border bg-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-semibold">{edition.title}</p>
-                <p className="text-xs text-muted-foreground">{edition.edition_date} · {edition.language.toUpperCase()}</p>
+                <p className="text-xs text-muted-foreground">
+                  {edition.edition_date} · {edition.language.toUpperCase()}
+                </p>
               </div>
-              <span className="rounded-full border px-2.5 py-1 text-xs">{edition.status}</span>
+              <span className="rounded-full border px-2.5 py-1 text-xs">
+                {edition.status}
+              </span>
             </div>
-            {edition.summary ? <p className="mt-2 text-sm text-muted-foreground">{edition.summary}</p> : null}
+            {edition.summary ? (
+              <p className="mt-2 text-sm text-muted-foreground">
+                {edition.summary}
+              </p>
+            ) : null}
             <div className="mt-3 flex gap-2">
               {edition.status === "draft" ? (
-                <Button size="sm" disabled={saving} onClick={() => void changeStatus(edition, "published")}>Publish</Button>
+                <Button
+                  size="sm"
+                  disabled={saving}
+                  onClick={() => void changeStatus(edition, "published")}
+                >
+                  Publish
+                </Button>
               ) : (
-                <Button size="sm" variant="outline" disabled={saving} onClick={() => void changeStatus(edition, "draft")}>Move to draft</Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={saving}
+                  onClick={() => void changeStatus(edition, "draft")}
+                >
+                  Move to draft
+                </Button>
               )}
             </div>
           </article>
         ))}
-        {!editions.isPending && !editions.isError && !(editions.data ?? []).length ? (
-          <p className="rounded-xl border p-6 text-center text-sm text-muted-foreground">No editions saved yet.</p>
+        {!editions.isPending &&
+        !editions.isError &&
+        !(editions.data ?? []).length ? (
+          <p className="rounded-xl border p-6 text-center text-sm text-muted-foreground">
+            No editions saved yet.
+          </p>
         ) : null}
       </div>
     </section>
