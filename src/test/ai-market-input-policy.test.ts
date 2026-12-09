@@ -264,7 +264,7 @@ describe("AI Market text normalization policy", () => {
     expect(
       validateSellerApplication({
         ...valid,
-        storeName: "Kigali\\u202E Digital",
+        storeName: "Kigali\u202E Digital",
       }),
     ).toEqual({ valid: false, reason: "invalid_store_name" });
   });
