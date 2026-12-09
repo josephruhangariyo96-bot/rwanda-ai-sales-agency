@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { Copy, Calculator, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { generateAdminAi } from "@/lib/admin-ai.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,6 +23,10 @@ const initial = {
 
 export function RevenuePricingCalculator() {
   const [values, setValues] = useState(initial);
+  const runAi = useServerFn(generateAdminAi);
+  const [aiLanguage, setAiLanguage] = useState<"English" | "French" | "Kinyarwanda">("English");
+  const [aiReview, setAiReview] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
   const update = (key: keyof typeof initial, value: string) =>
     setValues((current) => ({ ...current, [key]: value }));
   const numbers = {
@@ -121,6 +127,59 @@ export function RevenuePricingCalculator() {
       hint: "Desired profit as a share of the final selling price, after listed costs and deductions.",
     },
   ];
+  const reviewWithAi = async () => {
+    if (!result.valid || result.denominator <= 0) {
+      toast.error("Correct the pricing inputs before requesting an AI review.");
+      return;
+    }
+    setAiBusy(true);
+    setAiReview("");
+    try {
+      const brief = [
+        `Offer: ${values.name}`,
+        `Currency: ${values.currency}`,
+        `Direct delivery cost: ${numbers.direct}`,
+        `Labour cost: ${numbers.labour}`,
+        `Allocated overhead: ${numbers.overhead}`,
+        `Third-party advertising/pass-through cost: ${numbers.adSpend}`,
+        `Contingency: ${numbers.contingency}%`,
+        `Payment fee: ${numbers.paymentFee}%`,
+        `Sales/referral commission: ${numbers.commission}%`,
+        `Tax reserve entered by admin: ${numbers.tax}%`,
+        `Target net margin: ${numbers.targetMargin}%`,
+        `Calculated break-even quote: ${money(result.breakEven)}`,
+        `Calculated target quote: ${money(result.price)}`,
+        `Estimated net profit: ${money(result.profit)}`,
+        `Estimated net margin: ${result.margin.toFixed(1)}%`,
+        "Review the assumptions and arithmetic for commercial risks. Suggest conservative pricing tests, scope controls, and questions to validate with real customers. Do not invent competitor prices, tax rates, demand, conversion rates or guaranteed profits. Flag that tax and legal treatment must be confirmed locally. Keep client ad spend separate and recommend written approval before campaign launch.",
+      ].join("\n");
+      const response = await runAi({
+        data: {
+          activity: "pricing_analysis",
+          brief,
+          language: aiLanguage,
+          tone: "cautious, quantitative and practical",
+        },
+      });
+      if (!response.ok) {
+        const messages: Record<string, string> = {
+          not_configured: "AI provider is not configured on the server.",
+          rate_limited: "Please wait before requesting another AI review.",
+          credits: "The AI provider has no available credits.",
+          provider_busy: "The AI provider is busy. Try again shortly.",
+          provider_timeout: "The AI provider timed out.",
+          gemini_access_denied: "Gemini key or access was rejected.",
+          openrouter_access_denied: "OpenRouter key or access was rejected.",
+        };
+        throw new Error(messages[response.error] ?? "AI pricing review could not be completed.");
+      }
+      setAiReview(response.content);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "AI pricing review failed.");
+    } finally {
+      setAiBusy(false);
+    }
+  };
   const quote = [
     `Pricing estimate: ${values.name}`,
     `Currency: ${values.currency}`,
@@ -246,6 +305,46 @@ export function RevenuePricingCalculator() {
                 + tax + target margin must total less than 100%.
               </p>
             )}
+          </div>
+          <div className="rounded-2xl border bg-card p-5">
+            <h3 className="font-semibold">AI pricing review</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Ask the configured AI provider to review your assumptions, identify missing costs and
+              suggest safe pricing experiments. The AI cannot verify tax obligations, competitor
+              prices or customer demand from these inputs alone.
+            </p>
+            <div className="mt-4 space-y-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="pricing-ai-language">Review language</Label>
+                <select
+                  id="pricing-ai-language"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  value={aiLanguage}
+                  onChange={(e) => setAiLanguage(e.target.value as typeof aiLanguage)}
+                >
+                  <option>English</option>
+                  <option>French</option>
+                  <option>Kinyarwanda</option>
+                </select>
+              </div>
+              <Button
+                className="w-full"
+                variant="outline"
+                onClick={() => void reviewWithAi()}
+                disabled={aiBusy || !result.valid || result.denominator <= 0}
+              >
+                <Sparkles className="mr-2 size-4" />
+                {aiBusy ? "Reviewing assumptions…" : "Review this price with AI"}
+              </Button>
+              {aiReview && (
+                <div className="rounded-xl border bg-background p-4">
+                  <p className="mb-2 text-sm font-semibold">AI review — advisory only</p>
+                  <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-6">
+                    {aiReview}
+                  </pre>
+                </div>
+              )}
+            </div>
           </div>
           <div className="rounded-2xl border border-warning/40 bg-warning/10 p-4 text-sm leading-6">
             <strong>Pricing controls and safeguards</strong>
