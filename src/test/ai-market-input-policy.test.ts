@@ -61,7 +61,7 @@ describe("AI Market seller input policy", () => {
   it("normalizes Unicode and surrounding whitespace", () => {
     const result = validateSellerApplication({
       ...validSeller,
-      storeName: "  Cafe\\u0301 Digital  ",
+      storeName: "  Cafe\u0301 Digital  ",
       description: "  Digital products and practical business services.  ",
     });
 
@@ -77,11 +77,11 @@ describe("AI Market seller input policy", () => {
   it("rejects hidden and bidirectional control characters", () => {
     const hiddenControl = validateSellerApplication({
       ...validSeller,
-      description: "Valid description\\u0000 hidden",
+      description: "Valid description\u0000 hidden",
     });
     const bidiControl = validateSellerApplication({
       ...validSeller,
-      storeName: "Kigali\\u202E Digital",
+      storeName: "Kigali\u202E Digital",
     });
 
     expect(hiddenControl).toEqual({
