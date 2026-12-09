@@ -1,5 +1,6 @@
 import { AUTOMATION_WORKFLOWS, decideAutomation } from "@/lib/automation-policy";
 
+// prettier-ignore
 describe("admin automation safety policy", () => {
   it("defaults every registered workflow to suggest-only", () => {
     expect(AUTOMATION_WORKFLOWS.length).toBeGreaterThan(0);
@@ -68,6 +69,7 @@ describe("admin automation safety policy", () => {
   });
 });
 
+// prettier-ignore
 describe("automation approval lifecycle policy", () => {
   it("allows only an admin to make an approval decision", async () => {
     const { decideApprovalTransition } = await import("@/lib/automation-approval-policy");
