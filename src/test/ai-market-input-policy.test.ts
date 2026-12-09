@@ -38,6 +38,21 @@ describe("AI Market seller application input policy", () => {
       reason: "invalid_country",
     });
   });
+
+  it("rejects non-object payloads and out-of-range public fields", () => {
+    expect(validateSellerApplication([])).toEqual({
+      valid: false,
+      reason: "invalid_payload",
+    });
+    expect(validateSellerApplication({ ...valid, storeName: "x" })).toEqual({
+      valid: false,
+      reason: "invalid_store_name",
+    });
+    expect(validateSellerApplication({ ...valid, description: "short" })).toEqual({
+      valid: false,
+      reason: "invalid_description",
+    });
+  });
 });
 
 describe("AI Market product draft input policy", () => {
@@ -69,10 +84,14 @@ describe("AI Market product draft input policy", () => {
     }
   });
 
-  it("rejects unsupported currencies", () => {
+  it("rejects unsupported currencies and non-object payloads", () => {
     expect(validateProductDraft({ ...valid, currency: "USDT" })).toEqual({
       valid: false,
       reason: "invalid_currency",
+    });
+    expect(validateProductDraft("not-an-object")).toEqual({
+      valid: false,
+      reason: "invalid_payload",
     });
   });
 });
@@ -95,6 +114,14 @@ describe("AI Market enquiry input policy", () => {
         status: "accepted",
       }),
     ).toEqual({ valid: true, value: valid });
+  });
+
+  it("accepts an enquiry without an optional phone number", () => {
+    const { buyerPhone: _ignored, ...withoutPhone } = valid;
+    expect(validateMarketplaceEnquiry(withoutPhone)).toEqual({
+      valid: true,
+      value: withoutPhone,
+    });
   });
 
   it("rejects invalid contact data and oversized messages", () => {
