@@ -242,7 +242,6 @@ export const updateCryptoSettings = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-
 const leadFollowUpInputSchema = z.object({ id: z.string().uuid() });
 const recentLeadFollowUpCalls = new Map<string, number[]>();
 
