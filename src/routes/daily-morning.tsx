@@ -18,6 +18,7 @@ import {
 import { PageHeader } from "@/components/site/PageHeader";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
+import { PublishedEditions } from "@/components/daily-morning/PublishedEditions";
 
 const sourceGroups = [
   {
@@ -276,6 +277,8 @@ function DailyMorningPage() {
             </Button>
           </div>
         </section>
+
+        <PublishedEditions />
 
         <LiveHeadlines />
 
