@@ -138,7 +138,6 @@ describe("automation approval request contract", () => {
     action: "publish_content" as const,
     title: "Publish approved merchant listing",
     summary: "Publish listing after admin review.",
-    requestedBy: "admin-user-id",
     idempotencyKey: "listing:123:publish:v1",
   };
 
@@ -147,6 +146,18 @@ describe("automation approval request contract", () => {
       valid: true,
       value: validRequest,
     });
+  });
+
+
+  it("does not accept a caller-supplied actor identity", () => {
+    const result = validateApprovalRequest({
+      ...validRequest,
+      requestedBy: "forged-admin-id",
+    });
+    expect(result).toEqual({ valid: true, value: validRequest });
+    if (result.valid) {
+      expect("requestedBy" in result.value).toBe(false);
+    }
   });
 
   it("rejects empty titles and oversized summaries", () => {
@@ -193,10 +204,6 @@ describe("automation approval request contract", () => {
     expect(validateApprovalRequest({ ...validRequest, summary: null })).toEqual({
       valid: false,
       reason: "invalid_summary",
-    });
-    expect(validateApprovalRequest({ ...validRequest, requestedBy: {} })).toEqual({
-      valid: false,
-      reason: "invalid_requester",
     });
     expect(validateApprovalRequest({ ...validRequest, idempotencyKey: [] })).toEqual({
       valid: false,
