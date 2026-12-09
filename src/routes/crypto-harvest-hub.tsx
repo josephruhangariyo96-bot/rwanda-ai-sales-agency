@@ -34,6 +34,7 @@ function MiningProfitabilityCalculator() {
   const [powerWatts, setPowerWatts] = useState("3000");
   const [electricityRate, setElectricityRate] = useState("0.12");
   const [hardwareCost, setHardwareCost] = useState("5000");
+  const [hardwareLifeMonths, setHardwareLifeMonths] = useState("24");
   const [maintenanceDaily, setMaintenanceDaily] = useState("0");
   const [coolingDaily, setCoolingDaily] = useState("0");
 
@@ -48,6 +49,7 @@ function MiningProfitabilityCalculator() {
     powerWatts,
     electricityRate,
     hardwareCost,
+    hardwareLifeMonths,
     maintenanceDaily,
     coolingDaily,
   ].map(Number);
@@ -55,6 +57,7 @@ function MiningProfitabilityCalculator() {
     values.every((value) => Number.isFinite(value) && value >= 0) &&
     Number(networkHashrate) > 0 &&
     Number(blocksPerDay) > 0 &&
+    Number(hardwareLifeMonths) > 0 &&
     Number(uptime) <= 100 &&
     Number(poolFee) <= 100;
   const share = valid ? Number(hashrate) / Number(networkHashrate) : 0;
@@ -63,7 +66,9 @@ function MiningProfitabilityCalculator() {
   const poolCost = grossDaily * (Number(poolFee) / 100);
   const electricityCost = (Number(powerWatts) / 1000) * 24 * Number(electricityRate);
   const operatingExtras = Number(maintenanceDaily) + Number(coolingDaily);
-  const netDaily = grossDaily - poolCost - electricityCost - operatingExtras;
+  const operatingNetDaily = grossDaily - poolCost - electricityCost - operatingExtras;
+  const hardwareDepreciationDaily = Number(hardwareCost) / (Number(hardwareLifeMonths) * 30);
+  const netDaily = operatingNetDaily - hardwareDepreciationDaily;
   const formatUsd = (amount: number) =>
     new Intl.NumberFormat("en-US", {
       style: "currency",
@@ -82,6 +87,7 @@ function MiningProfitabilityCalculator() {
     { label: "Power consumption (watts)", value: powerWatts, set: setPowerWatts, step: "any" },
     { label: "Electricity price (USD/kWh)", value: electricityRate, set: setElectricityRate, step: "any" },
     { label: "Hardware cost (USD)", value: hardwareCost, set: setHardwareCost, step: "any" },
+    { label: "Hardware lifespan (months)", value: hardwareLifeMonths, set: setHardwareLifeMonths, step: "1" },
     { label: "Maintenance and repairs (USD/day)", value: maintenanceDaily, set: setMaintenanceDaily, step: "any" },
     { label: "Cooling and other operating costs (USD/day)", value: coolingDaily, set: setCoolingDaily, step: "any" },
   ];
@@ -110,7 +116,7 @@ function MiningProfitabilityCalculator() {
       </div>
       <div className="mt-6 rounded-2xl bg-muted/60 p-4 sm:p-5">
         {!valid ? (
-          <p className="text-sm font-medium text-destructive">Reba imibare winjije: network hashrate na blocks/day bigomba kuruta zero; uptime na pool fee ntibigomba kurenga 100%.</p>
+          <p className="text-sm font-medium text-destructive">Reba imibare winjije: network hashrate, blocks/day na hardware lifespan bigomba kuruta zero; uptime na pool fee ntibigomba kurenga 100%.</p>
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -127,6 +133,10 @@ function MiningProfitabilityCalculator() {
                 <p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(operatingExtras)}</p>
               </div>
               <div>
+                <p className="text-xs text-muted-foreground">Hardware depreciation / day</p>
+                <p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(hardwareDepreciationDaily)}</p>
+              </div>
+              <div>
                 <p className="text-xs text-muted-foreground">Estimated net / day</p>
                 <p className={`mt-1 text-xl font-bold tabular-nums ${netDaily >= 0 ? "text-emerald-600" : "text-destructive"}`}>
                   {formatUsd(netDaily)}
@@ -137,11 +147,11 @@ function MiningProfitabilityCalculator() {
                 <p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(netDaily * 30)}</p>
               </div>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">Estimated production: {estimatedCoinsPerDay.toFixed(8)} coin/day · Pool fee: {formatUsd(poolCost)}/day · Hardware break-even: {netDaily > 0 ? `${(Number(hardwareCost) / netDaily).toFixed(0)} days (including entered operating costs; excludes depreciation and taxes)` : "not reached with these assumptions"}.</p>
+            <p className="mt-4 text-sm text-muted-foreground">Estimated production: {estimatedCoinsPerDay.toFixed(8)} coin/day · Pool fee: {formatUsd(poolCost)}/day · Hardware payback estimate: {operatingNetDaily > 0 ? `${(Number(hardwareCost) / operatingNetDaily).toFixed(0)} days before depreciation and taxes` : "not reached with these assumptions"}.</p>
           </>
         )}
       </div>
-      <p className="mt-4 text-xs leading-5 text-muted-foreground">Ibyo kwitondera: hash rate ya miner na network bigomba kuba mu unit imwe (TH/s). Ku mibare ya EH/s, koresha 1 EH/s = 1,000,000 TH/s. Calculator ntiyinjiza difficulty changes, block-fee variation, stale shares, hardware depreciation, taxes cyangwa payout thresholds. Maintenance na cooling bigomba kwinjizwa n’ukoresha nk’ikigereranyo cya buri munsi. Hindura inputs ukoresheje amakuru agezweho aturuka kuri official network na pool; estimates zishobora guhinduka cyane.</p>
+      <p className="mt-4 text-xs leading-5 text-muted-foreground">Ibyo kwitondera: hash rate ya miner na network bigomba kuba mu unit imwe (TH/s). Ku mibare ya EH/s, koresha 1 EH/s = 1,000,000 TH/s. Calculator ntiyinjiza difficulty changes, block-fee variation, stale shares, taxes cyangwa payout thresholds. Hardware depreciation ibarwa hifashishijwe lifespan winjije; ntabwo ari market resale value. Maintenance na cooling bigomba kwinjizwa n’ukoresha nk’ikigereranyo cya buri munsi. Hindura inputs ukoresheje amakuru agezweho aturuka kuri official network na pool; estimates zishobora guhinduka cyane.</p>
     </section>
   );
 }
