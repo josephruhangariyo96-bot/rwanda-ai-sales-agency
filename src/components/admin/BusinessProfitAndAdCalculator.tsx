@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Calculator, Megaphone, TrendingUp } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { calculateAdvertising, calculateBusinessProfit } from "@/lib/admin-calculations";
 
 const money = (value: number, currency: string) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 2 }).format(
@@ -31,28 +32,15 @@ export function BusinessProfitAndAdCalculator() {
   const [conversion, setConversion] = useState("5");
   const [averageOrder, setAverageOrder] = useState("50");
 
-  const business = useMemo(() => {
-    const n = [revenue, direct, operating, marketing, fees, tax].map(Number);
-    const valid = n.every((v) => Number.isFinite(v) && v >= 0) && Number(fees) <= 100 && Number(tax) <= 100 && Number(fees) + Number(tax) < 100;
-    const [sales, cost, fixed, promotion, feeRate, taxRate] = n;
-    const paymentFees = sales * feeRate / 100;
-    const taxReserve = sales * taxRate / 100;
-    const profit = sales - cost - fixed - promotion - paymentFees - taxReserve;
-    return { valid, paymentFees, taxReserve, profit, margin: sales > 0 ? profit / sales * 100 : 0,
-      breakEven: (cost + fixed + promotion) / (1 - (feeRate + taxRate) / 100) };
-  }, [revenue, direct, operating, marketing, fees, tax]);
+  const business = useMemo(() => calculateBusinessProfit({
+    revenue: Number(revenue), directCosts: Number(direct), operatingCosts: Number(operating),
+    marketingCosts: Number(marketing), paymentFeePercent: Number(fees), taxReservePercent: Number(tax),
+  }), [revenue, direct, operating, marketing, fees, tax]);
 
-  const ads = useMemo(() => {
-    const [spend, costPerClick, rate, orderValue] = [budget, cpc, conversion, averageOrder].map(Number);
-    const valid = [spend, costPerClick, rate, orderValue].every((v) => Number.isFinite(v) && v >= 0) &&
-      rate <= 100 && costPerClick > 0;
-    const clicks = valid ? spend / costPerClick : 0;
-    const customers = clicks * rate / 100;
-    const sales = customers * orderValue;
-    return { valid, clicks, customers, sales, roas: spend > 0 ? sales / spend : 0,
-      costPerCustomer: customers > 0 ? spend / customers : 0,
-      netBeforeOtherCosts: sales - spend };
-  }, [budget, cpc, conversion, averageOrder]);
+  const ads = useMemo(() => calculateAdvertising({
+    budget: Number(budget), costPerClick: Number(cpc), conversionPercent: Number(conversion),
+    averageOrderValue: Number(averageOrder),
+  }), [budget, cpc, conversion, averageOrder]);
 
   return <section className="space-y-6">
     <div className="rounded-2xl border bg-card p-5">
