@@ -1,17 +1,9 @@
 export type AutomationMode = "automatic" | "suggest_only" | "manual";
 
-export type AutomationActionRisk =
-  | "read_only"
-  | "reversible_internal"
-  | "external_or_financial";
+export type AutomationActionRisk = "read_only" | "reversible_internal" | "external_or_financial";
 
 export type AutomationModule =
-  | "core"
-  | "ai_africa"
-  | "ai_market"
-  | "ai_world_studio"
-  | "jobs_careers"
-  | "crypto_harvest";
+  "core" | "ai_africa" | "ai_market" | "ai_world_studio" | "jobs_careers" | "crypto_harvest";
 
 export type AutomationWorkflowKey =
   | "lead_triage"
