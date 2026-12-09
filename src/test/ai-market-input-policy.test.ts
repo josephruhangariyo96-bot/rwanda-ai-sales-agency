@@ -1,0 +1,121 @@
+import {
+  validateMarketplaceEnquiry,
+  validateProductDraft,
+  validateSellerApplication,
+} from "@/lib/ai-market-input-policy";
+
+describe("AI Market seller application input policy", () => {
+  const valid = {
+    storeName: "Kigali Digital",
+    storeSlug: "kigali-digital",
+    description: "Digital products and practical business services.",
+    contactEmail: "hello@example.com",
+    countryCode: "RW",
+  };
+
+  it("accepts bounded public fields and strips caller-controlled identity and review fields", () => {
+    expect(
+      validateSellerApplication({
+        ...valid,
+        userId: "forged-user",
+        status: "approved",
+        reviewedBy: "forged-admin",
+      }),
+    ).toEqual({ valid: true, value: valid });
+  });
+
+  it("rejects malformed seller slugs, email and country codes", () => {
+    expect(validateSellerApplication({ ...valid, storeSlug: "../admin" })).toEqual({
+      valid: false,
+      reason: "invalid_slug",
+    });
+    expect(validateSellerApplication({ ...valid, contactEmail: "not-an-email" })).toEqual({
+      valid: false,
+      reason: "invalid_email",
+    });
+    expect(validateSellerApplication({ ...valid, countryCode: "R1" })).toEqual({
+      valid: false,
+      reason: "invalid_country",
+    });
+  });
+});
+
+describe("AI Market product draft input policy", () => {
+  const valid = {
+    title: "Business website package",
+    description: "A responsive website package for a small business.",
+    category: "Web services",
+    price: 250,
+    currency: "USD" as const,
+  };
+
+  it("accepts a valid listing draft but never returns ownership or moderation fields", () => {
+    expect(
+      validateProductDraft({
+        ...valid,
+        sellerId: "another-seller",
+        status: "active",
+        moderatedBy: "forged-admin",
+      }),
+    ).toEqual({ valid: true, value: valid });
+  });
+
+  it("rejects negative, infinite and non-numeric prices", () => {
+    for (const price of [-1, Number.POSITIVE_INFINITY, "250"]) {
+      expect(validateProductDraft({ ...valid, price })).toEqual({
+        valid: false,
+        reason: "invalid_price",
+      });
+    }
+  });
+
+  it("rejects unsupported currencies", () => {
+    expect(validateProductDraft({ ...valid, currency: "USDT" })).toEqual({
+      valid: false,
+      reason: "invalid_currency",
+    });
+  });
+});
+
+describe("AI Market enquiry input policy", () => {
+  const valid = {
+    productId: "product-123",
+    buyerName: "Alex Buyer",
+    buyerEmail: "alex@example.com",
+    buyerPhone: "+250700000000",
+    message: "Please send me the scope and delivery timeline.",
+  };
+
+  it("accepts enquiry content while stripping a forged seller and buyer identity", () => {
+    expect(
+      validateMarketplaceEnquiry({
+        ...valid,
+        sellerId: "forged-seller",
+        buyerUserId: "forged-user",
+        status: "accepted",
+      }),
+    ).toEqual({ valid: true, value: valid });
+  });
+
+  it("rejects invalid contact data and oversized messages", () => {
+    expect(validateMarketplaceEnquiry({ ...valid, buyerEmail: "bad" })).toEqual({
+      valid: false,
+      reason: "invalid_email",
+    });
+    expect(validateMarketplaceEnquiry({ ...valid, buyerPhone: "x" })).toEqual({
+      valid: false,
+      reason: "invalid_phone",
+    });
+    expect(validateMarketplaceEnquiry({ ...valid, message: "x".repeat(3001) })).toEqual({
+      valid: false,
+      reason: "invalid_message",
+    });
+  });
+
+  it("does not throw for non-object input", () => {
+    expect(validateMarketplaceEnquiry(null)).toEqual({
+      valid: false,
+      reason: "invalid_payload",
+    });
+  });
+});
