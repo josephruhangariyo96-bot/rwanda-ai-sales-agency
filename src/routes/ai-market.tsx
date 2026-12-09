@@ -66,6 +66,8 @@ const ui = {
     search: "Search services",
     request: "Request this service",
     empty: "No services match that search. Try another term or category.",
+    resultCount: "Showing {count} services",
+    clearFilters: "Clear filters",
     steps: [
       "Enquire",
       "Tell us about your goals and requirements.",
@@ -90,6 +92,8 @@ const ui = {
     search: "Rechercher un service",
     request: "Demander ce service",
     empty: "Aucun service ne correspond. Essayez un autre terme ou une autre catégorie.",
+    resultCount: "{count} services affichés",
+    clearFilters: "Effacer les filtres",
     steps: [
       "Demande",
       "Expliquez vos objectifs et vos besoins.",
@@ -114,6 +118,8 @@ const ui = {
     search: "Shakisha serivisi",
     request: "Saba iyi serivisi",
     empty: "Nta serivisi ihuye n'ibyo washakishije. Gerageza andi magambo cyangwa icyiciro.",
+    resultCount: "Serivisi zigaragara: {count}",
+    clearFilters: "Siba ibyo washakishije",
     steps: [
       "Saba serivisi",
       "Tumenyeshe intego zawe n'ibyo ukeneye.",
@@ -406,7 +412,25 @@ function AIMarketPage() {
             />
           </label>
         </div>
-        <div className="mt-6 grid gap-5 md:grid-cols-2">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            {copy.resultCount.replace("{count}", String(visibleServices.length))}
+          </p>
+          {(category !== "all" || search.length > 0) && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setCategory("all");
+                setSearch("");
+              }}
+            >
+              {copy.clearFilters}
+            </Button>
+          )}
+        </div>
+        <div className="mt-3 grid gap-5 md:grid-cols-2">
           {visibleServices.map((service) => {
             const Icon = service.icon;
             const text = service.copy[lang];
