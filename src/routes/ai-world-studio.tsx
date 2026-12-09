@@ -376,7 +376,11 @@ function AIWorldStudio() {
       }
     } catch {
       setAiError(
-        "Please sign in and try again. If the problem continues, contact the site administrator.",
+        lang === "rw"
+          ? "Ntibyashobotse kugera kuri serivisi ya AI. Reba ko winjiye muri konti yawe, wongere ugerageze; ikibazo nikomeza ubaze umuyobozi w'urubuga."
+          : lang === "fr"
+            ? "Impossible de joindre le service IA. Vérifiez que vous êtes connecté, puis réessayez. Si le problème persiste, contactez l'administrateur du site."
+            : "Could not reach the AI service. Check that you are signed in and try again. If the problem continues, contact the site administrator.",
       );
     } finally {
       setGenerating(false);
