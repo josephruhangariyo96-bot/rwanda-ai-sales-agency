@@ -250,9 +250,10 @@ function BusinessHubPage() {
               Get your business, products, services or event in front of more customers.
             </h2>
             <p className="mt-3 text-muted-foreground">
-              We accept promotion enquiries from shops, restaurants, service providers, professionals,
-              creators, event organisers, NGOs and other legitimate activities. Tell us who you want
-              to reach and where; the team will prepare a written campaign scope and quotation.
+              We accept promotion enquiries from shops, restaurants, service providers,
+              professionals, creators, event organisers, NGOs and other legitimate activities. Tell
+              us who you want to reach and where; the team will prepare a written campaign scope and
+              quotation.
             </p>
           </div>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
@@ -267,16 +268,21 @@ function BusinessHubPage() {
                 title: "Product, service and event campaigns",
                 description:
                   "Promotional copy, product showcases, social posts, short-video scripts and event announcements.",
-                items: "For products, professionals, courses, launches, events and community initiatives.",
+                items:
+                  "For products, professionals, courses, launches, events and community initiatives.",
               },
               {
                 title: "Customer acquisition",
                 description:
                   "Campaign planning for suitable channels, enquiry capture, follow-up workflows and simple performance reporting.",
-                items: "Possible channels: Facebook, Instagram, TikTok, Google Search, WhatsApp and email.",
+                items:
+                  "Possible channels: Facebook, Instagram, TikTok, Google Search, WhatsApp and email.",
               },
             ].map((item) => (
-              <article key={item.title} className="rounded-2xl border border-border bg-background p-6">
+              <article
+                key={item.title}
+                className="rounded-2xl border border-border bg-background p-6"
+              >
                 <h3 className="font-semibold">{item.title}</h3>
                 <p className="mt-3 text-sm text-muted-foreground">{item.description}</p>
                 <p className="mt-3 text-xs leading-5 text-primary">{item.items}</p>
@@ -285,9 +291,21 @@ function BusinessHubPage() {
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {[
-              { name: "Visibility Starter", detail: "Business profile review, one campaign brief and a starter set of promotional copy." },
-              { name: "Growth Campaign", detail: "Multi-channel campaign plan, content set, enquiry path and agreed reporting." },
-              { name: "Managed Promotion", detail: "Ongoing campaign coordination, content refreshes and monthly performance review." },
+              {
+                name: "Visibility Starter",
+                detail:
+                  "Business profile review, one campaign brief and a starter set of promotional copy.",
+              },
+              {
+                name: "Growth Campaign",
+                detail:
+                  "Multi-channel campaign plan, content set, enquiry path and agreed reporting.",
+              },
+              {
+                name: "Managed Promotion",
+                detail:
+                  "Ongoing campaign coordination, content refreshes and monthly performance review.",
+              },
             ].map((plan) => (
               <article key={plan.name} className="rounded-2xl border bg-card p-5">
                 <h3 className="font-semibold">{plan.name}</h3>
@@ -301,8 +319,8 @@ function BusinessHubPage() {
               <h3 className="text-xl font-bold">Request a promotion campaign</h3>
               <p className="text-sm leading-6 text-muted-foreground">
                 Include your business or activity, target customers, location, preferred channels,
-                campaign dates and approximate budget. We review each request before accepting payment
-                or publishing an advertisement.
+                campaign dates and approximate budget. We review each request before accepting
+                payment or publishing an advertisement.
               </p>
               <p className="text-xs leading-5 text-muted-foreground">
                 Ad spend, platform subscriptions, production costs and taxes are itemised separately
