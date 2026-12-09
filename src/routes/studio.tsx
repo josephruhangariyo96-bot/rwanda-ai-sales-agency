@@ -2,7 +2,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { generateStudioAudio, generateStudioContent } from "@/lib/ai.functions";
-import { AudioLines, CalendarDays, Check, Copy, Download, Image, Lightbulb, PenLine, Sparkles } from "lucide-react";
+import {
+  AudioLines,
+  CalendarDays,
+  Check,
+  Copy,
+  Download,
+  Image,
+  Lightbulb,
+  PenLine,
+  Sparkles,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -185,7 +195,8 @@ function Studio() {
       const result = await generateAudio({
         data: {
           text: audioText,
-          voice: audioVoice as "Kore" | "Puck" | "Charon" | "Aoede" | "Leda" | "Orus" | "Zephyr" | "Fenrir",
+          voice: audioVoice as
+            "Kore" | "Puck" | "Charon" | "Aoede" | "Leda" | "Orus" | "Zephyr" | "Fenrir",
           style: audioStyle,
         },
       });
@@ -193,20 +204,30 @@ function Studio() {
         setAudioBase64(result.audioBase64);
         setAudioMimeType(result.mimeType);
       } else if (result.error === "not_configured") {
-        setAudioMessage("Gemini TTS is not configured. Add a server-side GEMINI_API_KEY and confirm TTS model access.");
+        setAudioMessage(
+          "Gemini TTS is not configured. Add a server-side GEMINI_API_KEY and confirm TTS model access.",
+        );
       } else if (result.error === "rate_limited") {
-        setAudioMessage("You have reached the limit of 5 AI requests per minute. Wait and try again.");
+        setAudioMessage(
+          "You have reached the limit of 5 AI requests per minute. Wait and try again.",
+        );
       } else if (result.error === "credits") {
-        setAudioMessage("The Gemini oroject has insufficient quota or billing capacity for this request.");
+        setAudioMessage(
+          "The Gemini oroject has insufficient quota or billing capacity for this request.",
+        );
       } else if (result.error === "gemini_access_denied") {
-        setAudioMessage("Gemini rejected the API key or the project does not have access to the TTS model.");
+        setAudioMessage(
+          "Gemini rejected the API key or the project does not have access to the TTS model.",
+        );
       } else if (result.error === "provider_busy") {
         setAudioMessage("Gemini is busy or rate-limited. Wait a moment and try again.");
       } else {
         setAudioMessage("Gemini could not generate audio. Check model access and usage limits.");
       }
     } catch {
-      setAudioMessage("Sign in is required for AI voice generation, or the audio service is not ready.");
+      setAudioMessage(
+        "Sign in is required for AI voice generation, or the audio service is not ready.",
+      );
     } finally {
       setAudioBusy(false);
     }
@@ -259,10 +280,17 @@ function Studio() {
             Prepare prompts for image tools
           </span>
         </button>
-        <button type="button" onClick={() => setTool("voice")} aria-pressed={tool === "voice"} className="rounded-2xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/50">
+        <button
+          type="button"
+          onClick={() => setTool("voice")}
+          aria-pressed={tool === "voice"}
+          className="rounded-2xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/50"
+        >
           <AudioLines className="size-5 text-primary" />
           <span className="mt-3 block font-semibold">AI voice-over</span>
-          <span className="mt-1 block text-sm text-muted-foreground">Turn a script into downloadable narration</span>
+          <span className="mt-1 block text-sm text-muted-foreground">
+            Turn a script into downloadable narration
+          </span>
         </button>
       </div>
 
@@ -511,43 +539,97 @@ function Studio() {
         <section className="mt-6 grid gap-6 lg:grid-cols-[1fr_1fr]">
           <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
             <h2 className="text-xl font-bold">Create an AI voice-over</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Paste a script or use the video script you prepared in Content drafts.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Paste a script or use the video script you prepared in Content drafts.
+            </p>
             <label className="mt-5 block text-sm font-medium">
               Narration text
-              <Textarea className="mt-1.5" rows={7} maxLength={700} value={audioText} onChange={(event) => { setAudioText(event.target.value); setAudioBase64(""); }} placeholder="Paste the exact words you want the narrator to speak..." />
-              <span className="mt-1 block text-xs text-muted-foreground">{audioText.length}/700 characters</span>
+              <Textarea
+                className="mt-1.5"
+                rows={7}
+                maxLength={700}
+                value={audioText}
+                onChange={(event) => {
+                  setAudioText(event.target.value);
+                  setAudioBase64("");
+                }}
+                placeholder="Paste the exact words you want the narrator to speak..."
+              />
+              <span className="mt-1 block text-xs text-muted-foreground">
+                {audioText.length}/700 characters
+              </span>
             </label>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="block text-sm font-medium">
                 Voice
-                <select className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3" value={audioVoice} onChange={(event) => setAudioVoice(event.target.value)}>
-                  {["Kore", "Puck", "Charon", "Aoede", "Leda", "Orus", "Zephyr", "Fenrir"].map((voice) => <option key={voice} value={voice}>{voice}</option>)}
+                <select
+                  className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3"
+                  value={audioVoice}
+                  onChange={(event) => setAudioVoice(event.target.value)}
+                >
+                  {["Kore", "Puck", "Charon", "Aoede", "Leda", "Orus", "Zephyr", "Fenrir"].map(
+                    (voice) => (
+                      <option key={voice} value={voice}>
+                        {voice}
+                      </option>
+                    ),
+                  )}
                 </select>
               </label>
               <label className="block text-sm font-medium">
                 Delivery style
-                <Input className="mt-1.5" maxLength={240} value={audioStyle} onChange={(event) => setAudioStyle(event.target.value)} />
+                <Input
+                  className="mt-1.5"
+                  maxLength={240}
+                  value={audioStyle}
+                  onChange={(event) => setAudioStyle(event.target.value)}
+                />
               </label>
             </div>
-            <Button className="mt-4 w-full" disabled={audioBusy || audioText.trim().length < 3} onClick={makeVoiceover}>
+            <Button
+              className="mt-4 w-full"
+              disabled={audioBusy || audioText.trim().length < 3}
+              onClick={makeVoiceover}
+            >
               <AudioLines className="mr-2 size-4" />
               {audioBusy ? "Generating voice-over..." : "Generate AI voice-over"}
             </Button>
-            {audioMessage && <p role="status" className="mt-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">{audioMessage}</p>}
+            {audioMessage && (
+              <p
+                role="status"
+                className="mt-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm"
+              >
+                {audioMessage}
+              </p>
+            )}
           </div>
           <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
             <h2 className="text-xl font-bold">Your generated narration</h2>
             {audioBase64 ? (
               <div className="mt-5 space-y-4">
-                <audio className="w-full" controls src={"data:" + audioMimeType + ";base64," + audioBase64} />
-                <a className="inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" href={"data:" + audioMimeType + ";base64," + audioBase64} download="ai-world-studio-voiceover.wav">
+                <audio
+                  className="w-full"
+                  controls
+                  src={"data:" + audioMimeType + ";base64," + audioBase64}
+                />
+                <a
+                  className="inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+                  href={"data:" + audioMimeType + ";base64," + audioBase64}
+                  download="ai-world-studio-voiceover.wav"
+                >
                   <Download className="mr-2 size-4" /> Download WAV
                 </a>
               </div>
             ) : (
-              <p className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground">Your audio preview and download link will appear here after generation.</p>
+              <p className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground">
+                Your audio preview and download link will appear here after generation.
+              </p>
             )}
-            <p className="mt-6 text-xs text-muted-foreground">Requires a Gemini API key with access to Gemini 3.8 Flash-Lite TTS. Provider quota and billing may apply. Audio is returned for playback/download and is not saved to the agency database.</p>
+            <p className="mt-6 text-xs text-muted-foreground">
+              Requires a Gemini API key with access to Gemini 3.8 Flash-Lite TTS. Provider quota and
+              billing may apply. Audio is returned for playback/download and is not saved to the
+              agency database.
+            </p>
           </div>
         </section>
       )}
