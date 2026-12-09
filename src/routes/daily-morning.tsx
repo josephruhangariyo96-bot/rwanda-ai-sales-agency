@@ -232,7 +232,6 @@ function LiveHeadlines() {
   );
 }
 
-
 function DailyMorningPage() {
   const today = new Intl.DateTimeFormat("rw-RW", {
     dateStyle: "full",

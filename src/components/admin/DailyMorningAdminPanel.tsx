@@ -83,9 +83,7 @@ export function DailyMorningAdminPanel() {
         .from("daily_morning_editions")
         .upsert(payload, { onConflict: "edition_date,language" });
       if (error) throw error;
-      toast.success(
-        status === "published" ? "Edition published." : "Draft saved.",
-      );
+      toast.success(status === "published" ? "Edition published." : "Draft saved.");
       await client.invalidateQueries({
         queryKey: ["admin-daily-morning-editions"],
       });
@@ -94,18 +92,13 @@ export function DailyMorningAdminPanel() {
       });
       reset();
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Edition could not be saved.",
-      );
+      toast.error(error instanceof Error ? error.message : "Edition could not be saved.");
     } finally {
       setSaving(false);
     }
   };
 
-  const changeStatus = async (
-    edition: Edition,
-    status: "draft" | "published",
-  ) => {
+  const changeStatus = async (edition: Edition, status: "draft" | "published") => {
     setSaving(true);
     try {
       const { error } = await db
@@ -116,11 +109,7 @@ export function DailyMorningAdminPanel() {
         })
         .eq("id", edition.id);
       if (error) throw error;
-      toast.success(
-        status === "published"
-          ? "Edition published."
-          : "Edition moved to draft.",
-      );
+      toast.success(status === "published" ? "Edition published." : "Edition moved to draft.");
       await client.invalidateQueries({
         queryKey: ["admin-daily-morning-editions"],
       });
@@ -128,11 +117,7 @@ export function DailyMorningAdminPanel() {
         queryKey: ["daily-morning-published-editions"],
       });
     } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Edition status could not be changed.",
-      );
+      toast.error(error instanceof Error ? error.message : "Edition status could not be changed.");
     } finally {
       setSaving(false);
     }
@@ -143,8 +128,8 @@ export function DailyMorningAdminPanel() {
       <div>
         <h2 className="text-xl font-semibold">Rwanda Daily Morning editions</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Write, save and publish the daily edition in Kinyarwanda, English or
-          French. Only Admin can manage editions.
+          Write, save and publish the daily edition in Kinyarwanda, English or French. Only Admin
+          can manage editions.
         </p>
       </div>
       <form
@@ -171,9 +156,7 @@ export function DailyMorningAdminPanel() {
             <select
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
               value={language}
-              onChange={(event) =>
-                setLanguage(event.target.value as "rw" | "en" | "fr")
-              }
+              onChange={(event) => setLanguage(event.target.value as "rw" | "en" | "fr")}
             >
               <option value="rw">Kinyarwanda</option>
               <option value="en">English</option>
@@ -213,21 +196,10 @@ export function DailyMorningAdminPanel() {
           />
         </label>
         <div className="flex flex-wrap gap-2">
-          <Button
-            type="submit"
-            name="intent"
-            value="draft"
-            variant="outline"
-            disabled={saving}
-          >
+          <Button type="submit" name="intent" value="draft" variant="outline" disabled={saving}>
             {saving ? "Saving…" : "Save draft"}
           </Button>
-          <Button
-            type="submit"
-            name="intent"
-            value="published"
-            disabled={saving}
-          >
+          <Button type="submit" name="intent" value="published" disabled={saving}>
             Publish edition
           </Button>
         </div>
@@ -251,14 +223,10 @@ export function DailyMorningAdminPanel() {
                   {edition.edition_date} · {edition.language.toUpperCase()}
                 </p>
               </div>
-              <span className="rounded-full border px-2.5 py-1 text-xs">
-                {edition.status}
-              </span>
+              <span className="rounded-full border px-2.5 py-1 text-xs">{edition.status}</span>
             </div>
             {edition.summary ? (
-              <p className="mt-2 text-sm text-muted-foreground">
-                {edition.summary}
-              </p>
+              <p className="mt-2 text-sm text-muted-foreground">{edition.summary}</p>
             ) : null}
             <div className="mt-3 flex gap-2">
               {edition.status === "draft" ? (
@@ -282,9 +250,7 @@ export function DailyMorningAdminPanel() {
             </div>
           </article>
         ))}
-        {!editions.isPending &&
-        !editions.isError &&
-        !(editions.data ?? []).length ? (
+        {!editions.isPending && !editions.isError && !(editions.data ?? []).length ? (
           <p className="rounded-xl border p-6 text-center text-sm text-muted-foreground">
             No editions saved yet.
           </p>

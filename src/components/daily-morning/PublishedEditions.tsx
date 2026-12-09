@@ -35,11 +35,7 @@ export function PublishedEditions() {
   });
 
   if (query.isPending) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        Turimo kureba editions zatangajwe…
-      </p>
-    );
+    return <p className="text-sm text-muted-foreground">Turimo kureba editions zatangajwe…</p>;
   }
   if (query.isError || !query.data?.length) return null;
 
@@ -49,16 +45,11 @@ export function PublishedEditions() {
         <p className="text-xs font-semibold uppercase tracking-wider text-primary">
           Official editions
         </p>
-        <h2 className="mt-1 text-2xl font-bold">
-          Rwanda Daily Morning — editions zatangajwe
-        </h2>
+        <h2 className="mt-1 text-2xl font-bold">Rwanda Daily Morning — editions zatangajwe</h2>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         {query.data.map((edition) => (
-          <article
-            key={edition.id}
-            className="rounded-2xl border border-border bg-card p-5"
-          >
+          <article key={edition.id} className="rounded-2xl border border-border bg-card p-5">
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <span>{edition.edition_date}</span>
               <span>·</span>
@@ -66,9 +57,7 @@ export function PublishedEditions() {
             </div>
             <h3 className="mt-2 font-semibold">{edition.title}</h3>
             {edition.summary ? (
-              <p className="mt-2 text-sm text-muted-foreground">
-                {edition.summary}
-              </p>
+              <p className="mt-2 text-sm text-muted-foreground">{edition.summary}</p>
             ) : null}
             {edition.content.map((block, index) => (
               <p
