@@ -347,6 +347,25 @@ function AdminPage() {
 
   const leads = leadsQuery.data ?? [];
   const payments = paymentsQuery.data ?? [];
+  const verifiedPayments = payments.filter((payment) => payment.status === "verified");
+  const verifiedRevenueUsd = verifiedPayments.reduce(
+    (total, payment) => total + Number(payment.amount_usd || 0),
+    0,
+  );
+  const now = new Date();
+  const verifiedRevenueThisMonthUsd = verifiedPayments.reduce((total, payment) => {
+    const settledAt = new Date(payment.verified_at ?? payment.updated_at ?? payment.created_at);
+    return settledAt.getUTCFullYear() === now.getUTCFullYear() &&
+      settledAt.getUTCMonth() === now.getUTCMonth()
+      ? total + Number(payment.amount_usd || 0)
+      : total;
+  }, 0);
+  const usd = (amount: number) =>
+    new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 2,
+    }).format(amount);
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
       <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:flex-wrap sm:justify-between">
@@ -397,9 +416,17 @@ function AdminPage() {
         </div>
         <div className="rounded-xl border bg-card p-4">
           <p className="text-sm text-muted-foreground">Verified payments</p>
-          <p className="mt-1 text-2xl font-bold">
-            {payments.filter((p) => p.status === "verified").length}
-          </p>
+          <p className="mt-1 text-2xl font-bold">{verifiedPayments.length}</p>
+        </div>
+        <div className="rounded-xl border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Verified revenue (USD)</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums">{usd(verifiedRevenueUsd)}</p>
+          <p className="mt-1 text-xs text-muted-foreground">Gross receipts; excludes pending and rejected requests.</p>
+        </div>
+        <div className="rounded-xl border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Verified this month (USD)</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums">{usd(verifiedRevenueThisMonthUsd)}</p>
+          <p className="mt-1 text-xs text-muted-foreground">Based on verified/settled date.</p>
         </div>
       </div>
       <Tabs defaultValue="leads">
