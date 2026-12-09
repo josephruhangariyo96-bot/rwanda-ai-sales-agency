@@ -114,7 +114,7 @@ export const createPaymentRequest = createServerFn({ method: "POST" })
       const db = await getAdmin();
       const { data: result, error } = await db.rpc("create_payment_request", {
         p_payload: payload,
-        p_ip_hash: await ipHash(),
+        p_ip_hash: hash,
       });
       if (error) {
         console.error("payment request creation failed", error.message);
