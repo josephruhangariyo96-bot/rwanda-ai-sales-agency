@@ -22,7 +22,8 @@ describe("App routing", () => {
     },
   );
 
-  it("defines the AI Market seller application route", () => {
-    expect(sellerApplicationRoute.id).toBe("/ai-market/sell");
+  it("exports the AI Market seller application page and SEO metadata", () => {
+    expect(sellerApplicationRoute.options.component).toBeTypeOf("function");
+    expect(sellerApplicationRoute.options.head).toBeTypeOf("function");
   });
 });
