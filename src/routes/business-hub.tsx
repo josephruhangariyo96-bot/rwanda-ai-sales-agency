@@ -3,6 +3,8 @@ import { ArrowRight, Bot, CheckCircle2, Clapperboard, Code2, Globe2, Workflow } 
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/PageHeader";
 import { pageHead } from "@/lib/seo";
+import { useI18n } from "@/lib/i18n";
+import type { Lang } from "@/lib/i18n-dict";
 
 const offers = [
   {
@@ -70,12 +72,78 @@ const offers = [
   },
 ];
 
+
+const pageCopy: Record<Lang, {
+  title: string; subtitle: string; eyebrow: string; hero: string; intro: string;
+  brief: string; services: string; connected: string; connectedIntro: string;
+  deliver: string; deliverIntro: string; asideTitle: string; aside: string;
+  oneSite: string; leads: string; validate: string; finalTitle: string; finalText: string;
+  contact: string; promote: string;
+}> = {
+  en: {
+    title: "AI Africa Business Hub",
+    subtitle: "A global-facing business growth hub from Rwanda AI Sales Agency — combining practical AI services, digital marketing and software delivery.",
+    eyebrow: "{t.eyebrow}",
+    hero: "{t.hero}",
+    intro: "{t.intro}",
+    brief: "{t.brief}", services: "{t.services}",
+    connected: "{t.connected}", connectedIntro: "{t.connectedIntro}",
+    oneSite: t.oneSite, leads: t.leads,
+    validate: t.validate,
+    deliver: "{t.deliver}",
+    deliverIntro: "{t.deliverIntro}",
+    connected: "{t.connected}",
+    connectedIntro: "{t.connectedIntro}",
+    finalTitle: "{t.finalTitle}",
+    finalText: "{t.finalText}",
+    contact: "{t.contact}", promote: "{t.promote}"
+  },
+  fr: {
+    title: "Pôle commercial IA Afrique",
+    subtitle: "Un pôle de croissance tourné vers le monde, proposé par Rwanda AI Sales Agency : services IA, marketing numérique et développement logiciel.",
+    eyebrow: "Créé au Rwanda. Au service du monde.",
+    hero: "Aidez votre entreprise à être trouvée, à mieux servir et à se développer.",
+    intro: "Nous aidons les petites entreprises et les entreprises en croissance à utiliser l'automatisation, le contenu et des logiciels pratiques pour améliorer l'expérience client et les ventes.",
+    brief: "Présenter votre projet", services: "Voir les services disponibles",
+    connected: "Une seule entreprise connectée", connectedIntro: "AI Africa Business Hub est une extension de Rwanda AI Sales Agency, et non un site ou un système client séparé.",
+    oneSite: "Un seul site et un seul parcours de demande", leads: "Les prospects et comptes existants sont conservés",
+    validate: "Les services d'abord; les logiciels suivent une demande validée",
+    deliver: "Ce que propose le pôle",
+    deliverIntro: "Commencez par les services disponibles. Les produits plus importants seront développés après validation de la demande et des coûts.",
+    connected: "Découvrir l'écosystème Rwanda AI Sales Agency",
+    connectedIntro: "Chaque initiative est un module de la même plateforme, avec un compte unique et un processus commun de vérification.",
+    finalTitle: "Vous avez un défi commercial à résoudre ?",
+    finalText: "Présentez vos objectifs, votre budget indicatif et votre calendrier. Nous examinerons votre demande et proposerons un périmètre avant tout travail.",
+    contact: "Contacter l'équipe", promote: "Promouvoir mon entreprise"
+  },
+  rw: {
+    title: "AI Africa Business Hub",
+    subtitle: "Ihuriro ry'iterambere ry'ubucuruzi rikorera ku rwego mpuzamahanga rya Rwanda AI Sales Agency, rihuza serivisi za AI, kwamamaza kuri internet no gukora porogaramu.",
+    eyebrow: "Byubakiwe mu Rwanda. Bikorerwa isi yose.",
+    hero: "Fasha ubucuruzi bwawe kumenyekana, kwita ku bakiriya no gutera imbere.",
+    intro: "Dufasha ubucuruzi buto n'uburi gukura gukoresha automation, ibirimo n'ikoranabuhanga mu kunoza serivisi ku bakiriya no kugurisha.",
+    brief: "Tumenyeshe umushinga wawe", services: "Reba serivisi zisanzwe",
+    connected: "Ubucuruzi bumwe buhujwe", connectedIntro: "AI Africa Business Hub ni igice cyagutse cya Rwanda AI Sales Agency; si urubuga cyangwa sisitemu y'abakiriya byigenga.",
+    oneSite: "Urubuga rumwe n'uburyo bumwe bwo kwakira ubusabe", leads: "Ubusabe n'konti bisanzwe birakomeza gukoreshwa",
+    validate: "Tubanza serivisi; porogaramu nshya zikurikira ibyifuzo byemejwe",
+    deliver: "Ibyo iri huriro ritanga",
+    deliverIntro: "Tangira kuri serivisi zishobora kugurwa ubu. Ibicuruzwa binini bya porogaramu bizubakwa ari uko ibyifuzo n'ikiguzi cyo kubitanga bimaze gusuzumwa.",
+    connected: "Reba imishinga ihujwe na Rwanda AI Sales Agency",
+    connectedIntro: "Buri mushinga ni igice cy'urubuga rumwe, ukoresha konti imwe n'uburyo bumwe bwo gusuzumwa n'ikipe.",
+    finalTitle: "Ufite ikibazo cy'ubucuruzi twagufasha gukemura?",
+    finalText: "Tumenyeshe intego zawe, ingengo y'imari n'igihe wifuza. Tuzasuzuma ubusabe bwawe kandi twumvikane ku mirimo mbere yo gutangira.",
+    contact: "Vugana n'ikipe", promote: "Kwamamaza ubucuruzi bwanjye"
+  }
+};
+
 function BusinessHubPage() {
+  const { lang } = useI18n();
+  const t = pageCopy[lang];
   return (
     <>
       <PageHeader
-        title="AI Africa Business Hub"
-        subtitle="A global-facing business growth hub from Rwanda AI Sales Agency — combining practical AI services, digital marketing and software delivery."
+        title={t.title}
+        subtitle={t.subtitle}
       />
 
       <section className="mx-auto grid max-w-6xl gap-8 px-4 py-12 lg:grid-cols-[1.4fr_0.6fr]">
