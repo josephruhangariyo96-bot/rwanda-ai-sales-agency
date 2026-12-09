@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Bot, CheckCircle2, Clapperboard, Code2, Globe2, Workflow } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/PageHeader";
+import { LeadForm } from "@/components/site/LeadForm";
 import { pageHead } from "@/lib/seo";
 import { useI18n } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n-dict";
@@ -239,38 +240,43 @@ function BusinessHubPage() {
         </div>
       </section>
 
-      <section className="border-y border-border bg-card/40">
+      <section id="business-promotion" className="border-y border-border bg-card/40">
         <div className="mx-auto max-w-6xl px-4 py-14">
           <div className="max-w-3xl">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-              For merchants and growing companies
+              Business promotion and advertising
             </p>
             <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
-              Promote your business to customers beyond your local market.
+              Get your business, products, services or event in front of more customers.
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Rwanda AI Sales Agency is building a business-promotion service for merchants who want
-              stronger digital visibility in Rwanda, across Africa and internationally. Start with a
-              business-growth enquiry; our team will review your goals and propose a suitable
-              campaign.
+              We accept promotion enquiries from shops, restaurants, service providers,
+              professionals, creators, event organisers, NGOs and other legitimate activities. Tell
+              us who you want to reach and where; the team will prepare a written campaign scope and
+              quotation.
             </p>
           </div>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {[
               {
-                title: "Business profile and visibility",
+                title: "Business visibility",
                 description:
-                  "Prepare a clear, verified business profile with your location, products, contact channels and service areas.",
+                  "Business profile, verified contact details, service-area presentation and a promotional landing-page brief.",
+                items: "For shops, restaurants, salons, tourism, transport and local services.",
               },
               {
-                title: "Product and service promotion",
+                title: "Product, service and event campaigns",
                 description:
-                  "Create campaign-ready descriptions, product showcases and social content for the audiences you want to reach.",
+                  "Promotional copy, product showcases, social posts, short-video scripts and event announcements.",
+                items:
+                  "For products, professionals, courses, launches, events and community initiatives.",
               },
               {
-                title: "Lead generation campaigns",
+                title: "Customer acquisition",
                 description:
-                  "Plan measurable enquiries and customer follow-up through suitable digital channels, with transparent reporting.",
+                  "Campaign planning for suitable channels, enquiry capture, follow-up workflows and simple performance reporting.",
+                items:
+                  "Possible channels: Facebook, Instagram, TikTok, Google Search, WhatsApp and email.",
               },
             ].map((item) => (
               <article
@@ -279,20 +285,51 @@ function BusinessHubPage() {
               >
                 <h3 className="font-semibold">{item.title}</h3>
                 <p className="mt-3 text-sm text-muted-foreground">{item.description}</p>
+                <p className="mt-3 text-xs leading-5 text-primary">{item.items}</p>
               </article>
             ))}
           </div>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="bg-gradient-brand">
-              <Link to="/contact" search={{ service: "marketing" }}>
-                Promote my business <ArrowRight className="ml-2 size-4" />
-              </Link>
-            </Button>
-            <p className="max-w-xl self-center text-xs text-muted-foreground">
-              Merchant listings and paid campaign placements are not yet an open self-service
-              marketplace. Each business is reviewed before publication, and reach or sales are
-              never guaranteed.
-            </p>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {[
+              {
+                name: "Visibility Starter",
+                detail:
+                  "Business profile review, one campaign brief and a starter set of promotional copy.",
+              },
+              {
+                name: "Growth Campaign",
+                detail:
+                  "Multi-channel campaign plan, content set, enquiry path and agreed reporting.",
+              },
+              {
+                name: "Managed Promotion",
+                detail:
+                  "Ongoing campaign coordination, content refreshes and monthly performance review.",
+              },
+            ].map((plan) => (
+              <article key={plan.name} className="rounded-2xl border bg-card p-5">
+                <h3 className="font-semibold">{plan.name}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{plan.detail}</p>
+                <p className="mt-3 text-xs font-medium">Custom quotation after scope review</p>
+              </article>
+            ))}
+          </div>
+          <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.1fr]">
+            <div className="space-y-3">
+              <h3 className="text-xl font-bold">Request a promotion campaign</h3>
+              <p className="text-sm leading-6 text-muted-foreground">
+                Include your business or activity, target customers, location, preferred channels,
+                campaign dates and approximate budget. We review each request before accepting
+                payment or publishing an advertisement.
+              </p>
+              <p className="text-xs leading-5 text-muted-foreground">
+                Ad spend, platform subscriptions, production costs and taxes are itemised separately
+                in the written quotation. No reach, leads, sales or profit are guaranteed. Paid
+                placements are never published without admin approval and proof that the advertiser
+                is authorised to promote the offer.
+              </p>
+            </div>
+            <LeadForm kind="enquiry" defaultService="marketing" />
           </div>
         </div>
       </section>

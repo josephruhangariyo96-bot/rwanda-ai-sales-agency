@@ -43,6 +43,7 @@ import { pageHead } from "@/lib/seo";
 import { F2PoolReadOnlyPanel } from "@/components/admin/F2PoolReadOnlyPanel";
 import { DailyMorningAdminPanel } from "@/components/admin/DailyMorningAdminPanel";
 import { AdminAICopilotPanel } from "@/components/admin/AdminAICopilotPanel";
+import { RevenuePricingCalculator } from "@/components/admin/RevenuePricingCalculator";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () =>
@@ -402,7 +403,7 @@ function AdminPage() {
         </div>
       </div>
       <Tabs defaultValue="leads">
-        <TabsList className="grid h-auto w-full grid-cols-7">
+        <TabsList className="grid h-auto w-full grid-cols-4 md:grid-cols-8">
           <TabsTrigger value="leads">Leads</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
@@ -410,6 +411,7 @@ function AdminPage() {
           <TabsTrigger value="settings">Settings</TabsTrigger>
           <TabsTrigger value="daily-morning">Daily Morning</TabsTrigger>
           <TabsTrigger value="ai-copilot">AI Copilot</TabsTrigger>
+          <TabsTrigger value="pricing-ai">Pricing AI</TabsTrigger>
         </TabsList>
         <TabsContent value="leads" className="mt-6">
           <div className="mb-5 flex flex-col gap-3 md:flex-row">
