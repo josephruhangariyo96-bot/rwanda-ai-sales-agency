@@ -1,0 +1,25 @@
+name: Temporary Admin AI lead follow-up validation
+on:
+  push:
+    branches:
+      - feat/admin-ai-lead-followup-20261209
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/admin-ai-lead-followup-20261209
+      - uses: oven-sh/setup-bun@v2
+      - name: Install dependencies
+        run: bun install --no-save
+      - name: Check formatting
+        run: bunx prettier --check src/lib/admin.functions.ts src/routes/_authenticated/admin.tsx
+      - name: Lint changed TypeScript files
+        run: bunx eslint src/lib/admin.functions.ts src/routes/_authenticated/admin.tsx
+      - name: Run tests
+        run: bun run test
+      - name: Build production app
+        run: bun run build
