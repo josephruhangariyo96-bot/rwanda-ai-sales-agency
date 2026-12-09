@@ -76,15 +76,16 @@ describe("AI Market product draft input policy", () => {
   it(
     "accepts a valid listing draft but never returns ownership or moderation fields",
     () => {
-    expect(
-      validateProductDraft({
-        ...valid,
-        sellerId: "another-seller",
-        status: "active",
-        moderatedBy: "forged-admin",
-      }),
-    ).toEqual({ valid: true, value: valid });
-  });
+      expect(
+        validateProductDraft({
+          ...valid,
+          sellerId: "another-seller",
+          status: "active",
+          moderatedBy: "forged-admin",
+        }),
+      ).toEqual({ valid: true, value: valid });
+    },
+  );
 
   it("rejects negative, infinite and non-numeric prices", () => {
     for (const price of [-1, Number.POSITIVE_INFINITY, "250"]) {
@@ -119,15 +120,16 @@ describe("AI Market enquiry input policy", () => {
   it(
     "accepts enquiry content while stripping a forged seller and buyer identity",
     () => {
-    expect(
-      validateMarketplaceEnquiry({
-        ...valid,
-        sellerId: "forged-seller",
-        buyerUserId: "forged-user",
-        status: "accepted",
-      }),
-    ).toEqual({ valid: true, value: valid });
-  });
+      expect(
+        validateMarketplaceEnquiry({
+          ...valid,
+          sellerId: "forged-seller",
+          buyerUserId: "forged-user",
+          status: "accepted",
+        }),
+      ).toEqual({ valid: true, value: valid });
+    },
+  );
 
   it("accepts an enquiry without an optional phone number", () => {
     const withoutPhone = {
