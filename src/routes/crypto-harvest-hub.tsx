@@ -81,8 +81,10 @@ function MiningProfitabilityCalculator() {
     maintenanceDaily,
     coolingDaily,
   ].map(Number);
+  // Bound raw inputs as well as checking derived values: finite inputs can still
+  // overflow when multiplied together in the estimate.
   const valid =
-    values.every((value) => Number.isFinite(value) && value >= 0) &&
+    values.every((value) => Number.isFinite(value) && value >= 0 && value <= 1e12) &&
     Number(networkHashrate) > 0 &&
     Number(blocksPerDay) > 0 &&
     Number(hardwareLifeMonths) > 0 &&
@@ -98,6 +100,19 @@ function MiningProfitabilityCalculator() {
   const operatingNetDaily = grossDaily - poolCost - electricityCost - operatingExtras;
   const hardwareDepreciationDaily = Number(hardwareCost) / (Number(hardwareLifeMonths) * 30);
   const netDaily = operatingNetDaily - hardwareDepreciationDaily;
+  const calculationsValid = [
+    share,
+    estimatedCoinsPerDay,
+    grossDaily,
+    poolCost,
+    electricityCost,
+    operatingExtras,
+    operatingNetDaily,
+    hardwareDepreciationDaily,
+    netDaily,
+    netDaily * 30,
+    Number(hardwareCost) / operatingNetDaily,
+  ].every(Number.isFinite);
   const hardwarePayback =
     operatingNetDaily > 0
       ? `${(Number(hardwareCost) / operatingNetDaily).toFixed(0)} days before depreciation/tax`
@@ -224,8 +239,14 @@ function MiningProfitabilityCalculator() {
       <div className="mt-6 rounded-2xl bg-muted/60 p-4 sm:p-5">
         {!valid ? (
           <p className="text-sm font-medium text-destructive">
-            Reba imibare winjije: network hashrate, blocks/day na hardware lifespan bigomba kuruta
-            zero; uptime na pool fee ntibigomba kurenga 100%.
+            Reba imibare winjije: shyiramo imibare iri hagati ya 0 na 1,000,000,000,000; network
+            hashrate, blocks/day na hardware lifespan bigomba kuruta zero; uptime na pool fee
+            ntibigomba kurenga 100%.
+          </p>
+        ) : !calculationsValid ? (
+          <p className="text-sm font-medium text-destructive">
+            Iyi mibare itanga igisubizo kinini cyane kidashobora kubarwa neza. Gabanya inputs
+            cyangwa usuzume units za hashrate n'ibiciro.
           </p>
         ) : (
           <>
@@ -272,7 +293,8 @@ function MiningProfitabilityCalculator() {
       </div>
 
       <p className="mt-4 text-xs leading-5 text-muted-foreground">
-        Ibyo kwitondera: hash rate ya miner na network bigomba kuba mu unit imwe (TH/s). Ku mibare
+        Ibyo kwitondera: iyi calculator ikoresha assumptions winjije, si live network cyangwa
+        provider data. Hash rate ya miner na network bigomba kuba mu unit imwe (TH/s). Ku mibare
         ya EH/s, koresha 1 EH/s = 1,000,000 TH/s. Calculator ntiyinjiza difficulty changes,
         block-fee variation, stale shares, taxes cyangwa payout thresholds. Hardware depreciation
         ibarwa hifashishijwe lifespan winjije; ntabwo ari market resale value. Maintenance na
