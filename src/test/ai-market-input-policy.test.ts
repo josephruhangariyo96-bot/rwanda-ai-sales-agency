@@ -25,18 +25,15 @@ describe("AI Market seller application input policy", () => {
   });
 
   it("rejects malformed seller slugs, email and country codes", () => {
-    expect(validateSellerApplication({ ...valid, storeSlug: "../admin" })).toEqual({
-      valid: false,
-      reason: "invalid_slug",
-    });
-    expect(validateSellerApplication({ ...valid, contactEmail: "not-an-email" })).toEqual({
-      valid: false,
-      reason: "invalid_email",
-    });
-    expect(validateSellerApplication({ ...valid, countryCode: "R1" })).toEqual({
-      valid: false,
-      reason: "invalid_country",
-    });
+    expect(
+      validateSellerApplication({ ...valid, storeSlug: "../admin" }),
+    ).toEqual({ valid: false, reason: "invalid_slug" });
+    expect(
+      validateSellerApplication({ ...valid, contactEmail: "not-an-email" }),
+    ).toEqual({ valid: false, reason: "invalid_email" });
+    expect(
+      validateSellerApplication({ ...valid, countryCode: "R1" }),
+    ).toEqual({ valid: false, reason: "invalid_country" });
   });
 
   it("rejects non-object payloads and out-of-range public fields", () => {
@@ -44,14 +41,12 @@ describe("AI Market seller application input policy", () => {
       valid: false,
       reason: "invalid_payload",
     });
-    expect(validateSellerApplication({ ...valid, storeName: "x" })).toEqual({
-      valid: false,
-      reason: "invalid_store_name",
-    });
-    expect(validateSellerApplication({ ...valid, description: "short" })).toEqual({
-      valid: false,
-      reason: "invalid_description",
-    });
+    expect(
+      validateSellerApplication({ ...valid, storeName: "x" }),
+    ).toEqual({ valid: false, reason: "invalid_store_name" });
+    expect(
+      validateSellerApplication({ ...valid, description: "short" }),
+    ).toEqual({ valid: false, reason: "invalid_description" });
   });
 });
 
@@ -125,18 +120,15 @@ describe("AI Market enquiry input policy", () => {
   });
 
   it("rejects invalid contact data and oversized messages", () => {
-    expect(validateMarketplaceEnquiry({ ...valid, buyerEmail: "bad" })).toEqual({
-      valid: false,
-      reason: "invalid_email",
-    });
-    expect(validateMarketplaceEnquiry({ ...valid, buyerPhone: "x" })).toEqual({
-      valid: false,
-      reason: "invalid_phone",
-    });
-    expect(validateMarketplaceEnquiry({ ...valid, message: "x".repeat(3001) })).toEqual({
-      valid: false,
-      reason: "invalid_message",
-    });
+    expect(
+      validateMarketplaceEnquiry({ ...valid, buyerEmail: "bad" }),
+    ).toEqual({ valid: false, reason: "invalid_email" });
+    expect(
+      validateMarketplaceEnquiry({ ...valid, buyerPhone: "x" }),
+    ).toEqual({ valid: false, reason: "invalid_phone" });
+    expect(
+      validateMarketplaceEnquiry({ ...valid, message: "x".repeat(3001) }),
+    ).toEqual({ valid: false, reason: "invalid_message" });
   });
 
   it("does not throw for non-object input", () => {
