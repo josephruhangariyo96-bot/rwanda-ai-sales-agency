@@ -26,11 +26,14 @@ export function calculateBusinessProfit(input: BusinessProfitInputs) {
 
   // Treat direct costs / cost of goods as variable costs at the observed
   // revenue mix. Operating and marketing expenses are treated as fixed.
-  const variableCostRatio = input.revenue > 0 ? input.directCosts / input.revenue : 0;
   const contributionMargin =
-    1 - variableCostRatio - (input.paymentFeePercent + input.taxReservePercent) / 100;
+    input.revenue > 0
+      ? 1 -
+        input.directCosts / input.revenue -
+        (input.paymentFeePercent + input.taxReservePercent) / 100
+      : 1;
   const breakEven =
-    valid && contributionMargin > 0
+    valid && contributionMargin > 1e-9
       ? (input.operatingCosts + input.marketingCosts) / contributionMargin
       : 0;
 
