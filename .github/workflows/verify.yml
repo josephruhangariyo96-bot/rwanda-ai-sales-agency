@@ -47,12 +47,28 @@ jobs:
           git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' | xargs -r bunx eslint
       - run: bun run test
       - run: bun run build
-      - name: Inspect built route artifacts
+      - name: Verify registered routes in build output
         shell: bash
         run: |
-          echo "Route-related build artifacts:"
-          find .output -type f | grep -Ei 'route|manifest|jobs-careers|daily-morning' | sort || true
-          echo "Occurrences of target paths in generated output:"
-          grep -R -n -m 2 -E '/jobs-careers|/daily-morning|api/daily-morning' .output/server .output/public 2>/dev/null | head -80 || true
-          echo "Committed generated source tree (for comparison):"
-          grep -n -E 'jobs-careers|daily-morning' src/routeTree.gen.ts || true
+          manifest="$(find .output/server -maxdepth 1 -type f -name '_tanstack-start-manifest_*.mjs' -print -quit)"
+          if [[ -z "$manifest" ]]; then
+            echo "::error::TanStack Start build manifest was not produced."
+            exit 1
+          fi
+          for route in '"/jobs-careers"' '"/daily-morning"'; do
+            if ! grep -Fq "$route" "$manifest"; then
+              echo "::error::Built route manifest is missing $route"
+              exit 1
+            fi
+          done
+          for asset in jobs-careers daily-morning; do
+            if ! find .output/server/_ssr -maxdepth 1 -type f -name "$asset-*.mjs" -print -quit | grep -q .; then
+              echo "::error::SSR bundle for $asset was not produced."
+              exit 1
+            fi
+          done
+          if ! grep -Fq '/api/daily-morning' src/routeTree.gen.ts; then
+            echo "::error::Generated route tree is missing /api/daily-morning"
+            exit 1
+          fi
+          echo "Verified Jobs & Careers and Daily Morning page routes, SSR bundles, and Daily Morning API route registration."
