@@ -4,7 +4,9 @@ describe("admin automation safety policy", () => {
   it("defaults every registered workflow to suggest-only", () => {
     expect(AUTOMATION_WORKFLOWS.length).toBeGreaterThan(0);
     expect(
-      AUTOMATION_WORKFLOWS.every((workflow) => workflow.defaultMode === "suggest_only"),
+      AUTOMATION_WORKFLOWS.every(
+        (workflow) => workflow.defaultMode === "suggest_only",
+      ),
     ).toBe(true);
   });
 
