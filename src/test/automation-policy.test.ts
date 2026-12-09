@@ -1,4 +1,5 @@
 import { AUTOMATION_WORKFLOWS, decideAutomation } from "@/lib/automation-policy";
+import { decideApprovalTransition, validateApprovalRequest } from "@/lib/automation-approval-policy";
 
 describe("admin automation safety policy", () => {
   it("defaults every registered workflow to suggest-only", () => {
@@ -91,5 +92,35 @@ describe("automation approval lifecycle policy", () => {
         decideApprovalTransition({ status, decision: "approve", actorIsAdmin: true }),
       ).toEqual({ allowed: false, reason: "not_pending" });
     }
+  });
+});
+
+
+describe("automation approval request contract", () => {
+  const validRequest = {
+    module: "ai_market" as const,
+    action: "publish_content" as const,
+    title: "Publish approved merchant listing",
+    summary: "Publish listing after admin review.",
+    requestedBy: "admin-user-id",
+    idempotencyKey: "listing:123:publish:v1",
+  };
+
+  it("accepts a bounded, allowlisted request envelope", () => {
+    expect(validateApprovalRequest(validRequest)).toEqual({ valid: true, value: validRequest });
+  });
+
+  it("rejects empty titles and oversized summaries", () => {
+    expect(validateApprovalRequest({ ...validRequest, title: "  " })).toEqual({ valid: false, reason: "invalid_title" });
+    expect(validateApprovalRequest({ ...validRequest, summary: "x".repeat(1001) })).toEqual({ valid: false, reason: "invalid_summary" });
+  });
+
+  it("requires a stable idempotency key", () => {
+    expect(validateApprovalRequest({ ...validRequest, idempotencyKey: "short" })).toEqual({ valid: false, reason: "invalid_idempotency_key" });
+  });
+
+  it("keeps privileged decisions admin-only and terminal", () => {
+    expect(decideApprovalTransition({ status: "pending", decision: "approve", actorIsAdmin: false })).toEqual({ allowed: false, reason: "admin_required" });
+    expect(decideApprovalTransition({ status: "approved", decision: "reject", actorIsAdmin: true })).toEqual({ allowed: false, reason: "not_pending" });
   });
 });
