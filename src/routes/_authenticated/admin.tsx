@@ -38,6 +38,7 @@ import { canAdminSet, type PaymentStatus } from "@/lib/payments";
 import { downloadCsv } from "@/lib/csv";
 import { pageHead } from "@/lib/seo";
 import { F2PoolReadOnlyPanel } from "@/components/admin/F2PoolReadOnlyPanel";
+import { DailyMorningAdminPanel } from "@/components/admin/DailyMorningAdminPanel";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () =>
@@ -389,12 +390,13 @@ function AdminPage() {
         </div>
       </div>
       <Tabs defaultValue="leads">
-        <TabsList className="grid h-auto w-full grid-cols-5">
+        <TabsList className="grid h-auto w-full grid-cols-6">
           <TabsTrigger value="leads">Leads</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
           <TabsTrigger value="crypto">Crypto providers</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
+          <TabsTrigger value="daily-morning">Daily Morning</TabsTrigger>
         </TabsList>
         <TabsContent value="leads" className="mt-6">
           <div className="mb-5 flex flex-col gap-3 md:flex-row">
@@ -510,6 +512,9 @@ function AdminPage() {
         <TabsContent value="crypto" className="mt-6 space-y-6">
           <F2PoolReadOnlyPanel />
           <CryptoProvidersPanel />
+        </TabsContent>
+        <TabsContent value="daily-morning" className="mt-6">
+          <DailyMorningAdminPanel />
         </TabsContent>
         <TabsContent value="settings" className="mt-6">
           {settingsQuery.isPending ? (
