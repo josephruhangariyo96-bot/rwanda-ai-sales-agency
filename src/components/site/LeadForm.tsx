@@ -26,6 +26,12 @@ export function LeadForm({
 }) {
   const { t, lang } = useI18n();
   const f = t.form;
+  const sellerOptionLabel =
+    lang === "fr"
+      ? "Candidature vendeur (examen par l’administration)"
+      : lang === "rw"
+        ? "Ubusabe bw’umucuruzi (busuzumwa na Admin)"
+        : "Seller application (Admin review)";
   const send = useServerFn(submitLead);
   const [errors, setErrors] = useState<Errors>({});
   const [consent, setConsent] = useState(false);
@@ -136,7 +142,7 @@ export function LeadForm({
                 {t.services.items[k].t}
               </option>
             ))}
-            <option value="seller-onboarding">Seller application (Admin review)</option>
+            <option value="seller-onboarding">{sellerOptionLabel}</option>
             <option value="jobs-careers">Jobs &amp; Careers</option>
             <option value="other">{f.other}</option>
           </select>
