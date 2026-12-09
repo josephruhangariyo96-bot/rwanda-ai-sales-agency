@@ -60,7 +60,10 @@ Return ONLY valid JSON matching this schema, with no markdown fences or extra te
   }
 
   try {
-    const cleaned = generated.content.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    const cleaned = generated.content
+      .trim()
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/, "");
     const advice = cleanAdvice(JSON.parse(cleaned));
     return advice ? { ok: true, advice } : { ok: false, error: "failed" };
   } catch (error) {
