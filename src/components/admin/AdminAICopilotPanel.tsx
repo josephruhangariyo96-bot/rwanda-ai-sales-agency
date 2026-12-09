@@ -27,23 +27,34 @@ const activities = [
 ] as const;
 
 const activityExamples: Record<(typeof activities)[number]["value"], string> = {
-  admin_assistant: "Review today's priorities and suggest the safest next steps across the platform.",
-  automation_plan: "Design an approval-based workflow for handling new enquiries, including retries and audit logs.",
-  lead_management: "Create a follow-up sequence for new qualified leads. Use anonymized example data only.",
+  admin_assistant:
+    "Review today's priorities and suggest the safest next steps across the platform.",
+  automation_plan:
+    "Design an approval-based workflow for handling new enquiries, including retries and audit logs.",
+  lead_management:
+    "Create a follow-up sequence for new qualified leads. Use anonymized example data only.",
   order_management: "Design an order fulfilment checklist for pending orders and late deliveries.",
-  payment_review: "Prepare a manual MTN MoMo / USDT TRC20 payment review checklist. Do not verify payments.",
-  membership_access: "Design a secure member onboarding and access review process. Admin approval is required.",
+  payment_review:
+    "Prepare a manual MTN MoMo / USDT TRC20 payment review checklist. Do not verify payments.",
+  membership_access:
+    "Design a secure member onboarding and access review process. Admin approval is required.",
   ai_market: "Create seller onboarding guidance and a quality checklist for product listings.",
-  ai_africa: "Prepare a merchant promotion campaign brief for businesses in Rwanda and other African markets.",
-  studio_script: "Write a 60-second video script explaining one agency service in clear Kinyarwanda.",
-  crypto_harvest: "Create a safe support workflow for mining-device telemetry without crediting unverified rewards.",
+  ai_africa:
+    "Prepare a merchant promotion campaign brief for businesses in Rwanda and other African markets.",
+  studio_script:
+    "Write a 60-second video script explaining one agency service in clear Kinyarwanda.",
+  crypto_harvest:
+    "Create a safe support workflow for mining-device telemetry without crediting unverified rewards.",
   jobs_careers: "Draft a job description and a fair candidate screening checklist.",
   daily_morning: "Prepare a three-language daily edition outline and a fact-checking checklist.",
   campaign_planning: "Build a 30-day campaign plan with measurable KPIs and a modest test budget.",
-  marketing_content: "Write honest social media copy for one agency service. Do not invent testimonials.",
-  customer_reply: "Draft a polite reply to a customer asking about service availability and pricing.",
+  marketing_content:
+    "Write honest social media copy for one agency service. Do not invent testimonials.",
+  customer_reply:
+    "Draft a polite reply to a customer asking about service availability and pricing.",
   operations_report: "Create an operations report structure with blockers, risks and owners.",
-  security_review: "Review this workflow for admin-only access, RLS, rate limits and audit logging.",
+  security_review:
+    "Review this workflow for admin-only access, RLS, rate limits and audit logging.",
 };
 
 export function AdminAICopilotPanel() {
