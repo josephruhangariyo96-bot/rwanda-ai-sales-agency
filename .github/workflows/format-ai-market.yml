@@ -1,0 +1,38 @@
+name: Format AI Market validation PR
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/lib/ai-market-input-policy.ts"
+      - "src/test/ai-market-input-policy.test.ts"
+      - ".github/workflows/format-ai-market.yml"
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: write
+jobs:
+  format:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --no-save
+      - name: Format AI Market policy and tests
+        run: bunx prettier --write src/lib/ai-market-input-policy.ts src/test/ai-market-input-policy.test.ts
+      - name: Commit formatter output when changed
+        shell: bash
+        run: |
+          if git diff --quiet; then
+            echo "Files already formatted."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/ai-market-input-policy.ts src/test/ai-market-input-policy.test.ts
+          git commit -m "style(ai-market): apply Prettier formatting"
+          git push
