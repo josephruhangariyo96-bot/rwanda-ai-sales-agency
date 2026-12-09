@@ -26,3 +26,5 @@ jobs:
             git commit -m "style(jobs): format trilingual career page"
             git push
           fi
+
+# Temporary formatter; remove after formatting.
