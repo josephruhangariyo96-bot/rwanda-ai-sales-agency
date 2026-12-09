@@ -136,6 +136,7 @@ export function LeadForm({
                 {t.services.items[k].t}
               </option>
             ))}
+            <option value="seller-onboarding">Seller application (Admin review)</option>
             <option value="jobs-careers">Jobs &amp; Careers</option>
             <option value="other">{f.other}</option>
           </select>
