@@ -28,7 +28,8 @@ export function publicClient() {
 export async function ipHash(): Promise<string> {
   const ip = getRequestIP({ xForwardedFor: true });
   const secret =
-    process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? process.env["SUPABASESERVICEROLEKEY"];
+    process.env["SUPABASE_SERVICE_ROLE_KEY"] ??
+    process.env["SUPABASESERVICEROLEKEY"];
   if (!ip || !secret) {
     throw new Error("Cannot derive a trusted rate-limit identity.");
   }
