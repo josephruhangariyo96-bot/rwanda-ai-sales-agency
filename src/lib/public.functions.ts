@@ -78,32 +78,48 @@ export const submitLead = createServerFn({ method: "POST" })
   .validator((d: unknown) => leadSchema.parse(d))
   .handler(async ({ data }): Promise<Result> => {
     const { website: _hp, ...payload } = data;
-    const db = await getAdmin();
-    const { data: result, error } = await db.rpc("submit_lead", {
-      p_payload: payload,
-      p_ip_hash: await ipHash(),
-    });
-    if (error) {
-      console.error("lead submission failed", error.message);
+    try {
+      const db = await getAdmin();
+      const { data: result, error } = await db.rpc("submit_lead", {
+        p_payload: payload,
+        p_ip_hash: await ipHash(),
+      });
+      if (error) {
+        console.error("lead submission failed", error.message);
+        return { ok: false, error: "server" };
+      }
+      return result as Result;
+    } catch (error) {
+      console.error(
+        "lead submission unavailable",
+        error instanceof Error ? error.message : "unknown error",
+      );
       return { ok: false, error: "server" };
     }
-    return result as Result;
   });
 
 export const createPaymentRequest = createServerFn({ method: "POST" })
   .validator((d: unknown) => paymentCreateSchema.parse(d))
   .handler(async ({ data }): Promise<Result<{ reference: string; amountUsd: number }>> => {
     const { website: _hp, ...payload } = data;
-    const db = await getAdmin();
-    const { data: result, error } = await db.rpc("create_payment_request", {
-      p_payload: payload,
-      p_ip_hash: await ipHash(),
-    });
-    if (error) {
-      console.error("payment request creation failed", error.message);
+    try {
+      const db = await getAdmin();
+      const { data: result, error } = await db.rpc("create_payment_request", {
+        p_payload: payload,
+        p_ip_hash: await ipHash(),
+      });
+      if (error) {
+        console.error("payment request creation failed", error.message);
+        return { ok: false, error: "server" };
+      }
+      return result as Result<{ reference: string; amountUsd: number }>;
+    } catch (error) {
+      console.error(
+        "payment request unavailable",
+        error instanceof Error ? error.message : "unknown error",
+      );
       return { ok: false, error: "server" };
     }
-    return result as Result<{ reference: string; amountUsd: number }>;
   });
 
 export const lookupPayment = createServerFn({ method: "POST" })
