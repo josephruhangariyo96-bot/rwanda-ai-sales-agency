@@ -31,6 +31,17 @@ Treat its `p_gross_verified_amount`, provider event ID, asset and evidence URL a
 
 The Supabase security advisor reports leaked-password protection disabled. The project owner previously encountered a plan limitation when attempting to enable it. Recheck current plan availability in the dashboard; if unavailable, retain strong password policy, email verification, rate limiting and MFA for administrators as compensating controls. Do not claim this advisor warning is resolved until the dashboard confirms it.
 
+## Application call-site trace
+
+The repository call-site review on 2026-12-09 found the following server functions:
+
+- `admin_update_payment_request` is called by `setPaymentStatus` in `src/lib/admin.functions.ts`. The TanStack server function requires Supabase auth and calls `assertAdmin` before the RPC. The database function must retain its own `auth.uid()` and admin-role check; the server check is not a substitute for database authorization.
+- `admin_update_crypto_withdrawal` is called by `updateCryptoWithdrawal` in `src/lib/crypto-admin.functions.ts`. The server function requires auth and checks admin before calling the RPC. The UI/server validation requires a transaction hash for a `paid` status, but the hash is not independently checked against a chain explorer or provider. The database function records the supplied reference; it does not itself prove settlement.
+- `admin_update_referral_commission` is called by `updateReferralCommission` in `src/lib/crypto-admin.functions.ts`. The server function requires auth and checks admin. A non-empty payout reference is required by the server and database before the `paid` state, but neither layer independently verifies that the transfer occurred.
+- `create_verified_referral_commission` is called by `createVerifiedReferralCommission` in `src/lib/crypto-admin.functions.ts`. The server function requires auth and checks admin. Its schema validates shape and bounds, but it does not fetch provider data or verify a settled event before passing the values to the RPC.
+
+These call sites confirm the intended use is admin-only through server functions, while the database ACL still permits any authenticated user to invoke the RPC directly. Therefore the in-function admin guard is essential. The current design must not be described as automatic payment or provider verification. Before automated commission creation or recording withdrawals as paid, add a trusted server-side provider/explorer check, asset/network allowlisting, event/transaction idempotency and tests for forged references. Keep manual admin review clearly labelled until those controls exist.
+
 ## Release gates
 
 1. Trace all four RPC call sites and document which are browser-facing versus server-only.
