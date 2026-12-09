@@ -66,11 +66,14 @@ export function DailyMorningAdminPanel() {
         content: { body: body.trim() },
         status,
         created_by: auth.user?.id ?? null,
-        published_at: status === "published" ? new Date().toISOString() : null,
+        published_at:
+          status === "published" ? new Date().toISOString() : null,
       };
-      const { error } = await db.from("daily_morning_editions").upsert(payload, {
-        onConflict: "edition_date,language",
-      });
+      const { error } = await db
+        .from("daily_morning_editions")
+        .upsert(payload, {
+          onConflict: "edition_date,language",
+        });
       if (error) throw error;
       toast.success(
         status === "published" ? "Edition published." : "Draft saved.",
