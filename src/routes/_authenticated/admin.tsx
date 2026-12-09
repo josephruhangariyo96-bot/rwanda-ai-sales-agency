@@ -46,6 +46,7 @@ import { AdminAICopilotPanel } from "@/components/admin/AdminAICopilotPanel";
 import { RevenuePricingCalculator } from "@/components/admin/RevenuePricingCalculator";
 import { AutomationCentrePanel } from "@/components/admin/AutomationCentrePanel";
 import { AdminPlatformModules } from "@/components/admin/AdminPlatformModules";
+import { AdminRevenueDashboard } from "@/components/admin/AdminRevenueDashboard";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () =>
@@ -435,7 +436,7 @@ function AdminPage() {
         </div>
       </div>
       <Tabs defaultValue="leads">
-        <TabsList className="grid h-auto w-full grid-cols-3 md:grid-cols-9">
+        <TabsList className="grid h-auto w-full grid-cols-3 md:grid-cols-10">
           <TabsTrigger value="leads">Leads</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
@@ -445,9 +446,13 @@ function AdminPage() {
           <TabsTrigger value="ai-copilot">AI Copilot</TabsTrigger>
           <TabsTrigger value="pricing-ai">Pricing AI</TabsTrigger>
           <TabsTrigger value="automation">Automation</TabsTrigger>
+          <TabsTrigger value="revenue">Revenue</TabsTrigger>
         </TabsList>
         <TabsContent value="automation" className="mt-6">
           <AutomationCentrePanel />
+        </TabsContent>
+        <TabsContent value="revenue" className="mt-6">
+          <AdminRevenueDashboard />
         </TabsContent>
         <TabsContent value="leads" className="mt-6">
           <div className="mb-5 flex flex-col gap-3 md:flex-row">
