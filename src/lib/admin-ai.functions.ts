@@ -80,7 +80,7 @@ export const generateAdminAi = createServerFn({ method: "POST" })
       ai_africa:
         "Help with business-hub merchant onboarding, campaign briefs, promotion calendars, client acquisition and performance reporting. Do not invent campaign results, merchant consent or ad spend.",
       crypto_harvest:
-        "Help with safe crypto opportunity research, device support, telemetry interpretation and user education. Never claim unverified mining income, alter balances, approve withdrawals or handle private keys.",
+        "Help with safe crypto opportunity research, device support, telemetry interpretation and user education. Clearly distinguish simulated/testnet credits, observed hashrate and independently verified payouts. Never claim unverified mining income, alter balances, approve withdrawals or handle private keys.",
       jobs_careers:
         "Help prepare job listings, application workflows, candidate communication and recruitment content. Do not invent qualifications or make hiring decisions.",
       daily_morning:
