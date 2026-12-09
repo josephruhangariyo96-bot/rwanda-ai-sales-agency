@@ -66,6 +66,21 @@ function MiningProfitabilityCalculator() {
   const [maintenanceDaily, setMaintenanceDaily] = useState("0");
   const [coolingDaily, setCoolingDaily] = useState("0");
 
+  const rawInputs = [
+    hashrate,
+    networkHashrate,
+    blockReward,
+    blocksPerDay,
+    coinPrice,
+    poolFee,
+    uptime,
+    powerWatts,
+    electricityRate,
+    hardwareCost,
+    hardwareLifeMonths,
+    maintenanceDaily,
+    coolingDaily,
+  ];
   const values = [
     hashrate,
     networkHashrate,
@@ -84,6 +99,7 @@ function MiningProfitabilityCalculator() {
   // Bound raw inputs as well as checking derived values: finite inputs can still
   // overflow when multiplied together in the estimate.
   const valid =
+    rawInputs.every((value) => value.trim().length > 0) &&
     values.every((value) => Number.isFinite(value) && value >= 0 && value <= 1e12) &&
     Number(networkHashrate) > 0 &&
     Number(blocksPerDay) > 0 &&
@@ -111,7 +127,7 @@ function MiningProfitabilityCalculator() {
     hardwareDepreciationDaily,
     netDaily,
     netDaily * 30,
-    Number(hardwareCost) / operatingNetDaily,
+    ...(operatingNetDaily > 0 ? [Number(hardwareCost) / operatingNetDaily] : []),
   ].every(Number.isFinite);
   const hardwarePayback =
     operatingNetDaily > 0
@@ -239,7 +255,8 @@ function MiningProfitabilityCalculator() {
       <div className="mt-6 rounded-2xl bg-muted/60 p-4 sm:p-5">
         {!valid ? (
           <p className="text-sm font-medium text-destructive">
-            Reba imibare winjije: shyiramo imibare iri hagati ya 0 na 1,000,000,000,000; network
+            Reba imibare winjije: uzuza buri murongo ukoresheje imibare iri hagati ya 0 na
+            1,000,000,000,000; network
             hashrate, blocks/day na hardware lifespan bigomba kuruta zero; uptime na pool fee
             ntibigomba kurenga 100%.
           </p>
