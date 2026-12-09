@@ -29,6 +29,8 @@ const copy: Record<
     transparencyTitle: string;
     transparency: string;
     formTitle: string;
+    applicationTipsTitle: string;
+    applicationTips: string[];
   }
 > = {
   en: {
@@ -57,6 +59,12 @@ const copy: Record<
     transparency:
       "This is an application and interest form, not a live vacancy board. Submission does not guarantee a vacancy, interview, job offer or payment. Never pay a fee to apply through this page.",
     formTitle: "Submit your career enquiry",
+    applicationTipsTitle: "Help us review your profile",
+    applicationTips: [
+      "Name the role or project you are interested in and describe your strongest relevant skills.",
+      "Share a portfolio or work-sample link when available, plus your location and realistic availability.",
+      "Do not include passwords, private keys, identity-document numbers, bank details or confidential client information.",
+    ],
   },
   fr: {
     title: "Emplois et carrières",
@@ -86,6 +94,12 @@ const copy: Record<
     transparency:
       "Ce formulaire recueille des candidatures et des manifestations d'intérêt; il ne s'agit pas d'une liste d'offres d'emploi en temps réel. L'envoi ne garantit ni poste, ni entretien, ni offre d'emploi, ni paiement. Ne payez jamais de frais pour postuler sur cette page.",
     formTitle: "Envoyer votre demande professionnelle",
+    applicationTipsTitle: "Facilitez l’examen de votre profil",
+    applicationTips: [
+      "Précisez le rôle ou le type de projet souhaité et décrivez vos compétences les plus pertinentes.",
+      "Ajoutez un lien vers votre portfolio ou des exemples de travail si possible, ainsi que votre lieu et vos disponibilités réalistes.",
+      "N’incluez pas de mots de passe, clés privées, numéros de pièces d’identité, coordonnées bancaires ni informations confidentielles de clients.",
+    ],
   },
   rw: {
     title: "Akazi n'iterambere ry'umwuga",
@@ -113,6 +127,12 @@ const copy: Record<
     transparency:
       "Iyi ni fishi yo kugaragaza ko wifuza akazi; si urutonde rw'imyanya y'akazi ihora ivugururwa. Kohereza ubusabe ntibivuze ko uhabwa akazi, ikiganiro, amasezerano cyangwa amafaranga. Ntuzigere wishyura amafaranga yo gusaba akazi ukoresheje uru rupapuro.",
     formTitle: "Ohereza ubusabe bw'akazi",
+    applicationTipsTitle: "Dufashe gusuzuma umwirondoro wawe",
+    applicationTips: [
+      "Vuga akazi cyangwa umushinga wifuza, unagaragaze ubumenyi bwawe bujyanye na byo.",
+      "Niba bishoboka, shyiraho link y’akazi wakoze cyangwa portfolio, aho uherereye n’igihe ushobora gukorera koko.",
+      "Ntushyiremo amagambo y’ibanga, private keys, nimero z’indangamuntu, amakuru ya banki cyangwa amakuru y’ibanga y’abakiriya.",
+    ],
   },
 };
 
@@ -152,6 +172,14 @@ function JobsCareers() {
               {t.transparencyTitle}
             </div>
             <p className="mt-2 text-muted-foreground">{t.transparency}</p>
+          </div>
+          <div className="mt-6 rounded-xl border border-border p-4">
+            <h3 className="font-semibold">{t.applicationTipsTitle}</h3>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+              {t.applicationTips.map((tip) => (
+                <li key={tip}>{tip}</li>
+              ))}
+            </ul>
           </div>
         </div>
         <div>
