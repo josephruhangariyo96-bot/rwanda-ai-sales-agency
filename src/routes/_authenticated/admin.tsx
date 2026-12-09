@@ -992,9 +992,7 @@ function LeadCard({
             {lead.service === "seller-onboarding" && (
               <Badge variant="default">Seller application</Badge>
             )}
-            {lead.service === "jobs-careers" && (
-              <Badge variant="default">Jobs &amp; Careers</Badge>
-            )}
+            {lead.service === "jobs-careers" && <Badge variant="default">Jobs &amp; Careers</Badge>}
             <Badge variant="secondary">{lead.status}</Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">

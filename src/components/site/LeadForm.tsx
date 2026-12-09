@@ -144,12 +144,7 @@ export function LeadForm({
           <>
             <div className="space-y-1.5">
               <Label htmlFor="brief-budget">{t.brief.budget}</Label>
-              <select
-                id="brief-budget"
-                name="budget"
-                className={selectCls}
-                defaultValue=""
-              >
+              <select id="brief-budget" name="budget" className={selectCls} defaultValue="">
                 <option value="">—</option>
                 {t.brief.budgets.map((b) => (
                   <option key={b} value={b}>
@@ -160,12 +155,7 @@ export function LeadForm({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="brief-timeline">{t.brief.timeline}</Label>
-              <select
-                id="brief-timeline"
-                name="timeline"
-                className={selectCls}
-                defaultValue=""
-              >
+              <select id="brief-timeline" name="timeline" className={selectCls} defaultValue="">
                 <option value="">—</option>
                 {t.brief.timelines.map((b) => (
                   <option key={b} value={b}>
@@ -178,9 +168,7 @@ export function LeadForm({
         )}
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor={`${kind}-message`}>
-          {kind === "brief" ? t.brief.goals : f.message}
-        </Label>
+        <Label htmlFor={`${kind}-message`}>{kind === "brief" ? t.brief.goals : f.message}</Label>
         <Textarea
           id={`${kind}-message`}
           name="message"
@@ -188,9 +176,7 @@ export function LeadForm({
           maxLength={3000}
           aria-invalid={!!errors["message"]}
         />
-        {errors["message"] && (
-          <p className="text-sm text-destructive">{errors["message"]}</p>
-        )}
+        {errors["message"] && <p className="text-sm text-destructive">{errors["message"]}</p>}
       </div>
       {/* Honeypot for bots: hidden from people and screen readers */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">

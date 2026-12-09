@@ -42,16 +42,14 @@ function JobsCareers() {
       />
       <section className="mx-auto grid max-w-6xl gap-8 px-4 py-12 lg:grid-cols-[1fr_1.1fr]">
         <div>
-          <div
-            className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary"
-          >
+          <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <BriefcaseBusiness className="size-6" />
           </div>
           <h2 className="mt-5 text-2xl font-bold">Introduce yourself to our team</h2>
           <p className="mt-3 text-muted-foreground">
-            Use this form to express interest in current or future work with Rwanda AI Sales
-            Agency. Include your strongest skills, relevant experience, preferred role, location
-            and availability.
+            Use this form to express interest in current or future work with Rwanda AI Sales Agency.
+            Include your strongest skills, relevant experience, preferred role, location and
+            availability.
           </p>
           <div className="mt-6 space-y-4">
             {principles.map(({ icon: Icon, title, description }) => (
