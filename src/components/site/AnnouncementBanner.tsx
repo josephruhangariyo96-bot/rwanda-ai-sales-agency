@@ -26,9 +26,10 @@ export function AnnouncementBanner() {
         .limit(5);
       if (error) throw error;
       const now = Date.now();
-      return (data ?? []).filter((item: Announcement) =>
-        (!item.starts_at || new Date(item.starts_at).getTime() <= now) &&
-        (!item.ends_at || new Date(item.ends_at).getTime() > now),
+      return (data ?? []).filter(
+        (item: Announcement) =>
+          (!item.starts_at || new Date(item.starts_at).getTime() <= now) &&
+          (!item.ends_at || new Date(item.ends_at).getTime() > now),
       );
     },
     staleTime: 60_000,
@@ -40,14 +41,23 @@ export function AnnouncementBanner() {
   if (!visible.length) return null;
 
   return (
-    <section aria-label="Website announcements" className="mx-auto w-full max-w-7xl space-y-2 px-4 pt-3">
+    <section
+      aria-label="Website announcements"
+      className="mx-auto w-full max-w-7xl space-y-2 px-4 pt-3"
+    >
       {visible.map((item) => {
-        const Icon = item.severity === "warning" ? AlertTriangle : item.severity === "success" ? Megaphone : Info;
-        const tone = item.severity === "warning"
-          ? "border-amber-500/40 bg-amber-500/10"
-          : item.severity === "success"
-            ? "border-emerald-500/40 bg-emerald-500/10"
-            : "border-primary/30 bg-primary/5";
+        const Icon =
+          item.severity === "warning"
+            ? AlertTriangle
+            : item.severity === "success"
+              ? Megaphone
+              : Info;
+        const tone =
+          item.severity === "warning"
+            ? "border-amber-500/40 bg-amber-500/10"
+            : item.severity === "success"
+              ? "border-emerald-500/40 bg-emerald-500/10"
+              : "border-primary/30 bg-primary/5";
         return (
           <div key={item.id} className={`flex items-start gap-3 rounded-xl border p-4 ${tone}`}>
             <Icon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
@@ -69,4 +79,3 @@ export function AnnouncementBanner() {
     </section>
   );
 }
-

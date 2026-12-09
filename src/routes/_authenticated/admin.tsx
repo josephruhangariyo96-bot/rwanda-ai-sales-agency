@@ -1283,7 +1283,6 @@ function SettingsPanel({
   );
 }
 
-
 type SiteAnnouncement = {
   id: string;
   title: string;
@@ -1389,23 +1388,50 @@ function AnnouncementManager() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <form onSubmit={saveAnnouncement} className="space-y-4 rounded-2xl border bg-card p-5">
         <div>
-          <h2 className="text-xl font-semibold">{editing ? "Edit announcement" : "Create announcement"}</h2>
+          <h2 className="text-xl font-semibold">
+            {editing ? "Edit announcement" : "Create announcement"}
+          </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Send a notice to visitors and users on every public page of the website.
           </p>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="announcement-title">Title</Label>
-          <Input id="announcement-title" name="title" required minLength={3} maxLength={160} defaultValue={editing?.title ?? ""} key={editing?.id ?? "new-title"} placeholder="Important website update" />
+          <Input
+            id="announcement-title"
+            name="title"
+            required
+            minLength={3}
+            maxLength={160}
+            defaultValue={editing?.title ?? ""}
+            key={editing?.id ?? "new-title"}
+            placeholder="Important website update"
+          />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="announcement-body">Message</Label>
-          <Textarea id="announcement-body" name="body" required minLength={3} maxLength={5000} rows={5} defaultValue={editing?.body ?? ""} key={editing?.id ?? "new-body"} placeholder="Write the information you want users to see…" />
+          <Textarea
+            id="announcement-body"
+            name="body"
+            required
+            minLength={3}
+            maxLength={5000}
+            rows={5}
+            defaultValue={editing?.body ?? ""}
+            key={editing?.id ?? "new-body"}
+            placeholder="Write the information you want users to see…"
+          />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="announcement-severity">Message style</Label>
-            <select id="announcement-severity" name="severity" className={selectCls} defaultValue={editing?.severity ?? "info"} key={editing?.id ?? "new-severity"}>
+            <select
+              id="announcement-severity"
+              name="severity"
+              className={selectCls}
+              defaultValue={editing?.severity ?? "info"}
+              key={editing?.id ?? "new-severity"}
+            >
               <option value="info">Information</option>
               <option value="success">Good news</option>
               <option value="warning">Important warning</option>
@@ -1413,47 +1439,108 @@ function AnnouncementManager() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="announcement-status">Publication</Label>
-            <select id="announcement-status" name="status" className={selectCls} defaultValue={editing?.status === "archived" ? "draft" : editing?.status ?? "draft"} key={editing?.id ?? "new-status"}>
+            <select
+              id="announcement-status"
+              name="status"
+              className={selectCls}
+              defaultValue={editing?.status === "archived" ? "draft" : (editing?.status ?? "draft")}
+              key={editing?.id ?? "new-status"}
+            >
               <option value="draft">Save as draft</option>
               <option value="published">Publish now / schedule</option>
             </select>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="announcement-start">Show from (optional)</Label>
-            <Input id="announcement-start" name="starts_at" type="datetime-local" defaultValue={toLocalDateTime(editing?.starts_at ?? null)} key={editing?.id ?? "new-start"} />
+            <Input
+              id="announcement-start"
+              name="starts_at"
+              type="datetime-local"
+              defaultValue={toLocalDateTime(editing?.starts_at ?? null)}
+              key={editing?.id ?? "new-start"}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="announcement-end">Hide after (optional)</Label>
-            <Input id="announcement-end" name="ends_at" type="datetime-local" defaultValue={toLocalDateTime(editing?.ends_at ?? null)} key={editing?.id ?? "new-end"} />
+            <Input
+              id="announcement-end"
+              name="ends_at"
+              type="datetime-local"
+              defaultValue={toLocalDateTime(editing?.ends_at ?? null)}
+              key={editing?.id ?? "new-end"}
+            />
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={savingAnnouncement}>{savingAnnouncement ? "Saving…" : editing ? "Save changes" : "Save announcement"}</Button>
-          {editing && <Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel edit</Button>}
+          <Button type="submit" disabled={savingAnnouncement}>
+            {savingAnnouncement ? "Saving…" : editing ? "Save changes" : "Save announcement"}
+          </Button>
+          {editing && (
+            <Button type="button" variant="outline" onClick={() => setEditing(null)}>
+              Cancel edit
+            </Button>
+          )}
         </div>
       </form>
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl font-semibold">Previous announcements</h2>
-          <Button type="button" variant="outline" size="sm" onClick={() => void announcementsQuery.refetch()}>Refresh</Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void announcementsQuery.refetch()}
+          >
+            Refresh
+          </Button>
         </div>
-        {announcementsQuery.isPending ? <p>Loading announcements…</p> : announcementsQuery.isError ? (
-          <p role="alert" className="rounded-xl border p-4 text-destructive">Announcements could not be loaded. Check that the announcement migration has been applied.</p>
-        ) : items.length ? items.map((item) => (
-          <article key={item.id} className="space-y-3 rounded-xl border bg-card p-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-semibold">{item.title}</h3>
-              <Badge variant={item.status === "published" ? "default" : "secondary"}>{item.status}</Badge>
-              <Badge variant="outline">{item.severity}</Badge>
-            </div>
-            <p className="whitespace-pre-wrap text-sm text-muted-foreground">{item.body}</p>
-            {(item.starts_at || item.ends_at) && <p className="text-xs text-muted-foreground">Schedule: {item.starts_at ? dateFmt.format(new Date(item.starts_at)) : "Immediately"} – {item.ends_at ? dateFmt.format(new Date(item.ends_at)) : "No end date"}</p>}
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" size="sm" variant="outline" onClick={() => setEditing(item)}>Edit</Button>
-              {item.status !== "archived" && <Button type="button" size="sm" variant="ghost" onClick={() => void archiveAnnouncement(item.id)}>Archive</Button>}
-            </div>
-          </article>
-        )) : <p className="rounded-xl border p-6 text-center text-sm text-muted-foreground">No announcements created yet.</p>}
+        {announcementsQuery.isPending ? (
+          <p>Loading announcements…</p>
+        ) : announcementsQuery.isError ? (
+          <p role="alert" className="rounded-xl border p-4 text-destructive">
+            Announcements could not be loaded. Check that the announcement migration has been
+            applied.
+          </p>
+        ) : items.length ? (
+          items.map((item) => (
+            <article key={item.id} className="space-y-3 rounded-xl border bg-card p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-semibold">{item.title}</h3>
+                <Badge variant={item.status === "published" ? "default" : "secondary"}>
+                  {item.status}
+                </Badge>
+                <Badge variant="outline">{item.severity}</Badge>
+              </div>
+              <p className="whitespace-pre-wrap text-sm text-muted-foreground">{item.body}</p>
+              {(item.starts_at || item.ends_at) && (
+                <p className="text-xs text-muted-foreground">
+                  Schedule:{" "}
+                  {item.starts_at ? dateFmt.format(new Date(item.starts_at)) : "Immediately"} –{" "}
+                  {item.ends_at ? dateFmt.format(new Date(item.ends_at)) : "No end date"}
+                </p>
+              )}
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" size="sm" variant="outline" onClick={() => setEditing(item)}>
+                  Edit
+                </Button>
+                {item.status !== "archived" && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => void archiveAnnouncement(item.id)}
+                  >
+                    Archive
+                  </Button>
+                )}
+              </div>
+            </article>
+          ))
+        ) : (
+          <p className="rounded-xl border p-6 text-center text-sm text-muted-foreground">
+            No announcements created yet.
+          </p>
+        )}
       </section>
     </div>
   );
