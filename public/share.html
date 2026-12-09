@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Share Rwanda AI Sales Agency with businesses worldwide. Discover AI automation, WhatsApp Business, digital marketing and online sales support.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://rwanda-ai-sales-agency.vercel.app/share.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Rwanda AI Sales Agency">
+  <meta property="og:title" content="Share Rwanda AI Sales Agency">
+  <meta property="og:description" content="Help businesses discover practical AI, digital marketing and online sales support from Rwanda to the world.">
+  <meta property="og:url" content="https://rwanda-ai-sales-agency.vercel.app/share.html">
+  <meta name="twitter:card" content="summary">
+  <title>Share Rwanda AI Sales Agency</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; background: #0b1020; color: #f5f7ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at top, #20366b 0, #0b1020 55%); }
+    main { width: min(100%, 680px); padding: clamp(24px, 6vw, 48px); border: 1px solid #34446d; border-radius: 28px; background: #111a30; box-shadow: 0 24px 80px #0008; }
+    .eyebrow { color: #9db8ff; font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 14px 0; font-size: clamp(2rem, 7vw, 3.4rem); line-height: 1.05; }
+    p { color: #c3cce0; line-height: 1.7; }
+    .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin: 28px 0; }
+    a, button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 16px; border: 1px solid #53648e; border-radius: 12px; color: #fff; background: #1a2949; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+    a.primary, button.primary { border-color: #8caaff; background: #315fd0; }
+    a:hover, button:hover { filter: brightness(1.16); }
+    .link { overflow-wrap: anywhere; padding: 14px; border: 1px solid #34446d; border-radius: 12px; color: #dce6ff; background: #0b1326; font-size: .9rem; }
+    .note { margin-top: 24px; font-size: .8rem; color: #98a6c3; }
+    footer { margin-top: 28px; font-size: .85rem; }
+    footer a { min-height: auto; padding: 0; border: 0; background: transparent; color: #a9c0ff; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">From Rwanda to the world</div>
+    <h1>Good ideas grow when they are shared.</h1>
+    <p>Help a business owner discover Rwanda AI Sales Agency: practical AI automation, chatbots, WhatsApp Business, digital marketing, content and online sales support for Rwanda and international markets.</p>
+    <div class="actions">
+      <button class="primary" id="native-share" type="button">Share this platform</button>
+      <button id="copy-link" type="button">Copy share link</button>
+      <a id="whatsapp" href="#">WhatsApp</a>
+      <a id="facebook" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <a id="linkedin" href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a id="x-share" href="#" target="_blank" rel="noopener noreferrer">X</a>
+      <a id="email" href="#">Email</a>
+    </div>
+    <div class="link" id="share-url">https://rwanda-ai-sales-agency.vercel.app/?utm_source=share&amp;utm_medium=referral&amp;utm_campaign=global_awareness</div>
+    <p class="note">This is a share link, not a paid referral programme. Referral rewards or commissions will only be offered after official terms, tracking and payment checks are implemented.</p>
+    <footer><a href="/">Visit Rwanda AI Sales Agency</a> · <a href="/services">Explore services</a> · <a href="/contact">Contact us</a></footer>
+  </main>
+  <script>
+    (() => {
+      const url = new URL("/", window.location.origin);
+      url.searchParams.set("utm_source", "share");
+      url.searchParams.set("utm_medium", "referral");
+      url.searchParams.set("utm_campaign", "global_awareness");
+      const shareUrl = url.toString();
+      const message = "Discover Rwanda AI Sales Agency — practical AI automation, WhatsApp Business, digital marketing and online sales support for Rwanda and worldwide.";
+      const fullMessage = message + " " + shareUrl;
+      document.getElementById("share-url").textContent = shareUrl;
+      document.getElementById("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(fullMessage);
+      document.getElementById("facebook").href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareUrl);
+      document.getElementById("linkedin").href = "https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(shareUrl);
+      document.getElementById("x-share").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(message) + "&url=" + encodeURIComponent(shareUrl);
+      document.getElementById("email").href = "mailto:?subject=" + encodeURIComponent("Discover Rwanda AI Sales Agency") + "&body=" + encodeURIComponent(fullMessage);
+      document.getElementById("native-share").addEventListener("click", async () => {
+        if (navigator.share) {
+          try { await navigator.share({ title: "Rwanda AI Sales Agency", text: message, url: shareUrl }); } catch (error) { if (error.name !== "AbortError") window.location.href = "mailto:?body=" + encodeURIComponent(fullMessage); }
+        } else {
+          try { await navigator.clipboard.writeText(shareUrl); alert("Share link copied."); } catch { window.prompt("Copy this share link:", shareUrl); }
+        }
+      });
+      document.getElementById("copy-link").addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(shareUrl); alert("Share link copied."); } catch { window.prompt("Copy this share link:", shareUrl); }
+      });
+    })();
+  </script>
+</body>
+</html>
