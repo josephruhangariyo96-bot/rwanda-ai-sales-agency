@@ -259,4 +259,13 @@ describe("AI Market text normalization policy", () => {
       }),
     ).toEqual({ valid: false, reason: "invalid_description" });
   });
+  
+  it("rejects bidirectional override controls in public text fields", () => {
+    expect(
+      validateSellerApplication({
+        ...valid,
+        storeName: "Kigali\\u202E Digital",
+      }),
+    ).toEqual({ valid: false, reason: "invalid_store_name" });
+  });
 });
