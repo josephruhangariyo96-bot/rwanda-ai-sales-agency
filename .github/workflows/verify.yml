@@ -15,11 +15,6 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --no-save
-      - name: Capture exact Prettier formatting
-        shell: bash
-        run: |
-          bunx prettier --write src/test/automation-policy.test.ts
-          git diff -- src/test/automation-policy.test.ts
       - name: Check formatting of changed files
         shell: bash
         run: |
