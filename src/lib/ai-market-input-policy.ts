@@ -63,9 +63,7 @@ function recordOf(input: unknown): Record<string, unknown> | null {
 function boundedText(value: unknown, min: number, max: number): string | null {
   if (typeof value !== "string") return null;
   const normalized = value.trim();
-  return normalized.length >= min && normalized.length <= max
-    ? normalized
-    : null;
+  return normalized.length >= min && normalized.length <= max ? normalized : null;
 }
 
 /** Identity, ownership and review metadata must be derived by a trusted server. */
