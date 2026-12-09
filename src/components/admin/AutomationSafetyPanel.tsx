@@ -19,6 +19,9 @@ const workflowLabels: Record<string, string> = {
   metrics_aggregation: "Metrics aggregation",
   duplicate_detection: "Marketplace duplicate detection",
   admin_notification: "Admin notifications",
+  merchant_listing_review_draft: "Merchant listing review drafts",
+  job_application_triage: "Job application triage",
+  crypto_provider_status_report: "Crypto provider status reports",
 };
 
 const riskLabels: Record<string, string> = {
