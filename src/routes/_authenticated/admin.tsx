@@ -44,6 +44,7 @@ import { F2PoolReadOnlyPanel } from "@/components/admin/F2PoolReadOnlyPanel";
 import { DailyMorningAdminPanel } from "@/components/admin/DailyMorningAdminPanel";
 import { AdminAICopilotPanel } from "@/components/admin/AdminAICopilotPanel";
 import { RevenuePricingCalculator } from "@/components/admin/RevenuePricingCalculator";
+import { BusinessProfitAndAdCalculator } from "@/components/admin/BusinessProfitAndAdCalculator";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () =>
@@ -432,7 +433,7 @@ function AdminPage() {
         </div>
       </div>
       <Tabs defaultValue="leads">
-        <TabsList className="grid h-auto w-full grid-cols-4 md:grid-cols-8">
+        <TabsList className="grid h-auto w-full grid-cols-4 md:grid-cols-9">
           <TabsTrigger value="leads">Leads</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
@@ -441,6 +442,7 @@ function AdminPage() {
           <TabsTrigger value="daily-morning">Daily Morning</TabsTrigger>
           <TabsTrigger value="ai-copilot">AI Copilot</TabsTrigger>
           <TabsTrigger value="pricing-ai">Pricing AI</TabsTrigger>
+          <TabsTrigger value="business-profit">Business &amp; Ads</TabsTrigger>
         </TabsList>
         <TabsContent value="leads" className="mt-6">
           <div className="mb-5 flex flex-col gap-3 md:flex-row">
@@ -565,6 +567,9 @@ function AdminPage() {
         </TabsContent>
         <TabsContent value="pricing-ai" className="mt-6">
           <RevenuePricingCalculator />
+        </TabsContent>
+        <TabsContent value="business-profit" className="mt-6">
+          <BusinessProfitAndAdCalculator />
         </TabsContent>
         <TabsContent value="settings" className="mt-6">
           {settingsQuery.isPending ? (
