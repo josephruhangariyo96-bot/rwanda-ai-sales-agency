@@ -1,9 +1,8 @@
 name: Format Daily Morning PR files
 
 on:
-  push:
-    branches:
-      - feat/daily-morning-admin-editions
+  pull_request:
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: write
