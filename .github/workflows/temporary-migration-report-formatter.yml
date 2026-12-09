@@ -1,0 +1,26 @@
+name: Temporary migration report formatter
+on:
+  push:
+    branches:
+      - chore/restore-applied-migrations-current-main-20261209
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: chore/restore-applied-migrations-current-main-20261209
+      - uses: oven-sh/setup-bun@v2
+      - name: Format report and README
+        run: bunx prettier --write docs/production-migration-reconciliation-2026-12-08.md README.md
+      - name: Commit formatter output
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/production-migration-reconciliation-2026-12-08.md README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "style(db): format migration reconciliation report"
+            git push origin chore/restore-applied-migrations-current-main-20261209
+          fi
