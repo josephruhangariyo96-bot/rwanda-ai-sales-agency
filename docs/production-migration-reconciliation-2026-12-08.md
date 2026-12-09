@@ -8,14 +8,14 @@ No production DDL was executed, no rows were inserted into `supabase_migrations.
 
 ## Current inventory
 
-| Measure | Count |
-| --- | ---: |
-| Migrations recorded as applied in Supabase | 68 |
-| SQL migration files on `main` | 45 |
-| Exact version-and-name matches | 16 |
-| Applied migrations with same-name files but different versions | 26 |
-| Applied migrations without an exact-version source file on `main` | 52 |
-| Of those 52, no same-name source file exists on `main` | 26 |
+| Measure                                                           | Count |
+| ----------------------------------------------------------------- | ----: |
+| Migrations recorded as applied in Supabase                        |    68 |
+| SQL migration files on `main`                                     |    45 |
+| Exact version-and-name matches                                    |    16 |
+| Applied migrations with same-name files but different versions    |    26 |
+| Applied migrations without an exact-version source file on `main` |    52 |
+| Of those 52, no same-name source file exists on `main`            |    26 |
 
 The categories reconcile as follows: 68 applied migrations = 16 exact matches + 26 same-name/different-version pairs + 26 with no same-name file. The 52 applied migrations without exact-version source are the latter two groups combined.
 
@@ -31,14 +31,14 @@ The 26 same-name/different-version pairs also require SQL-level equivalence revi
 
 The earlier inventory compared production history with release branch `release/agency-unified-2026-12-07` at commit `95b51034bb35fc606b686843597e34c1ba535af8`. Those figures are historical and must not be treated as a current-`main` inventory:
 
-| Measure | Count |
-| --- | ---: |
-| Applied migrations | 68 |
-| SQL migration files in the release branch | 52 |
-| Exact version matches | 14 |
-| Same-name migrations with different timestamps | 22 |
-| Applied migrations with no same-name source in the release branch | 32 |
-| Release-branch files with neither exact-version nor same-name applied mapping | 16 |
+| Measure                                                                       | Count |
+| ----------------------------------------------------------------------------- | ----: |
+| Applied migrations                                                            |    68 |
+| SQL migration files in the release branch                                     |    52 |
+| Exact version matches                                                         |    14 |
+| Same-name migrations with different timestamps                                |    22 |
+| Applied migrations with no same-name source in the release branch             |    32 |
+| Release-branch files with neither exact-version nor same-name applied mapping |    16 |
 
 For that historical comparison, 20 of the 22 same-name pairs were lexically equivalent after ignoring comments and whitespace outside quoted literals. Two require explicit review: `harden_public_payment_and_lead_rpcs` (consent-guard expression) and `serialize_public_submission_rate_limits` (quoted email-regex backslash sequence). These observations are not a substitute for integration tests.
 
@@ -58,7 +58,6 @@ For that historical comparison, 20 of the 22 same-name pairs were lexically equi
 - Do not insert rows directly into Supabase migration history merely to silence drift.
 - Do not drop or recreate production tables, or reset the project, to make histories align.
 - Do not run wallet, reward, commission, payment, or withdrawal backfills without a separately reviewed, idempotent plan.
-
 
 ## Update — 2026-12-09
 
