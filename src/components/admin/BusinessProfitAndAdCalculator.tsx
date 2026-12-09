@@ -174,8 +174,7 @@ export function BusinessProfitAndAdCalculator() {
           <h2 className="text-xl font-semibold">Advertising Budget &amp; ROAS Calculator</h2>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          Model clicks, customer conversions and estimated sales using your own campaign
-          assumptions.
+          Model clicks, customer conversions and estimated sales using your own campaign assumptions.
           Results are not guaranteed.
         </p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -243,8 +242,7 @@ export function BusinessProfitAndAdCalculator() {
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
           ROAS is revenue divided by ad spend; it is not profit. Deduct product costs, payment fees,
-          taxes, refunds and fulfilment before deciding whether a campaign is profitable. Keep
-          client
+          taxes, refunds and fulfilment before deciding whether a campaign is profitable. Keep client
           ad budgets prepaid and obtain written approval before launching.
         </p>
       </div>
