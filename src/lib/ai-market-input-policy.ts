@@ -62,9 +62,18 @@ function recordOf(input: unknown): Record<string, unknown> | null {
 function boundedText(value: unknown, min: number, max: number): string | null {
   if (typeof value !== "string") return null;
   const normalized = value.normalize("NFC").trim();
-  if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/.test(normalized)) {
-    return null;
-  }
+  const containsUnsafeControl = Array.from(normalized).some((character) => {
+    const codePoint = character.codePointAt(0) ?? 0;
+    return (
+      codePoint <= 0x08 ||
+      (codePoint >= 0x0b && codePoint <= 0x0c) ||
+      (codePoint >= 0x0e && codePoint <= 0x1f) ||
+      codePoint === 0x7f ||
+      (codePoint >= 0x202a && codePoint <= 0x202e) ||
+      (codePoint >= 0x2066 && codePoint <= 0x2069)
+    );
+  });
+  if (containsUnsafeControl) return null;
   return normalized.length >= min && normalized.length <= max ? normalized : null;
 }
 
