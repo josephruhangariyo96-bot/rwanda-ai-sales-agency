@@ -47,5 +47,9 @@ jobs:
             fi
           fi
           git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' | xargs -r bunx eslint
-      - run: bun run test
+      - name: Run tests after route generation
+        run: |
+          bun run build
+          git diff -- src/routeTree.gen.ts
+          bun run test
       - run: bun run build
