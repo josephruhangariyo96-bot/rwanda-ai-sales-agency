@@ -32,10 +32,13 @@ export function AdminRevenueDashboard() {
         <p className="text-xs font-semibold uppercase tracking-wide text-warning">
           Financial data connection
         </p>
-        <h2 className="mt-1 text-xl font-bold">Revenue dashboard · verification required</h2>
+        <h2 className="mt-1 text-xl font-bold">
+          Revenue dashboard · verification required
+        </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          This is a safe dashboard foundation. No mining, referral or owner payout ledger is
-          connected yet, so this panel intentionally shows no balances or earnings.
+          This is a safe dashboard foundation. No mining, referral or owner payout
+          ledger is connected yet, so this panel intentionally shows no balances or
+          earnings.
         </p>
       </div>
 
@@ -43,7 +46,9 @@ export function AdminRevenueDashboard() {
         {revenueStreams.map((stream) => (
           <article key={stream.title} className="rounded-xl border bg-card p-4">
             <p className="text-sm font-semibold">{stream.title}</p>
-            <p className="mt-2 text-sm leading-5 text-muted-foreground">{stream.description}</p>
+            <p className="mt-2 text-sm leading-5 text-muted-foreground">
+              {stream.description}
+            </p>
             <p className="mt-4 rounded-lg bg-muted px-3 py-2 text-xs font-medium">
               {stream.status}
             </p>
@@ -54,22 +59,29 @@ export function AdminRevenueDashboard() {
       <section className="rounded-xl border p-5">
         <h3 className="font-semibold">Separate owner receiving destinations</h3>
         <p className="mt-2 text-sm text-muted-foreground">
-          The future setup will store only public receiving details, after ownership verification
-          and admin confirmation. Never enter a seed phrase, private key, exchange password or
-          account login here.
+          The future setup will store only public receiving details, after ownership
+          verification and admin confirmation. Never enter a seed phrase, private
+          key, exchange password or account login here.
         </p>
         <ul className="mt-4 grid gap-2 sm:grid-cols-3">
           {ownerDestinations.map((destination) => (
-            <li key={destination} className="rounded-lg border bg-card p-3 text-sm">
+            <li
+              key={destination}
+              className="rounded-lg border bg-card p-3 text-sm"
+            >
               <p className="font-medium">{destination}</p>
-              <p className="mt-2 text-xs text-muted-foreground">Not configured</p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Not configured
+              </p>
             </li>
           ))}
         </ul>
       </section>
 
       <section className="rounded-xl border p-5">
-        <h3 className="font-semibold">Required evidence before marking revenue paid</h3>
+        <h3 className="font-semibold">
+          Required evidence before marking revenue paid
+        </h3>
         <ul className="mt-3 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
           <li>Provider or payment-rail confirmation</li>
           <li>Exact amount and original asset/currency</li>
@@ -81,9 +93,9 @@ export function AdminRevenueDashboard() {
       </section>
 
       <p className="text-xs text-muted-foreground">
-        Owner platform-fee waivers do not cover hardware, electricity, hosting, pool, network,
-        tax or provider costs. Member-owned proceeds and withdrawals must remain separate and
-        must never be redirected to the owner.
+        Owner platform-fee waivers do not cover hardware, electricity, hosting,
+        pool, network, tax or provider costs. Member-owned proceeds and withdrawals
+        must remain separate and must never be redirected to the owner.
       </p>
     </section>
   );
