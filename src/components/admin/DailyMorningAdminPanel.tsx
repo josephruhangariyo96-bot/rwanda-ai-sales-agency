@@ -1,10 +1,13 @@
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { LoaderCircle, Sparkles } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { generateAdminAi } from "@/lib/admin-ai.functions";
 
 type Edition = {
   id: string;
@@ -37,6 +40,9 @@ export function DailyMorningAdminPanel() {
   const [summary, setSummary] = useState("");
   const [body, setBody] = useState("");
   const [saving, setSaving] = useState(false);
+  const [aiBrief, setAiBrief] = useState("");
+  const [generating, setGenerating] = useState(false);
+  const runAi = useServerFn(generateAdminAi);
   // The table is protected by RLS: only users with the Admin role can insert or update.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = supabase as any;
@@ -59,6 +65,49 @@ export function DailyMorningAdminPanel() {
     setTitle("");
     setSummary("");
     setBody("");
+    setAiBrief("");
+  };
+
+  const generateDraft = async () => {
+    if (title.trim().length < 3 || aiBrief.trim().length < 10) {
+      toast.error("Add an edition title and verified source notes before generating.");
+      return;
+    }
+    setGenerating(true);
+    try {
+      const response = await runAi({
+        data: {
+          activity: "daily_morning",
+          language: language === "rw" ? "Kinyarwanda" : language === "fr" ? "French" : "English",
+          tone: "accurate, neutral, concise newsroom editor",
+          brief: [
+            `Edition date: ${date}`,
+            `Edition title: ${title.trim()}`,
+            `Summary or angle: ${summary.trim() || "Not supplied"}`,
+            "Verified source notes supplied by the admin:",
+            aiBrief.trim(),
+            "Write an editable draft only. Do not invent events, names, quotes, numbers, dates, or sources. If the notes do not support a factual article, return a structured outline with clear [VERIFY] placeholders.",
+          ].join("\n"),
+        },
+      });
+      if (!response.ok) {
+        const message =
+          response.error === "not_configured"
+            ? "AI provider is not configured on the server."
+            : response.error === "rate_limited"
+              ? "Please wait one minute before generating again."
+              : response.error === "credits"
+                ? "The AI provider has no available credits."
+                : "AI draft generation could not be completed.";
+        throw new Error(message);
+      }
+      setBody(response.content);
+      toast.success("AI draft generated. Review every fact before saving or publishing.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "AI draft generation failed.");
+    } finally {
+      setGenerating(false);
+    }
   };
 
   const save = async (status: "draft" | "published") => {
@@ -174,6 +223,34 @@ export function DailyMorningAdminPanel() {
             placeholder="Amakuru y'ingenzi yo muri iki gitondo"
           />
         </label>
+        <label className="space-y-1 text-sm">
+          <span className="font-medium">AI generation brief / verified source notes</span>
+          <Textarea
+            value={aiBrief}
+            onChange={(event) => setAiBrief(event.target.value)}
+            rows={3}
+            maxLength={4000}
+            placeholder="Paste verified source notes or a topic outline. Do not include private customer data."
+          />
+        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={generating || title.trim().length < 3 || aiBrief.trim().length < 10}
+            onClick={() => void generateDraft()}
+          >
+            {generating ? (
+              <LoaderCircle className="mr-2 size-4 animate-spin" />
+            ) : (
+              <Sparkles className="mr-2 size-4" />
+            )}
+            {generating ? "Generating draft…" : "Generate edition with AI"}
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            AI creates an editable draft only. It never saves or publishes automatically.
+          </p>
+        </div>
         <label className="space-y-1 text-sm">
           <span className="font-medium">Short summary</span>
           <Textarea
