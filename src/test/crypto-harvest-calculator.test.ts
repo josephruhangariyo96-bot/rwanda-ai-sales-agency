@@ -78,7 +78,7 @@ describe("calculateMiningProfitability", () => {
     const result = calculateMiningProfitability({
       ...validInputs,
       hashrate: "1000000000000",
-      networkHashrate: "0.000000000001",
+      networkHashrate: "1e-300",
       blockReward: "1000000000000",
       blocksPerDay: "1000000000000",
       coinPrice: "1000000000000",
