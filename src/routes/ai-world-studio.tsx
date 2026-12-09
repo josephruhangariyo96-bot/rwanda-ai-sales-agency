@@ -110,7 +110,10 @@ export const Route = createFileRoute("/ai-world-studio")({
   component: AIWorldStudio,
 });
 
-function AIWorldStudio() {\n  const { lang } = useI18n();\n  const t = studioCopy[lang];\n  const translatedModes = modeCopy[lang];
+function AIWorldStudio() {
+  const { lang } = useI18n();
+  const t = studioCopy[lang];
+  const translatedModes = modeCopy[lang];
   const [mode, setMode] = useState<Mode>("social");
   const [business, setBusiness] = useState("");
   const [audience, setAudience] = useState("");
