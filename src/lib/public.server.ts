@@ -50,3 +50,32 @@ export async function getAdmin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
 }
+
+
+const WINDOW_MIN = 10;
+const MAX_PER_WINDOW = 5;
+
+/**
+ * Apply a server-side intake guard before invoking the database RPC.
+ * The database RPC remains the authoritative validation and persistence layer.
+ * Fail closed if the count cannot be checked.
+ */
+export async function isRateLimited(
+  table: "leads" | "payment_requests",
+  hash: string,
+): Promise<boolean> {
+  const admin = await getAdmin();
+  const since = new Date(Date.now() - WINDOW_MIN * 60_000).toISOString();
+  const { count, error } = await admin
+    .from(table)
+    .select("id", { count: "exact", head: true })
+    .eq("ip_hash", hash)
+    .gte("created_at", since);
+
+  if (error) {
+    console.error("rate limit check failed", error.message);
+    return true;
+  }
+
+  return (count ?? 0) >= MAX_PER_WINDOW;
+}
