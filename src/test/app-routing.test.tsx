@@ -22,8 +22,24 @@ describe("App routing", () => {
     },
   );
 
-  it("exports the AI Market seller application page and SEO metadata", () => {
+  it("exports the AI Market seller application page and canonical SEO metadata", () => {
     expect(sellerApplicationRoute.options.component).toBeTypeOf("function");
-    expect(sellerApplicationRoute.options.head).toBeTypeOf("function");
+    const head = sellerApplicationRoute.options.head;
+    expect(head).toBeTypeOf("function");
+
+    const metadata = head?.();
+    expect(metadata?.meta).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          title: "Seller application | AI Market | Rwanda AI Sales Agency",
+        }),
+      ]),
+    );
+    expect(metadata?.links).toContainEqual(
+      expect.objectContaining({
+        rel: "canonical",
+        href: "https://rwanda-ai-sales-agency.vercel.app/ai-market/sell",
+      }),
+    );
   });
 });
