@@ -10,7 +10,9 @@ export type BusinessProfitInputs = {
 export function calculateBusinessProfit(input: BusinessProfitInputs) {
   const values = Object.values(input);
   const valid =
-    values.every((value) => Number.isFinite(value) && value >= 0) &&
+    values.every(
+      (value) => Number.isFinite(value) && value >= 0,
+    ) &&
     input.paymentFeePercent <= 100 &&
     input.taxReservePercent <= 100 &&
     input.paymentFeePercent + input.taxReservePercent < 100;
@@ -56,7 +58,9 @@ export type AdvertisingInputs = {
 
 export function calculateAdvertising(input: AdvertisingInputs) {
   const valid =
-    Object.values(input).every((value) => Number.isFinite(value) && value >= 0) &&
+    Object.values(input).every(
+      (value) => Number.isFinite(value) && value >= 0,
+    ) &&
     input.conversionPercent <= 100 &&
     input.costPerClick > 0;
   const clicks = valid ? input.budget / input.costPerClick : 0;
