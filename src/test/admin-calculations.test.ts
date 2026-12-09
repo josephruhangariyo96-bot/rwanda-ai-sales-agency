@@ -33,6 +33,18 @@ describe("calculateBusinessProfit", () => {
     expect(result.breakEven).toBe(250);
   });
 
+  it("rejects direct costs when revenue is zero because no variable-cost ratio can be inferred", () => {
+    const result = calculateBusinessProfit({
+      revenue: 0,
+      directCosts: 50,
+      operatingCosts: 150,
+      marketingCosts: 100,
+      paymentFeePercent: 3,
+      taxReservePercent: 2,
+    });
+    expect(result.valid).toBe(false);
+  });
+
   it("returns zero break-even when variable costs leave no contribution margin", () => {
     const result = calculateBusinessProfit({
       revenue: 100,
