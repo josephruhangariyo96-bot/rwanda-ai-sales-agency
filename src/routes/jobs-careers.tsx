@@ -73,11 +73,13 @@ const copy: Record<
       },
       {
         title: "Priorité aux compétences",
-        description: "Présentez votre expérience, votre portfolio, vos compétences et vos disponibilités.",
+        description:
+          "Présentez votre expérience, votre portfolio, vos compétences et vos disponibilités.",
       },
       {
         title: "Examen confidentiel",
-        description: "Les candidatures sont traitées dans le processus interne réservé à l'administration.",
+        description:
+          "Les candidatures sont traitées dans le processus interne réservé à l'administration.",
       },
     ],
     transparencyTitle: "Un processus transparent",
