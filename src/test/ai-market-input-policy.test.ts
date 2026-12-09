@@ -127,6 +127,12 @@ describe("AI Market enquiry input policy", () => {
       validateMarketplaceEnquiry({ ...valid, buyerPhone: "x" }),
     ).toEqual({ valid: false, reason: "invalid_phone" });
     expect(
+      validateMarketplaceEnquiry({ ...valid, buyerPhone: "not-a-phone" }),
+    ).toEqual({ valid: false, reason: "invalid_phone" });
+    expect(
+      validateMarketplaceEnquiry({ ...valid, buyerPhone: "+250 700 000 000" }),
+    ).toEqual({ valid: true, value: { ...valid, buyerPhone: "+250 700 000 000" } });
+    expect(
       validateMarketplaceEnquiry({ ...valid, message: "x".repeat(3001) }),
     ).toEqual({ valid: false, reason: "invalid_message" });
   });
