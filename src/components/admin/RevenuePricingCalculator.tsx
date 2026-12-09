@@ -152,7 +152,7 @@ export function RevenuePricingCalculator() {
         `Estimated net profit: ${money(result.profit)}`,
         `Estimated net margin: ${result.margin.toFixed(1)}%`,
         "Review the assumptions and arithmetic for commercial risks. Suggest conservative pricing tests, scope controls, and questions to validate with real customers. Do not invent competitor prices, tax rates, demand, conversion rates or guaranteed profits. Flag that tax and legal treatment must be confirmed locally. Keep client ad spend separate and recommend written approval before campaign launch.",
-      ].join("\\n");
+      ].join("\n");
       const response = await runAi({
         data: {
           activity: "pricing_analysis",
