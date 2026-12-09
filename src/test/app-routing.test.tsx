@@ -9,8 +9,15 @@ import { Route as businessHubRoute } from "@/routes/business-hub";
 import { Route as cryptoHubRoute } from "@/routes/crypto-harvest-hub";
 
 describe("App routing", () => {
-  it.each(["/", "/pay", "/auth", "/admin", "/ai-world-studio", "/business-hub", "/crypto-harvest-hub"])(
-    "matches a page for %s instead of falling back to not found",
+  it.each([
+    "/",
+    "/pay",
+    "/auth",
+    "/admin",
+    "/ai-world-studio",
+    "/business-hub",
+    "/crypto-harvest-hub",
+  ])("matches a page for %s instead of falling back to not found",
     (path) => {
       const router = createRouter({
         routeTree,
