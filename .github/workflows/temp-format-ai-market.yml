@@ -1,8 +1,8 @@
 name: Temporary AI Market formatter
 on:
-  push:
+  pull_request:
     branches:
-      - feat/ai-market-input-validation-20261209
+      - main
 # One-time formatter helper for this feature branch.
 permissions:
   contents: read
