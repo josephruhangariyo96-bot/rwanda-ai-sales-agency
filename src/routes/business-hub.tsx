@@ -77,7 +77,7 @@ const pageCopy: Record<Lang, {
   title: string; subtitle: string; eyebrow: string; hero: string; intro: string;
   brief: string; services: string; connected: string; connectedIntro: string;
   deliver: string; deliverIntro: string; asideTitle: string; aside: string;
-  oneSite: string; leads: string; validate: string; finalTitle: string; finalText: string;
+  oneSite: string; leads: string; validate: string; ecosystem: string; ecosystemIntro: string; finalTitle: string; finalText: string;
   contact: string; promote: string;
 }> = {
   en: {
