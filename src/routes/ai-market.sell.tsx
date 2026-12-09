@@ -66,9 +66,20 @@ const copy: Record<
       "Cette candidature rejoint le processus existant de gestion des prospects et d'examen par l'agence. Elle ne crée pas automatiquement de compte vendeur, de boutique publique ou de paiement client.",
     stepsTitle: "Étapes suivantes",
     steps: [
-      { title: "Candidature reçue", description: "Vos informations sont enregistrées comme demande vendeur à examiner." },
-      { title: "Examen manuel", description: "L'équipe peut vous contacter pour clarifier votre activité, catalogue, livraison et assistance." },
-      { title: "Décision", description: "En cas d'approbation, l'équipe expliquera les prochaines étapes. Aucune vente n'est garantie." },
+      {
+        title: "Candidature reçue",
+        description: "Vos informations sont enregistrées comme demande vendeur à examiner.",
+      },
+      {
+        title: "Examen manuel",
+        description:
+          "L'équipe peut vous contacter pour clarifier votre activité, catalogue, livraison et assistance.",
+      },
+      {
+        title: "Décision",
+        description:
+          "En cas d'approbation, l'équipe expliquera les prochaines étapes. Aucune vente n'est garantie.",
+      },
     ],
     safetyTitle: "Sécurité des vendeurs et paiements",
     safety:
@@ -84,9 +95,20 @@ const copy: Record<
       "Ubu busabe bujya muri CRM isanzwe y'ikigo kugira ngo busuzumwe. Kohereza ubusabe ntibihita bigukorera konti y'umucuruzi, iduka rigaragara ku mugaragaro cyangwa uburyo bwo kwakira ubwishyu.",
     stepsTitle: "Ibikurikiraho",
     steps: [
-      { title: "Ubusabe bwakiriwe", description: "Amakuru yawe abikwa nk'ubusabe bw'umucuruzi kugira ngo ikipe iyasuzume." },
-      { title: "Isuzuma ry'umukozi", description: "Ikipe ishobora kukwandikira isobanuza ubucuruzi, urutonde rw'ibicuruzwa, uburyo bwo kubigeza ku bakiriya na serivisi y'ubufasha." },
-      { title: "Icyemezo", description: "Niwemerwa, ikipe izakubwira intambwe zo gukomeza. Nta iduka cyangwa igurisha byizewe mbere y'icyemezo." },
+      {
+        title: "Ubusabe bwakiriwe",
+        description: "Amakuru yawe abikwa nk'ubusabe bw'umucuruzi kugira ngo ikipe iyasuzume.",
+      },
+      {
+        title: "Isuzuma ry'umukozi",
+        description:
+          "Ikipe ishobora kukwandikira isobanuza ubucuruzi, urutonde rw'ibicuruzwa, uburyo bwo kubigeza ku bakiriya na serivisi y'ubufasha.",
+      },
+      {
+        title: "Icyemezo",
+        description:
+          "Niwemerwa, ikipe izakubwira intambwe zo gukomeza. Nta iduka cyangwa igurisha byizewe mbere y'icyemezo.",
+      },
     ],
     safetyTitle: "Umutekano w'abacuruzi n'ubwishyu",
     safety:
