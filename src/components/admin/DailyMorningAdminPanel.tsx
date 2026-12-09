@@ -48,8 +48,7 @@ export function DailyMorningAdminPanel() {
     setBody("");
   };
 
-  const save = async (event: FormEvent<HTMLFormElement>, status: "draft" | "published") => {
-    event.preventDefault();
+  const save = async (status: "draft" | "published") => {
     if (!title.trim() || !body.trim()) {
       toast.error("Add a title and edition content first.");
       return;
@@ -109,7 +108,7 @@ export function DailyMorningAdminPanel() {
           Write, save and publish the daily edition in Kinyarwanda, English or French. Only Admin can manage editions.
         </p>
       </div>
-      <form onSubmit={(event) => void save(event, "draft")} className="grid gap-4 rounded-2xl border bg-card p-5">
+      <form onSubmit={(event) => { event.preventDefault(); void save("draft"); }} className="grid gap-4 rounded-2xl border bg-card p-5">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-sm">
             <span className="font-medium">Edition date</span>
@@ -140,7 +139,7 @@ export function DailyMorningAdminPanel() {
           <Button type="submit" variant="outline" disabled={saving}>{saving ? "Saving…" : "Save draft"}</Button>
           <Button type="button" disabled={saving} onClick={(event) => {
             const form = event.currentTarget.form;
-            if (form) void save({ preventDefault: () => undefined } as FormEvent<HTMLFormElement>, "published");
+            if (form) void save("published");
           }}>Publish edition</Button>
         </div>
       </form>
