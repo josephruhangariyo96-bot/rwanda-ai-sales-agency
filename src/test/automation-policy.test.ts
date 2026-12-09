@@ -11,7 +11,14 @@ describe("admin automation safety policy", () => {
   it("covers each requested business module with a safe workflow candidate", () => {
     const coveredModules = new Set(AUTOMATION_WORKFLOWS.map((workflow) => workflow.module));
     expect(coveredModules).toEqual(
-      new Set(["core", "ai_africa", "ai_market", "ai_world_studio", "jobs_careers", "crypto_harvest"]),
+      new Set([
+        "core",
+        "ai_africa",
+        "ai_market",
+        "ai_world_studio",
+        "jobs_careers",
+        "crypto_harvest",
+      ]),
     );
   });
 
