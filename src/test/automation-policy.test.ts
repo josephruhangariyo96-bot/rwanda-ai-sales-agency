@@ -148,7 +148,6 @@ describe("automation approval request contract", () => {
     });
   });
 
-
   it("does not accept a caller-supplied actor identity", () => {
     const result = validateApprovalRequest({
       ...validRequest,
