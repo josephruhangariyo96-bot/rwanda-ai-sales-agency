@@ -13,7 +13,8 @@ export function calculateBusinessProfit(input: BusinessProfitInputs) {
     values.every((value) => Number.isFinite(value) && value >= 0) &&
     input.paymentFeePercent <= 100 &&
     input.taxReservePercent <= 100 &&
-    input.paymentFeePercent + input.taxReservePercent < 100;
+    input.paymentFeePercent + input.taxReservePercent < 100 &&
+    (input.revenue > 0 || input.directCosts === 0);
   const paymentFees = (input.revenue * input.paymentFeePercent) / 100;
   const taxReserve = (input.revenue * input.taxReservePercent) / 100;
   const profit =
