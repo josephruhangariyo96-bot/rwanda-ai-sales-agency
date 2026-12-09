@@ -85,6 +85,7 @@ export function LeadForm({ kind, defaultService }: { kind: "enquiry" | "brief"; 
           <select id={`${kind}-service`} name="service" defaultValue={defaultService ?? ""} className={selectCls}>
             <option value="">{f.selectService}</option>
             {SERVICE_KEYS.map((k) => <option key={k} value={k}>{t.services.items[k].t}</option>)}
+            <option value="jobs-careers">Jobs &amp; Careers</option>
             <option value="other">{f.other}</option>
           </select>
         </div>
