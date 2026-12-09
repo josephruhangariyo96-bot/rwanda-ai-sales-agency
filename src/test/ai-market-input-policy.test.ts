@@ -259,7 +259,7 @@ describe("AI Market text normalization policy", () => {
       }),
     ).toEqual({ valid: false, reason: "invalid_description" });
   });
-  
+
   it("rejects bidirectional override controls in public text fields", () => {
     expect(
       validateSellerApplication({
