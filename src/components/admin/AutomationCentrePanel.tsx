@@ -2,52 +2,47 @@ const workflows = [
   {
     title: "Lead follow-up queue",
     module: "Agency CRM",
-    detail:
-      "Identify new and overdue leads, prepare a follow-up draft, and leave sending to an admin.",
+    detail: "Prepare follow-up drafts for new and overdue leads.",
     state: "Draft-only",
   },
   {
     title: "Order readiness review",
     module: "Orders",
-    detail:
-      "Check order completeness, ownership, item totals and payment status before fulfilment.",
+    detail: "Review order ownership, totals and payment status.",
     state: "Review-only",
   },
   {
     title: "AI Market seller moderation",
     module: "AI Market",
-    detail: "Flag incomplete seller profiles and product listings for a human review.",
+    detail: "Flag incomplete seller profiles and listings for review.",
     state: "Review-only",
   },
   {
     title: "Crypto telemetry reconciliation",
     module: "Crypto Harvest Hub",
-    detail:
-      "Compare read-only provider observations with approved evidence; never create reward credits from telemetry.",
+    detail: "Compare provider observations with approved evidence.",
     state: "Read-only",
   },
   {
     title: "Jobs & Careers triage",
     module: "Jobs & Careers",
-    detail:
-      "Organise candidate enquiries for human review without promising interviews or employment.",
+    detail: "Organise candidate enquiries for human review.",
     state: "Draft-only",
   },
   {
     title: "Daily business summary",
     module: "Reporting",
-    detail:
-      "Prepare a summary of leads, orders and manually verified receipts for admin review.",
+    detail: "Summarise leads, orders and manually verified receipts.",
     state: "Draft-only",
   },
 ] as const;
 
 const approvalRules = [
   "Payment verification, refunds, withdrawals and balance changes",
-  "Publishing products, approving sellers or changing marketplace ownership",
+  "Publishing products, approving sellers or changing ownership",
   "Sending emails, WhatsApp messages or other external communications",
-  "Changing user roles, access policies, secrets or production database schema",
-  "Starting mining, payout, trading or other external-provider operations",
+  "Changing roles, access policies, secrets or production schema",
+  "Starting mining, payout, trading or provider operations",
 ] as const;
 
 export function AutomationCentrePanel() {
@@ -63,8 +58,8 @@ export function AutomationCentrePanel() {
               Suggest-only · human approval required
             </h2>
             <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-              This centre currently documents and organises proposed workflows. It does not
-              run jobs, change records, send messages, publish listings or move money.
+              This centre only organises proposed workflows. It does not run jobs,
+              change records, send messages, publish listings or move money.
             </p>
           </div>
           <span className="rounded-full border border-warning/40 px-3 py-1 text-xs font-semibold">
@@ -76,8 +71,7 @@ export function AutomationCentrePanel() {
       <div>
         <h3 className="text-lg font-semibold">Integrated workflow catalogue</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          These workflows cover the modules in the single Rwanda AI Sales Agency platform.
-          Each remains a proposal until persistence, permissions, audit logging and tests
+          Each workflow remains a proposal until permissions, audit logging and tests
           are complete.
         </p>
         <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -102,7 +96,7 @@ export function AutomationCentrePanel() {
 
       <div className="rounded-xl border p-5">
         <h3 className="font-semibold">
-          Actions that always need an explicit admin approval
+          Actions requiring explicit admin approval
         </h3>
         <ul className="mt-3 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
           {approvalRules.map((rule) => (
@@ -116,9 +110,8 @@ export function AutomationCentrePanel() {
         </ul>
       </div>
       <p className="text-xs text-muted-foreground">
-        Next engineering gate: define a durable approval queue and audit schema in
-        local/test Supabase, add role and ownership tests, then reconcile production
-        migrations before any live database change.
+        Next gate: build and test the approval queue locally, then reconcile
+        production migrations before any live database change.
       </p>
     </section>
   );
