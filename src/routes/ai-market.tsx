@@ -12,10 +12,10 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/PageHeader";
+import { filterAIMarketServices, hasAIMarketActiveFilters } from "@/lib/ai-market-catalogue";
 import { useI18n } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n-dict";
 import { pageHead } from "@/lib/seo";
-import { filterAIMarketServices, hasAIMarketActiveFilters } from "@/lib/ai-market-catalogue";
 
 type Category = "all" | "automation" | "content" | "web";
 type Copy = {
