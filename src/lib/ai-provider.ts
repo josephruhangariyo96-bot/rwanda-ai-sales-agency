@@ -251,7 +251,7 @@ export async function generateWithOpenAI(
   }
 }
 
-/** Generate downloadable WAV narration with Gemini 3.8 TTS using the documented GenerateContent API. */
+/** Generate downloadable WAV narration with the documented Gemini 3.8 TTS Interactions API. */
 export async function generateWithGeminiTTS(
   input: { apiKey: string; text: string; voice: string; style: string },
   fetchImpl: GatewayFetch = fetch,
@@ -262,32 +262,29 @@ export async function generateWithGeminiTTS(
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 60_000);
   try {
-    const response = await fetchImpl(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "x-goog-api-key": apiKey,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          contents: [{
-            role: "user",
-            parts: [{
-              text: input.text,
-              speechMetadata: { style: input.style },
-            }],
-          }],
-          generationConfig: {
-            responseModalities: ["AUDIO"],
-            speechConfig: {
-              voiceConfig: { voice: input.voice },
-            },
-          },
-        }),
-        signal: controller.signal,
+    const response = await fetchImpl("https://generativelanguage.googleapis.com/v1beta/interactions", {
+      method: "POST",
+      headers: {
+        "x-goog-api-key": apiKey,
+        "Content-Type": "application/json",
       },
-    );
+      body: JSON.stringify({
+        model: "gemini-3.8-flash-lite-tts",
+        input: [{
+          type: "user_input",
+          content: [{
+            type: "text",
+            text: input.text,
+            annotations: [{ type: "speech_metadata", style: input.style }],
+          }],
+        }],
+        response_format: { type: "audio" },
+        generation_config: {
+          speech_config: [{ voice: input.voice }],
+        },
+      }),
+      signal: controller.signal,
+    });
 
     if (!response.ok) {
       console.warn("[AI][Gemini TTS] provider response rejected", { status: response.status });
@@ -299,17 +296,18 @@ export async function generateWithGeminiTTS(
     }
 
     const payload = (await response.json()) as {
-      candidates?: Array<{
-        content?: {
-          parts?: Array<{
-            inlineData?: { data?: string; mimeType?: string };
-          }>;
-        };
+      output_audio?: { data?: string };
+      steps?: Array<{
+        type?: string;
+        content?: Array<{ type?: string; data?: string }>;
       }>;
     };
-    const audioBase64 = payload.candidates?.[0]?.content?.parts
-      ?.find((part) => part.inlineData?.data)
-      ?.inlineData?.data;
+    const audioBase64 =
+      payload.output_audio?.data ??
+      payload.steps
+        ?.filter((step) => step.type === "model_output")
+        .flatMap((step) => step.content ?? [])
+        .find((part) => part.type === "audio" && part.data)?.data;
 
     if (!audioBase64) return { ok: false, error: "empty_response" };
     return { ok: true, audioBase64 };
