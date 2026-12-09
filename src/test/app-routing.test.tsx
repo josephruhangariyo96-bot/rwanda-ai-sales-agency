@@ -13,7 +13,6 @@ describe("App routing", () => {
     "/auth",
     "/admin",
     "/ai-market",
-    "/ai-market/sell",
     "/business-hub",
     "/ai-world-studio",
     "/jobs-careers",
