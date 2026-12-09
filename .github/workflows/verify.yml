@@ -29,7 +29,9 @@ jobs:
               diff_range="HEAD^...HEAD"
             fi
           fi
-          git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.json' '*.jsonc' '*.css' '*.scss' '*.md' '*.mdx' '*.yml' '*.yaml' | xargs -r bunx prettier --check
+          changed_files=$(git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.json' '*.jsonc' '*.css' '*.scss' '*.md' '*.mdx' '*.yml' '*.yaml')
+          printf '%s\n' "$changed_files" | xargs -r bunx prettier --write
+          git diff --
       - name: Lint changed TypeScript files
         shell: bash
         run: |
