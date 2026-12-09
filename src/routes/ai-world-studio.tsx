@@ -170,7 +170,7 @@ const studioCopy: Record<
     generating: "Birimo gutegurwa...",
     generate: "Kora ukoresheje AI",
     promptNote:
-      "Ibi ni ibisobanuro biteguye guha AI; ntibivuze ko AI yamaze gukora igihangano cya nyuma.",
+      "Ibi ni ibisobanuro biteguye guha AI; ntibivuze ko AI yamaze gukora igihangano cya nyuma. Banza usuzume igisubizo mbere yo kugikoresha.",
     generatedResult: "Igisubizo cyakozwe na AI",
     securityNote:
       "Ubusabe bwa AI butunganyirizwa kuri server mu mutekano. Ntushyiremo ijambo ry'ibanga, amakuru bwite y'abakiriya cyangwa andi makuru y'ibanga.",
