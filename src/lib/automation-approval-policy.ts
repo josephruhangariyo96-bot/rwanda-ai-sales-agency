@@ -66,21 +66,35 @@ const actions = new Set<ApprovalAction>([
 ]);
 
 /** Validates a display-safe request envelope; it does not authenticate, persist, approve, or execute work. */
-export function validateApprovalRequest(input: unknown): ApprovalRequestValidation {
+export function validateApprovalRequest(
+  input: unknown,
+): ApprovalRequestValidation {
   if (typeof input !== "object" || input === null || Array.isArray(input)) {
     return { valid: false, reason: "invalid_module" };
   }
 
   const candidate = input as Record<string, unknown>;
-  if (typeof candidate.module !== "string" || !modules.has(candidate.module as ApprovalModule)) {
+  if (
+    typeof candidate.module !== "string" ||
+    !modules.has(candidate.module as ApprovalModule)
+  ) {
     return { valid: false, reason: "invalid_module" };
   }
-  if (typeof candidate.action !== "string" || !actions.has(candidate.action as ApprovalAction)) {
+  if (
+    typeof candidate.action !== "string" ||
+    !actions.has(candidate.action as ApprovalAction)
+  ) {
     return { valid: false, reason: "invalid_action" };
   }
-  if (typeof candidate.title !== "string") return { valid: false, reason: "invalid_title" };
-  if (typeof candidate.summary !== "string") return { valid: false, reason: "invalid_summary" };
-  if (typeof candidate.requestedBy !== "string") return { valid: false, reason: "invalid_requester" };
+  if (typeof candidate.title !== "string") {
+    return { valid: false, reason: "invalid_title" };
+  }
+  if (typeof candidate.summary !== "string") {
+    return { valid: false, reason: "invalid_summary" };
+  }
+  if (typeof candidate.requestedBy !== "string") {
+    return { valid: false, reason: "invalid_requester" };
+  }
   if (typeof candidate.idempotencyKey !== "string") {
     return { valid: false, reason: "invalid_idempotency_key" };
   }
@@ -131,8 +145,12 @@ export function decideApprovalTransition(input: {
   decision: ApprovalDecision;
   actorIsAdmin: boolean;
 }): ApprovalTransition {
-  if (!input.actorIsAdmin) return { allowed: false, reason: "admin_required" };
-  if (input.status !== "pending") return { allowed: false, reason: "not_pending" };
+  if (!input.actorIsAdmin) {
+    return { allowed: false, reason: "admin_required" };
+  }
+  if (input.status !== "pending") {
+    return { allowed: false, reason: "not_pending" };
+  }
 
   switch (input.decision) {
     case "approve":
