@@ -11,7 +11,11 @@ import { WhatsAppIcon } from "./WhatsAppIcon";
 export function LanguageSwitcher() {
   const { lang, setLang, t } = useI18n();
   return (
-    <div role="group" aria-label={t.nav.language} className="flex rounded-full border border-border bg-card p-0.5">
+    <div
+      role="group"
+      aria-label={t.nav.language}
+      className="flex rounded-full border border-border bg-card p-0.5"
+    >
       {LANGS.map((l) => (
         <button
           key={l}
@@ -48,33 +52,71 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
         <Link to="/" className="flex min-w-0 items-center gap-2" onClick={() => setOpen(false)}>
           <LogoMark className="size-8 shrink-0" />
-          <span className="truncate font-display text-sm font-bold sm:text-base">Rwanda AI Sales Agency</span>
+          <span className="truncate font-display text-sm font-bold sm:text-base">
+            Rwanda AI Sales Agency
+          </span>
         </Link>
         <nav aria-label="Main" className="ml-auto hidden items-center gap-1 lg:flex">
           {links.map((l) => (
-            <Link key={l.to} to={l.to} className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
+            <Link
+              key={l.to}
+              to={l.to}
+              className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
+              activeProps={{ className: "text-foreground font-medium" }}
+            >
               {l.label}
             </Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-2">
           <LanguageSwitcher />
-          <Button asChild size="sm" className="hidden bg-whatsapp text-whatsapp-foreground hover:bg-whatsapp/90 sm:inline-flex">
-            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer"><WhatsAppIcon /> WhatsApp</a>
+          <Button
+            asChild
+            size="sm"
+            className="hidden bg-whatsapp text-whatsapp-foreground hover:bg-whatsapp/90 sm:inline-flex"
+          >
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+              <WhatsAppIcon /> WhatsApp
+            </a>
           </Button>
-          <Button variant="ghost" size="icon" className="lg:hidden" aria-label={t.nav.menu} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="lg:hidden"
+            aria-label={t.nav.menu}
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+          >
             {open ? <X /> : <Menu />}
           </Button>
         </div>
       </div>
       {open && (
-        <nav aria-label="Mobile" className="border-t border-border bg-background px-4 py-3 lg:hidden">
-          {[{ to: "/", label: t.nav.home }, ...links, { to: "/brief", label: t.nav.brief }, { to: "/pay", label: t.nav.pay }].map((l) => (
-            <Link key={l.to} to={l.to} onClick={() => setOpen(false)} className="block rounded-md px-3 py-3 text-base hover:bg-accent">
+        <nav
+          aria-label="Mobile"
+          className="border-t border-border bg-background px-4 py-3 lg:hidden"
+        >
+          {[
+            { to: "/", label: t.nav.home },
+            ...links,
+            { to: "/brief", label: t.nav.brief },
+            { to: "/pay", label: t.nav.pay },
+          ].map((l) => (
+            <Link
+              key={l.to}
+              to={l.to}
+              onClick={() => setOpen(false)}
+              className="block rounded-md px-3 py-3 text-base hover:bg-accent"
+            >
               {l.label}
             </Link>
           ))}
-          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="mt-2 flex items-center gap-2 rounded-md bg-whatsapp px-3 py-3 font-medium text-whatsapp-foreground">
+          <a
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 flex items-center gap-2 rounded-md bg-whatsapp px-3 py-3 font-medium text-whatsapp-foreground"
+          >
             <WhatsAppIcon /> {t.cta.whatsapp}
           </a>
         </nav>

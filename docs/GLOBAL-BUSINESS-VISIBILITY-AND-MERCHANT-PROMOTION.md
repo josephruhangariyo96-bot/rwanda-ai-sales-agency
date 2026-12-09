@@ -9,6 +9,7 @@
 ## What the first release offers
 
 The public Business Hub page explains:
+
 1. Business profile preparation and visibility.
 2. Product and service promotion content.
 3. Digital lead-generation campaign planning and reporting.

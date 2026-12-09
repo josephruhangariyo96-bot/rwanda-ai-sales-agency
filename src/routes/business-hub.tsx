@@ -8,39 +8,64 @@ const offers = [
   {
     icon: Workflow,
     title: "AI automation and business agents",
-    description: "Automate repetitive customer and sales work so your team can respond faster and follow up consistently.",
-    items: ["WhatsApp and website enquiry workflows", "Lead capture and follow-up automation", "Customer-support assistant planning"],
+    description:
+      "Automate repetitive customer and sales work so your team can respond faster and follow up consistently.",
+    items: [
+      "WhatsApp and website enquiry workflows",
+      "Lead capture and follow-up automation",
+      "Customer-support assistant planning",
+    ],
     status: "Available as a custom service",
     requestService: "automation",
   },
   {
     icon: Clapperboard,
     title: "AI content and video marketing",
-    description: "Create practical marketing assets for products, services and campaigns across digital channels.",
-    items: ["Social media content packages", "Short-form video scripts and concepts", "Campaign copy and product descriptions"],
+    description:
+      "Create practical marketing assets for products, services and campaigns across digital channels.",
+    items: [
+      "Social media content packages",
+      "Short-form video scripts and concepts",
+      "Campaign copy and product descriptions",
+    ],
     status: "Available as a custom service",
     requestService: "content",
   },
   {
     icon: Code2,
     title: "Websites and business applications",
-    description: "Build mobile-friendly websites and focused web applications that help customers discover and contact your business.",
-    items: ["Business websites and landing pages", "Booking, enquiry and catalogue experiences", "Prototype and MVP planning"],
+    description:
+      "Build mobile-friendly websites and focused web applications that help customers discover and contact your business.",
+    items: [
+      "Business websites and landing pages",
+      "Booking, enquiry and catalogue experiences",
+      "Prototype and MVP planning",
+    ],
     status: "Available as a scoped project",
     requestService: "other",
   },
   {
     icon: Bot,
     title: "AI tools and SaaS products",
-    description: "Turn repeated business needs into focused software products, starting with a validated use case.",
-    items: ["Workflow and feature discovery", "Prototype and MVP development", "Usage, support and cost planning"],
+    description:
+      "Turn repeated business needs into focused software products, starting with a validated use case.",
+    items: [
+      "Workflow and feature discovery",
+      "Prototype and MVP development",
+      "Usage, support and cost planning",
+    ],
     status: "Roadmap — built after customer validation",
   },
   {
     icon: Globe2,
     title: "Global digital services network",
-    description: "A future service marketplace connecting international customers with vetted digital delivery partners.",
-    items: ["Partner onboarding and quality standards", "Service catalogue and project matching", "Transparent delivery and support process"],
+    description:
+      "A future service marketplace connecting international customers with vetted digital delivery partners.",
+    items: [
+      "Partner onboarding and quality standards",
+      "Service catalogue and project matching",
+      "Transparent delivery and support process",
+    ],
     status: "Roadmap — not yet open for marketplace orders",
   },
 ];
@@ -55,16 +80,21 @@ function BusinessHubPage() {
 
       <section className="mx-auto grid max-w-6xl gap-8 px-4 py-12 lg:grid-cols-[1.4fr_0.6fr]">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">Built in Rwanda. Serving the world.</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
+            Built in Rwanda. Serving the world.
+          </p>
           <h2 className="mt-4 max-w-3xl text-3xl font-bold leading-tight sm:text-5xl">
             Make your business easier to find, serve and grow.
           </h2>
           <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
-            We help small and growing businesses use automation, content and practical software to improve customer experience and sales operations.
+            We help small and growing businesses use automation, content and practical software to
+            improve customer experience and sales operations.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg" className="bg-gradient-brand">
-              <Link to="/brief">Tell us about your project <ArrowRight className="ml-2 size-4" /></Link>
+              <Link to="/brief">
+                Tell us about your project <ArrowRight className="ml-2 size-4" />
+              </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
               <Link to="/services">Explore existing services</Link>
@@ -74,10 +104,20 @@ function BusinessHubPage() {
 
         <aside className="rounded-3xl border border-border bg-card p-6">
           <h3 className="text-lg font-semibold">One connected business</h3>
-          <p className="mt-2 text-sm text-muted-foreground">AI Africa Business Hub is an expansion of Rwanda AI Sales Agency, not a separate website or duplicate customer system.</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            AI Africa Business Hub is an expansion of Rwanda AI Sales Agency, not a separate website
+            or duplicate customer system.
+          </p>
           <ul className="mt-5 space-y-3 text-sm">
-            {["One website and customer enquiry flow", "Existing leads and accounts remain in place", "Services first; software products follow validated demand"].map((item) => (
-              <li key={item} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />{item}</li>
+            {[
+              "One website and customer enquiry flow",
+              "Existing leads and accounts remain in place",
+              "Services first; software products follow validated demand",
+            ].map((item) => (
+              <li key={item} className="flex gap-2">
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                {item}
+              </li>
             ))}
           </ul>
         </aside>
@@ -87,25 +127,42 @@ function BusinessHubPage() {
         <div className="mx-auto max-w-6xl px-4 py-14">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-bold sm:text-3xl">What the hub delivers</h2>
-            <p className="mt-3 text-muted-foreground">Start with services customers can buy now. Build larger products only after real demand and delivery costs are understood.</p>
+            <p className="mt-3 text-muted-foreground">
+              Start with services customers can buy now. Build larger products only after real
+              demand and delivery costs are understood.
+            </p>
           </div>
           <div className="mt-8 grid gap-5 md:grid-cols-2">
             {offers.map((offer) => {
               const Icon = offer.icon;
               return (
-                <article key={offer.title} className="rounded-2xl border border-border bg-background p-6">
+                <article
+                  key={offer.title}
+                  className="rounded-2xl border border-border bg-background p-6"
+                >
                   <div className="flex items-center gap-3">
-                    <span className="rounded-xl bg-primary/10 p-3 text-primary"><Icon className="size-6" /></span>
+                    <span className="rounded-xl bg-primary/10 p-3 text-primary">
+                      <Icon className="size-6" />
+                    </span>
                     <h3 className="text-lg font-semibold">{offer.title}</h3>
                   </div>
                   <p className="mt-4 text-sm text-muted-foreground">{offer.description}</p>
                   <ul className="mt-4 space-y-2 text-sm">
-                    {offer.items.map((item) => <li key={item} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />{item}</li>)}
+                    {offer.items.map((item) => (
+                      <li key={item} className="flex gap-2">
+                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                        {item}
+                      </li>
+                    ))}
                   </ul>
-                  <p className="mt-5 border-t border-border pt-4 text-xs font-semibold text-primary">{offer.status}</p>
+                  <p className="mt-5 border-t border-border pt-4 text-xs font-semibold text-primary">
+                    {offer.status}
+                  </p>
                   {offer.requestService && (
                     <Button asChild className="mt-4 w-full" variant="outline">
-                      <Link to="/contact" search={{ service: offer.requestService }}>Request this service <ArrowRight className="ml-2 size-4" /></Link>
+                      <Link to="/contact" search={{ service: offer.requestService }}>
+                        Request this service <ArrowRight className="ml-2 size-4" />
+                      </Link>
                     </Button>
                   )}
                 </article>
@@ -118,17 +175,41 @@ function BusinessHubPage() {
       <section className="border-y border-border bg-card/40">
         <div className="mx-auto max-w-6xl px-4 py-14">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">For merchants and growing companies</p>
-            <h2 className="mt-3 text-2xl font-bold sm:text-3xl">Promote your business to customers beyond your local market.</h2>
-            <p className="mt-3 text-muted-foreground">Rwanda AI Sales Agency is building a business-promotion service for merchants who want stronger digital visibility in Rwanda, across Africa and internationally. Start with a business-growth enquiry; our team will review your goals and propose a suitable campaign.</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
+              For merchants and growing companies
+            </p>
+            <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
+              Promote your business to customers beyond your local market.
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              Rwanda AI Sales Agency is building a business-promotion service for merchants who want
+              stronger digital visibility in Rwanda, across Africa and internationally. Start with a
+              business-growth enquiry; our team will review your goals and propose a suitable
+              campaign.
+            </p>
           </div>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {[
-              { title: "Business profile and visibility", description: "Prepare a clear, verified business profile with your location, products, contact channels and service areas." },
-              { title: "Product and service promotion", description: "Create campaign-ready descriptions, product showcases and social content for the audiences you want to reach." },
-              { title: "Lead generation campaigns", description: "Plan measurable enquiries and customer follow-up through suitable digital channels, with transparent reporting." },
+              {
+                title: "Business profile and visibility",
+                description:
+                  "Prepare a clear, verified business profile with your location, products, contact channels and service areas.",
+              },
+              {
+                title: "Product and service promotion",
+                description:
+                  "Create campaign-ready descriptions, product showcases and social content for the audiences you want to reach.",
+              },
+              {
+                title: "Lead generation campaigns",
+                description:
+                  "Plan measurable enquiries and customer follow-up through suitable digital channels, with transparent reporting.",
+              },
             ].map((item) => (
-              <article key={item.title} className="rounded-2xl border border-border bg-background p-6">
+              <article
+                key={item.title}
+                className="rounded-2xl border border-border bg-background p-6"
+              >
                 <h3 className="font-semibold">{item.title}</h3>
                 <p className="mt-3 text-sm text-muted-foreground">{item.description}</p>
               </article>
@@ -136,20 +217,40 @@ function BusinessHubPage() {
           </div>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg" className="bg-gradient-brand">
-              <Link to="/contact" search={{ service: "marketing" }}>Promote my business <ArrowRight className="ml-2 size-4" /></Link>
+              <Link to="/contact" search={{ service: "marketing" }}>
+                Promote my business <ArrowRight className="ml-2 size-4" />
+              </Link>
             </Button>
-            <p className="max-w-xl self-center text-xs text-muted-foreground">Merchant listings and paid campaign placements are not yet an open self-service marketplace. Each business is reviewed before publication, and reach or sales are never guaranteed.</p>
+            <p className="max-w-xl self-center text-xs text-muted-foreground">
+              Merchant listings and paid campaign placements are not yet an open self-service
+              marketplace. Each business is reviewed before publication, and reach or sales are
+              never guaranteed.
+            </p>
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-14">
         <div className="rounded-3xl bg-gradient-brand p-8 text-primary-foreground sm:p-12">
-          <h2 className="text-2xl font-bold sm:text-3xl">Have a business problem we can help solve?</h2>
-          <p className="mt-3 max-w-2xl opacity-90">Share your goals, budget range and timeline. We will review the brief and respond with a practical scope before any work begins.</p>
+          <h2 className="text-2xl font-bold sm:text-3xl">
+            Have a business problem we can help solve?
+          </h2>
+          <p className="mt-3 max-w-2xl opacity-90">
+            Share your goals, budget range and timeline. We will review the brief and respond with a
+            practical scope before any work begins.
+          </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" variant="secondary"><Link to="/brief">Start a project brief</Link></Button>
-            <Button asChild size="lg" variant="outline" className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10"><Link to="/contact">Contact the team</Link></Button>
+            <Button asChild size="lg" variant="secondary">
+              <Link to="/brief">Start a project brief</Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10"
+            >
+              <Link to="/contact">Contact the team</Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -158,6 +259,11 @@ function BusinessHubPage() {
 }
 
 export const Route = createFileRoute("/business-hub")({
-  head: () => pageHead("AI Africa Business Hub", "AI automation, digital marketing, websites and software services for businesses in Rwanda, across Africa and worldwide.", { path: "/business-hub" }),
+  head: () =>
+    pageHead(
+      "AI Africa Business Hub",
+      "AI automation, digital marketing, websites and software services for businesses in Rwanda, across Africa and worldwide.",
+      { path: "/business-hub" },
+    ),
   component: BusinessHubPage,
 });

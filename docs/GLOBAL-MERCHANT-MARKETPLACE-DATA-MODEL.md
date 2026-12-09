@@ -21,19 +21,19 @@ The marketplace is a future module of Rwanda AI Sales Agency. AI Africa Business
 
 Names below are conceptual; they are not approved SQL table names.
 
-| Entity | Purpose | Important relationships |
-|---|---|---|
-| Merchant account | Tenant membership and role | Auth user; one or more business memberships |
-| Business | Public identity, country, website, contacts, status | Owner tenant; many listings |
-| Business membership | User-to-business relationship and role | User, business; owner/admin/editor |
-| Listing | Product or service submitted by a business | Business; category; media |
-| Listing media | Image/video metadata and rights declaration | Listing; private object key |
-| Category and market | Moderated taxonomy and target geography | Listing; campaign |
-| Review record | Approval, rejection, reason and reviewer | Business/listing/campaign; staff actor |
-| Campaign | Scope, audience, channels, dates and status | Business; approved creative; budget |
-| Campaign ledger | Separates agency fee, media spend, tax, refunds and adjustments | Campaign; immutable entries |
-| Enquiry/lead | Customer interest and consent metadata | Listing/business; restricted access |
-| Audit event | Security- and business-critical changes | Actor; target entity |
+| Entity              | Purpose                                                         | Important relationships                     |
+| ------------------- | --------------------------------------------------------------- | ------------------------------------------- |
+| Merchant account    | Tenant membership and role                                      | Auth user; one or more business memberships |
+| Business            | Public identity, country, website, contacts, status             | Owner tenant; many listings                 |
+| Business membership | User-to-business relationship and role                          | User, business; owner/admin/editor          |
+| Listing             | Product or service submitted by a business                      | Business; category; media                   |
+| Listing media       | Image/video metadata and rights declaration                     | Listing; private object key                 |
+| Category and market | Moderated taxonomy and target geography                         | Listing; campaign                           |
+| Review record       | Approval, rejection, reason and reviewer                        | Business/listing/campaign; staff actor      |
+| Campaign            | Scope, audience, channels, dates and status                     | Business; approved creative; budget         |
+| Campaign ledger     | Separates agency fee, media spend, tax, refunds and adjustments | Campaign; immutable entries                 |
+| Enquiry/lead        | Customer interest and consent metadata                          | Listing/business; restricted access         |
+| Audit event         | Security- and business-critical changes                         | Actor; target entity                        |
 
 Use stable UUID identifiers, UTC timestamps, explicit status enums, created/updated actor fields and soft-archive timestamps where appropriate. Store only necessary merchant and customer data.
 
