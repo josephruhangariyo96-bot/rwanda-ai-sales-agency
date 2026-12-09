@@ -108,7 +108,7 @@ Create the requested content using the instructions. Make the result coherent an
   });
 
 const audioInputSchema = z.object({
-  text: z.string().trim().min(3).max(3000),
+  text: z.string().trim().min(3).max(700),
   voice: z.enum(["Kore", "Puck", "Charon", "Aoede", "Leda", "Orus", "Zephyr", "Fenrir"]),
   style: z.string().trim().min(3).max(240).default("Clear, warm, natural narration."),
 });
