@@ -20,7 +20,6 @@ export interface ApprovalRequestInput {
   action: ApprovalAction;
   title: string;
   summary: string;
-  requestedBy: string;
   idempotencyKey: string;
 }
 
@@ -33,7 +32,6 @@ export type ApprovalRequestValidation =
         | "invalid_action"
         | "invalid_title"
         | "invalid_summary"
-        | "invalid_requester"
         | "invalid_idempotency_key";
     };
 
@@ -79,9 +77,6 @@ export function validateApprovalRequest(input: unknown): ApprovalRequestValidati
   if (typeof candidate.summary !== "string") {
     return { valid: false, reason: "invalid_summary" };
   }
-  if (typeof candidate.requestedBy !== "string") {
-    return { valid: false, reason: "invalid_requester" };
-  }
   if (typeof candidate.idempotencyKey !== "string") {
     return { valid: false, reason: "invalid_idempotency_key" };
   }
@@ -96,11 +91,6 @@ export function validateApprovalRequest(input: unknown): ApprovalRequestValidati
     return { valid: false, reason: "invalid_summary" };
   }
 
-  const requestedBy = candidate.requestedBy.trim();
-  if (requestedBy.length < 1 || requestedBy.length > 128) {
-    return { valid: false, reason: "invalid_requester" };
-  }
-
   const idempotencyKey = candidate.idempotencyKey.trim();
   if (!/^[A-Za-z0-9:_-]{12,128}$/.test(idempotencyKey)) {
     return { valid: false, reason: "invalid_idempotency_key" };
@@ -113,7 +103,6 @@ export function validateApprovalRequest(input: unknown): ApprovalRequestValidati
       action: candidate.action as ApprovalAction,
       title,
       summary,
-      requestedBy,
       idempotencyKey,
     },
   };
