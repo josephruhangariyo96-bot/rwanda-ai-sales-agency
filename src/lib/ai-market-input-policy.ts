@@ -169,10 +169,10 @@ export function validateMarketplaceEnquiry(
     candidate.buyerPhone !== ""
   ) {
     buyerPhone = boundedText(candidate.buyerPhone, 7, 30) ?? undefined;
-    const phoneDigits = buyerPhone?.replace(/\\D/g, "") ?? "";
+    const phoneDigits = buyerPhone?.replace(/\D/g, "") ?? "";
     if (
       !buyerPhone ||
-      !/^\\+?[0-9][0-9\\s().-]*$/.test(buyerPhone) ||
+      !/^\+?[0-9][0-9\s().-]*$/.test(buyerPhone) ||
       phoneDigits.length < 7 ||
       phoneDigits.length > 15
     ) {
