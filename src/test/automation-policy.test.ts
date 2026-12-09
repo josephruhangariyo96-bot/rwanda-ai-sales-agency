@@ -8,6 +8,13 @@ describe("admin automation safety policy", () => {
     );
   });
 
+  it("covers each requested business module with a safe workflow candidate", () => {
+    const coveredModules = new Set(AUTOMATION_WORKFLOWS.map((workflow) => workflow.module));
+    expect(coveredModules).toEqual(
+      new Set(["core", "ai_africa", "ai_market", "ai_world_studio", "jobs_careers", "crypto_harvest"]),
+    );
+  });
+
   it("allows automatic mode only for safe internal or read-only work", () => {
     expect(decideAutomation({ mode: "automatic", risk: "read_only" })).toEqual({
       outcome: "execute_safe",
