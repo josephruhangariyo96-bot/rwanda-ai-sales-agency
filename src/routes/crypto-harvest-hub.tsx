@@ -34,8 +34,10 @@ function MiningProfitabilityCalculator() {
   const [powerWatts, setPowerWatts] = useState("3000");
   const [electricityRate, setElectricityRate] = useState("0.12");
   const [hardwareCost, setHardwareCost] = useState("5000");
+  const [maintenanceDaily, setMaintenanceDaily] = useState("0");
+  const [coolingDaily, setCoolingDaily] = useState("0");
 
-  const values = [hashrate, networkHashrate, blockReward, blocksPerDay, coinPrice, poolFee, uptime, powerWatts, electricityRate, hardwareCost].map(Number);
+  const values = [hashrate, networkHashrate, blockReward, blocksPerDay, coinPrice, poolFee, uptime, powerWatts, electricityRate, hardwareCost, maintenanceDaily, coolingDaily].map(Number);
   const valid = values.every((value) => Number.isFinite(value) && value >= 0)
     && Number(networkHashrate) > 0
     && Number(blocksPerDay) > 0
@@ -46,7 +48,8 @@ function MiningProfitabilityCalculator() {
   const grossDaily = estimatedCoinsPerDay * Number(coinPrice);
   const poolCost = grossDaily * (Number(poolFee) / 100);
   const electricityCost = (Number(powerWatts) / 1000) * 24 * Number(electricityRate);
-  const netDaily = grossDaily - poolCost - electricityCost;
+  const operatingExtras = Number(maintenanceDaily) + Number(coolingDaily);
+  const netDaily = grossDaily - poolCost - electricityCost - operatingExtras;
   const formatUsd = (amount: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(amount);
   const fieldClass = "mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm";
   const fields = [
@@ -60,6 +63,8 @@ function MiningProfitabilityCalculator() {
     { label: "Power consumption (watts)", value: powerWatts, set: setPowerWatts, step: "any" },
     { label: "Electricity price (USD/kWh)", value: electricityRate, set: setElectricityRate, step: "any" },
     { label: "Hardware cost (USD)", value: hardwareCost, set: setHardwareCost, step: "any" },
+    { label: "Maintenance and repairs (USD/day)", value: maintenanceDaily, set: setMaintenanceDaily, step: "any" },
+    { label: "Cooling and other operating costs (USD/day)", value: coolingDaily, set: setCoolingDaily, step: "any" },
   ];
   return (
     <section className="mt-14 rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
@@ -92,6 +97,7 @@ function MiningProfitabilityCalculator() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div><p className="text-xs text-muted-foreground">Estimated gross / day</p><p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(grossDaily)}</p></div>
               <div><p className="text-xs text-muted-foreground">Electricity / day</p><p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(electricityCost)}</p></div>
+              <div><p className="text-xs text-muted-foreground">Maintenance + cooling / day</p><p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(operatingExtras)}</p></div>
               <div><p className="text-xs text-muted-foreground">Estimated net / day</p><p className={`mt-1 text-xl font-bold tabular-nums ${netDaily >= 0 ? "text-emerald-600" : "text-destructive"}`}>{formatUsd(netDaily)}</p></div>
               <div><p className="text-xs text-muted-foreground">Estimated net / 30 days</p><p className="mt-1 text-xl font-bold tabular-nums">{formatUsd(netDaily * 30)}</p></div>
             </div>
@@ -99,7 +105,7 @@ function MiningProfitabilityCalculator() {
           </>
         )}
       </div>
-      <p className="mt-4 text-xs leading-5 text-muted-foreground">Ibyo kwitondera: hash rate ya miner na network bigomba kuba mu unit imwe (TH/s). Ku mibare ya EH/s, koresha 1 EH/s = 1,000,000 TH/s. Calculator ntiyinjiza difficulty changes, block-fee variation, stale shares, hardware depreciation, cooling, repairs, taxes cyangwa payout thresholds. Hindura inputs ukoresheje amakuru agezweho aturuka kuri official network na pool; estimates zishobora guhinduka cyane.</p>
+      <p className="mt-4 text-xs leading-5 text-muted-foreground">Ibyo kwitondera: hash rate ya miner na network bigomba kuba mu unit imwe (TH/s). Ku mibare ya EH/s, koresha 1 EH/s = 1,000,000 TH/s. Calculator ntiyinjiza difficulty changes, block-fee variation, stale shares, hardware depreciation, taxes cyangwa payout thresholds. Maintenance na cooling bigomba kwinjizwa n’ukoresha nk’ikigereranyo cya buri munsi. Hindura inputs ukoresheje amakuru agezweho aturuka kuri official network na pool; estimates zishobora guhinduka cyane.</p>
     </section>
   );
 }
