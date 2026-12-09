@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -354,6 +354,14 @@ function AdminPage() {
         </Button>
       </div>
       <SetupChecklist />
+      <div className="mb-6 flex flex-wrap gap-3">
+        <Button asChild variant="outline">
+          <Link to="/crypto-admin">
+            Crypto Harvest Hub administration
+            <ExternalLink className="ml-2 size-4" />
+          </Link>
+        </Button>
+      </div>
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border bg-card p-4">
           <p className="text-sm text-muted-foreground">Leads</p>
