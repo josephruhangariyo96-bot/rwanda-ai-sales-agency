@@ -9,6 +9,16 @@ Crypto Harvest Hub is one module inside Rwanda AI Sales Agency. It must support 
 
 The platform may earn an operator/referral commission from eligible, actually realized member mining proceeds only where the provider terms and applicable law permit it and the member has accepted clear terms.
 
+## Owner/admin mining, referral and revenue destinations
+
+- The owner/admin account may have a **zero platform service fee** for its own mining dashboard, mining telemetry and eligible referral-commission tracking. This is a platform-fee waiver only; it does not make hardware, electricity, hosting, pool fees, network fees, taxes or third-party provider services free.
+- Owner-operated mining must use hardware or a provider account actually controlled by the owner, with the same evidence, cost accounting and payout verification as any member operation. Admin status must never create fabricated hashrate, rewards or provider payouts.
+- The owner/admin may receive a disclosed referral/operator commission without paying a platform fee on that commission. It can accrue only from eligible, provider-confirmed **net proceeds actually received** from referred members, after agreed costs and only where provider terms and applicable law allow it. No commission is earned merely because someone registers, deposits, buys a plan or invites another person.
+- Revenue routing must be explicit and auditable. Configure separate owner-controlled payout destinations for (a) owner-operated mining proceeds, (b) earned operator/referral commissions, and (c) other platform business revenue. Never silently redirect member-owned mining proceeds or member withdrawals to the owner.
+- Store only public receiving identifiers/addresses and destination labels where appropriate. Never store wallet seed phrases, private keys, exchange passwords or account login credentials. Verify destination ownership/control using a safe, non-custodial method and require admin confirmation before enabling any payout route.
+- A payout destination is a routing preference, not evidence that money was sent. Mark revenue as received/paid only after matching provider or bank/payment-rail evidence, amount, asset, destination and immutable transaction reference. Keep member funds and owner revenue in separate ledgers and accounts.
+- Admin fee waivers and owner commission terms must be visible in the admin policy and member disclosures; they must not change the member's agreed rate or net payout calculation retroactively.
+
 ## Critical distinctions
 
 - A coin's market price or market capitalization does not make it mineable. Mining opportunities must use a proof-of-work/network consensus source and a supported algorithm. Staking, lending, airdrops, testnets and faucets are separate opportunity types and must never be labelled mining.
