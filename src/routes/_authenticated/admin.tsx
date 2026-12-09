@@ -989,16 +989,7 @@ function LeadCard({
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-semibold">{lead.name}</h2>
             <Badge variant="outline">{lead.kind}</Badge>
-            {lead.service === "jobs-careers" && (
-        <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
-          <strong>Candidate review checklist</strong>
-          <p className="mt-1 text-muted-foreground">
-            Review the candidate’s skills, experience, location, availability and contact details.
-            This is an application enquiry only; it does not promise a vacancy, interview or job offer.
-          </p>
-        </div>
-      )}
-      {lead.service === "seller-onboarding" && (
+            {lead.service === "seller-onboarding" && (
               <Badge variant="default">Seller application</Badge>
             )}
             {lead.service === "jobs-careers" && (
@@ -1035,6 +1026,15 @@ function LeadCard({
           {lead.budget || "No budget"} · {lead.timeline || "No timeline"}
         </p>
       </div>
+      {lead.service === "jobs-careers" && (
+        <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
+          <strong>Candidate review checklist</strong>
+          <p className="mt-1 text-muted-foreground">
+            Review the candidate’s skills, experience, location, availability and contact details.
+            This is an application enquiry only; it does not promise a vacancy, interview or job offer.
+          </p>
+        </div>
+      )}
       {lead.service === "seller-onboarding" && (
         <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
           <strong>Seller review checklist</strong>
