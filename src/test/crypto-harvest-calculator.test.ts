@@ -39,7 +39,7 @@ describe("calculateMiningProfitability", () => {
     expect(result.calculationsValid).toBe(false);
   });
 
-  it.each(["-1", "1e12", "1000000000001", "Infinity", "NaN"])(
+  it.each(["-1", "1000000000000.1", "1000000000001", "Infinity", "NaN"])(
     "rejects out-of-range or non-finite input %s",
     (value) => {
       const result = calculateMiningProfitability({ ...validInputs, hashrate: value });
