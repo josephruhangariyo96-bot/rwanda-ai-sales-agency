@@ -31,6 +31,10 @@ bun run build
 
 A GitHub Actions workflow runs these checks on pushes and pull requests to `main`. A successful workflow and Vercel deployment confirm the code builds and passes configured checks; they do not by themselves verify third-party services end-to-end.
 
+## AI Africa Business Hub
+
+The `/business-hub` page introduces the agency's business-growth and merchant-promotion programme for Rwanda, Africa and international markets. The current release accepts enquiries for business visibility, product promotion and lead-generation campaign planning; it is not yet an open vendor marketplace or paid advertising checkout. See [Global Business Visibility and Merchant Promotion](docs/GLOBAL-BUSINESS-VISIBILITY-AND-MERCHANT-PROMOTION.md), [Merchant Campaign Operations](docs/MERCHANT-CAMPAIGN-OPERATIONS.md), and [Global Merchant Marketplace Data Model](docs/GLOBAL-MERCHANT-MARKETPLACE-DATA-MODEL.md) for onboarding, verification, tenant security and marketplace launch gates.
+
 ## AI World Studio
 
 The public `/studio` workspace provides editable content starter drafts, a browser-session content planner, and an image-prompt builder. Its authenticated server-side text-generation function currently tries direct Gemini first when `GEMINI_API_KEY` is configured, then falls back to OpenRouter's `openrouter/free` router when `OPENROUTER_API_KEY` is configured. Vercel AI Gateway and direct OpenAI helper functions exist in the codebase but are not currently wired into this server function. Provider availability and limits can change. Never expose provider keys in browser code. A live signed-in generation request still needs to be tested after a provider key is configured.
