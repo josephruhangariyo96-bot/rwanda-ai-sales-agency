@@ -15,6 +15,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { useI18n } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n-dict";
 import { pageHead } from "@/lib/seo";
+import { filterAIMarketServices, hasAIMarketActiveFilters } from "@/lib/ai-market-catalogue";
 
 type Category = "all" | "automation" | "content" | "web";
 type Copy = {
@@ -346,20 +347,11 @@ function AIMarketPage() {
   const copy = ui[lang];
   const [category, setCategory] = useState<Category>("all");
   const [search, setSearch] = useState("");
-  const visibleServices = useMemo(() => {
-    const term = search.trim().toLocaleLowerCase(lang);
-    return services.filter((service) => {
-      const text = service.copy[lang];
-      return (
-        (category === "all" || service.category === category) &&
-        (!term ||
-          [text.title, text.summary, ...text.includes]
-            .join(" ")
-            .toLocaleLowerCase(lang)
-            .includes(term))
-      );
-    });
-  }, [category, lang, search]);
+  const visibleServices = useMemo(
+    () => filterAIMarketServices(services, category, search, lang),
+    [category, lang, search],
+  );
+  const filtersActive = hasAIMarketActiveFilters(category, search);
 
   return (
     <>
@@ -416,7 +408,7 @@ function AIMarketPage() {
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {copy.resultCount.replace("{count}", String(visibleServices.length))}
           </p>
-          {(category !== "all" || search.length > 0) && (
+          {filtersActive && (
             <Button
               type="button"
               size="sm"
