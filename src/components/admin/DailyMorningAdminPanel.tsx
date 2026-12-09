@@ -257,7 +257,9 @@ export function DailyMorningAdminPanel() {
         {!editions.isPending &&
         !editions.isError &&
         !(editions.data ?? []).length ? (
-          <p className="rounded-xl border p-6 text-center text-sm text-muted-foreground">
+          <p
+            className="rounded-xl border p-6 text-center text-sm text-muted-foreground"
+          >
             No editions saved yet.
           </p>
         ) : null}
