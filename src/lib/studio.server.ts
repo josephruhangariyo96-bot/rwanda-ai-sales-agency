@@ -36,21 +36,34 @@ Return ONLY valid JSON matching this schema, with no markdown fences or extra te
 
   const userPrompt = `Sales goals: ${input.goals}\nBudget: ${input.budget}\nCurrent tools: ${input.tools || "not stated"}`;
 
-  let generated = openRouterKey
-    ? await generateWithOpenRouter({ apiKey: openRouterKey, systemPrompt, userPrompt })
+  // Match the primary Studio generation path: Gemini first, OpenRouter fallback.
+  let generated = geminiKey
+    ? await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt })
     : { ok: false as const, error: "not_configured" as const };
 
-  if (!generated.ok && geminiKey && generated.error !== "provider_timeout") {
-    generated = await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt });
+  if (!generated.ok && openRouterKey) {
+    generated = await generateWithOpenRouter({
+      apiKey: openRouterKey,
+      systemPrompt,
+      userPrompt,
+    });
   }
 
   if (!generated.ok) {
     console.error("[studio] All configured AI providers failed", generated.error);
-    return { ok: false, error: generated.error === "credits" ? "credits" : generated.error === "provider_busy" ? "busy" : generated.error === "not_configured" ? "not_configured" : "failed" };
+    if (generated.error === "credits") return { ok: false, error: "credits" };
+    if (generated.error === "provider_busy") return { ok: false, error: "busy" };
+    if (generated.error === "not_configured") {
+      return { ok: false, error: "not_configured" };
+    }
+    return { ok: false, error: "failed" };
   }
 
   try {
-    const cleaned = generated.content.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    const cleaned = generated.content
+      .trim()
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/, "");
     const advice = cleanAdvice(JSON.parse(cleaned));
     return advice ? { ok: true, advice } : { ok: false, error: "failed" };
   } catch (error) {
