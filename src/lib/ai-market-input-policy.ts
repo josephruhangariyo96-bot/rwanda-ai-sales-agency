@@ -29,7 +29,7 @@ export type Validation<T, R extends string> =
   | { valid: false; reason: R };
 
 const currencies = new Set<MarketplaceCurrency>(["RWF", "USD", "EUR"]);
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function recordOf(input: unknown): Record<string, unknown> | null {
@@ -41,7 +41,9 @@ function recordOf(input: unknown): Record<string, unknown> | null {
 function boundedText(value: unknown, min: number, max: number): string | null {
   if (typeof value !== "string") return null;
   const normalized = value.trim();
-  return normalized.length >= min && normalized.length <= max ? normalized : null;
+  return normalized.length >= min && normalized.length <= max
+    ? normalized
+    : null;
 }
 
 /**
@@ -50,7 +52,15 @@ function boundedText(value: unknown, min: number, max: number): string | null {
  */
 export function validateSellerApplication(
   input: unknown,
-): Validation<SellerApplicationInput, "invalid_payload" | "invalid_store_name" | "invalid_slug" | "invalid_description" | "invalid_email" | "invalid_country"> {
+): Validation<
+  SellerApplicationInput,
+  | "invalid_payload"
+  | "invalid_store_name"
+  | "invalid_slug"
+  | "invalid_description"
+  | "invalid_email"
+  | "invalid_country"
+> {
   const candidate = recordOf(input);
   if (!candidate) return { valid: false, reason: "invalid_payload" };
 
@@ -87,7 +97,15 @@ export function validateSellerApplication(
  */
 export function validateProductDraft(
   input: unknown,
-): Validation<ProductDraftInput, "invalid_payload" | "invalid_title" | "invalid_description" | "invalid_category" | "invalid_price" | "invalid_currency"> {
+): Validation<
+  ProductDraftInput,
+  | "invalid_payload"
+  | "invalid_title"
+  | "invalid_description"
+  | "invalid_category"
+  | "invalid_price"
+  | "invalid_currency"
+> {
   const candidate = recordOf(input);
   if (!candidate) return { valid: false, reason: "invalid_payload" };
 
@@ -100,11 +118,19 @@ export function validateProductDraft(
   const category = boundedText(candidate.category, 2, 60);
   if (!category) return { valid: false, reason: "invalid_category" };
 
-  if (typeof candidate.price !== "number" || !Number.isFinite(candidate.price) || candidate.price < 0 || candidate.price > 1_000_000_000_000) {
+  if (
+    typeof candidate.price !== "number" ||
+    !Number.isFinite(candidate.price) ||
+    candidate.price < 0 ||
+    candidate.price > 1_000_000_000_000
+  ) {
     return { valid: false, reason: "invalid_price" };
   }
 
-  if (typeof candidate.currency !== "string" || !currencies.has(candidate.currency as MarketplaceCurrency)) {
+  if (
+    typeof candidate.currency !== "string" ||
+    !currencies.has(candidate.currency as MarketplaceCurrency)
+  ) {
     return { valid: false, reason: "invalid_currency" };
   }
 
@@ -123,7 +149,15 @@ export function validateProductDraft(
 /** Validates enquiry content; seller ownership must be resolved from productId server-side. */
 export function validateMarketplaceEnquiry(
   input: unknown,
-): Validation<EnquiryInput, "invalid_payload" | "invalid_product" | "invalid_buyer_name" | "invalid_email" | "invalid_phone" | "invalid_message"> {
+): Validation<
+  EnquiryInput,
+  | "invalid_payload"
+  | "invalid_product"
+  | "invalid_buyer_name"
+  | "invalid_email"
+  | "invalid_phone"
+  | "invalid_message"
+> {
   const candidate = recordOf(input);
   if (!candidate) return { valid: false, reason: "invalid_payload" };
 
@@ -139,7 +173,11 @@ export function validateMarketplaceEnquiry(
   }
 
   let buyerPhone: string | undefined;
-  if (candidate.buyerPhone !== undefined && candidate.buyerPhone !== null && candidate.buyerPhone !== "") {
+  if (
+    candidate.buyerPhone !== undefined &&
+    candidate.buyerPhone !== null &&
+    candidate.buyerPhone !== ""
+  ) {
     buyerPhone = boundedText(candidate.buyerPhone, 7, 30) ?? undefined;
     if (!buyerPhone) return { valid: false, reason: "invalid_phone" };
   }
@@ -149,6 +187,12 @@ export function validateMarketplaceEnquiry(
 
   return {
     valid: true,
-    value: { productId, buyerName, buyerEmail, ...(buyerPhone ? { buyerPhone } : {}), message },
+    value: {
+      productId,
+      buyerName,
+      buyerEmail,
+      ...(buyerPhone ? { buyerPhone } : {}),
+      message,
+    },
   };
 }
