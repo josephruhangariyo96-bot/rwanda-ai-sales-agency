@@ -514,8 +514,8 @@ function Studio() {
             <p className="mt-1 text-sm text-muted-foreground">Paste a script or use the video script you prepared in Content drafts.</p>
             <label className="mt-5 block text-sm font-medium">
               Narration text
-              <Textarea className="mt-1.5" rows={7} maxLength={3000} value={audioText} onChange={(event) => { setAudioText(event.target.value); setAudioBase64(""); }} placeholder="Paste the exact words you want the narrator to speak..." />
-              <span className="mt-1 block text-xs text-muted-foreground">{audioText.length}/3000 characters</span>
+              <Textarea className="mt-1.5" rows={7} maxLength={700} value={audioText} onChange={(event) => { setAudioText(event.target.value); setAudioBase64(""); }} placeholder="Paste the exact words you want the narrator to speak..." />
+              <span className="mt-1 block text-xs text-muted-foreground">{audioText.length}/700 characters</span>
             </label>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="block text-sm font-medium">
