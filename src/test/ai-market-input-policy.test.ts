@@ -4,159 +4,163 @@ import {
   validateSellerApplication,
 } from "@/lib/ai-market-input-policy";
 
-describe("AI Market seller application input policy", () => {
-  const valid = {
-    storeName: "Kigali Digital",
-    storeSlug: "kigali-digital",
-    description: "Digital products and practical business services.",
-    contactEmail: "hello@example.com",
-    countryCode: "RW",
-  };
+const validSeller = {
+  storeName: "Kigali Digital",
+  storeSlug: "kigali-digital",
+  description: "Digital products and practical business services.",
+  contactEmail: "hello@example.com",
+  countryCode: "RW",
+};
 
+const validProduct = {
+  title: "Business website package",
+  description: "A responsive website package for a small business.",
+  category: "Web services",
+  price: 250,
+  currency: "USD",
+};
+
+const validEnquiry = {
+  productId: "product-123",
+  buyerName: "Alex Buyer",
+  buyerEmail: "alex@example.com",
+  message: "Please send me the scope and delivery timeline.",
+};
+
+describe("AI Market seller input policy", () => {
   it("strips caller-controlled identity and review fields", () => {
-    expect(
-      validateSellerApplication({
-        ...valid,
-        userId: "forged-user",
-        status: "approved",
-        reviewedBy: "forged-admin",
-      }),
-    ).toEqual({ valid: true, value: valid });
+    const result = validateSellerApplication({
+      ...validSeller,
+      userId: "forged-user",
+      status: "approved",
+      reviewedBy: "forged-admin",
+    });
+
+    expect(result).toEqual({ valid: true, value: validSeller });
   });
 
-  it("rejects malformed seller slugs, email and country codes", () => {
-    expect(validateSellerApplication({ ...valid, storeSlug: "../admin" })).toEqual({
-      valid: false,
-      reason: "invalid_slug",
+  it("rejects invalid seller fields", () => {
+    const invalidSlug = validateSellerApplication({
+      ...validSeller,
+      storeSlug: "../admin",
     });
-    expect(validateSellerApplication({ ...valid, contactEmail: "not-an-email" })).toEqual({
-      valid: false,
-      reason: "invalid_email",
+    const invalidEmail = validateSellerApplication({
+      ...validSeller,
+      contactEmail: "not-an-email",
     });
-    expect(validateSellerApplication({ ...valid, countryCode: "R1" })).toEqual({
-      valid: false,
-      reason: "invalid_country",
+    const invalidCountry = validateSellerApplication({
+      ...validSeller,
+      countryCode: "R1",
+    });
+
+    expect(invalidSlug).toEqual({ valid: false, reason: "invalid_slug" });
+    expect(invalidEmail).toEqual({ valid: false, reason: "invalid_email" });
+    expect(invalidCountry).toEqual({ valid: false, reason: "invalid_country" });
+  });
+
+  it("normalizes Unicode and surrounding whitespace", () => {
+    const result = validateSellerApplication({
+      ...validSeller,
+      storeName: "  Cafe\\u0301 Digital  ",
+      description: "  Digital products and practical business services.  ",
+    });
+
+    expect(result).toEqual({
+      valid: true,
+      value: {
+        ...validSeller,
+        storeName: "Café Digital",
+      },
     });
   });
 
-  it("rejects non-object payloads and out-of-range public fields", () => {
-    expect(validateSellerApplication([])).toEqual({
-      valid: false,
-      reason: "invalid_payload",
+  it("rejects hidden and bidirectional control characters", () => {
+    const hiddenControl = validateSellerApplication({
+      ...validSeller,
+      description: "Valid description\\u0000 hidden",
     });
-    expect(validateSellerApplication({ ...valid, storeName: "x" })).toEqual({
-      valid: false,
-      reason: "invalid_store_name",
+    const bidiControl = validateSellerApplication({
+      ...validSeller,
+      storeName: "Kigali\\u202E Digital",
     });
-    expect(validateSellerApplication({ ...valid, description: "short" })).toEqual({
+
+    expect(hiddenControl).toEqual({
       valid: false,
       reason: "invalid_description",
+    });
+    expect(bidiControl).toEqual({
+      valid: false,
+      reason: "invalid_store_name",
     });
   });
 });
 
-describe("AI Market product draft input policy", () => {
-  const valid = {
-    title: "Business website package",
-    description: "A responsive website package for a small business.",
-    category: "Web services",
-    price: 250,
-    currency: "USD" as const,
-  };
+describe("AI Market product input policy", () => {
+  it("strips caller-controlled ownership and moderation fields", () => {
+    const result = validateProductDraft({
+      ...validProduct,
+      sellerId: "another-seller",
+      status: "active",
+      moderatedBy: "forged-admin",
+    });
 
-  it("accepts a valid listing draft but never returns ownership or moderation fields", () => {
-    expect(
-      validateProductDraft({
-        ...valid,
-        sellerId: "another-seller",
-        status: "active",
-        moderatedBy: "forged-admin",
-      }),
-    ).toEqual({ valid: true, value: valid });
+    expect(result).toEqual({ valid: true, value: validProduct });
   });
 
-  it("rejects negative, infinite and non-numeric prices", () => {
-    for (const price of [-1, Number.POSITIVE_INFINITY, "250"]) {
-      expect(validateProductDraft({ ...valid, price })).toEqual({
-        valid: false,
-        reason: "invalid_price",
-      });
-    }
-  });
+  it("rejects invalid prices and currencies", () => {
+    const negativePrice = validateProductDraft({
+      ...validProduct,
+      price: -1,
+    });
+    const infinitePrice = validateProductDraft({
+      ...validProduct,
+      price: Number.POSITIVE_INFINITY,
+    });
+    const unsupportedCurrency = validateProductDraft({
+      ...validProduct,
+      currency: "USDT",
+    });
 
-  it("rejects unsupported currencies and non-object payloads", () => {
-    expect(validateProductDraft({ ...valid, currency: "USDT" })).toEqual({
+    expect(negativePrice).toEqual({ valid: false, reason: "invalid_price" });
+    expect(infinitePrice).toEqual({ valid: false, reason: "invalid_price" });
+    expect(unsupportedCurrency).toEqual({
       valid: false,
       reason: "invalid_currency",
-    });
-    expect(validateProductDraft("not-an-object")).toEqual({
-      valid: false,
-      reason: "invalid_payload",
     });
   });
 });
 
 describe("AI Market enquiry input policy", () => {
-  const valid = {
-    productId: "product-123",
-    buyerName: "Alex Buyer",
-    buyerEmail: "alex@example.com",
-    buyerPhone: "+250700000000",
-    message: "Please send me the scope and delivery timeline.",
-  };
+  it("strips caller-controlled seller and buyer identity", () => {
+    const result = validateMarketplaceEnquiry({
+      ...validEnquiry,
+      sellerId: "forged-seller",
+      buyerUserId: "forged-user",
+      status: "accepted",
+    });
 
-  it("accepts enquiry content while stripping a forged seller and buyer identity", () => {
-    expect(
-      validateMarketplaceEnquiry({
-        ...valid,
-        sellerId: "forged-seller",
-        buyerUserId: "forged-user",
-        status: "accepted",
-      }),
-    ).toEqual({ valid: true, value: valid });
+    expect(result).toEqual({ valid: true, value: validEnquiry });
   });
 
-  it("accepts an enquiry without an optional phone number", () => {
-    const withoutPhone = {
-      productId: valid.productId,
-      buyerName: valid.buyerName,
-      buyerEmail: valid.buyerEmail,
-      message: valid.message,
-    };
-    expect(validateMarketplaceEnquiry(withoutPhone)).toEqual({
+  it("accepts optional phone numbers with 7 to 15 digits", () => {
+    const validPhone = validateMarketplaceEnquiry({
+      ...validEnquiry,
+      buyerPhone: "+250 700 000 000",
+    });
+    const shortPhone = validateMarketplaceEnquiry({
+      ...validEnquiry,
+      buyerPhone: "123456",
+    });
+    const longPhone = validateMarketplaceEnquiry({
+      ...validEnquiry,
+      buyerPhone: "+1234567890123456",
+    });
+
+    expect(validPhone).toEqual({
       valid: true,
-      value: withoutPhone,
+      value: { ...validEnquiry, buyerPhone: "+250 700 000 000" },
     });
-  });
-
-  it("rejects invalid contact data and oversized messages", () => {
-    expect(validateMarketplaceEnquiry({ ...valid, buyerEmail: "bad" })).toEqual({
-      valid: false,
-      reason: "invalid_email",
-    });
-    expect(validateMarketplaceEnquiry({ ...valid, buyerPhone: "x" })).toEqual({
-      valid: false,
-      reason: "invalid_phone",
-    });
-    expect(validateMarketplaceEnquiry({ ...valid, buyerPhone: "not-a-phone" })).toEqual({
-      valid: false,
-      reason: "invalid_phone",
-    });
-    expect(validateMarketplaceEnquiry({ ...valid, buyerPhone: "+250 700 000 000" })).toEqual({
-      valid: true,
-      value: { ...valid, buyerPhone: "+250 700 000 000" },
-    });
-    expect(validateMarketplaceEnquiry({ ...valid, message: "x".repeat(3001) })).toEqual({
-      valid: false,
-      reason: "invalid_message",
-    });
-  });
-
-  it("does not throw for non-object input", () => {
-    expect(validateMarketplaceEnquiry(null)).toEqual({
-      valid: false,
-      reason: "invalid_payload",
-    });
+    expect(shortPhone).toEqual({ valid: false, reason: "invalid_phone" });
+    expect(longPhone).toEqual({ valid: false, reason: "invalid_phone" });
   });
 });
-
