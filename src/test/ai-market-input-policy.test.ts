@@ -232,3 +232,34 @@ describe("AI Market validation boundary cases", () => {
     }
   });
 });
+
+describe("AI Market text normalization policy", () => {
+  const valid = {
+    storeName: "Kigali Digital",
+    storeSlug: "kigali-digital",
+    description: "Digital products and practical business services.",
+    contactEmail: "hello@example.com",
+    countryCode: "RW",
+  };
+
+  it("normalizes Unicode text to NFC before returning accepted fields", () => {
+    expect(
+      validateSellerApplication({
+        ...valid,
+        storeName: "Cafe\\u0301 Digital",
+      }),
+    ).toEqual({
+      valid: true,
+      value: { ...valid, storeName: "Café Digital" },
+    });
+  });
+
+  it("rejects hidden control characters in public text fields", () => {
+    expect(
+      validateSellerApplication({
+        ...valid,
+        description: "Valid description\\u0000 hidden",
+      }),
+    ).toEqual({ valid: false, reason: "invalid_description" });
+  });
+});
