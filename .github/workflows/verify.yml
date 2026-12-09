@@ -29,9 +29,7 @@ jobs:
               diff_range="HEAD^...HEAD"
             fi
           fi
-          changed_files=$(git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.json' '*.jsonc' '*.css' '*.scss' '*.md' '*.mdx' '*.yml' '*.yaml')
-          printf '%s\n' "$changed_files" | xargs -r bunx prettier --write
-          git diff --
+          git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.json' '*.jsonc' '*.css' '*.scss' '*.md' '*.mdx' '*.yml' '*.yaml' | xargs -r bunx prettier --check
       - name: Lint changed TypeScript files
         shell: bash
         run: |
@@ -47,9 +45,5 @@ jobs:
             fi
           fi
           git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' | xargs -r bunx eslint
-      - name: Run tests after route generation
-        run: |
-          bun run build
-          git diff -- src/routeTree.gen.ts
-          bun run test
+      - run: bun run test
       - run: bun run build
