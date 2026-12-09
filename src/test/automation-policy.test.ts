@@ -42,11 +42,15 @@ describe("admin automation safety policy", () => {
   });
 
   it("honours global and module pauses before any other decision", () => {
-    expect(decideAutomation({ mode: "automatic", risk: "read_only", globalPaused: true })).toEqual({
+    expect(
+      decideAutomation({ mode: "automatic", risk: "read_only", globalPaused: true }),
+    ).toEqual({
       outcome: "paused",
       reason: "global_pause",
     });
-    expect(decideAutomation({ mode: "automatic", risk: "read_only", modulePaused: true })).toEqual({
+    expect(
+      decideAutomation({ mode: "automatic", risk: "read_only", modulePaused: true }),
+    ).toEqual({
       outcome: "paused",
       reason: "module_pause",
     });
@@ -61,7 +65,6 @@ describe("admin automation safety policy", () => {
     );
   });
 });
-
 
 describe("automation approval lifecycle policy", () => {
   it("allows only an admin to make an approval decision", async () => {
