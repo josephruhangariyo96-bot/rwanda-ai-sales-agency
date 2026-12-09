@@ -42,6 +42,17 @@ The repository call-site review on 2026-12-09 found the following server functio
 
 These call sites confirm the intended use is admin-only through server functions, while the database ACL still permits any authenticated user to invoke the RPC directly. Therefore the in-function admin guard is essential. The current design must not be described as automatic payment or provider verification. Before automated commission creation or recording withdrawals as paid, add a trusted server-side provider/explorer check, asset/network allowlisting, event/transaction idempotency and tests for forged references. Keep manual admin review clearly labelled until those controls exist.
 
+### P1 — Live function security mode differs from checked-in migration source
+
+A follow-up read-only catalog query against the live project on 2026-12-09 confirmed all four functions currently have `prosecdef = true` (SECURITY DEFINER), `search_path = ''`, `EXECUTE` for `authenticated`, and no `EXECUTE` for `anon`. The live definitions include actor checks using `auth.uid()` and `public.has_role(..., 'admin')`.
+
+However, the checked-in source migration files currently define two of the same functions as SECURITY INVOKER:
+
+- `create_verified_referral_commission` in `20261206113729_secure_create_verified_referral_commission.sql` is SECURITY INVOKER in the repository, but SECURITY DEFINER in the live database.
+- `admin_update_referral_commission` in `20261206160000_add_audited_referral_commission_review.sql` is SECURITY INVOKER in the repository, but SECURITY DEFINER in the live database.
+
+This is a concrete source-to-production drift finding, not a reason to alter the live functions immediately. Preserve the observed live definitions, locate the exact applied production migration sources/versions, and reconcile the repository before any DDL or grant changes. Do not replay either migration or replace the live function definitions from the current main branch until the intended security mode, table privileges, and RLS behavior have been tested in a disposable project. This discrepancy strengthens the requirement to reconcile migration history before any schema/security change.
+
 ## Release gates
 
 1. Trace all four RPC call sites and document which are browser-facing versus server-only.
