@@ -22,6 +22,7 @@ const adminAiSchema = z.object({
     "daily_morning",
     "campaign_planning",
     "security_review",
+    "pricing_analysis",
   ]),
   brief: z.string().trim().min(5).max(4000),
   language: z.enum(["English", "French", "Kinyarwanda"]).default("English"),
@@ -89,6 +90,8 @@ export const generateAdminAi = createServerFn({ method: "POST" })
         "Create a measurable marketing campaign plan with audience, channels, content calendar, budget assumptions, success metrics and risks. Clearly label estimates and never claim campaigns have run.",
       security_review:
         "Review a described workflow for authentication, authorization, RLS, data minimization, abuse prevention, audit logging and rollback. Never ask for credentials or recommend weakening access controls.",
+      pricing_analysis:
+        "Act as a cautious pricing analyst. Review only the supplied cost and percentage assumptions, check the arithmetic conceptually, identify omitted costs and commercial risks, and suggest conservative experiments and customer-validation questions. Never invent current competitor prices, market demand, tax rates, legal conclusions, conversion rates or guaranteed profits. Explain that tax rates and legal treatment require local professional confirmation. Distinguish gross revenue from net profit and keep client advertising spend itemised.",
     };
     const systemPrompt = [
       "You are the private AI operations copilot for Rwanda AI Sales Agency.",
