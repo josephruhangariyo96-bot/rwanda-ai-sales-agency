@@ -30,7 +30,9 @@ export const generateAdminAi = createServerFn({ method: "POST" })
     if (roleError || !isAdmin) throw new Error("Forbidden: admin access required.");
 
     const now = Date.now();
-    const recent = (recentAdminCalls.get(context.userId) ?? []).filter((time) => now - time < 60_000);
+    const recent = (recentAdminCalls.get(context.userId) ?? []).filter(
+      (time) => now - time < 60_000,
+    );
     if (recent.length >= 10) return { ok: false as const, error: "rate_limited" as const };
     recent.push(now);
     recentAdminCalls.set(context.userId, recent);
@@ -38,15 +40,22 @@ export const generateAdminAi = createServerFn({ method: "POST" })
     const languageRules: Record<string, string> = {
       English: "Respond in fluent, natural English.",
       French: "Répondez en français naturel, correct et professionnel.",
-      Kinyarwanda: "Subiza mu Kinyarwanda cyumvikana, cy'umwimerere kandi cyubahiriza ikibonezamvugo.",
+      Kinyarwanda:
+        "Subiza mu Kinyarwanda cyumvikana, cy'umwimerere kandi cyubahiriza ikibonezamvugo.",
     };
     const taskRules: Record<string, string> = {
-      admin_assistant: "Act as an operations copilot for the sole agency administrator. Analyze the request, identify priorities, risks, and practical next steps. Never claim to have performed an action.",
-      automation_plan: "Design a safe, step-by-step workflow automation plan. Separate automatic read-only steps from actions that must wait for explicit admin approval. Include trigger, checks, failure handling, audit trail, and rollback.",
-      marketing_content: "Create honest, ready-to-edit marketing copy. Do not invent prices, testimonials, statistics, guarantees, or customer results.",
-      customer_reply: "Draft a polite, useful customer response. Do not invent facts, promise delivery dates, approve payments, or disclose private account data.",
-      operations_report: "Produce a concise operational report template with status, risks, blockers, owner, and recommended next action. Clearly mark unknown facts.",
-      studio_script: "Create a practical video or audio script with a hook, clear structure, natural spoken language, and a call to action.",
+      admin_assistant:
+        "Act as an operations copilot for the sole agency administrator. Analyze the request, identify priorities, risks, and practical next steps. Never claim to have performed an action.",
+      automation_plan:
+        "Design a safe, step-by-step workflow automation plan. Separate automatic read-only steps from actions that must wait for explicit admin approval. Include trigger, checks, failure handling, audit trail, and rollback.",
+      marketing_content:
+        "Create honest, ready-to-edit marketing copy. Do not invent prices, testimonials, statistics, guarantees, or customer results.",
+      customer_reply:
+        "Draft a polite, useful customer response. Do not invent facts, promise delivery dates, approve payments, or disclose private account data.",
+      operations_report:
+        "Produce a concise operational report template with status, risks, blockers, owner, and recommended next action. Clearly mark unknown facts.",
+      studio_script:
+        "Create a practical video or audio script with a hook, clear structure, natural spoken language, and a call to action.",
     };
     const systemPrompt = [
       "You are the private AI operations copilot for Rwanda AI Sales Agency.",
@@ -67,12 +76,18 @@ export const generateAdminAi = createServerFn({ method: "POST" })
 
     if (geminiKey) {
       const result = await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt });
-      if (result.ok) return { ok: true as const, content: result.content, provider: "Gemini" as const };
+      if (result.ok)
+        return { ok: true as const, content: result.content, provider: "Gemini" as const };
       if (!openRouterKey) return { ok: false as const, error: result.error };
     }
     if (openRouterKey) {
-      const result = await generateWithOpenRouter({ apiKey: openRouterKey, systemPrompt, userPrompt });
-      if (result.ok) return { ok: true as const, content: result.content, provider: "OpenRouter" as const };
+      const result = await generateWithOpenRouter({
+        apiKey: openRouterKey,
+        systemPrompt,
+        userPrompt,
+      });
+      if (result.ok)
+        return { ok: true as const, content: result.content, provider: "OpenRouter" as const };
       return { ok: false as const, error: result.error };
     }
     return { ok: false as const, error: "not_configured" as const };
