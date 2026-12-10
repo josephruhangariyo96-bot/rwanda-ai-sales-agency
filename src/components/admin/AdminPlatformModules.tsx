@@ -6,11 +6,18 @@ import {
   Compass,
   Cpu,
   Globe2,
+  Megaphone,
   ShoppingBag,
   Video,
 } from "lucide-react";
 
 const modules = [
+  {
+    title: "AI Global Campaign Centre",
+    description: "Prepare multilingual campaigns for Rwanda and international audiences.",
+    to: "/campaign-centre",
+    icon: Megaphone,
+  },
   {
     title: "AI Market",
     description: "Service catalogue; multi-vendor checkout remains gated.",
