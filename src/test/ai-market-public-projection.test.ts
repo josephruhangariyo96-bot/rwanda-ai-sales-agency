@@ -81,3 +81,10 @@ describe("AI Market public listing projection", () => {
     expect(projectPublicAiMarketListing({ ...approvedRow, id: "x".repeat(129) })).toBeNull();
   });
 });
+
+
+describe("AI Market public projection invisible format controls", () => {
+  it.each(["\u200B", "\u2060", "\uFEFF"])("rejects invisible formatting character %s in public text", (control) => {
+    expect(projectPublicAiMarketListing({ ...approvedRow, title: \`Safe\${control} title\` })).toBeNull();
+  });
+});
