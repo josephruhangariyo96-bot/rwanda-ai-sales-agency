@@ -42,6 +42,7 @@ export function Header() {
     { to: "/daily-morning", label: "Daily Morning" },
     { to: "/crypto-harvest-hub", label: "Crypto Harvest Hub" },
     { to: "/crypto-market", label: "Crypto AI Market" },
+    { to: "/ai-world-studio", label: "AI World Studio" },
     { to: "/crypto-contracts", label: "Crypto Mining Contracts" },
     { to: "/services", label: t.nav.services },
     { to: "/pricing", label: t.nav.pricing },
