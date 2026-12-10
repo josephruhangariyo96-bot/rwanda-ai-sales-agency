@@ -31,6 +31,8 @@ const copy: Record<
     formTitle: string;
     applicationTipsTitle: string;
     applicationTips: string[];
+    safetyTitle: string;
+    safetyItems: string[];
   }
 > = {
   en: {
@@ -64,6 +66,13 @@ const copy: Record<
       "Name the role or project you are interested in and describe your strongest relevant skills.",
       "Share a portfolio or work-sample link when available, plus your location and realistic availability.",
       "Do not include passwords, private keys, identity-document numbers, bank details or confidential client information.",
+    ],
+    safetyTitle: "Protect yourself from job scams",
+    safetyItems: [
+      "Never pay an application, interview, training or recruitment fee to get a job.",
+      "Treat requests for crypto deposits, gift cards, OTP codes, passwords or private keys as red flags.",
+      "Verify the employer and recruiter through the organisation's official website and independently published contact details.",
+      "Do not send identity documents or bank details until you have verified the employer and have a legitimate, documented reason.",
     ],
   },
   fr: {
@@ -100,6 +109,13 @@ const copy: Record<
       "Ajoutez un lien vers votre portfolio ou des exemples de travail si possible, ainsi que votre lieu et vos disponibilités réalistes.",
       "N’incluez pas de mots de passe, clés privées, numéros de pièces d’identité, coordonnées bancaires ni informations confidentielles de clients.",
     ],
+    safetyTitle: "Protégez-vous contre les arnaques à l'emploi",
+    safetyItems: [
+      "Ne payez jamais de frais de candidature, d'entretien, de formation ou de recrutement pour obtenir un emploi.",
+      "Méfiez-vous des demandes de dépôt crypto, cartes-cadeaux, codes OTP, mots de passe ou clés privées.",
+      "Vérifiez l'employeur et le recruteur sur le site officiel de l'organisation et via des coordonnées publiées indépendamment.",
+      "N'envoyez pas de pièces d'identité ni de coordonnées bancaires avant d'avoir vérifié l'employeur et la raison légitime de cette demande.",
+    ],
   },
   rw: {
     title: "Akazi n'iterambere ry'umwuga",
@@ -132,6 +148,13 @@ const copy: Record<
       "Vuga akazi cyangwa umushinga wifuza, unagaragaze ubumenyi bwawe bujyanye na byo.",
       "Niba bishoboka, shyiraho link y’akazi wakoze cyangwa portfolio, aho uherereye n’igihe ushobora gukorera koko.",
       "Ntushyiremo amagambo y’ibanga, private keys, nimero z’indangamuntu, amakuru ya banki cyangwa amakuru y’ibanga y’abakiriya.",
+    ],
+    safetyTitle: "Irinde abatekamutwe biyitirira abatanga akazi",
+    safetyItems: [
+      "Ntuzigere wishyura amafaranga yo gusaba akazi, ikizamini, amahugurwa cyangwa gushaka abakozi.",
+      "Gusabwa kubitsa crypto, kugura gift cards, gutanga OTP, ijambo ry'ibanga cyangwa private key ni ikimenyetso cy'ubutekamutwe.",
+      "Banza ugenzure umukoresha n'ushaka kuguha akazi ukoresheje urubuga rwemewe n'andi makuru y'itumanaho yigenga.",
+      "Ntutange indangamuntu cyangwa amakuru ya banki utarabanje kugenzura umukoresha n'impamvu yemewe yo kuyasaba.",
     ],
   },
 };
@@ -178,6 +201,17 @@ function JobsCareers() {
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
               {t.applicationTips.map((tip) => (
                 <li key={tip}>{tip}</li>
+              ))}
+            </ul>
+          </div>
+          <div
+            role="note"
+            className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/5 p-4"
+          >
+            <h3 className="font-semibold">{t.safetyTitle}</h3>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+              {t.safetyItems.map((item) => (
+                <li key={item}>{item}</li>
               ))}
             </ul>
           </div>
