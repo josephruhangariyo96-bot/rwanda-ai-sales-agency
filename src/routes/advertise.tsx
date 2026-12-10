@@ -78,12 +78,8 @@ function Advertise() {
   return (
     <>
       <PageHeader title={copy.title} subtitle={copy.subtitle} />
-      <main
-        className="mx-auto grid max-w-6xl gap-6 px-4 py-10 lg:grid-cols-[0.9fr_1.1fr]"
-      >
-        <aside
-          className="h-fit space-y-4 rounded-2xl border border-primary/30 bg-card p-5"
-        >
+      <main className="mx-auto grid max-w-6xl gap-6 px-4 py-10 lg:grid-cols-[0.9fr_1.1fr]">
+        <aside className="h-fit space-y-4 rounded-2xl border border-primary/30 bg-card p-5">
           <Megaphone className="size-7 text-primary" aria-hidden="true" />
           <h2 className="font-semibold">{copy.title}</h2>
           <p className="text-sm text-muted-foreground">{copy.hint}</p>
