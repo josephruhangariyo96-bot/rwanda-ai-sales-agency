@@ -375,9 +375,7 @@ function AIMarketPage() {
               <Link to="/pricing">{copy.pricing}</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to="/contact" search={{ service: "seller-onboarding" }}>
-                {copy.seller}
-              </Link>
+              <Link to="/ai-market/sell">{copy.seller}</Link>
             </Button>
           </div>
         </div>
