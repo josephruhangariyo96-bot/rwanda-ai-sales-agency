@@ -45,6 +45,7 @@ import { F2PoolReadOnlyPanel } from "@/components/admin/F2PoolReadOnlyPanel";
 import { DailyMorningAdminPanel } from "@/components/admin/DailyMorningAdminPanel";
 import { AdminAICopilotPanel } from "@/components/admin/AdminAICopilotPanel";
 import { RevenuePricingCalculator } from "@/components/admin/RevenuePricingCalculator";
+import { BusinessProfitAndAdCalculator } from "@/components/admin/BusinessProfitAndAdCalculator";
 import { AutomationCentrePanel } from "@/components/admin/AutomationCentrePanel";
 import { AdminPlatformModules } from "@/components/admin/AdminPlatformModules";
 import { AdminRevenueDashboard } from "@/components/admin/AdminRevenueDashboard";
@@ -435,7 +436,7 @@ function AdminPage() {
         </div>
       </div>
       <Tabs defaultValue="leads">
-        <TabsList className="grid h-auto w-full grid-cols-3 md:grid-cols-10">
+        <TabsList className="grid h-auto w-full grid-cols-3 md:grid-cols-11">
           <TabsTrigger value="leads">Leads</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
@@ -446,12 +447,16 @@ function AdminPage() {
           <TabsTrigger value="pricing-ai">Pricing AI</TabsTrigger>
           <TabsTrigger value="automation">Automation</TabsTrigger>
           <TabsTrigger value="revenue">Revenue</TabsTrigger>
+          <TabsTrigger value="business-calculators">Profit & Ads</TabsTrigger>
         </TabsList>
         <TabsContent value="automation" className="mt-6">
           <AutomationCentrePanel />
         </TabsContent>
         <TabsContent value="revenue" className="mt-6">
           <AdminRevenueDashboard />
+        </TabsContent>
+        <TabsContent value="business-calculators" className="mt-6">
+          <BusinessProfitAndAdCalculator />
         </TabsContent>
         <TabsContent value="leads" className="mt-6">
           <div className="mb-5 flex flex-col gap-3 md:flex-row">
