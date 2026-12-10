@@ -63,8 +63,9 @@ function CryptoContracts() {
           </div>
           <h2 className="mt-4 text-2xl font-bold sm:text-3xl">Verified mining offers only</h2>
           <p className="mt-3 max-w-3xl text-muted-foreground">
-            We are preparing the verification process for real mining operations that use electricity and physical mining equipment.
-            No provider or contract is currently listed as verified, so purchases and crypto deposits are not enabled on this page.
+            We are preparing the verification process for real mining operations that use
+            electricity and physical mining equipment. No provider or contract is currently listed
+            as verified, so purchases and crypto deposits are not enabled on this page.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild>
@@ -80,10 +81,13 @@ function CryptoContracts() {
 
         <div className="mt-12">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Due diligence checklist</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+              Due diligence checklist
+            </p>
             <h2 className="mt-2 text-2xl font-bold">What every contract must show</h2>
             <p className="mt-2 text-muted-foreground">
-              Missing information will be marked as not supplied or not independently verified. It will never be presented as a confirmed fact.
+              Missing information will be marked as not supplied or not independently verified. It
+              will never be presented as a confirmed fact.
             </p>
           </div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -103,7 +107,10 @@ function CryptoContracts() {
             <h2 className="text-lg font-semibold">Member profit & payout transparency</h2>
           </div>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
-            Members will be able to see their actual mining results in their account when a real contract is active and the provider supplies verifiable payout evidence. The statement will separate gross mining revenue, electricity and hosting costs, maintenance and pool fees, and net realized profit.
+            Members will be able to see their actual mining results in their account when a real
+            contract is active and the provider supplies verifiable payout evidence. The statement
+            will separate gross mining revenue, electricity and hosting costs, maintenance and pool
+            fees, and net realized profit.
           </p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
@@ -119,7 +126,9 @@ function CryptoContracts() {
             ))}
           </div>
           <p className="mt-4 text-xs text-muted-foreground">
-            No estimated amount will be shown as earned profit. Each reported payout will include its period, asset, verification status and transaction reference where available. Unverified or projected figures will be labelled separately.
+            No estimated amount will be shown as earned profit. Each reported payout will include
+            its period, asset, verification status and transaction reference where available.
+            Unverified or projected figures will be labelled separately.
           </p>
         </section>
 
@@ -130,10 +139,23 @@ function CryptoContracts() {
               <h2 className="text-lg font-semibold">How a purchase will work</h2>
             </div>
             <ol className="mt-5 space-y-4 text-sm text-muted-foreground">
-              <li><strong className="text-foreground">1. Compare:</strong> Review the provider, facility evidence, hashrate, fees, contract term and payout conditions.</li>
-              <li><strong className="text-foreground">2. Understand:</strong> Read the complete contract and risk disclosure before submitting a request.</li>
-              <li><strong className="text-foreground">3. Request review:</strong> A member submits a purchase request. It remains pending until the provider, payment and eligibility checks are completed.</li>
-              <li><strong className="text-foreground">4. Confirm:</strong> Any payment instructions are shown only for an approved offer and configured payment network.</li>
+              <li>
+                <strong className="text-foreground">1. Compare:</strong> Review the provider,
+                facility evidence, hashrate, fees, contract term and payout conditions.
+              </li>
+              <li>
+                <strong className="text-foreground">2. Understand:</strong> Read the complete
+                contract and risk disclosure before submitting a request.
+              </li>
+              <li>
+                <strong className="text-foreground">3. Request review:</strong> A member submits a
+                purchase request. It remains pending until the provider, payment and eligibility
+                checks are completed.
+              </li>
+              <li>
+                <strong className="text-foreground">4. Confirm:</strong> Any payment instructions
+                are shown only for an approved offer and configured payment network.
+              </li>
             </ol>
           </section>
           <aside className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6 sm:p-8">
@@ -142,10 +164,15 @@ function CryptoContracts() {
               <h2 className="font-semibold">Important risk notice</h2>
             </div>
             <p className="mt-4 text-sm leading-6 text-muted-foreground">
-              Mining contracts are high-risk. Crypto prices, network difficulty, electricity costs, equipment failure, provider insolvency and downtime can reduce or eliminate returns. You may lose some or all of the amount paid. No profit, payout, uptime or return is guaranteed.
+              Mining contracts are high-risk. Crypto prices, network difficulty, electricity costs,
+              equipment failure, provider insolvency and downtime can reduce or eliminate returns.
+              You may lose some or all of the amount paid. No profit, payout, uptime or return is
+              guaranteed.
             </p>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Listing and sales will remain disabled until the provider evidence, contract documents and applicable legal requirements have been reviewed. This page is not an investment offer or financial advice.
+              Listing and sales will remain disabled until the provider evidence, contract documents
+              and applicable legal requirements have been reviewed. This page is not an investment
+              offer or financial advice.
             </p>
           </aside>
         </div>
