@@ -40,6 +40,7 @@ import {
 import { canAdminSet, type PaymentStatus } from "@/lib/payments";
 import { downloadCsv } from "@/lib/csv";
 import { pageHead } from "@/lib/seo";
+import { getLeadServiceLabel, getLeadServiceOptions } from "@/lib/admin-lead-services";
 import { F2PoolReadOnlyPanel } from "@/components/admin/F2PoolReadOnlyPanel";
 import { DailyMorningAdminPanel } from "@/components/admin/DailyMorningAdminPanel";
 import { AdminAICopilotPanel } from "@/components/admin/AdminAICopilotPanel";
@@ -471,13 +472,9 @@ function AdminPage() {
               className={`${selectCls} md:w-52`}
             >
               <option value="all">All services</option>
-              {[...new Set((leadsQuery.data ?? []).map((lead) => lead.service).filter((service): service is string => Boolean(service)))].sort().map((service) => (
+              {getLeadServiceOptions((leadsQuery.data ?? []).map((lead) => lead.service)).map((service) => (
                 <option key={service} value={service}>
-                  {{
-                    marketing: "AI Africa Business Hub",
-                    "seller-onboarding": "AI Market seller applications",
-                    "jobs-careers": "Jobs &amp; Careers applications",
-                  }[service] ?? service.replaceAll("-", " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase())}
+                  {getLeadServiceLabel(service)}
                 </option>
               ))}
             </select>
