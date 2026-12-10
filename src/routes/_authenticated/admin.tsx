@@ -49,6 +49,7 @@ import { BusinessProfitAndAdCalculator } from "@/components/admin/BusinessProfit
 import { AutomationCentrePanel } from "@/components/admin/AutomationCentrePanel";
 import { AdminPlatformModules } from "@/components/admin/AdminPlatformModules";
 import { AdminRevenueDashboard } from "@/components/admin/AdminRevenueDashboard";
+import { AdminNotificationsPanel } from "@/components/admin/AdminNotificationsPanel";
 import {
   getApplicationFieldLabel,
   parseApplicationMessage,
@@ -167,11 +168,19 @@ function AdminPage() {
       : "denied";
   const email = accessQuery.data?.email ?? "";
   const enabled = access === "admin";
-  const leadsQuery = useQuery({ queryKey: ["admin-leads"], queryFn: () => fetchLeads(), enabled });
+  const leadsQuery = useQuery({
+    queryKey: ["admin-leads"],
+    queryFn: () => fetchLeads(),
+    enabled,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  });
   const paymentsQuery = useQuery({
     queryKey: ["admin-payments"],
     queryFn: () => fetchPayments(),
     enabled,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
   });
   const settingsQuery = useQuery({
     queryKey: ["admin-settings"],
@@ -387,6 +396,7 @@ function AdminPage() {
         </Button>
       </div>
       <SetupChecklist />
+      <AdminNotificationsPanel leads={leads} payments={payments} />
       <AdminPlatformModules />
       <div className="mb-6 flex flex-wrap gap-3">
         <Button asChild variant="outline">
