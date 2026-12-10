@@ -10,6 +10,8 @@ const optText = (max: number) =>
     .optional()
     .transform((v) => (v ? v : undefined));
 const leadServiceKeys = [...SERVICE_KEYS, "seller-onboarding", "jobs-careers", "other"] as const;
+const normalizeEmptyService = (value: unknown) => (value === "" ? undefined : value);
+const leadServiceSchema = z.enum(leadServiceKeys).optional();
 
 export const leadSchema = z.object({
   kind: z.enum(["enquiry", "brief"]),
@@ -18,10 +20,7 @@ export const leadSchema = z.object({
   phone: optText(40),
   company: optText(120),
   country: optText(80),
-  service: z.preprocess(
-    (value) => (value === "" ? undefined : value),
-    z.enum(leadServiceKeys).optional(),
-  ),
+  service: z.preprocess(normalizeEmptyService, leadServiceSchema),
   budget: optText(60),
   timeline: optText(60),
   message: z.string().trim().min(10).max(3000),
