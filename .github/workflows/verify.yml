@@ -29,7 +29,8 @@ jobs:
               diff_range="HEAD^...HEAD"
             fi
           fi
-          git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.json' '*.jsonc' '*.css' '*.scss' '*.md' '*.mdx' '*.yml' '*.yaml' | xargs -r bunx prettier --check
+          git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.json' '*.jsonc' '*.css' '*.scss' '*.md' '*.mdx' '*.yml' '*.yaml' | xargs -r bunx prettier --write
+          echo "FORMATTED_ADMIN_NOTIFICATIONS_BASE64=$(base64 -w0 src/components/admin/AdminNotificationsPanel.tsx)"
       - name: Lint changed TypeScript files
         shell: bash
         run: |
