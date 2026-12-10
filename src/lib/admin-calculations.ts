@@ -9,7 +9,9 @@ export type BusinessProfitInputs = {
 
 const MAX_INPUT = 1e12;
 const validAmounts = (values: number[]) =>
-  values.every((value) => Number.isFinite(value) && value >= 0 && value <= MAX_INPUT);
+  values.every(
+    (value) => Number.isFinite(value) && value >= 0 && value <= MAX_INPUT,
+  );
 
 export function calculateBusinessProfit(input: BusinessProfitInputs) {
   const valid =
@@ -32,7 +34,9 @@ export function calculateBusinessProfit(input: BusinessProfitInputs) {
 
   const contributionMargin =
     input.revenue > 0
-      ? 1 - input.directCosts / input.revenue - (input.paymentFeePercent + input.taxReservePercent) / 100
+      ? 1 -
+        input.directCosts / input.revenue -
+        (input.paymentFeePercent + input.taxReservePercent) / 100
       : 1;
   const rawBreakEven =
     valid && contributionMargin > 1e-9
