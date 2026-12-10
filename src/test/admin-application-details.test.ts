@@ -33,7 +33,7 @@ describe("parseApplicationMessage", () => {
 
   it("extracts sample listing fields from an AI Market seller application", () => {
     const parsed = parseApplicationMessage(
-      "I sell digital services.\\nProduct or service categories: Digital services\\nDelivery or fulfilment method: Online delivery\\nFirst product or service title (optional): Business website package\\nProduct category: Digital services\\nProduct description: Responsive website for small businesses\\nIndicative price (optional): 125.50 USD\\nPublic product image URL (optional): https://example.com/site.png\\nAvailability (optional): Available on request",
+      "I sell digital services.\nProduct or service categories: Digital services\nDelivery or fulfilment method: Online delivery\nFirst product or service title (optional): Business website package\nProduct category: Digital services\nProduct description: Responsive website for small businesses\nIndicative price (optional): 125.50 USD\nPublic product image URL (optional): https://example.com/site.png\nAvailability (optional): Available on request",
     );
     expect(parsed.fields.listingTitle).toBe("Business website package");
     expect(parsed.fields.listingCategory).toBe("Digital services");
