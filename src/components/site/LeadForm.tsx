@@ -47,16 +47,17 @@ export function LeadForm({
     setServerError(null);
     const fd = new FormData(e.currentTarget);
     const raw = Object.fromEntries(fd.entries()) as Record<string, string>;
+    const sellerEntries: Array<[string, string | undefined]> = [
+      [sellerFields.categories, raw.seller_categories],
+      [sellerFields.website, raw.seller_website],
+      [sellerFields.prices, raw.seller_prices],
+      [sellerFields.fulfilment, raw.seller_fulfilment],
+      [sellerFields.support, raw.seller_support],
+    ];
     const sellerDetails =
       defaultService === "seller-onboarding"
-        ? [
-          [sellerFields.categories, raw.seller_categories],
-          [sellerFields.website, raw.seller_website],
-          [sellerFields.prices, raw.seller_prices],
-          [sellerFields.fulfilment, raw.seller_fulfilment],
-          [sellerFields.support, raw.seller_support],
-        ]
-            .filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].trim().length > 0)
+        ? sellerEntries
+            .filter((entry): entry is [string, string] => Boolean(entry[1]?.trim()))
             .map(([label, value]) => `${label}: ${value.trim()}`)
             .join("\n")
         : "";
