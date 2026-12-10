@@ -1,12 +1,13 @@
 import { cleanAdvice, SERVICE_IDS, type StudioInput, type StudioResult } from "./studio";
-import { generateWithGemini, generateWithOpenRouter } from "./ai-provider";
+import { generateWithConfiguredProviders } from "./ai-provider";
 
 const LANG = { en: "English", fr: "French", rw: "Kinyarwanda" } as const;
 
 export async function runStudio(input: StudioInput): Promise<StudioResult> {
-  const openRouterKey = process.env["OPENROUTER_API_KEY"]?.trim();
+  const openRouterKeys = [process.env["OPENROUTER_API_KEY"], process.env["OPENROUTERAPIKEY"]];
   const geminiKey = process.env["GEMINI_API_KEY"]?.trim();
-  if (!openRouterKey && !geminiKey) return { ok: false, error: "not_configured" };
+  if (!geminiKey && !openRouterKeys.some((key) => Boolean(key?.trim())))
+    return { ok: false, error: "not_configured" };
 
   const schema = {
     type: "object",
@@ -36,18 +37,11 @@ Return ONLY valid JSON matching this schema, with no markdown fences or extra te
 
   const userPrompt = `Sales goals: ${input.goals}\nBudget: ${input.budget}\nCurrent tools: ${input.tools || "not stated"}`;
 
-  // Match the primary Studio generation path: Gemini first, OpenRouter fallback.
-  let generated = geminiKey
-    ? await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt })
-    : { ok: false as const, error: "not_configured" as const };
-
-  if (!generated.ok && openRouterKey) {
-    generated = await generateWithOpenRouter({
-      apiKey: openRouterKey,
-      systemPrompt,
-      userPrompt,
-    });
-  }
+  // Try Gemini first, then each configured OpenRouter key without exposing credentials.
+  const generated = await generateWithConfiguredProviders(
+    { systemPrompt, userPrompt },
+    { geminiApiKey: geminiKey, openRouterApiKeys: openRouterKeys },
+  );
 
   if (!generated.ok) {
     console.error("[studio] All configured AI providers failed", generated.error);
