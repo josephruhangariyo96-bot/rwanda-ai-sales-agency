@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { PageHeader } from "@/components/site/PageHeader";
 import { generateStudioContent } from "@/lib/ai.functions";
+import { buildCampaignBrief, validateCampaignDraftInput } from "@/lib/campaign-centre-input-policy";
 import { useI18n } from "@/lib/i18n";
 import { pageHead } from "@/lib/seo";
 
@@ -48,8 +49,10 @@ function CampaignCentre() {
   async function createCampaignDraft() {
     setError("");
     setDraft("");
-    if (!business.trim() || !offer.trim() || !audience.trim() || channels.length === 0) {
-      setError("Add your business name, offer, target audience and at least one channel.");
+    const campaignInput = { business, offer, audience, market, language, tone, channels, details };
+    const validationErrors = validateCampaignDraftInput(campaignInput);
+    if (validationErrors.length) {
+      setError("Check the campaign details: business, offer, audience, market, language, tone and channels must be complete and within the stated limits.");
       return;
     }
     setBusy(true);
@@ -59,15 +62,8 @@ function CampaignCentre() {
           kind: "Advertisement",
           language,
           tone,
-          audience: audience.slice(0, 300),
-          brief: [
-            `Business: ${business}`,
-            `Offer: ${offer}`,
-            `Target market: ${market}`,
-            `Preferred channels: ${channels.join(", ")}`,
-            `Additional verified details: ${details}`,
-            "Create a campaign pack with: 3 short ad variations, channel-specific post versions, one clear call to action, suggested hashtags where appropriate, and a simple posting sequence. Adapt wording for the stated market and language. Never invent prices, discounts, guarantees, testimonials, contact details or performance claims. Mark missing facts as placeholders.",
-          ].join("\n").slice(0, 3000),
+          audience: audience.normalize("NFC").trim(),
+          brief: buildCampaignBrief(campaignInput),
         },
       });
       if (result.ok) setDraft(result.content);
