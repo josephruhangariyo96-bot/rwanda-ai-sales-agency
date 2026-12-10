@@ -11,7 +11,7 @@ export function getLeadServiceLabel(service: string): string {
     .replace(/[-_]+/g, " ")
     .split(" ")
     .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word) => word.toLowerCase() === "ai" ? "AI" : word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 }
 
