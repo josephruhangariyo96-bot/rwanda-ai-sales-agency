@@ -17,7 +17,7 @@ export const Route = createFileRoute("/jobs-careers")({
   component: JobsCareers,
 });
 
-const copy: Record<
+export const JOBS_CAREERS_COPY: Record<
   Lang,
   {
     title: string;
@@ -163,7 +163,7 @@ const icons = [Globe2, BriefcaseBusiness, ShieldCheck];
 
 function JobsCareers() {
   const { lang } = useI18n();
-  const t = copy[lang];
+  const t = JOBS_CAREERS_COPY[lang];
   return (
     <>
       <PageHeader title={t.title} subtitle={t.subtitle} />
