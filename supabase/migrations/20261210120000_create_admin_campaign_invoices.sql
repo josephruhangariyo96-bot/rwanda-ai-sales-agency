@@ -217,7 +217,7 @@ BEGIN
   IF p_reference IS NULL OR p_reference !~* '^RAS-AD-[A-Z0-9]{8}$'
     OR p_email IS NULL OR length(p_email)>255
     OR p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
-    OR v_number !~ '^\\+?[0-9 ]{9,16}$'
+    OR v_number !~ '^\+?[0-9 ]{9,16}$'
     OR length(v_tx)<4 OR length(v_tx)>40 OR v_tx !~ '^[A-Za-z0-9.-]+$' THEN
     RETURN jsonb_build_object('ok',false,'error','not_found');
   END IF;
