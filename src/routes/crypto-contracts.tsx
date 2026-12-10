@@ -132,6 +132,21 @@ function CryptoContracts() {
           </p>
         </section>
 
+        <section className="mt-8 rounded-2xl border border-primary/30 bg-primary/5 p-6 sm:p-8">
+          <h2 className="text-lg font-semibold">How Rwanda AI Sales Agency earns</h2>
+          <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
+            The marketplace is designed to retain a disclosed 5% platform service fee from each
+            successfully received and verified contract payment. The remaining 95% is allocated to
+            the mining provider, subject to the signed provider agreement and settlement checks.
+            The fee is shown separately before a member confirms a purchase request.
+          </p>
+          <p className="mt-3 text-xs leading-5 text-muted-foreground">
+            This is a proposed marketplace fee, not current income or a guaranteed earning. The
+            agency records revenue only after a real payment is confirmed; pending requests,
+            projections and unverified transactions do not count as profit.
+          </p>
+        </section>
+
         <div className="mt-12 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
           <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
             <div className="flex items-center gap-2 text-primary">
