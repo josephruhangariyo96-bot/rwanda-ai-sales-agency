@@ -7,6 +7,14 @@ const optText = (max: number) => z.string().trim().max(max).optional().transform
 const leadServiceKeys = [...SERVICE_KEYS, "seller-onboarding", "jobs-careers", "other"] as const;
 const normalizeEmptyService = (value: unknown) => (value === "" ? undefined : value);
 const leadServiceSchema = z.enum(leadServiceKeys).optional();
+const isSafeHttpUrl = (value: string) => {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "http:" || url.protocol === "https:") && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+};
 
 export const leadSchema = z.object({
   kind: z.enum(["enquiry", "brief"]),
