@@ -14,7 +14,7 @@ export type CampaignDraftInput = {
   details: string;
 };
 
-const hiddenControls = /[\\u0000-\\u001F\\u007F-\\u009F\\u061C\\u200B\\u200E\\u200F\\u202A-\\u202E\\u2060\\u2066-\\u2069\\uFEFF]/u;
+const hiddenControls = /[\u0000-\u001F\u007F-\u009F\u061C\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/u;
 const fieldLimits: Record<Exclude<keyof CampaignDraftInput, "channels">, [number, number]> = {
   business: [2, 120],
   offer: [3, 500],
@@ -71,5 +71,5 @@ export function buildCampaignBrief(input: CampaignDraftInput): string {
     `Preferred channels: ${input.channels.join(", ")}`,
     `Additional verified details: ${details}`,
     "Create 3 short ad variations, channel-specific posts, one call to action, suitable hashtags, and a simple posting sequence. Never invent prices, discounts, guarantees, testimonials, contact details or performance claims. Mark missing facts as placeholders.",
-  ].join("\\n").slice(0, 3000);
+  ].join("\n").slice(0, 3000);
 }
