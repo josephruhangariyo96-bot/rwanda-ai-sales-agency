@@ -17,7 +17,7 @@ describe("AI Market listing review policy", () => {
   it("allows sellers to submit drafts and requested changes for review", () => {
     expect(canTransitionListingReview("seller", "draft", "submitted")).toBe(true);
     expect(canTransitionListingReview("seller", "needs_changes", "submitted")).toBe(true);
-    expect(canTransitionListingReview("seller", "approved", "submitted")).toBe(true);
+    expect(canTransitionListingReview("seller", "approved", "submitted")).toBe(false);
     expect(canTransitionListingReview("seller", "submitted", "approved")).toBe(false);
   });
 
@@ -67,5 +67,4 @@ describe("AI Market listing review policy", () => {
     expect(validateListingDraft({ ...base, description: "Text\u061C with an invisible directional mark in the description." })).toContain("control_characters");
     expect(validateListingDraft({ ...base, category: "Service\u200F" })).toContain("control_characters");
   });
-
 });

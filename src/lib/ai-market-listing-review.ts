@@ -12,7 +12,6 @@ const transitions: Record<ListingReviewActor, Partial<Record<ListingReviewStatus
   seller: {
     draft: ["submitted"],
     needs_changes: ["submitted"],
-    approved: ["submitted"],
   },
   admin: {
     submitted: ["needs_changes", "approved", "rejected"],
