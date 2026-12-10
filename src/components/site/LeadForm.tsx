@@ -28,6 +28,13 @@ export function LeadForm({
   const { t, lang } = useI18n();
   const f = t.form;
   const { sellerOptionLabel, jobsOptionLabel } = getLeadServiceOptionLabels(lang);
+  const sellerFields = {
+    categories: lang === "rw" ? "Ibyiciro by'ibicuruzwa cyangwa serivisi" : lang === "fr" ? "Catégories de produits ou services" : "Product or service categories",
+    website: lang === "rw" ? "Urubuga cyangwa catalogue rusange (si ngombwa)" : lang === "fr" ? "Site web ou catalogue public (facultatif)" : "Public website or catalogue (optional)",
+    prices: lang === "rw" ? "Ibiciro uteganya (si ngombwa)" : lang === "fr" ? "Prix indicatifs (facultatif)" : "Indicative prices (optional)",
+    fulfilment: lang === "rw" ? "Uko uzageza ibicuruzwa kuri ba-kiriya" : lang === "fr" ? "Mode de livraison ou d'exécution" : "Delivery or fulfilment method",
+    support: lang === "rw" ? "Uko abakiriya bazabona ubufasha (si ngombwa)" : lang === "fr" ? "Contact d'assistance client (facultatif)" : "Customer support contact (optional)",
+  };
   const send = useServerFn(submitLead);
   const [errors, setErrors] = useState<Errors>({});
   const [consent, setConsent] = useState(false);
@@ -40,7 +47,25 @@ export function LeadForm({
     setServerError(null);
     const fd = new FormData(e.currentTarget);
     const raw = Object.fromEntries(fd.entries()) as Record<string, string>;
-    const input = { ...raw, kind, language: lang, consent };
+    const sellerDetails = defaultService === "seller-onboarding"
+      ? [
+          [sellerFields.categories, raw.seller_categories],
+          [sellerFields.website, raw.seller_website],
+          [sellerFields.prices, raw.seller_prices],
+          [sellerFields.fulfilment, raw.seller_fulfilment],
+          [sellerFields.support, raw.seller_support],
+        ]
+          .filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].trim().length > 0)
+          .map(([label, value]) => `${label}: ${value.trim()}`)
+          .join("\\n")
+      : "";
+    const input = {
+      ...raw,
+      message: [raw.message ?? "", sellerDetails].filter(Boolean).join("\\n\\n"),
+      kind,
+      language: lang,
+      consent,
+    };
     const parsed = leadSchema.safeParse(input);
     if (!parsed.success) {
       const errs: Errors = {};
@@ -170,6 +195,37 @@ export function LeadForm({
           </>
         )}
       </div>
+      {defaultService === "seller-onboarding" && (
+        <div className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-2">
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="seller-categories">{sellerFields.categories}</Label>
+            <Input id="seller-categories" name="seller_categories" maxLength={240} required />
+          </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="seller-website">{sellerFields.website}</Label>
+            <Input id="seller-website" name="seller_website" type="url" maxLength={500} placeholder="https://" />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="seller-prices">{sellerFields.prices}</Label>
+            <Input id="seller-prices" name="seller_prices" maxLength={160} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="seller-fulfilment">{sellerFields.fulfilment}</Label>
+            <Input id="seller-fulfilment" name="seller_fulfilment" maxLength={240} required />
+          </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="seller-support">{sellerFields.support}</Label>
+            <Input id="seller-support" name="seller_support" maxLength={160} />
+          </div>
+          <p className="text-xs text-muted-foreground sm:col-span-2">
+            {lang === "rw"
+              ? "Ntushyiremo passwords, private keys, seed phrases cyangwa amakuru y'ibanga."
+              : lang === "fr"
+                ? "N'incluez aucun mot de passe, clé privée ou phrase de récupération."
+                : "Do not include passwords, private keys or seed phrases."}
+          </p>
+        </div>
+      )}
       <div className="space-y-1.5">
         <Label htmlFor={`${kind}-message`}>{kind === "brief" ? t.brief.goals : f.message}</Label>
         <Textarea
