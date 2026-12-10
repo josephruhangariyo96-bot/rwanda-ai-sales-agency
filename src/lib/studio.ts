@@ -21,18 +21,36 @@ export type StudioResult =
   | { ok: true; advice: StudioAdvice }
   | { ok: false; error: "not_configured" | "signed_out" | "busy" | "credits" | "failed" };
 
-// Keeps only known service ids and trims model output to safe sizes.
+// Validate untrusted model output before rendering it to a customer.
+const adviceSchema = z.object({
+  summary: z.string().trim().min(10).max(800),
+  services: z.array(z.object({
+    id: z.string(),
+    why: z.string().trim().min(8).max(600),
+  })).min(1).max(12),
+  steps: z.array(z.string().trim().min(5).max(400)).min(1).max(6),
+  caveats: z.string().trim().min(5).max(600),
+}).strict();
+
 export function cleanAdvice(raw: unknown): StudioAdvice | null {
-  const s = z.object({
-    summary: z.string(),
-    services: z.array(z.object({ id: z.string(), why: z.string() })),
-    steps: z.array(z.string()),
-    caveats: z.string(),
-  }).safeParse(raw);
-  if (!s.success) return null;
-  const services = s.data.services
-    .filter((x): x is { id: (typeof SERVICE_IDS)[number]; why: string } => (SERVICE_IDS as readonly string[]).includes(x.id))
-    .slice(0, 4)
-    .map((x) => ({ id: x.id, why: x.why.slice(0, 600) }));
-  return { summary: s.data.summary.slice(0, 800), services, steps: s.data.steps.slice(0, 6).map((x) => x.slice(0, 400)), caveats: s.data.caveats.slice(0, 600) };
+  const parsed = adviceSchema.safeParse(raw);
+  if (!parsed.success) return null;
+
+  const services = parsed.data.services
+    .filter((item): item is { id: (typeof SERVICE_IDS)[number]; why: string } =>
+      (SERVICE_IDS as readonly string[]).includes(item.id),
+    )
+    .filter((item, index, all) =>
+      all.findIndex((candidate) => candidate.id === item.id) === index,
+    )
+    .slice(0, 4);
+
+  if (services.length === 0) return null;
+
+  return {
+    summary: parsed.data.summary,
+    services,
+    steps: parsed.data.steps.slice(0, 6),
+    caveats: parsed.data.caveats,
+  };
 }
