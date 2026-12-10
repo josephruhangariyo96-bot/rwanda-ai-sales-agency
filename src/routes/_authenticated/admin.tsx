@@ -437,7 +437,7 @@ function AdminPage() {
         </div>
       </div>
       <Tabs defaultValue="leads">
-        <TabsList className="grid h-auto w-full grid-cols-3 md:grid-cols-10">
+        <TabsList className="grid h-auto w-full grid-cols-3 md:grid-cols-11">
           <TabsTrigger value="leads">Leads</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
