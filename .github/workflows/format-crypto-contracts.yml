@@ -1,7 +1,9 @@
 name: Format crypto contracts route
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - feature/crypto-mining-contracts
 
 permissions:
   contents: write
