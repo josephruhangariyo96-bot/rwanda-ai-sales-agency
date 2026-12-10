@@ -119,10 +119,18 @@ Create the requested content using the instructions. Make the result coherent an
       ].join("\\n");
       const reviewPrompt = `Ubwoko: ${data.kind}\\nAbayigenewe: ${data.audience}\\nINYANDIKO YO GUKOSORA:\\n<<<\\n${generated.content}\\n>>>`;
       let reviewed = geminiKey
-        ? await generateWithGemini({ apiKey: geminiKey, systemPrompt: reviewSystem, userPrompt: reviewPrompt })
+        ? await generateWithGemini({
+            apiKey: geminiKey,
+            systemPrompt: reviewSystem,
+            userPrompt: reviewPrompt,
+          })
         : { ok: false as const, error: "not_configured" as const };
       if (!reviewed.ok && openRouterKey) {
-        reviewed = await generateWithOpenRouter({ apiKey: openRouterKey, systemPrompt: reviewSystem, userPrompt: reviewPrompt });
+        reviewed = await generateWithOpenRouter({
+          apiKey: openRouterKey,
+          systemPrompt: reviewSystem,
+          userPrompt: reviewPrompt,
+        });
       }
       if (!reviewed.ok) {
         console.error("[AI] Kinyarwanda editorial review failed", reviewed.error);
