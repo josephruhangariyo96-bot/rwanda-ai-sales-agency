@@ -26,12 +26,34 @@ jobs:
           base_url="https://rwanda-ai-sales-agency.vercel.app"
           routes=(
             "/"
+            "/services"
+            "/pricing"
+            "/how-it-works"
+            "/about"
+            "/contact"
             "/ai-market"
+            "/ai-world-studio"
+            "/business-hub"
+            "/jobs-careers"
             "/crypto-harvest-hub"
             "/daily-morning"
           )
 
           for route in "${routes[@]}"; do
+            url="${base_url}${route}"
+            echo "::group::Checking ${url}"
+            status="$(curl --fail --silent --show-error --location \
+              --retry 2 --retry-delay 5 --max-time 30 \
+              --output /dev/null --write-out '%{http_code}' "${url}")"
+            echo "HTTP ${status} ${url}"
+            if [[ ! "${status}" =~ ^2[0-9][0-9]$ ]]; then
+              echo "::error::Unexpected HTTP status ${status} for ${url}"
+              exit 1
+            fi
+            echo "::endgroup::"
+          done
+
+          for route in "/robots.txt" "/sitemap.xml"; do
             url="${base_url}${route}"
             echo "::group::Checking ${url}"
             status="$(curl --fail --silent --show-error --location \
