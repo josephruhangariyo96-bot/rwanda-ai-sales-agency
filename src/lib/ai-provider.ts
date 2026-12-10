@@ -30,9 +30,13 @@ export async function generateWithConfiguredProviders(
     console.warn("[AI] Gemini provider fallback", { error: lastResult.error });
   }
 
-  const openRouterKeys = [...new Set(
-    (config.openRouterApiKeys ?? []).map((key) => key?.trim()).filter((key): key is string => Boolean(key)),
-  )];
+  const openRouterKeys = [
+    ...new Set(
+      (config.openRouterApiKeys ?? [])
+        .map((key) => key?.trim())
+        .filter((key): key is string => Boolean(key)),
+    ),
+  ];
   for (const apiKey of openRouterKeys) {
     const result = await generateWithOpenRouter({ ...input, apiKey }, fetchImpl);
     if (result.ok) return result;
