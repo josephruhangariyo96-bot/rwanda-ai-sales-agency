@@ -234,6 +234,56 @@ const promotionCopy: Record<
 function BusinessHubPage() {
   const { lang } = useI18n();
   const t = pageCopy[lang];
+  const ecosystem = {
+    en: {
+      eyebrow: "One connected platform",
+      title: "Explore the Rwanda AI Sales Agency ecosystem",
+      intro: "Every initiative is a connected module of one platform, using one account system and one team review process.",
+      modules: [
+        ["AI Market", "Discover agency-managed digital services and submit seller applications for Admin review.", "Explore AI Market", "/ai-market"],
+        ["AI World Studio", "Prepare marketing copy, translations, campaign ideas and video scripts with AI.", "Open the Studio", "/ai-world-studio"],
+        ["Crypto Harvest Hub", "Explore crypto education and opportunity information without promised returns.", "Explore Crypto Hub", "/crypto-harvest-hub"],
+        ["Jobs & Careers", "Share your skills and career interests for review by the agency team.", "View career enquiries", "/jobs-careers"],
+        ["Rwanda Daily Morning", "Read published editions and verified information from the daily news module.", "Read Daily Morning", "/daily-morning"],
+      ],
+      ctaTitle: "Have a business problem we can help solve?",
+      ctaIntro: "Share your goals, budget range and timeline. We will review the brief and respond with a practical scope before any work begins.",
+      briefAction: "Start a project brief",
+      contactAction: "Contact the team",
+    },
+    fr: {
+      eyebrow: "Une seule plateforme connectée",
+      title: "Découvrez l'écosystème Rwanda AI Sales Agency",
+      intro: "Chaque initiative est un module connecté à une seule plateforme, avec un compte unique et un processus commun d'examen par l'équipe.",
+      modules: [
+        ["AI Market", "Découvrez les services numériques de l'agence et soumettez une candidature vendeur à l'examen de l'administration.", "Découvrir AI Market", "/ai-market"],
+        ["AI World Studio", "Préparez des textes marketing, traductions, idées de campagnes et scripts vidéo avec l'IA.", "Ouvrir Studio", "/ai-world-studio"],
+        ["Crypto Harvest Hub", "Consultez des informations éducatives sur les cryptos sans promesse de rendement.", "Découvrir Crypto Hub", "/crypto-harvest-hub"],
+        ["Emplois et carrières", "Présentez vos compétences et intérêts professionnels à l'équipe.", "Voir les demandes", "/jobs-careers"],
+        ["Rwanda Daily Morning", "Lisez les éditions publiées et les informations vérifiées du module d'actualité.", "Lire Daily Morning", "/daily-morning"],
+      ],
+      ctaTitle: "Un défi commercial à résoudre ?",
+      ctaIntro: "Présentez vos objectifs, votre budget indicatif et votre calendrier. Nous examinerons votre demande et proposerons un périmètre réaliste avant tout travail.",
+      briefAction: "Décrire votre projet",
+      contactAction: "Contacter l'équipe",
+    },
+    rw: {
+      eyebrow: "Urubuga rumwe ruhujwe",
+      title: "Menya imishinga igize Rwanda AI Sales Agency",
+      intro: "Buri mushinga ni igice cy'urubuga rumwe, ukoresha konti imwe n'uburyo bumwe bwo gusuzuma ubusabe n'ikipe.",
+      modules: [
+        ["AI Market", "Reba serivisi z'ikoranabuhanga kandi wohereze ubusabe bwo kuba umucuruzi busuzumwa n'ubuyobozi.", "Fungura AI Market", "/ai-market"],
+        ["AI World Studio", "Tegura ubutumwa bwo kwamamaza, ubusemuzi, ibitekerezo by'amatangazo n'inyandiko za videwo ukoresheje AI.", "Fungura Studio", "/ai-world-studio"],
+        ["Crypto Harvest Hub", "Soma amakuru n'inyigisho kuri crypto nta masezerano y'inyungu zihamye.", "Fungura Crypto Hub", "/crypto-harvest-hub"],
+        ["Akazi n'umwuga", "Ohereza ubumenyi n'ibyo wifuza mu kazi kugira ngo ikipe ibisuzume.", "Reba ubusabe bw'akazi", "/jobs-careers"],
+        ["Rwanda Daily Morning", "Soma amakuru yatangajwe n'ibice byagenzuwe bya serivisi y'amakuru.", "Soma Daily Morning", "/daily-morning"],
+      ],
+      ctaTitle: "Ufite ikibazo cy'ubucuruzi twagufasha gukemura?",
+      ctaIntro: "Tumenyeshe intego zawe, ingengo y'imari n'igihe wifuza. Tuzasuzuma ubusabe bwawe kandi tugusubize uko twabikora mbere yo gutangira akazi.",
+      briefAction: "Tanga ibisobanuro by'umushinga",
+      contactAction: "Vugana n'ikipe",
+    },
+  }[lang];
   return (
     <>
       <PageHeader title={t.title} subtitle={t.subtitle} />
@@ -358,62 +408,18 @@ function BusinessHubPage() {
       <section className="mx-auto max-w-6xl px-4 py-14">
         <div className="max-w-3xl">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-            One connected platform
+            {ecosystem.eyebrow}
           </p>
-          <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
-            Explore the Rwanda AI Sales Agency ecosystem
-          </h2>
-          <p className="mt-3 text-muted-foreground">
-            Each initiative is a connected module of the same platform, with one account system and
-            a single team review process.
-          </p>
+          <h2 className="mt-3 text-2xl font-bold sm:text-3xl">{ecosystem.title}</h2>
+          <p className="mt-3 text-muted-foreground">{ecosystem.intro}</p>
         </div>
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            {
-              title: "AI Market",
-              description:
-                "Discover agency-managed digital services and submit seller applications for admin review.",
-              to: "/ai-market",
-              action: "Explore AI Market",
-            },
-            {
-              title: "AI World Studio",
-              description:
-                "Prepare marketing copy, translations, campaign ideas and video scripts with AI.",
-              to: "/ai-world-studio",
-              action: "Open the Studio",
-            },
-            {
-              title: "Crypto Harvest Hub",
-              description:
-                "Explore reviewed crypto education and opportunity information without promised returns.",
-              to: "/crypto-harvest-hub",
-              action: "Explore Crypto Hub",
-            },
-            {
-              title: "Jobs & Careers",
-              description: "Share your skills and career interests for review by the agency team.",
-              to: "/jobs-careers",
-              action: "View career enquiries",
-            },
-            {
-              title: "Rwanda Daily Morning",
-              description:
-                "Read published editions and verified information from the daily news module.",
-              to: "/daily-morning",
-              action: "Read Daily Morning",
-            },
-          ].map((module) => (
-            <article key={module.to} className="rounded-2xl border border-border bg-card p-5">
-              <h3 className="font-semibold">{module.title}</h3>
-              <p className="mt-2 min-h-12 text-sm leading-6 text-muted-foreground">
-                {module.description}
-              </p>
+          {ecosystem.modules.map(([title, description, action, to]) => (
+            <article key={to} className="rounded-2xl border border-border bg-card p-5">
+              <h3 className="font-semibold">{title}</h3>
+              <p className="mt-2 min-h-12 text-sm leading-6 text-muted-foreground">{description}</p>
               <Button asChild variant="outline" className="mt-4 w-full">
-                <Link to={module.to}>
-                  {module.action} <ArrowRight className="ml-2 size-4" />
-                </Link>
+                <Link to={to}>{action} <ArrowRight className="ml-2 size-4" /></Link>
               </Button>
             </article>
           ))}
@@ -423,7 +429,7 @@ function BusinessHubPage() {
       <section className="mx-auto max-w-6xl px-4 py-14">
         <div className="rounded-3xl bg-gradient-brand p-8 text-primary-foreground sm:p-12">
           <h2 className="text-2xl font-bold sm:text-3xl">
-            Have a business problem we can help solve?
+            {ecosystem.ctaTitle}
           </h2>
           <p className="mt-3 max-w-2xl opacity-90">
             Share your goals, budget range and timeline. We will review the brief and respond with a
@@ -431,7 +437,7 @@ function BusinessHubPage() {
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg" variant="secondary">
-              <Link to="/brief">Start a project brief</Link>
+              <Link to="/brief">{ecosystem.briefAction}</Link>
             </Button>
             <Button
               asChild
@@ -439,7 +445,7 @@ function BusinessHubPage() {
               variant="outline"
               className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10"
             >
-              <Link to="/contact">Contact the team</Link>
+              <Link to="/contact">{ecosystem.contactAction}</Link>
             </Button>
           </div>
         </div>
