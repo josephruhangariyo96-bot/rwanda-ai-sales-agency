@@ -8,7 +8,8 @@ export type PublicAiMarketListing = {
   created_at: string;
 };
 
-const currencies = new Set(["USD", "RWF", "EUR", "GBP"]);\nconst isoTimestamp = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/;
+const currencies = new Set(["USD", "RWF", "EUR", "GBP"]);
+const isoTimestamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 const unsafeText = /[\u0000-\u001F\u007F-\u009F\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -51,7 +52,8 @@ export function projectPublicAiMarketListing(value: unknown): PublicAiMarketList
     typeof currency !== "string" ||
     !currencies.has(currency) ||
     typeof created_at !== "string" ||
-    !isoTimestamp.test(created_at) ||\n    !Number.isFinite(Date.parse(created_at))
+    !isoTimestamp.test(created_at) ||
+    !Number.isFinite(Date.parse(created_at))
   ) {
     return null;
   }
