@@ -3,13 +3,13 @@ import { LANGS, PLAN_KEYS, SERVICE_KEYS } from "./i18n-dict";
 import { TX_HASH } from "./payments";
 
 const optText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .optional()
-    .transform((v) => (v ? v : undefined));
-const leadServiceKeys = [...SERVICE_KEYS, "seller-onboarding", "jobs-careers", "other"] as const;
+  z.string().trim().max(max).optional().transform((v) => (v ? v : undefined));
+const leadServiceKeys = [
+  ...SERVICE_KEYS,
+  "seller-onboarding",
+  "jobs-careers",
+  "other",
+] as const;
 
 export const leadSchema = z.object({
   kind: z.enum(["enquiry", "brief"]),
