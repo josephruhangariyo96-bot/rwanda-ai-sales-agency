@@ -18,8 +18,8 @@ create table public.crypto_mining_contracts (
   min_units numeric(18,6) not null check (min_units > 0),
   max_units numeric(18,6) not null check (max_units >= min_units),
   price_per_unit_usd numeric(18,2) not null check (price_per_unit_usd > 0),
-  -- 500 bps = 5% platform service fee, retained from verified receipts.
-  platform_fee_bps integer not null default 500 check (platform_fee_bps between 0 and 2000),
+  -- Platform fee stays disabled (0 bps) until an explicit rate is approved and disclosed.
+  platform_fee_bps integer not null default 0 check (platform_fee_bps between 0 and 2000),
   contract_months integer not null check (contract_months between 1 and 120),
   maintenance_fee_note text not null check (char_length(btrim(maintenance_fee_note)) between 2 and 1000),
   payout_terms text not null check (char_length(btrim(payout_terms)) between 10 and 3000),
@@ -53,7 +53,7 @@ create table public.crypto_mining_purchase_requests (
   user_id uuid not null references auth.users(id),
   requested_units numeric(18,6) not null check (requested_units > 0),
   quoted_amount_usd numeric(18,2) not null check (quoted_amount_usd > 0),
-  platform_fee_bps_snapshot integer not null default 500 check (platform_fee_bps_snapshot between 0 and 2000),
+  platform_fee_bps_snapshot integer not null default 0 check (platform_fee_bps_snapshot between 0 and 2000),
   contract_title_snapshot text not null,
   provider_snapshot text not null,
   hashrate_unit_snapshot text not null,
@@ -68,8 +68,7 @@ create table public.crypto_mining_purchase_requests (
   updated_at timestamptz not null default now(),
   constraint crypto_mining_review_consistency check (
     (status = 'pending_review' and reviewed_at is null and reviewed_by is null)
-    or (status <> 'pending_review' and status <> 'approved')
-    or (status = 'approved' and reviewed_at is not null and reviewed_by is not null)
+    or (status in ('approved','rejected','cancelled') and reviewed_at is not null and reviewed_by is not null)
   )
 );
 
