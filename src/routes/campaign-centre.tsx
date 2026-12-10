@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { PageHeader } from "@/components/site/PageHeader";
 import { generateStudioContent } from "@/lib/ai.functions";
+import { CAMPAIGN_COPY } from "@/lib/campaign-centre-dict";
 import {
   CAMPAIGN_CHANNELS,
   buildCampaignBrief,
@@ -35,8 +36,8 @@ const toneValues = [
 ] as const;
 
 function CampaignCentre() {
-  const { lang, t } = useI18n();
-  const copy = t.campaign;
+  const { lang } = useI18n();
+  const copy = CAMPAIGN_COPY[lang];
   const [business, setBusiness] = useState("");
   const [offer, setOffer] = useState("");
   const [audience, setAudience] = useState("");
