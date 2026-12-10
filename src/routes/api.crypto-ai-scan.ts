@@ -144,9 +144,10 @@ async function runScan(request: Request) {
 
       const cutoff = Date.now() - SUMMARY_REFRESH_DAYS * 24 * 60 * 60 * 1000;
       const due = (storedCoins ?? [])
-        .filter((coin: Record<string, unknown>) =>
-          !coin.last_ai_generated_at ||
-          new Date(String(coin.last_ai_generated_at)).getTime() < cutoff,
+        .filter(
+          (coin: Record<string, unknown>) =>
+            !coin.last_ai_generated_at ||
+            new Date(String(coin.last_ai_generated_at)).getTime() < cutoff,
         )
         .slice(0, AI_SUMMARIES_PER_RUN);
 
