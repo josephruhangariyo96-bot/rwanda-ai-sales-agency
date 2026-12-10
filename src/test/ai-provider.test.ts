@@ -4,6 +4,7 @@ import {
   generateWithGemini,
   generateWithGeminiTTS,
   generateWithOpenRouter,
+  generateWithConfiguredProviders,
 } from "@/lib/ai-provider";
 
 const INPUT = {
@@ -248,5 +249,40 @@ describe("Gemini text-to-speech generation", () => {
       ok: false,
       error: "empty_response",
     });
+  });
+});
+
+
+describe("configured AI provider fallback", () => {
+  it("tries both distinct OpenRouter environment keys after Gemini is denied", async () => {
+    const fetcher = vi.fn(async (url: string, init: RequestInit) => {
+      if (url.includes("generativelanguage.googleapis.com")) {
+        return new Response("Gemini denied", { status: 403 });
+      }
+      const auth = new Headers(init.headers).get("Authorization");
+      if (auth === "Bearer rejected-key") return new Response("OpenRouter denied", { status: 403 });
+      return new Response(JSON.stringify(successBody), { status: 200 });
+    });
+
+    const result = await generateWithConfiguredProviders(
+      { systemPrompt: INPUT.systemPrompt, userPrompt: INPUT.userPrompt },
+      {
+        geminiApiKey: "gemini-key",
+        openRouterApiKeys: ["rejected-key", "working-key", "working-key", " "],
+      },
+    );
+
+    expect(result).toEqual({ ok: true, content: "A polished draft." });
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not call providers when no keys are configured", async () => {
+    const fetcher = vi.fn(async () => new Response("unexpected", { status: 200 }));
+    const result = await generateWithConfiguredProviders(
+      { systemPrompt: INPUT.systemPrompt, userPrompt: INPUT.userPrompt },
+      { geminiApiKey: " ", openRouterApiKeys: [undefined, " "] },
+    );
+    expect(result).toEqual({ ok: false, error: "not_configured" });
+    expect(fetcher).not.toHaveBeenCalled();
   });
 });
