@@ -2,7 +2,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "rw.aiworldstudio.agency",
-  appName: "AI World Studio",
+  appName: "Rwanda AI Sales Agency",
   webDir: "www",
   server: {
     // Load the live production site so authentication, AI and payment features
