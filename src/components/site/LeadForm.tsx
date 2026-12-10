@@ -47,18 +47,19 @@ export function LeadForm({
     setServerError(null);
     const fd = new FormData(e.currentTarget);
     const raw = Object.fromEntries(fd.entries()) as Record<string, string>;
-    const sellerDetails = defaultService === "seller-onboarding"
-      ? [
+    const sellerDetails =
+      defaultService === "seller-onboarding"
+        ? [
           [sellerFields.categories, raw.seller_categories],
           [sellerFields.website, raw.seller_website],
           [sellerFields.prices, raw.seller_prices],
           [sellerFields.fulfilment, raw.seller_fulfilment],
           [sellerFields.support, raw.seller_support],
         ]
-          .filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].trim().length > 0)
-          .map(([label, value]) => `${label}: ${value.trim()}`)
-          .join("\\n")
-      : "";
+            .filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].trim().length > 0)
+            .map(([label, value]) => `${label}: ${value.trim()}`)
+            .join("\n")
+        : "";
     const input = {
       ...raw,
       message: [raw.message ?? "", sellerDetails].filter(Boolean).join("\\n\\n"),
@@ -203,7 +204,13 @@ export function LeadForm({
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="seller-website">{sellerFields.website}</Label>
-            <Input id="seller-website" name="seller_website" type="url" maxLength={500} placeholder="https://" />
+            <Input
+              id="seller-website"
+              name="seller_website"
+              type="url"
+              maxLength={500}
+              placeholder="https://"
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="seller-prices">{sellerFields.prices}</Label>
