@@ -42,7 +42,9 @@ function Index() {
     <>
       <section className="bg-hero">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:py-28">
-          <p className="inline-flex rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+          <p
+            className="inline-flex rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"
+          >
             {h.eyebrow}
           </p>
           <h1 className="mt-6 max-w-4xl text-4xl font-extrabold leading-tight sm:text-6xl">
@@ -61,7 +63,11 @@ function Index() {
                 <WhatsAppIcon /> {t.cta.whatsapp}
               </a>
             </Button>
-            <Button asChild size="lg" className="bg-gradient-brand shadow-glow">
+            <Button
+              asChild
+              size="lg"
+              className="bg-gradient-brand shadow-glow"
+            >
               <Link to="/contact">
                 {t.cta.enquire} <ArrowRight />
               </Link>
@@ -135,7 +141,9 @@ function Index() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-20">
-        <div className="rounded-3xl bg-gradient-brand p-8 text-primary-foreground sm:p-12">
+        <div
+          className="rounded-3xl bg-gradient-brand p-8 text-primary-foreground sm:p-12"
+        >
           <h2 className="text-2xl font-bold sm:text-3xl">{h.ctaTitle}</h2>
           <p className="mt-3 max-w-2xl opacity-90">{h.ctaBody}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
