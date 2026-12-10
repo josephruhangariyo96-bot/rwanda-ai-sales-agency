@@ -270,6 +270,7 @@ describe("configured AI provider fallback", () => {
         geminiApiKey: "gemini-key",
         openRouterApiKeys: ["rejected-key", "working-key", "working-key", " "],
       },
+      fetcher,
     );
 
     expect(result).toEqual({ ok: true, content: "A polished draft." });
@@ -281,6 +282,7 @@ describe("configured AI provider fallback", () => {
     const result = await generateWithConfiguredProviders(
       { systemPrompt: INPUT.systemPrompt, userPrompt: INPUT.userPrompt },
       { geminiApiKey: " ", openRouterApiKeys: [undefined, " "] },
+      fetcher,
     );
     expect(result).toEqual({ ok: false, error: "not_configured" });
     expect(fetcher).not.toHaveBeenCalled();
