@@ -10,7 +10,7 @@ export type PublicAiMarketListing = {
 
 const currencies = new Set(["USD", "RWF", "EUR", "GBP"]);
 const isoTimestamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
-const unsafeText = /[\u0000-\u001F\u007F-\u009F\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
+const unsafeText = /[\u0000-\u001F\u007F-\u009F\u061C\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/u;
 
 function isValidIsoTimestamp(value: string): boolean {
   if (!isoTimestamp.test(value) || !Number.isFinite(Date.parse(value))) return false;
