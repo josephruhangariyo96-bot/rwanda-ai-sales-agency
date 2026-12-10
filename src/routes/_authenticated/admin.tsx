@@ -393,6 +393,42 @@ function AdminPage() {
       {leadsQuery.data && paymentsQuery.data ? (
         <AdminNotifications leads={leads} payments={payments} />
       ) : null}
+      <section className="mb-6 flex flex-col gap-4 rounded-2xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <Download className="mt-1 size-6 shrink-0 text-primary" />
+          <div>
+            <h2 className="font-semibold">Rwanda AI Sales Agency — Android app</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Download the latest installable APK for Android. The app connects to the live website and requires internet access.
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Android test-release APK. Allow installation from this source only if you trust the file and verify that it is from this project.
+            </p>
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button asChild>
+            <a
+              href="https://github.com/josephruhangariyo96-bot/rwanda-ai-sales-agency/releases/latest/download/rwanda-ai-sales-agency.apk"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Download className="mr-2 size-4" />
+              Download APK
+            </a>
+          </Button>
+          <Button asChild variant="outline">
+            <a
+              href="https://github.com/josephruhangariyo96-bot/rwanda-ai-sales-agency/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              All versions
+              <ExternalLink className="ml-2 size-4" />
+            </a>
+          </Button>
+        </div>
+      </section>
       <div className="mb-6 flex flex-wrap gap-3">
         <Button asChild variant="outline">
           <Link to="/crypto-admin">
