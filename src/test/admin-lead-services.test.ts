@@ -3,8 +3,16 @@ import { getLeadServiceLabel, getLeadServiceOptions } from "@/lib/admin-lead-ser
 
 describe("admin CRM service filters", () => {
   it("returns unique, sorted service values and ignores empty values", () => {
-    expect(getLeadServiceOptions(["marketing", null, "jobs-careers", "marketing", "", "seller-onboarding"]))
-      .toEqual(["jobs-careers", "marketing", "seller-onboarding"]);
+    expect(
+      getLeadServiceOptions([
+        "marketing",
+        null,
+        "jobs-careers",
+        "marketing",
+        "",
+        "seller-onboarding",
+      ]),
+    ).toEqual(["jobs-careers", "marketing", "seller-onboarding"]);
   });
 
   it("uses readable labels for known platform modules", () => {
