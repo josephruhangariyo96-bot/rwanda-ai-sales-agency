@@ -15,6 +15,7 @@ import {
   reviewMiningContract,
   reviewMiningPayment,
   reviewMiningPurchaseRequest,
+  updateMiningContractLifecycle,
 } from "@/lib/crypto-mining.functions";
 import { pageHead } from "@/lib/seo";
 
@@ -33,6 +34,7 @@ function MiningContractsAdminPage() {
   const saveContract = useServerFn(createMiningContract);
   const saveContractReview = useServerFn(reviewMiningContract);
   const saveRequestReview = useServerFn(reviewMiningPurchaseRequest);
+  const saveLifecycle = useServerFn(updateMiningContractLifecycle);
   const savePaymentReview = useServerFn(reviewMiningPayment);
   const [busy, setBusy] = useState<string | null>(null);
   const dataQuery = useQuery<AdminData>({ queryKey: ["admin-crypto-mining"], queryFn: () => fetchData(), retry: false });
@@ -121,6 +123,24 @@ function MiningContractsAdminPage() {
     } finally { setBusy(null); }
   };
 
+  const onLifecycle = async (event: FormEvent<HTMLFormElement>, id: string, status: "active" | "completed") => {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    setBusy(id);
+    try {
+      await saveLifecycle({ data: {
+        id,
+        status,
+        provider_contract_reference: String(values.get("provider_contract_reference") ?? ""),
+        activation_note: String(values.get("activation_note") ?? ""),
+      }});
+      toast.success(status === "active" ? "Provider-confirmed contract activated for the member." : "Contract marked completed.");
+      await refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Contract lifecycle update failed.");
+    } finally { setBusy(null); }
+  };
+
   const onPaymentReview = (event: FormEvent<HTMLFormElement>, id: string, status: "verified" | "rejected") => {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
@@ -201,7 +221,11 @@ function MiningContractsAdminPage() {
       {data.requests.map((item) => <article key={item.id} className="space-y-3 rounded-xl border bg-card p-5">
         <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-semibold">{item.reference} · {item.contract_title_snapshot}</h3><p className="text-sm text-muted-foreground">{item.provider_snapshot} · {item.requested_units} units · {money(item.quoted_amount_usd)}</p></div><Badge variant="secondary">{item.status}</Badge></div>
         {item.member_note ? <p className="text-sm text-muted-foreground">Member note: {item.member_note}</p> : null}
-        {item.status === "pending_review" ? <form className="flex flex-col gap-2 sm:flex-row" onSubmit={(event) => void onRequestReview(event, item.id, "approved")}><Input name="admin_note" placeholder="Optional admin note" /><Button type="submit" disabled={busy === item.id}>Approve request</Button><Button type="button" variant="outline" disabled={busy === item.id} onClick={(event) => { const form = event.currentTarget.form; if (form) void reviewRequest(item.id, "rejected", String(new FormData(form).get("admin_note") ?? "")); }}>Reject</Button></form> : item.admin_note ? <p className="text-sm text-muted-foreground">Admin note: {item.admin_note}</p> : null}
+        {item.status === "pending_review" ? <form className="flex flex-col gap-2 sm:flex-row" onSubmit={(event) => void onRequestReview(event, item.id, "approved")}><Input name="admin_note" placeholder="Optional admin note" /><Button type="submit" disabled={busy === item.id}>Approve request</Button><Button type="button" variant="outline" disabled={busy === item.id} onClick={(event) => { const form = event.currentTarget.form; if (form) void reviewRequest(item.id, "rejected", String(new FormData(form).get("admin_note") ?? "")); }}>Reject</Button></form> : null}
+        {item.status === "approved" ? <form className="grid gap-2 border-t pt-3 sm:grid-cols-[1fr_1fr_auto]" onSubmit={(event) => void onLifecycle(event, item.id, "active")}><Input name="provider_contract_reference" placeholder="Provider contract / activation reference" minLength={3} required /><Input name="activation_note" placeholder="Provider activation confirmation note" /><Button type="submit" disabled={busy === item.id || !data.payments.some((payment) => payment.purchase_request_id === item.id && payment.status === "verified")}>Activate contract</Button><p className="text-xs text-muted-foreground sm:col-span-3">Activation is allowed only after the member's payment has been verified and the provider confirms the contract reference.</p></form> : null}
+        {item.status === "active" ? <form className="flex flex-wrap items-center gap-2 border-t pt-3" onSubmit={(event) => void onLifecycle(event, item.id, "completed")}><Input name="activation_note" placeholder="Completion note" /><Button type="submit" variant="outline" disabled={busy === item.id}>Mark completed</Button></form> : null}
+        {item.provider_contract_reference ? <p className="text-sm text-muted-foreground">Provider reference: {item.provider_contract_reference}{item.activation_note ? ` · ${item.activation_note}` : ""}</p> : null}
+        {item.admin_note ? <p className="text-sm text-muted-foreground">Admin note: {item.admin_note}</p> : null}
       </article>)}
       {!data.requests.length ? <p className="rounded-xl border p-5 text-sm text-muted-foreground">No member purchase requests yet.</p> : null}
     </section>
