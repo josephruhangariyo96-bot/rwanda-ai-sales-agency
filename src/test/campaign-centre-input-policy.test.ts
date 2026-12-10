@@ -30,7 +30,9 @@ describe("campaign centre input policy", () => {
     expect(validateCampaignDraftInput({ ...validInput, offer: "x".repeat(501) })).toContain(
       "offer",
     );
-    expect(validateCampaignDraftInput({ ...validInput, audience: "buyers\u202E" })).toContain("audience");
+    expect(validateCampaignDraftInput({ ...validInput, audience: "buyers\u202E" })).toContain(
+      "audience",
+    );
   });
 
   it("allows only known unique channels and requires at least one", () => {
