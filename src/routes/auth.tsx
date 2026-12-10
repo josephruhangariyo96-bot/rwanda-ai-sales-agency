@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { pageHead } from "@/lib/seo";
+import { isPasswordCompromised } from "@/lib/password-security";
 
 // Always send confirmation and password-recovery links back to the public production site,
 // not a local Lovable/preview origin.
@@ -61,6 +62,9 @@ function AuthPage() {
       if (mode === "signup" || mode === "update") {
         const passwordIssue = getPasswordStrengthError(password);
         if (passwordIssue) throw new Error(passwordIssue);
+        if (await isPasswordCompromised(password)) {
+          throw new Error("This password has appeared in known data breaches. Choose a different password.");
+        }
       }
       if (mode === "signin") {
         const { error: err } = await supabase.auth.signInWithPassword({ email, password });
@@ -82,7 +86,6 @@ function AuthPage() {
         if (err) throw err;
         setMessage(t.auth.resetSent);
       } else {
-        if (password.length < 8) throw new Error(t.auth.passwordLength);
         const { error: err } = await supabase.auth.updateUser({ password });
         if (err) throw err;
         setMessage(t.auth.passwordUpdated);
