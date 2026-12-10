@@ -33,15 +33,36 @@ async function generateSummary(coin: Record<string, unknown>) {
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   const openRouterKey = (process.env.OPENROUTER_API_KEY ?? process.env.OPENROUTERAPIKEY)?.trim();
 
+  const providerFailures: string[] = [];
   let generated = geminiKey
     ? await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt })
     : { ok: false as const, error: "not_configured" as const };
 
-  if (!generated.ok && openRouterKey) {
-    generated = await generateWithOpenRouter({ apiKey: openRouterKey, systemPrompt, userPrompt });
+  if (!generated.ok && geminiKey) {
+    providerFailures.push(`Gemini:${generated.error}`);
   }
+
+  if (!generated.ok && openRouterKey) {
+    generated = await generateWithOpenRouter({
+      apiKey: openRouterKey,
+      systemPrompt,
+      userPrompt,
+    });
+    if (!generated.ok) {
+      providerFailures.push(`OpenRouter:${generated.error}`);
+    }
+  }
+
   if (!generated.ok) {
-    throw new Error(`Configured AI providers failed: ${generated.error}`);
+    const diagnostic = providerFailures.length
+      ? providerFailures.join(", ")
+      : "No AI provider key is configured";
+    console.error("[Crypto AI] Provider attempts failed", {
+      geminiConfigured: Boolean(geminiKey),
+      openRouterConfigured: Boolean(openRouterKey),
+      failures: providerFailures,
+    });
+    throw new Error(`Configured AI providers failed: ${diagnostic}`);
   }
   const content = generated.content.trim();
   if (content.length < 30 || content.length > 1200) {
@@ -133,17 +154,22 @@ async function runScan(request: Request) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data: storedCoins, error: selectError } = await (admin as any)
         .from("crypto_market_assets")
-        .select("id,coingecko_id,name,symbol,current_price_usd,market_cap_usd,market_cap_rank,price_change_percentage_24h,last_ai_generated_at")
+        .select(
+          "id,coingecko_id,name,symbol,current_price_usd,market_cap_usd,market_cap_rank,price_change_percentage_24h,last_ai_generated_at",
+        )
         .eq("is_listed", true)
         .order("market_cap_rank", { ascending: true })
         .limit(MARKET_LIMIT);
-      if (selectError) throw new Error(`Could not load market assets for AI: ${selectError.message}`);
+      if (selectError) {
+        throw new Error(`Could not load market assets for AI: ${selectError.message}`);
+      }
 
       const cutoff = Date.now() - SUMMARY_REFRESH_DAYS * 24 * 60 * 60 * 1000;
       const due = (storedCoins ?? [])
-        .filter((coin: Record<string, unknown>) =>
-          !coin.last_ai_generated_at ||
-          new Date(String(coin.last_ai_generated_at)).getTime() < cutoff
+        .filter(
+          (coin: Record<string, unknown>) =>
+            !coin.last_ai_generated_at ||
+            new Date(String(coin.last_ai_generated_at)).getTime() < cutoff,
         )
         .slice(0, AI_SUMMARIES_PER_RUN);
 
@@ -153,7 +179,12 @@ async function runScan(request: Request) {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const { error: updateError } = await (admin as any)
             .from("crypto_market_assets")
-            .update({ ai_summary: summary, ai_model: MODEL, last_ai_generated_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+            .update({
+              ai_summary: summary,
+              ai_model: MODEL,
+              last_ai_generated_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            })
             .eq("id", coin.id);
           if (updateError) throw new Error(updateError.message);
           summariesGenerated += 1;
@@ -180,21 +211,28 @@ async function runScan(request: Request) {
       })
       .eq("id", runId);
 
-    return json({
-      ok: !aiError,
-      status,
-      assets_synced: rows.length,
-      summaries_generated: summariesGenerated,
-      ai_note: aiError,
-      model: MODEL,
-    }, aiError ? 207 : 200);
+    return json(
+      {
+        ok: !aiError,
+        status,
+        assets_synced: rows.length,
+        summaries_generated: summariesGenerated,
+        ai_note: aiError,
+        model: MODEL,
+      },
+      aiError ? 207 : 200,
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown crypto AI scan error.";
     console.error("Crypto AI market scan failed", message);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (admin as any)
       .from("crypto_ai_generation_runs")
-      .update({ status: "failed", error_message: message.slice(0, 500), finished_at: new Date().toISOString() })
+      .update({
+        status: "failed",
+        error_message: message.slice(0, 500),
+        finished_at: new Date().toISOString(),
+      })
       .eq("id", runId);
     return json({ error: message }, 502);
   }
