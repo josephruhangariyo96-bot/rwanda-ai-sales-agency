@@ -7,18 +7,30 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { pageHead } from "@/lib/seo";
+import { isPasswordCompromised } from "@/lib/password-security";
 
 // Always send confirmation and password-recovery links back to the public production site,
 // not a local Lovable/preview origin.
 const AUTH_REDIRECT_URL = "https://rwanda-ai-sales-agency.vercel.app/auth";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { reset?: boolean; redirect?: string; ref?: string } => ({
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): { reset?: boolean; redirect?: string; ref?: string } => ({
     ...(s["reset"] === true || s["reset"] === "true" ? { reset: true } : {}),
-    ...(typeof s["redirect"] === "string" && s["redirect"].startsWith("/") && !s["redirect"].startsWith("//") ? { redirect: s["redirect"] } : {}),
-    ...(typeof s["ref"] === "string" && /^[A-Z0-9]{10}$/.test(s["ref"].toUpperCase()) ? { ref: s["ref"].toUpperCase() } : {}),
+    ...(typeof s["redirect"] === "string" &&
+    s["redirect"].startsWith("/") &&
+    !s["redirect"].startsWith("//")
+      ? { redirect: s["redirect"] }
+      : {}),
+    ...(typeof s["ref"] === "string" && /^[A-Z0-9]{10}$/.test(s["ref"].toUpperCase())
+      ? { ref: s["ref"].toUpperCase() }
+      : {}),
   }),
-  head: () => pageHead("Admin sign in", "Secure owner sign-in for Rwanda AI Sales Agency.", { noindex: true }),
+  head: () =>
+    pageHead("Admin sign in", "Secure owner sign-in for Rwanda AI Sales Agency.", {
+      noindex: true,
+    }),
   component: AuthPage,
 });
 
@@ -61,6 +73,11 @@ function AuthPage() {
       if (mode === "signup" || mode === "update") {
         const passwordIssue = getPasswordStrengthError(password);
         if (passwordIssue) throw new Error(passwordIssue);
+        if (await isPasswordCompromised(password)) {
+          throw new Error(
+            "This password has appeared in known data breaches. Choose a different password.",
+          );
+        }
       }
       if (mode === "signin") {
         const { error: err } = await supabase.auth.signInWithPassword({ email, password });
@@ -70,7 +87,10 @@ function AuthPage() {
         const { error: err } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: AUTH_REDIRECT_URL, data: search.ref ? { referral_code: search.ref } : {} },
+          options: {
+            emailRedirectTo: AUTH_REDIRECT_URL,
+            data: search.ref ? { referral_code: search.ref } : {},
+          },
         });
         if (err) throw err;
         setMessage(t.auth.checkEmail);
@@ -82,7 +102,6 @@ function AuthPage() {
         if (err) throw err;
         setMessage(t.auth.resetSent);
       } else {
-        if (password.length < 8) throw new Error(t.auth.passwordLength);
         const { error: err } = await supabase.auth.updateUser({ password });
         if (err) throw err;
         setMessage(t.auth.passwordUpdated);
@@ -95,20 +114,111 @@ function AuthPage() {
     }
   };
 
-  const title = mode === "update" ? t.auth.newPassword : mode === "forgot" ? t.auth.forgot : mode === "signup" ? t.auth.signUp : t.auth.title;
+  const title =
+    mode === "update"
+      ? t.auth.newPassword
+      : mode === "forgot"
+        ? t.auth.forgot
+        : mode === "signup"
+          ? t.auth.signUp
+          : t.auth.title;
+
   return (
     <>
       <PageHeader title={title} subtitle={t.auth.subtitle} />
-      <form onSubmit={submit} className="mx-auto my-10 max-w-md space-y-4 rounded-2xl border border-border bg-card p-6 sm:my-16">
-        {mode !== "update" && <div className="space-y-1.5"><Label htmlFor="auth-email">{t.auth.email}</Label><Input id="auth-email" name="email" type="email" autoComplete="email" required /></div>}
-        {mode !== "forgot" && <div className="space-y-1.5"><Label htmlFor="auth-password">{mode === "update" ? t.auth.newPassword : t.auth.password}</Label><Input id="auth-password" name="password" type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={mode === "signin" ? 1 : 12} required /></div>}
-        {message && <p role="status" className="rounded-lg bg-success/10 p-3 text-sm text-success">{message}</p>}
-        {error && <p role="alert" className="rounded-lg bg-destructive/15 p-3 text-sm text-destructive">{error}</p>}
-        <Button type="submit" className="w-full" disabled={busy}>{mode === "signin" ? t.auth.signIn : mode === "signup" ? t.auth.signUp : mode === "forgot" ? t.auth.sendReset : t.auth.setPassword}</Button>
+      <form
+        onSubmit={submit}
+        className="mx-auto my-10 max-w-md space-y-4 rounded-2xl border border-border bg-card p-6 sm:my-16"
+      >
+        {mode !== "update" && (
+          <div className="space-y-1.5">
+            <Label htmlFor="auth-email">{t.auth.email}</Label>
+            <Input id="auth-email" name="email" type="email" autoComplete="email" required />
+          </div>
+        )}
+        {mode !== "forgot" && (
+          <div className="space-y-1.5">
+            <Label htmlFor="auth-password">
+              {mode === "update" ? t.auth.newPassword : t.auth.password}
+            </Label>
+            <Input
+              id="auth-password"
+              name="password"
+              type="password"
+              autoComplete={mode === "signin" ? "current-password" : "new-password"}
+              minLength={mode === "signin" ? 1 : 12}
+              required
+            />
+          </div>
+        )}
+        {message && (
+          <p role="status" className="rounded-lg bg-success/10 p-3 text-sm text-success">
+            {message}
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="rounded-lg bg-destructive/15 p-3 text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <Button type="submit" className="w-full" disabled={busy}>
+          {mode === "signin"
+            ? t.auth.signIn
+            : mode === "signup"
+              ? t.auth.signUp
+              : mode === "forgot"
+                ? t.auth.sendReset
+                : t.auth.setPassword}
+        </Button>
         <div className="flex flex-col gap-2 text-center text-sm">
-          {mode === "signin" && <><button type="button" className="text-primary hover:underline" onClick={() => { setMode("signup"); setError(null); setMessage(null); }}>{t.auth.toSignUp}</button><button type="button" className="text-muted-foreground hover:underline" onClick={() => { setMode("forgot"); setError(null); setMessage(null); }}>{t.auth.forgot}</button></>}
-          {mode === "signup" && <button type="button" className="text-primary hover:underline" onClick={() => setMode("signin")}>{t.auth.toSignIn}</button>}
-          {(mode === "forgot" || mode === "update") && <button type="button" className="text-primary hover:underline" onClick={() => { setMode("signin"); setError(null); setMessage(null); }}>{t.auth.back}</button>}
+          {mode === "signin" && (
+            <>
+              <button
+                type="button"
+                className="text-primary hover:underline"
+                onClick={() => {
+                  setMode("signup");
+                  setError(null);
+                  setMessage(null);
+                }}
+              >
+                {t.auth.toSignUp}
+              </button>
+              <button
+                type="button"
+                className="text-muted-foreground hover:underline"
+                onClick={() => {
+                  setMode("forgot");
+                  setError(null);
+                  setMessage(null);
+                }}
+              >
+                {t.auth.forgot}
+              </button>
+            </>
+          )}
+          {mode === "signup" && (
+            <button
+              type="button"
+              className="text-primary hover:underline"
+              onClick={() => setMode("signin")}
+            >
+              {t.auth.toSignIn}
+            </button>
+          )}
+          {(mode === "forgot" || mode === "update") && (
+            <button
+              type="button"
+              className="text-primary hover:underline"
+              onClick={() => {
+                setMode("signin");
+                setError(null);
+                setMessage(null);
+              }}
+            >
+              {t.auth.back}
+            </button>
+          )}
         </div>
       </form>
     </>
