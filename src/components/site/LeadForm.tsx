@@ -137,11 +137,16 @@ export function LeadForm({
       ? careerEntries.filter((entry): entry is [string, string] => Boolean(entry[1]?.trim()))
           .map(([label, value]) => `${label}: ${value.trim()}`).join("\n")
       : "";
+    const composedMessage = [raw.message ?? "", sellerDetails, careerDetails].filter(Boolean).join("\n\n");
+    if (composedMessage.length > 3000) {
+      setErrors({ message: f.tooShort });
+      return;
+    }
     const input = {
       ...raw,
       ...(defaultService === "seller-onboarding" ? { seller_application: "true" } : {}),
       ...(defaultService === "jobs-careers" ? { career_application: "true" } : {}),
-      message: [raw.message ?? "", sellerDetails, careerDetails].filter(Boolean).join("\n\n"),
+      message: composedMessage,
       kind,
       language: lang,
       consent,
