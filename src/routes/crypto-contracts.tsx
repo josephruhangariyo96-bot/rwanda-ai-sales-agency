@@ -137,8 +137,8 @@ function CryptoContracts() {
           <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
             The marketplace is designed to retain a disclosed 5% platform service fee from each
             successfully received and verified contract payment. The remaining 95% is allocated to
-            the mining provider, subject to the signed provider agreement and settlement checks.
-            The fee is shown separately before a member confirms a purchase request.
+            the mining provider, subject to the signed provider agreement and settlement checks. The
+            fee is shown separately before a member confirms a purchase request.
           </p>
           <p className="mt-3 text-xs leading-5 text-muted-foreground">
             This is a proposed marketplace fee, not current income or a guaranteed earning. The
