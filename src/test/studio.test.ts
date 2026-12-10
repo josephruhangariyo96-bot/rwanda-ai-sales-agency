@@ -51,9 +51,9 @@ describe("studio advice", () => {
   });
 
   it("rejects zero-width and invisible format characters in customer-facing text", () => {
-    expect(cleanAdvice({ ...validAdvice, summary: "A clear plan\\u200B for customer enquiries." })).toBeNull();
-    expect(cleanAdvice({ ...validAdvice, caveats: "Review\\uFEFF before publishing." })).toBeNull();
-    expect(cleanAdvice({ ...validAdvice, steps: ["Keep this\\u2060 text readable and safe."] })).toBeNull();
+    expect(cleanAdvice({ ...validAdvice, summary: "A clear plan\u200B for customer enquiries." })).toBeNull();
+    expect(cleanAdvice({ ...validAdvice, caveats: "Review\uFEFF before publishing." })).toBeNull();
+    expect(cleanAdvice({ ...validAdvice, steps: ["Keep this\u2060 text readable and safe."] })).toBeNull();
   });
 
   it("rejects unexpected fields inside generated service objects", () => {
