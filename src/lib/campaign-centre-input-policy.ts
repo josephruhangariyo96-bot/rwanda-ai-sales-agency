@@ -29,8 +29,23 @@ export type CampaignDraftInput = {
   details: string;
 };
 
-const hiddenControls =
-  /[\u0000-\u001F\u007F-\u009F\u061C\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/u;
+function containsHiddenControls(value: string): boolean {
+  return Array.from(value).some((character) => {
+    const code = character.codePointAt(0) ?? 0;
+    return (
+      code <= 0x1f ||
+      (code >= 0x7f && code <= 0x9f) ||
+      code === 0x061c ||
+      code === 0x200b ||
+      code === 0x200e ||
+      code === 0x200f ||
+      (code >= 0x202a && code <= 0x202e) ||
+      code === 0x2060 ||
+      (code >= 0x2066 && code <= 0x2069) ||
+      code === 0xfeff
+    );
+  });
+}
 const fieldLimits: Record<Exclude<keyof CampaignDraftInput, "channels">, [number, number]> = {
   business: [2, 120],
   offer: [3, 500],
