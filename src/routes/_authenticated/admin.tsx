@@ -44,6 +44,11 @@ import { F2PoolReadOnlyPanel } from "@/components/admin/F2PoolReadOnlyPanel";
 import { DailyMorningAdminPanel } from "@/components/admin/DailyMorningAdminPanel";
 import { AdminAICopilotPanel } from "@/components/admin/AdminAICopilotPanel";
 import { RevenuePricingCalculator } from "@/components/admin/RevenuePricingCalculator";
+import {
+  getApplicationFieldLabel,
+  parseApplicationMessage,
+  type ApplicationField,
+} from "@/lib/admin-application-details";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () =>
@@ -1037,6 +1042,10 @@ function LeadCard({
   onDelete: (id: string) => void;
 }) {
   const createFollowUp = useServerFn(generateLeadFollowUpDraft);
+  const applicationDetails =
+    lead.service === "seller-onboarding" || lead.service === "jobs-careers"
+      ? parseApplicationMessage(lead.message)
+      : null;
   const [draft, setDraft] = useState("");
   const [draftProvider, setDraftProvider] = useState("");
   const [drafting, setDrafting] = useState(false);
@@ -1139,9 +1148,33 @@ function LeadCard({
           </p>
         </div>
       )}
-      <p className="mt-4 whitespace-pre-wrap rounded-xl bg-background p-4 text-sm">
-        {lead.message}
-      </p>
+      {applicationDetails && Object.keys(applicationDetails.fields).length > 0 ? (
+        <section className="mt-4 rounded-xl border bg-background p-4 text-sm">
+          <h3 className="font-semibold">
+            {lead.service === "jobs-careers" ? "Candidate application details" : "Seller application details"}
+          </h3>
+          <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+            {Object.entries(applicationDetails.fields).map(([key, value]) => (
+              <div key={key} className="min-w-0">
+                <dt className="text-xs font-medium text-muted-foreground">
+                  {getApplicationFieldLabel(key as ApplicationField)}
+                </dt>
+                <dd className="mt-1 whitespace-pre-wrap break-words">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {applicationDetails.message && (
+            <div className="mt-4 border-t pt-3">
+              <h4 className="text-xs font-semibold text-muted-foreground">Additional message</h4>
+              <p className="mt-1 whitespace-pre-wrap">{applicationDetails.message}</p>
+            </div>
+          )}
+        </section>
+      ) : (
+        <p className="mt-4 whitespace-pre-wrap rounded-xl bg-background p-4 text-sm">
+          {lead.message}
+        </p>
+      )}
       <section className="mt-4 rounded-xl border p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
