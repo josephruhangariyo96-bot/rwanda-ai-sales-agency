@@ -125,9 +125,7 @@ async function runScan(request: Request) {
     let summariesGenerated = 0;
     let aiError: string | null = null;
     const geminiKey = process.env.GEMINI_API_KEY?.trim();
-    const openRouterKey = (
-      process.env.OPENROUTER_API_KEY ?? process.env.OPENROUTERAPIKEY
-    )?.trim();
+    const openRouterKeys = [process.env.OPENROUTER_API_KEY, process.env.OPENROUTERAPIKEY];
     if (geminiKey || openRouterKey) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data: storedCoins, error: selectError } = await (admin as any)
