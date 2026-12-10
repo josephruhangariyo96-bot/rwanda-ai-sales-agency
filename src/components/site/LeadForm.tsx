@@ -35,6 +35,13 @@ export function LeadForm({
     fulfilment: lang === "rw" ? "Uko uzageza ibicuruzwa kuri ba-kiriya" : lang === "fr" ? "Mode de livraison ou d'exécution" : "Delivery or fulfilment method",
     support: lang === "rw" ? "Uko abakiriya bazabona ubufasha (si ngombwa)" : lang === "fr" ? "Contact d'assistance client (facultatif)" : "Customer support contact (optional)",
   };
+  const careerFields = {
+    role: lang === "rw" ? "Akazi wifuza" : lang === "fr" ? "Poste souhaité" : "Preferred role",
+    skills: lang === "rw" ? "Ubumenyi n'ubushobozi ufite" : lang === "fr" ? "Compétences principales" : "Key skills",
+    experience: lang === "rw" ? "Uburambe mu kazi" : lang === "fr" ? "Expérience professionnelle" : "Relevant experience",
+    availability: lang === "rw" ? "Igihe ushobora gutangira" : lang === "fr" ? "Disponibilité" : "Availability",
+    portfolio: lang === "rw" ? "Portfolio cyangwa LinkedIn (si ngombwa)" : lang === "fr" ? "Portfolio ou LinkedIn (facultatif)" : "Portfolio or LinkedIn (optional)",
+  };
   const send = useServerFn(submitLead);
   const [errors, setErrors] = useState<Errors>({});
   const [consent, setConsent] = useState(false);
@@ -48,6 +55,19 @@ export function LeadForm({
     const fd = new FormData(e.currentTarget);
     const raw = Object.fromEntries(fd.entries()) as Record<string, string>;
     const sellerErrors: Errors = {};
+    if (defaultService === "jobs-careers") {
+      if (!raw.career_role?.trim()) sellerErrors.career_role = f.required;
+      if (!raw.career_skills?.trim()) sellerErrors.career_skills = f.required;
+      if (!raw.career_availability?.trim()) sellerErrors.career_availability = f.required;
+      if (raw.career_portfolio?.trim()) {
+        try {
+          const url = new URL(raw.career_portfolio.trim());
+          if (url.protocol !== "https:" && url.protocol !== "http:") sellerErrors.career_portfolio = f.required;
+        } catch {
+          sellerErrors.career_portfolio = f.required;
+        }
+      }
+    }
     if (defaultService === "seller-onboarding") {
       if (!raw.seller_categories?.trim()) sellerErrors.seller_categories = f.required;
       if (!raw.seller_fulfilment?.trim()) sellerErrors.seller_fulfilment = f.required;
@@ -80,10 +100,22 @@ export function LeadForm({
             .map(([label, value]) => `${label}: ${value.trim()}`)
             .join("\n")
         : "";
+    const careerEntries: Array<[string, string | undefined]> = [
+      [careerFields.role, raw.career_role],
+      [careerFields.skills, raw.career_skills],
+      [careerFields.experience, raw.career_experience],
+      [careerFields.availability, raw.career_availability],
+      [careerFields.portfolio, raw.career_portfolio],
+    ];
+    const careerDetails = defaultService === "jobs-careers"
+      ? careerEntries.filter((entry): entry is [string, string] => Boolean(entry[1]?.trim()))
+          .map(([label, value]) => `${label}: ${value.trim()}`).join("\n")
+      : "";
     const input = {
       ...raw,
       ...(defaultService === "seller-onboarding" ? { seller_application: "true" } : {}),
-      message: [raw.message ?? "", sellerDetails].filter(Boolean).join("\n\n"),
+      ...(defaultService === "jobs-careers" ? { career_application: "true" } : {}),
+      message: [raw.message ?? "", sellerDetails, careerDetails].filter(Boolean).join("\n\n"),
       kind,
       language: lang,
       consent,
@@ -217,6 +249,38 @@ export function LeadForm({
           </>
         )}
       </div>
+      {defaultService === "jobs-careers" && (
+        <div className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-2">
+          <input type="hidden" name="career_application" value="true" />
+          <div className="space-y-1.5">
+            <Label htmlFor="career-role">{careerFields.role}</Label>
+            <Input id="career-role" name="career_role" maxLength={120} required aria-invalid={!!errors.career_role} />
+            {errors.career_role && <p className="text-sm text-destructive">{errors.career_role}</p>}
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="career-availability">{careerFields.availability}</Label>
+            <Input id="career-availability" name="career_availability" maxLength={120} required aria-invalid={!!errors.career_availability} />
+            {errors.career_availability && <p className="text-sm text-destructive">{errors.career_availability}</p>}
+          </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="career-skills">{careerFields.skills}</Label>
+            <Textarea id="career-skills" name="career_skills" rows={3} maxLength={600} required aria-invalid={!!errors.career_skills} />
+            {errors.career_skills && <p className="text-sm text-destructive">{errors.career_skills}</p>}
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="career-experience">{careerFields.experience}</Label>
+            <Input id="career-experience" name="career_experience" maxLength={400} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="career-portfolio">{careerFields.portfolio}</Label>
+            <Input id="career-portfolio" name="career_portfolio" type="url" maxLength={500} placeholder="https://" aria-invalid={!!errors.career_portfolio} />
+            {errors.career_portfolio && <p className="text-sm text-destructive">{errors.career_portfolio}</p>}
+          </div>
+          <p className="text-xs text-muted-foreground sm:col-span-2">
+            {lang === "rw" ? "Ntushyiremo passwords cyangwa amakuru y'ibanga. Gusaba akazi ni ubuntu kandi ntibihamya ko uzahabwa akazi." : lang === "fr" ? "N'incluez aucun mot de passe ni donnée confidentielle. La candidature est gratuite et ne garantit pas un emploi." : "Do not include passwords or confidential information. Applications are free and do not guarantee employment."}
+          </p>
+        </div>
+      )}
       {defaultService === "seller-onboarding" && (
         <>
         <input type="hidden" name="seller_application" value="true" />
