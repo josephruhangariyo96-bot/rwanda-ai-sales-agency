@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Copy, Sparkles, WandSparkles } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { AudioLines, Copy, Download, Sparkles, WandSparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/PageHeader";
 import { pageHead } from "@/lib/seo";
-import { generateStudioContent } from "@/lib/ai.functions";
+import { generateStudioAudio, generateStudioContent } from "@/lib/ai.functions";
 import { useI18n } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n-dict";
 
@@ -286,6 +287,14 @@ function AIWorldStudio() {
   const [generated, setGenerated] = useState("");
   const [generating, setGenerating] = useState(false);
   const [aiError, setAiError] = useState("");
+  const generateAudio = useServerFn(generateStudioAudio);
+  const [audioText, setAudioText] = useState("");
+  const [audioVoice, setAudioVoice] = useState("Kore");
+  const [audioStyle, setAudioStyle] = useState("Clear, warm, natural narration.");
+  const [audioBase64, setAudioBase64] = useState("");
+  const [audioMimeType, setAudioMimeType] = useState("audio/wav");
+  const [audioBusy, setAudioBusy] = useState(false);
+  const [audioMessage, setAudioMessage] = useState("");
 
   const output = useMemo(() => {
     const name = business.trim() || "[Business name]";
@@ -362,6 +371,43 @@ function AIWorldStudio() {
       );
     } finally {
       setGenerating(false);
+    }
+  }
+
+  async function makeVoiceover() {
+    setAudioMessage("");
+    setAudioBase64("");
+    if (audioText.trim().length < 3) {
+      setAudioMessage("Enter at least three characters of narration text.");
+      return;
+    }
+    setAudioBusy(true);
+    try {
+      const result = await generateAudio({
+        data: {
+          text: audioText,
+          voice: audioVoice as "Kore" | "Puck" | "Charon" | "Aoede" | "Leda" | "Orus" | "Zephyr" | "Fenrir",
+          style: audioStyle,
+        },
+      });
+      if (result.ok) {
+        setAudioBase64(result.audioBase64);
+        setAudioMimeType(result.mimeType);
+      } else if (result.error === "not_configured") {
+        setAudioMessage("Gemini text-to-speech is not configured by the site administrator.");
+      } else if (result.error === "rate_limited") {
+        setAudioMessage("The AI request limit has been reached. Wait and try again.");
+      } else if (result.error === "credits") {
+        setAudioMessage("The AI provider has reached its available quota or budget.");
+      } else if (result.error === "gemini_access_denied") {
+        setAudioMessage("Gemini rejected the request. The administrator should check API and TTS model access.");
+      } else {
+        setAudioMessage("Voice-over generation could not be completed. Please try again later.");
+      }
+    } catch {
+      setAudioMessage("Please sign in and try again. If the problem continues, contact the site administrator.");
+    } finally {
+      setAudioBusy(false);
     }
   }
 
@@ -515,6 +561,41 @@ function AIWorldStudio() {
             <WandSparkles className="mt-0.5 size-4 shrink-0 text-primary" />
             <span>{t.securityNote}</span>
           </div>
+        </div>
+      </section>
+      <section className="mx-auto grid max-w-6xl gap-6 px-4 pb-10 lg:grid-cols-2">
+        <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
+          <div className="flex items-center gap-2">
+            <AudioLines className="size-5 text-primary" />
+            <h2 className="text-xl font-bold">{lang === "rw" ? "AI ijwi risoma inyandiko" : lang === "fr" ? "Voix off IA" : "AI voice-over"}</h2>
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">{lang === "rw" ? "Hindura inyandiko yawe ijwi ushobora kumva no gukuramo." : lang === "fr" ? "Transformez votre texte en narration audio à écouter et télécharger." : "Turn your script into audio narration you can preview and download."}</p>
+          <label className="mt-4 block text-sm font-medium" htmlFor="studio-voice-text">{lang === "rw" ? "Inyandiko izasomwa" : lang === "fr" ? "Texte à lire" : "Narration text"}</label>
+          <textarea id="studio-voice-text" value={audioText} onChange={(event) => setAudioText(event.target.value.slice(0, 700))} rows={5} maxLength={700} className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" placeholder={lang === "rw" ? "Andika amagambo ushaka ko ijwi risoma..." : lang === "fr" ? "Saisissez le texte à narrer..." : "Enter the text you want narrated..."} />
+          <p className="mt-1 text-xs text-muted-foreground">{audioText.length}/700</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm font-medium">{lang === "rw" ? "Ijwi" : lang === "fr" ? "Voix" : "Voice"}
+              <select className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3" value={audioVoice} onChange={(event) => setAudioVoice(event.target.value)}>
+                {["Kore", "Puck", "Charon", "Aoede", "Leda", "Orus", "Zephyr", "Fenrir"].map((voice) => <option key={voice} value={voice}>{voice}</option>)}
+              </select>
+            </label>
+            <label className="block text-sm font-medium">{lang === "rw" ? "Uburyo ijwi rivugamo" : lang === "fr" ? "Style de narration" : "Delivery style"}
+              <input className="mt-1.5 h-11 w-full rounded-md border border-input bg-background px-3" maxLength={240} value={audioStyle} onChange={(event) => setAudioStyle(event.target.value)} />
+            </label>
+          </div>
+          <Button className="mt-4 w-full" disabled={audioBusy || audioText.trim().length < 3} onClick={makeVoiceover}>
+            <AudioLines className="mr-2 size-4" />
+            {audioBusy ? (lang === "rw" ? "Birimo gukora..." : lang === "fr" ? "Génération..." : "Generating...") : (lang === "rw" ? "Kora ijwi ukoresheje AI" : lang === "fr" ? "Générer la voix IA" : "Generate AI voice-over")}
+          </Button>
+          {audioMessage && <p role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">{audioMessage}</p>}
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-5 sm:p-7">
+          <h2 className="text-xl font-bold">{lang === "rw" ? "Ijwi wakoze" : lang === "fr" ? "Votre narration" : "Your generated narration"}</h2>
+          {audioBase64 ? <div className="mt-5 space-y-4">
+            <audio className="w-full" controls src={"data:" + audioMimeType + ";base64," + audioBase64} />
+            <a className="inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" href={"data:" + audioMimeType + ";base64," + audioBase64} download="ai-world-studio-voiceover.wav"><Download className="mr-2 size-4" />{lang === "rw" ? "Kuramo ijwi" : lang === "fr" ? "Télécharger" : "Download audio"}</a>
+          </div> : <p className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground">{lang === "rw" ? "Ijwi wakoze rizagaragara hano." : lang === "fr" ? "L’aperçu audio apparaîtra ici après la génération." : "Your audio preview will appear here after generation."}</p>}
+          <p className="mt-6 text-xs text-muted-foreground">{lang === "rw" ? "Bisaba Gemini API key ifite uburenganzira bwa TTS. Hashobora kubaho imipaka cyangwa ikiguzi. Amajwi ntabikwa muri konti." : lang === "fr" ? "Nécessite une clé Gemini avec accès TTS. Des quotas ou frais du fournisseur peuvent s’appliquer. L’audio n’est pas enregistré dans le compte." : "Requires a Gemini API key with TTS access. Provider quotas or charges may apply. Audio is not saved to the account."}</p>
         </div>
       </section>
     </>
