@@ -390,7 +390,9 @@ function AdminPage() {
       </div>
       <SetupChecklist />
       <AdminPlatformModules />
-      <AdminNotifications leads={leads} payments={payments} />
+      {leadsQuery.data && paymentsQuery.data ? (
+        <AdminNotifications leads={leads} payments={payments} />
+      ) : null}
       <div className="mb-6 flex flex-wrap gap-3">
         <Button asChild variant="outline">
           <Link to="/crypto-admin">
