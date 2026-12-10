@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { cryptoProofSchema, leadSchema, paymentCreateSchema, paymentProofSchema } from "./schemas";
 import type { PaymentMethod, PaymentStatus } from "./payments";
 import { getAdmin, ipHash, publicClient } from "./public.server";
@@ -177,4 +178,77 @@ export const submitCryptoProof = createServerFn({ method: "POST" })
     });
     if (error) return { ok: false, error: "server" };
     return result as Result;
+  });
+
+
+const campaignInvoiceIdentitySchema = z.object({
+  reference: z.string().trim().regex(/^RAS-AD-[A-Z0-9]{8}$/i),
+  email: z.string().trim().email().max(255),
+});
+
+export const lookupCampaignInvoice = createServerFn({ method: "POST" })
+  .validator((value: unknown) => campaignInvoiceIdentitySchema.parse(value))
+  .handler(async ({ data }) => {
+    try {
+      const db = (await getAdmin()) as any;
+      const { data: result, error } = await db.rpc("lookup_campaign_invoice", {
+        p_reference: data.reference.toUpperCase(),
+        p_email: data.email.toLowerCase(),
+      });
+      if (error) return { ok: false as const, error: "server" as const };
+      return result as {
+        ok: boolean;
+        error?: string;
+        reference?: string;
+        description?: string;
+        serviceFeeUsd?: number;
+        adBudgetUsd?: number;
+        totalUsd?: number;
+        status?: string;
+        paymentMethod?: string | null;
+        expiresAt?: string | null;
+      };
+    } catch {
+      return { ok: false as const, error: "server" as const };
+    }
+  });
+
+export const submitCampaignInvoiceMomoProof = createServerFn({ method: "POST" })
+  .validator((value: unknown) => campaignInvoiceIdentitySchema.extend({
+    payerMomoNumber: z.string().trim().regex(/^\\+?[0-9 ]{9,16}$/),
+    transactionId: z.string().trim().min(4).max(40).regex(/^[A-Za-z0-9.-]+$/),
+  }).parse(value))
+  .handler(async ({ data }) => {
+    try {
+      const db = (await getAdmin()) as any;
+      const { data: result, error } = await db.rpc("submit_campaign_invoice_momo_proof", {
+        p_reference: data.reference.toUpperCase(),
+        p_email: data.email.toLowerCase(),
+        p_payer_number: data.payerMomoNumber,
+        p_transaction_id: data.transactionId,
+      });
+      if (error) return { ok: false as const, error: "server" as const };
+      return result as { ok: boolean; error?: string };
+    } catch {
+      return { ok: false as const, error: "server" as const };
+    }
+  });
+
+export const submitCampaignInvoiceCryptoProof = createServerFn({ method: "POST" })
+  .validator((value: unknown) => campaignInvoiceIdentitySchema.extend({
+    txHash: z.string().trim().regex(/^[0-9a-fA-F]{64}$/),
+  }).parse(value))
+  .handler(async ({ data }) => {
+    try {
+      const db = (await getAdmin()) as any;
+      const { data: result, error } = await db.rpc("submit_campaign_invoice_crypto_proof", {
+        p_reference: data.reference.toUpperCase(),
+        p_email: data.email.toLowerCase(),
+        p_tx_hash: data.txHash,
+      });
+      if (error) return { ok: false as const, error: "server" as const };
+      return result as { ok: boolean; error?: string };
+    } catch {
+      return { ok: false as const, error: "server" as const };
+    }
   });
