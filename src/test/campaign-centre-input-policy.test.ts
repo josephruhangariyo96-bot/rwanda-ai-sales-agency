@@ -36,3 +36,31 @@ describe("campaign centre input policy", () => {
     expect(buildCampaignBrief(validInput).length).toBeLessThanOrEqual(3000);
   });
 });
+
+
+describe("campaign centre runtime input guards", () => {
+  it("rejects null, primitive and array payloads without throwing", () => {
+    for (const input of [null, undefined, "brief", 42, []]) {
+      expect(() => validateCampaignDraftInput(input as never)).not.toThrow();
+      expect(validateCampaignDraftInput(input as never)).toEqual(["input"]);
+    }
+  });
+
+  it("rejects non-string fields and malformed channel collections", () => {
+    expect(validateCampaignDraftInput({ ...validInput, business: 42 as never })).toContain("business");
+    expect(validateCampaignDraftInput({ ...validInput, channels: "Facebook" as never })).toContain("channels");
+    expect(validateCampaignDraftInput({ ...validInput, channels: [null] as never })).toContain("channels");
+  });
+
+  it.each(["\\u0085", "\\u061C", "\\u200B", "\\u2060", "\\uFEFF"])(
+    "rejects invisible or control character %s",
+    (control) => {
+      expect(validateCampaignDraftInput({ ...validInput, details: `Verified${control} detail` })).toContain("details");
+    },
+  );
+
+  it("throws a controlled validation error instead of crashing on malformed brief data", () => {
+    expect(() => buildCampaignBrief(null as never)).toThrow("Invalid campaign brief");
+    expect(() => buildCampaignBrief({ ...validInput, channels: null as never })).toThrow("Invalid campaign brief");
+  });
+});
