@@ -31,7 +31,7 @@ export const leadSchema = z.object({
   seller_listing_title: optText(120),
   seller_listing_category: optText(100),
   seller_listing_description: optText(600),
-  seller_listing_price: z.string().trim().max(16).optional().transform(emptyToUndefined).refine((value) => !value || /^(?:0|[1-9]\d{0,7})(?:\.\d{1,2})?$/.test(value), "Use a valid positive price"),
+  seller_listing_price: z.string().trim().max(16).optional().transform(emptyToUndefined).refine((value) => !value || (/^(?:0|[1-9]\d{0,7})(?:\.\d{1,2})?$/.test(value) && Number(value) > 0), "Use a valid positive price"),
   seller_listing_currency: z.enum(["RWF", "USD", "EUR", "GBP"]).optional(),
   seller_listing_image: optText(500).refine((value) => !value || /^https?:\/\//i.test(value), "Use an http(s) URL"),
   seller_listing_availability: optText(120),
@@ -51,7 +51,18 @@ export const leadSchema = z.object({
   if (data.seller_application === "true" && !data.seller_fulfilment) {
     ctx.addIssue({ code: "custom", path: ["seller_fulfilment"], message: "Fulfilment method is required" });
   }
-  const hasSampleListing = Boolean(data.seller_listing_title || data.seller_listing_category || data.seller_listing_description);
+  const hasSampleListing = Boolean(
+    data.seller_listing_title ||
+      data.seller_listing_category ||
+      data.seller_listing_description ||
+      data.seller_listing_price ||
+      data.seller_listing_currency ||
+      data.seller_listing_image ||
+      data.seller_listing_availability,
+  );
+  if (hasSampleListing && (data.seller_application !== "true" || data.service !== "seller-onboarding")) {
+    ctx.addIssue({ code: "custom", path: ["service"], message: "Sample listings are only allowed with seller applications" });
+  }
   if (hasSampleListing && !data.seller_listing_title) {
     ctx.addIssue({ code: "custom", path: ["seller_listing_title"], message: "Sample listing title is required" });
   }
