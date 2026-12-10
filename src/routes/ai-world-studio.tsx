@@ -194,8 +194,8 @@ const modeCopy: Record<Lang, Record<Mode, { label: string; description: string }
     },
     ad: { label: "Ad copy", description: "Draft a clear promotional message and call to action." },
     video: {
-      label: "Video script",
-      description: "Outline a short video with a hook and closing CTA.",
+      label: "Video production pack",
+      description: "Create a timed script, storyboard, shot list, captions and editing plan.",
     },
     image: {
       label: "Image prompt",
@@ -217,8 +217,9 @@ const modeCopy: Record<Lang, Record<Mode, { label: string; description: string }
       description: "Préparez un message promotionnel clair avec un appel à l'action.",
     },
     video: {
-      label: "Script vidéo",
-      description: "Structurez une courte vidéo avec une accroche et une conclusion.",
+      label: "Pack de production vidéo",
+      description:
+        "Créez un script minuté, un storyboard, des plans, des sous-titres et un plan de montage.",
     },
     image: {
       label: "Prompt d'image",
@@ -243,9 +244,9 @@ const modeCopy: Record<Lang, Record<Mode, { label: string; description: string }
       description: "Andika ubutumwa bwo kwamamaza busobanutse bufite icyo usaba umukiriya gukora.",
     },
     video: {
-      label: "Inyandiko ya videwo",
+      label: "Gahunda yuzuye ya videwo",
       description:
-        "Tegura videwo ngufi itangirana n'igitekerezo gikurura abantu ikarangira n'ubutumire.",
+        "Kora script ifite ibihe, storyboard, urutonde rw'amashusho, amagambo agaragara na gahunda yo kuyitunganya.",
     },
     image: {
       label: "Amabwiriza y'ishusho",
@@ -305,7 +306,7 @@ function AIWorldStudio() {
     const drafts: Record<Mode, string> = {
       social: `SOCIAL MEDIA POST\n\nCreate an engaging social media post for ${name}.\n\n${common}\n\nStructure: attention-grabbing opening, customer benefit, concise supporting details, and one clear call to action. Include 3 relevant hashtags. Avoid unsupported claims.`,
       ad: `AD COPY BRIEF\n\nWrite 3 distinct ad variations for ${product} from ${name}.\n\n${common}\n\nFor each variation provide: a short headline, primary text, benefit-led description, and a direct call to action. Keep claims truthful and specific.`,
-      video: `SHORT VIDEO SCRIPT\n\nWrite a 30–45 second video script for ${name}.\n\n${common}\n\nInclude: 0–3s visual hook, 3–12s problem, 12–30s solution and proof points, final call to action, on-screen text, and simple shot suggestions.`,
+      video: `VIDEO PRODUCTION PACK\n\nCreate a complete short-form video production pack for ${name}.\n\n${common}\n\nDefault duration: 30–60 seconds unless the brief says otherwise. Include: concept and audience promise; 3 title options; a powerful first-3-second hook; timed scene-by-scene storyboard; exact natural spoken script; shot list and B-roll; on-screen captions; sound mood cues; editing/pacing notes; thumbnail/image prompt; platform caption, honest CTA and relevant hashtags. Keep production practical for a phone creator. Do not invent results, testimonials, product facts or guarantees. This is a script and production plan, not a rendered video file.`,
       image: `IMAGE GENERATION PROMPT\n\nCreate a professional visual for ${name}.\n\n${common}\n\nDescribe subject, setting, composition, lighting, color palette, camera perspective, mood, and space for optional text. Specify a clean commercial style. Do not include logos or readable text unless supplied by the user.`,
       translation: `TRANSLATION TASK\n\nTranslate the source text below into ${language}. Preserve meaning, names, numbers, prices and formatting. Use a ${tone.toLowerCase()} voice suitable for ${target}. If a phrase is ambiguous, flag it rather than inventing meaning.\n\nSOURCE TEXT:\n${details || "[Paste source text here]"}`,
       plan: `7-DAY CONTENT PLAN\n\nBuild a practical weekly content calendar for ${name}.\n\n${common}\n\nCreate one idea per day. For each include: platform, content format, topic/hook, key message, visual suggestion, and call to action. Balance education, trust, product benefits, customer questions and promotion. Make ideas realistic for a small business.`,
@@ -321,7 +322,7 @@ function AIWorldStudio() {
       mode === "ad"
         ? "Advertisement"
         : mode === "video"
-          ? "Video script"
+          ? "Video production pack"
           : mode === "translation"
             ? "Translation"
             : mode === "image"

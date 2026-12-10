@@ -9,6 +9,7 @@ const inputSchema = z.object({
     "Product description",
     "Advertisement",
     "Video script",
+    "Video production pack",
     "Customer email",
     "Image generation prompt",
     "Translation",
@@ -62,6 +63,8 @@ export const generateStudioContent = createServerFn({ method: "POST" })
         "Write a persuasive but honest advertisement. Make the offer, audience benefit and call to action clear. Never create fake urgency, discounts, testimonials or performance claims.",
       "Video script":
         "Write a speakable script with a hook, logically ordered main points, visual/scene cues and a clear closing call to action. Keep spoken language natural.",
+      "Video production pack":
+        "Create a complete, production-ready short-form video pack. Include: (1) concept and audience promise; (2) 3 title options and opening hook; (3) timed scene-by-scene storyboard with visual direction; (4) exact spoken narration/dialogue; (5) shot list and practical B-roll suggestions; (6) on-screen captions/text; (7) sound/music mood cues without naming copyrighted tracks; (8) editing and pacing notes; (9) thumbnail/image-generation prompt; (10) platform caption, honest CTA and relevant hashtags. Adapt to the supplied duration/platform if provided. Clearly mark assumptions and never invent proof, testimonials, statistics or product claims. This produces a script and production plan, not a rendered video file.",
       "Customer email":
         "Include a useful subject line, polite greeting, clear purpose, concise body, next step and professional sign-off. Do not invent names or facts.",
       Translation:
