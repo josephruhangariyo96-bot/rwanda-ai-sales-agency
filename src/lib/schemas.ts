@@ -2,13 +2,8 @@ import { z } from "zod";
 import { LANGS, PLAN_KEYS, SERVICE_KEYS } from "./i18n-dict";
 import { TX_HASH } from "./payments";
 
-const optText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .optional()
-    .transform((v) => (v ? v : undefined));
+const emptyToUndefined = (value?: string) => value || undefined;
+const optText = (max: number) => z.string().trim().max(max).optional().transform(emptyToUndefined);
 const leadServiceKeys = [...SERVICE_KEYS, "seller-onboarding", "jobs-careers", "other"] as const;
 const normalizeEmptyService = (value: unknown) => (value === "" ? undefined : value);
 const leadServiceSchema = z.enum(leadServiceKeys).optional();
