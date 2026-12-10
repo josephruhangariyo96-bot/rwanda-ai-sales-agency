@@ -130,7 +130,7 @@ Create the requested content using the instructions. Make the result coherent an
         "Kosora inyandiko uyigire Ikinyarwanda gisanzwe, cyumvikana, cy'umwimerere kandi cyubahiriza ikibonezamvugo.",
         "Kosora imyandikire, utwatuzo, imiterere y'interuro n'imvugo idasanzwe. Irinde guhinduranya indimi keretse amazina yihariye n'amagambo ya tekiniki adafite ubusobanuro busanzwe.",
         "Ntuhindure igitekerezo, amazina, imibare, ibiciro, amatariki, URL cyangwa amakuru yatanzwe. Ntuhimbe amakuru mashya.",
-        "Subiza inyandiko yakosowe gusa, nta bisobanuro by'ibyo wahinduye."
+        "Subiza inyandiko yakosowe gusa, nta bisobanuro by'ibyo wahinduye.",
       ].join("\n");
       const reviewPrompt = `Ubwoko: ${data.kind}\nAbayigenewe: ${data.audience}\nINYANDIKO YO GUKOSORA:\n<<<\n${generated.content}\n>>>`;
       let reviewed = geminiKey
@@ -190,8 +190,11 @@ export const generateStudioAudio = createServerFn({ method: "POST" })
       return { ok: false as const, error: "not_configured" as const };
 
     const now = Date.now();
-    const calls = (recentCalls.get(context.userId) ?? []).filter((time) => now - time < 60_000);
-    if (calls.length >= 5) return { ok: false as const, error: "rate_limited" as const };
+    const calls = (recentCalls.get(context.userId) ?? []).filter(
+      (time) => now - time < 60_000,
+    );
+    if (calls.length >= 5)
+      return { ok: false as const, error: "rate_limited" as const };
     calls.push(now);
     recentCalls.set(context.userId, calls);
 
