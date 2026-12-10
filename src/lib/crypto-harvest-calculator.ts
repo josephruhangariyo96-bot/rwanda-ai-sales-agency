@@ -30,14 +30,47 @@ export interface MiningCalculatorResult {
 export function calculateMiningProfitability(
   inputs: MiningCalculatorInputs,
 ): MiningCalculatorResult {
-  const rawValues = Object.values(inputs);
+  const invalidResult: MiningCalculatorResult = {
+    valid: false,
+    calculationsValid: false,
+    estimatedCoinsPerDay: 0,
+    grossDaily: 0,
+    poolCost: 0,
+    electricityCost: 0,
+    operatingExtras: 0,
+    hardwareDepreciationDaily: 0,
+    netDaily: 0,
+    hardwarePayback: "not reached with these assumptions",
+  };
+  if (typeof inputs !== "object" || inputs === null || Array.isArray(inputs)) {
+    return invalidResult;
+  }
+
+  const requiredKeys: (keyof MiningCalculatorInputs)[] = [
+    "hashrate",
+    "networkHashrate",
+    "blockReward",
+    "blocksPerDay",
+    "coinPrice",
+    "poolFee",
+    "uptime",
+    "powerWatts",
+    "electricityRate",
+    "hardwareCost",
+    "hardwareLifeMonths",
+    "maintenanceDaily",
+    "coolingDaily",
+  ];
+  const rawValues = requiredKeys.map((key) => inputs[key]);
+  if (rawValues.some((value) => typeof value !== "string" || value.trim().length === 0)) {
+    return invalidResult;
+  }
   const values = rawValues.map((value) => Number(value));
   const byName = Object.fromEntries(
-    Object.entries(inputs).map(([key, value]) => [key, Number(value)]),
+    requiredKeys.map((key, index) => [key, values[index]]),
   ) as Record<keyof MiningCalculatorInputs, number>;
 
   const valid =
-    rawValues.every((value) => value.trim().length > 0) &&
     values.every((value) => Number.isFinite(value) && value >= 0 && value <= 1e12) &&
     byName.networkHashrate > 0 &&
     byName.blocksPerDay > 0 &&
@@ -45,20 +78,7 @@ export function calculateMiningProfitability(
     byName.uptime <= 100 &&
     byName.poolFee <= 100;
 
-  if (!valid) {
-    return {
-      valid: false,
-      calculationsValid: false,
-      estimatedCoinsPerDay: 0,
-      grossDaily: 0,
-      poolCost: 0,
-      electricityCost: 0,
-      operatingExtras: 0,
-      hardwareDepreciationDaily: 0,
-      netDaily: 0,
-      hardwarePayback: "not reached with these assumptions",
-    };
-  }
+  if (!valid) return invalidResult;
 
   const share = byName.hashrate / byName.networkHashrate;
   const estimatedCoinsPerDay =
