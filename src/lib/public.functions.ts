@@ -3,6 +3,7 @@ import { z } from "zod";
 import { cryptoProofSchema, leadSchema, paymentCreateSchema, paymentProofSchema } from "./schemas";
 import type { PaymentMethod, PaymentStatus } from "./payments";
 import { getAdmin, ipHash, publicClient } from "./public.server";
+import { isUsdtTrc20ReceivingEnabled } from "./campaign-payment-config";
 
 type Result<T = object> =
   | ({ ok: true } & T)
@@ -49,11 +50,12 @@ export const getPublicConfig = createServerFn({ method: "GET" }).handler(async (
         .maybeSingle(),
     ]);
     const wallet = settings.data?.crypto_wallet_address ?? "";
-    const cryptoOn =
-      !!settings.data?.crypto_enabled &&
-      settings.data?.crypto_asset === "USDT" &&
-      settings.data?.crypto_network === "TRC20" &&
-      /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(wallet);
+    const cryptoOn = isUsdtTrc20ReceivingEnabled({
+      enabled: settings.data?.crypto_enabled,
+      asset: settings.data?.crypto_asset,
+      network: settings.data?.crypto_network,
+      wallet,
+    });
     return {
       plans: plans.data?.length
         ? plans.data.map((p) => ({ slug: p.slug, price: Number(p.price_usd), billing: p.billing }))
