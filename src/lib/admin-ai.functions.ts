@@ -124,5 +124,9 @@ export const generateAdminAi = createServerFn({ method: "POST" })
       },
     );
     if (!result.ok) return { ok: false as const, error: result.error };
-    return { ok: true as const, content: result.content, provider: "Configured AI provider" as const };
+    return {
+      ok: true as const,
+      content: result.content,
+      provider: "Configured AI provider" as const,
+    };
   });
