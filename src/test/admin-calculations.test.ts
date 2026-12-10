@@ -112,6 +112,16 @@ describe("calculateAdvertising", () => {
     expect(result.netBeforeOtherCosts).toBe(800);
   });
 
+  it("rejects derived customer acquisition costs outside the supported range", () => {
+    const result = calculateAdvertising({
+      budget: 100,
+      costPerClick: 1,
+      conversionPercent: 1e-14,
+      averageOrderValue: 100,
+    });
+    expect(result.valid).toBe(false);
+  });
+
   it("rejects invalid conversion and zero click cost", () => {
     expect(
       calculateAdvertising({
