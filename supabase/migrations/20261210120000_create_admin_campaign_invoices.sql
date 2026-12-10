@@ -1,0 +1,135 @@
+-- Draft foundation for campaign-specific quotes and Admin-controlled payment approval.
+-- This migration is authored in a Draft PR only; do not apply until migration history is reconciled.
+CREATE TABLE IF NOT EXISTS public.campaign_invoices (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  lead_id uuid NOT NULL REFERENCES public.leads(id) ON DELETE RESTRICT,
+  reference text NOT NULL UNIQUE,
+  customer_name text NOT NULL CHECK (length(btrim(customer_name)) BETWEEN 2 AND 100),
+  customer_email text NOT NULL CHECK (length(customer_email) BETWEEN 3 AND 255),
+  description text NOT NULL CHECK (length(btrim(description)) BETWEEN 10 AND 2000),
+  service_fee_usd numeric(12,2) NOT NULL CHECK (service_fee_usd >= 0),
+  ad_budget_usd numeric(12,2) NOT NULL DEFAULT 0 CHECK (ad_budget_usd >= 0),
+  total_usd numeric(12,2) GENERATED ALWAYS AS (service_fee_usd + ad_budget_usd) STORED,
+  status text NOT NULL DEFAULT 'quoted'
+    CHECK (status IN ('quoted','awaiting_payment','proof_submitted','verified','rejected','expired','cancelled')),
+  payment_method text CHECK (payment_method IN ('momo','crypto')),
+  payer_momo_number text,
+  momo_transaction_id text,
+  crypto_tx_hash text,
+  admin_notes text CHECK (admin_notes IS NULL OR length(admin_notes) <= 2000),
+  quote_expires_at timestamptz,
+  verified_at timestamptz,
+  verified_by uuid REFERENCES auth.users(id) ON DELETE RESTRICT,
+  created_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (service_fee_usd + ad_budget_usd <= 1000000),
+  CHECK (
+    (status <> 'verified') OR
+    (verified_at IS NOT NULL AND verified_by IS NOT NULL AND
+      (nullif(btrim(momo_transaction_id),'') IS NOT NULL OR nullif(btrim(crypto_tx_hash),'') IS NOT NULL))
+  )
+);
+
+CREATE INDEX IF NOT EXISTS campaign_invoices_lead_id_idx ON public.campaign_invoices(lead_id);
+CREATE INDEX IF NOT EXISTS campaign_invoices_status_created_idx ON public.campaign_invoices(status, created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS campaign_invoices_momo_tx_unique
+  ON public.campaign_invoices(lower(btrim(momo_transaction_id)))
+  WHERE momo_transaction_id IS NOT NULL AND btrim(momo_transaction_id) <> '';
+CREATE UNIQUE INDEX IF NOT EXISTS campaign_invoices_crypto_tx_unique
+  ON public.campaign_invoices(lower(btrim(crypto_tx_hash)))
+  WHERE crypto_tx_hash IS NOT NULL AND btrim(crypto_tx_hash) <> '';
+
+ALTER TABLE public.campaign_invoices ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.campaign_invoices FROM anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.admin_issue_campaign_invoice(
+  p_lead_id uuid,
+  p_service_fee_usd numeric,
+  p_ad_budget_usd numeric,
+  p_description text,
+  p_expires_at timestamptz DEFAULT NULL
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_actor uuid := auth.uid();
+  v_lead public.leads%rowtype;
+  v_reference text;
+  v_id uuid;
+BEGIN
+  IF v_actor IS NULL OR NOT public.has_role(v_actor, 'admin'::public.app_role) THEN
+    RAISE EXCEPTION 'Administrator access required.' USING errcode = '42501';
+  END IF;
+  IF p_service_fee_usd IS NULL OR p_ad_budget_usd IS NULL
+    OR p_service_fee_usd < 0 OR p_ad_budget_usd < 0
+    OR p_service_fee_usd + p_ad_budget_usd > 1000000
+    OR length(btrim(coalesce(p_description,''))) NOT BETWEEN 10 AND 2000
+    OR (p_expires_at IS NOT NULL AND p_expires_at <= now()) THEN
+    RAISE EXCEPTION 'Invalid campaign quote.' USING errcode = '22023';
+  END IF;
+  SELECT * INTO v_lead FROM public.leads WHERE id = p_lead_id FOR UPDATE;
+  IF NOT FOUND OR v_lead.service NOT IN ('marketing','campaign-advertising') THEN
+    RAISE EXCEPTION 'Advertising enquiry not found.' USING errcode = 'P0002';
+  END IF;
+  v_reference := 'RAS-AD-' || upper(substr(replace(gen_random_uuid()::text,'-',''),1,8));
+  INSERT INTO public.campaign_invoices(
+    lead_id, reference, customer_name, customer_email, description,
+    service_fee_usd, ad_budget_usd, quote_expires_at, created_by
+  ) VALUES (
+    v_lead.id, v_reference, v_lead.name, lower(v_lead.email), btrim(p_description),
+    p_service_fee_usd, p_ad_budget_usd, p_expires_at, v_actor
+  ) RETURNING id INTO v_id;
+  RETURN jsonb_build_object('id',v_id,'reference',v_reference,'service_fee_usd',p_service_fee_usd,
+    'ad_budget_usd',p_ad_budget_usd,'total_usd',p_service_fee_usd+p_ad_budget_usd,'status','quoted');
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.admin_set_campaign_invoice_status(
+  p_invoice_id uuid,
+  p_status text,
+  p_admin_notes text DEFAULT NULL
+) RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_actor uuid := auth.uid();
+  v_invoice public.campaign_invoices%rowtype;
+BEGIN
+  IF v_actor IS NULL OR NOT public.has_role(v_actor, 'admin'::public.app_role) THEN
+    RAISE EXCEPTION 'Administrator access required.' USING errcode = '42501';
+  END IF;
+  IF p_status NOT IN ('awaiting_payment','verified','rejected','cancelled','expired')
+    OR (p_admin_notes IS NOT NULL AND length(p_admin_notes) > 2000) THEN
+    RAISE EXCEPTION 'Invalid invoice status.' USING errcode = '22023';
+  END IF;
+  SELECT * INTO v_invoice FROM public.campaign_invoices WHERE id = p_invoice_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Invoice not found.' USING errcode = 'P0002'; END IF;
+  IF p_status = 'verified' AND (
+    v_invoice.status <> 'proof_submitted' OR
+    (nullif(btrim(v_invoice.momo_transaction_id),'') IS NULL AND
+     nullif(btrim(v_invoice.crypto_tx_hash),'') IS NULL)
+  ) THEN
+    RAISE EXCEPTION 'Only a submitted payment proof can be verified.' USING errcode = '55000';
+  END IF;
+  UPDATE public.campaign_invoices
+  SET status = p_status,
+      admin_notes = coalesce(p_admin_notes,admin_notes),
+      verified_at = CASE WHEN p_status='verified' THEN now() ELSE NULL END,
+      verified_by = CASE WHEN p_status='verified' THEN v_actor ELSE NULL END,
+      updated_at = now()
+  WHERE id = p_invoice_id;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.admin_issue_campaign_invoice(uuid,numeric,numeric,text,timestamptz) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.admin_set_campaign_invoice_status(uuid,text,text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_issue_campaign_invoice(uuid,numeric,numeric,text,timestamptz) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_set_campaign_invoice_status(uuid,text,text) TO authenticated;
+
+COMMENT ON TABLE public.campaign_invoices IS
+  'Admin-issued advertising quotes. Payment proof and verification are deliberately separate from AI estimates; no automatic ad spend or campaign activation.';
