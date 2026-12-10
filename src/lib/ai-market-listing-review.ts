@@ -71,7 +71,7 @@ export function validateListingDraft(input: ListingDraftInput): string[] {
 
   const textFields = [title, description, category];
   if (textFields.some((value) =>
-    /[\u0000-\u001F\u007F-\u009F\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u.test(value),
+    /[\u0000-\u001F\u007F-\u009F\u061C\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/u.test(value),
   )) {
     errors.push("control_characters");
   }
