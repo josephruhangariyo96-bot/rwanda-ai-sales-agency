@@ -49,15 +49,13 @@ describe("calculateMiningProfitability", () => {
   );
 
   it("rejects zero network hashrate, blocks per day and hardware lifespan", () => {
-    expect(
-      calculateMiningProfitability({ ...validInputs, networkHashrate: "0" }).valid,
-    ).toBe(false);
-    expect(
-      calculateMiningProfitability({ ...validInputs, blocksPerDay: "0" }).valid,
-    ).toBe(false);
-    expect(
-      calculateMiningProfitability({ ...validInputs, hardwareLifeMonths: "0" }).valid,
-    ).toBe(false);
+    expect(calculateMiningProfitability({ ...validInputs, networkHashrate: "0" }).valid).toBe(
+      false,
+    );
+    expect(calculateMiningProfitability({ ...validInputs, blocksPerDay: "0" }).valid).toBe(false);
+    expect(calculateMiningProfitability({ ...validInputs, hardwareLifeMonths: "0" }).valid).toBe(
+      false,
+    );
   });
 
   it("rejects uptime and pool fees above 100 percent", () => {
