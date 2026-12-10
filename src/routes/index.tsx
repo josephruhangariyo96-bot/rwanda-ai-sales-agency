@@ -42,7 +42,9 @@ function Index() {
     <>
       <section className="bg-hero">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:py-28">
-          <p className="inline-flex rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+          <p
+            className="inline-flex rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"
+          >
             {h.eyebrow}
           </p>
           <h1 className="mt-6 max-w-4xl text-4xl font-extrabold leading-tight sm:text-6xl">
