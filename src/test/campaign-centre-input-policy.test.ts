@@ -52,7 +52,7 @@ describe("campaign centre runtime input guards", () => {
     expect(validateCampaignDraftInput({ ...validInput, channels: [null] as never })).toContain("channels");
   });
 
-  it.each(["\\u0085", "\\u061C", "\\u200B", "\\u2060", "\\uFEFF"])(
+  it.each(["\u0085", "\u061C", "\u200B", "\u2060", "\uFEFF"])(
     "rejects invisible or control character %s",
     (control) => {
       expect(validateCampaignDraftInput({ ...validInput, details: `Verified${control} detail` })).toContain("details");
