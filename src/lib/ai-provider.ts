@@ -12,6 +12,40 @@ export type GatewayFailure =
 
 export type GatewayResult = { ok: true; content: string } | { ok: false; error: GatewayFailure };
 
+/**
+ * Try Gemini first, then each distinct configured OpenRouter key.
+ * This supports legacy and current Vercel env-var names during key rotation.
+ * Only provider identity and error category are logged; credentials and prompts stay private.
+ */
+export async function generateWithConfiguredProviders(
+  input: { systemPrompt: string; userPrompt: string },
+  config: { geminiApiKey?: string; openRouterApiKeys?: Array<string | undefined> },
+  fetchImpl: GatewayFetch = fetch,
+): Promise<GatewayResult> {
+  let lastResult: GatewayResult = { ok: false, error: "not_configured" };
+  const geminiApiKey = config.geminiApiKey?.trim();
+  if (geminiApiKey) {
+    lastResult = await generateWithGemini({ ...input, apiKey: geminiApiKey }, fetchImpl);
+    if (lastResult.ok) return lastResult;
+    console.warn("[AI] Gemini provider fallback", { error: lastResult.error });
+  }
+
+  const openRouterKeys = [
+    ...new Set(
+      (config.openRouterApiKeys ?? [])
+        .map((key) => key?.trim())
+        .filter((key): key is string => Boolean(key)),
+    ),
+  ];
+  for (const apiKey of openRouterKeys) {
+    const result = await generateWithOpenRouter({ ...input, apiKey }, fetchImpl);
+    if (result.ok) return result;
+    lastResult = result;
+    console.warn("[AI] OpenRouter provider fallback", { error: result.error });
+  }
+  return lastResult;
+}
+
 type GatewayFetch = (input: string, init: RequestInit) => Promise<Response>;
 
 export async function generateWithGateway(
