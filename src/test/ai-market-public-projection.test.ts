@@ -17,13 +17,17 @@ const approvedRow = {
 };
 
 describe("AI Market public listing projection", () => {
-  it("returns only the allowlisted public fields for approved listings", () => {
-    const result = projectPublicAiMarketListing(approvedRow);
+  it("returns normalized allowlisted public fields only", () => {
+    const result = projectPublicAiMarketListing({
+      ...approvedRow,
+      title: "  Website design service  ",
+      category: "  Digital services  ",
+    });
     expect(result).toEqual({
       id: approvedRow.id,
-      title: approvedRow.title,
+      title: "Website design service",
       description: approvedRow.description,
-      category: approvedRow.category,
+      category: "Digital services",
       price: approvedRow.price,
       currency: approvedRow.currency,
       created_at: approvedRow.created_at,
@@ -51,5 +55,16 @@ describe("AI Market public listing projection", () => {
   it("rejects unsupported currencies and invalid timestamps", () => {
     expect(projectPublicAiMarketListing({ ...approvedRow, currency: "BTC" })).toBeNull();
     expect(projectPublicAiMarketListing({ ...approvedRow, created_at: "not-a-date" })).toBeNull();
+  });
+
+  it("rejects control and bidirectional override characters in public text", () => {
+    expect(projectPublicAiMarketListing({ ...approvedRow, title: "Safe\u202Etitle" })).toBeNull();
+    expect(projectPublicAiMarketListing({ ...approvedRow, description: "Text\u0085 with hidden control characters that must be rejected." })).toBeNull();
+    expect(projectPublicAiMarketListing({ ...approvedRow, category: "Service\u200F" })).toBeNull();
+  });
+
+  it("rejects whitespace-only and out-of-range identifiers", () => {
+    expect(projectPublicAiMarketListing({ ...approvedRow, id: "   " })).toBeNull();
+    expect(projectPublicAiMarketListing({ ...approvedRow, id: "x".repeat(129) })).toBeNull();
   });
 });
