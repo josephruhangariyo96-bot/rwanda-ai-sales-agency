@@ -7,6 +7,14 @@ const optText = (max: number) => z.string().trim().max(max).optional().transform
 const leadServiceKeys = [...SERVICE_KEYS, "seller-onboarding", "jobs-careers", "other"] as const;
 const normalizeEmptyService = (value: unknown) => (value === "" ? undefined : value);
 const leadServiceSchema = z.enum(leadServiceKeys).optional();
+const isSafeHttpUrl = (value: string) => {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "http:" || url.protocol === "https:") && Boolean(url.hostname) && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+};
 
 export const leadSchema = z.object({
   kind: z.enum(["enquiry", "brief"]),
@@ -24,7 +32,7 @@ export const leadSchema = z.object({
   website: z.string().max(0).optional(), // honeypot: must stay empty
   seller_application: z.literal("true").optional(),
   seller_categories: optText(240),
-  seller_website: optText(500).refine((value) => !value || /^https?:\/\//i.test(value), "Use an http(s) URL"),
+  seller_website: optText(500).refine((value) => !value || isSafeHttpUrl(value), "Use a valid public http(s) URL"),
   seller_prices: optText(160),
   seller_fulfilment: optText(240),
   seller_support: optText(160),
@@ -33,22 +41,14 @@ export const leadSchema = z.object({
   seller_listing_description: optText(600),
   seller_listing_price: z.string().trim().max(16).optional().transform(emptyToUndefined).refine((value) => !value || (/^(?:0|[1-9]\d{0,7})(?:\.\d{1,2})?$/.test(value) && Number(value) > 0), "Use a valid positive price"),
   seller_listing_currency: z.preprocess(normalizeEmptyService, z.enum(["RWF", "USD", "EUR", "GBP"]).optional()),
-  seller_listing_image: optText(500).refine((value) => {
-    if (!value) return true;
-    try {
-      const url = new URL(value);
-      return (url.protocol === "https:" || url.protocol === "http:") && Boolean(url.hostname);
-    } catch {
-      return false;
-    }
-  }, "Use a valid http(s) URL"),
+  seller_listing_image: optText(500).refine((value) => !value || isSafeHttpUrl(value), "Use a valid public http(s) URL"),
   seller_listing_availability: optText(120),
   career_application: z.literal("true").optional(),
   career_role: optText(120),
   career_skills: optText(600),
   career_experience: optText(400),
   career_availability: optText(120),
-  career_portfolio: optText(500).refine((value) => !value || /^https?:\/\//i.test(value), "Use an http(s) URL"),
+  career_portfolio: optText(500).refine((value) => !value || isSafeHttpUrl(value), "Use a valid public http(s) URL"),
 }).superRefine((data, ctx) => {
   if (data.seller_application === "true" && data.service !== "seller-onboarding") {
     ctx.addIssue({ code: "custom", path: ["service"], message: "Seller applications must use seller-onboarding" });
