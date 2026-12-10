@@ -44,7 +44,7 @@ export const paymentCreateSchema = z.object({
 export const paymentProofSchema = z.object({
   reference: z.string().trim().toUpperCase().regex(/^RAS-[A-Z0-9]{6}$/),
   email: z.string().trim().email().max(255),
-  payerMomoNumber: z.string().trim().regex(/^\\+?[0-9 ]{9,16}$/),
+  payerMomoNumber: z.string().trim().regex(/^\+?[0-9 ]{9,16}$/),
   transactionId: z.string().trim().min(4).max(40).regex(/^[A-Za-z0-9.-]+$/),
 });
 
