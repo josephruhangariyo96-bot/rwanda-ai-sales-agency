@@ -139,7 +139,7 @@ export function LeadForm({
       : "";
     const composedMessage = [raw.message ?? "", sellerDetails, careerDetails].filter(Boolean).join("\n\n");
     if (composedMessage.length > 3000) {
-      setErrors({ message: f.tooShort });
+      setErrors({ message: lang === "rw" ? "Ubutumwa ni burebure cyane. Mugabanye." : lang === "fr" ? "Le message est trop long. Veuillez le raccourcir." : "The message is too long. Please shorten it." });
       return;
     }
     const input = {
