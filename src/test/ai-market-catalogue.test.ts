@@ -45,6 +45,9 @@ describe("AI Market catalogue filtering", () => {
     expect(filterAIMarketServices(catalogue, "all", "  FAQ  ", "fr")).toEqual([
       catalogue[0],
     ]);
+    expect(filterAIMarketServices(catalogue, "all", "reseaux sociaux", "fr")).toEqual([
+      catalogue[1],
+    ]);
     expect(
       filterAIMarketServices(catalogue, "all", "NKORANYAMBAGA", "rw"),
     ).toEqual([
