@@ -42,6 +42,27 @@ CREATE UNIQUE INDEX IF NOT EXISTS campaign_invoices_crypto_tx_unique
 
 ALTER TABLE public.campaign_invoices ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.campaign_invoices FROM anon, authenticated;
+GRANT SELECT ON TABLE public.campaign_invoices TO authenticated;
+CREATE POLICY "Admins read campaign invoices"
+  ON public.campaign_invoices FOR SELECT TO authenticated
+  USING (public.has_role((SELECT auth.uid()), 'admin'::public.app_role));
+
+CREATE TABLE IF NOT EXISTS public.campaign_invoice_audit_events (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  invoice_id uuid NOT NULL REFERENCES public.campaign_invoices(id) ON DELETE RESTRICT,
+  actor_user_id uuid REFERENCES auth.users(id) ON DELETE RESTRICT,
+  action text NOT NULL CHECK (action IN ('issued','awaiting_payment','verified','rejected','cancelled','expired')),
+  previous_status text,
+  new_status text NOT NULL,
+  metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.campaign_invoice_audit_events ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.campaign_invoice_audit_events FROM anon, authenticated;
+GRANT SELECT ON TABLE public.campaign_invoice_audit_events TO authenticated;
+CREATE POLICY "Admins read campaign invoice audit events"
+  ON public.campaign_invoice_audit_events FOR SELECT TO authenticated
+  USING (public.has_role((SELECT auth.uid()), 'admin'::public.app_role));
 
 CREATE OR REPLACE FUNCTION public.admin_issue_campaign_invoice(
   p_lead_id uuid,
@@ -71,7 +92,7 @@ BEGIN
     RAISE EXCEPTION 'Invalid campaign quote.' USING errcode = '22023';
   END IF;
   SELECT * INTO v_lead FROM public.leads WHERE id = p_lead_id FOR UPDATE;
-  IF NOT FOUND OR v_lead.service NOT IN ('marketing','campaign-advertising') THEN
+  IF NOT FOUND OR coalesce(v_lead.service,'') NOT IN ('marketing','campaign-advertising') THEN
     RAISE EXCEPTION 'Advertising enquiry not found.' USING errcode = 'P0002';
   END IF;
   v_reference := 'RAS-AD-' || upper(substr(replace(gen_random_uuid()::text,'-',''),1,8));
@@ -82,6 +103,8 @@ BEGIN
     v_lead.id, v_reference, v_lead.name, lower(v_lead.email), btrim(p_description),
     p_service_fee_usd, p_ad_budget_usd, p_expires_at, v_actor
   ) RETURNING id INTO v_id;
+  INSERT INTO public.campaign_invoice_audit_events(invoice_id,actor_user_id,action,new_status,metadata)
+  VALUES (v_id,v_actor,'issued','quoted',jsonb_build_object('service_fee_usd',p_service_fee_usd,'ad_budget_usd',p_ad_budget_usd));
   RETURN jsonb_build_object('id',v_id,'reference',v_reference,'service_fee_usd',p_service_fee_usd,
     'ad_budget_usd',p_ad_budget_usd,'total_usd',p_service_fee_usd+p_ad_budget_usd,'status','quoted');
 END;
@@ -123,6 +146,15 @@ BEGIN
       verified_by = CASE WHEN p_status='verified' THEN v_actor ELSE NULL END,
       updated_at = now()
   WHERE id = p_invoice_id;
+  INSERT INTO public.campaign_invoice_audit_events(
+    invoice_id,actor_user_id,action,previous_status,new_status,metadata
+  ) VALUES (
+    p_invoice_id,v_actor,p_status,v_invoice.status,p_status,
+    jsonb_build_object('method',v_invoice.payment_method,
+      'transaction_reference_present',
+      (nullif(btrim(v_invoice.momo_transaction_id),'') IS NOT NULL OR
+       nullif(btrim(v_invoice.crypto_tx_hash),'') IS NOT NULL))
+  );
 END;
 $function$;
 
