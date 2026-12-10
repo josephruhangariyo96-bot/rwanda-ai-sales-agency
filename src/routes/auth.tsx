@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { pageHead } from "@/lib/seo";
 import { isPasswordCompromised } from "@/lib/password-security";
+import { getPasswordStrengthError } from "@/lib/password-policy";
 
 // Always send confirmation and password-recovery links back to the public production site,
 // not a local Lovable/preview origin.
@@ -35,15 +36,6 @@ export const Route = createFileRoute("/auth")({
 });
 
 type Mode = "signin" | "signup" | "forgot" | "update";
-
-function getPasswordStrengthError(password: string): string | null {
-  if (password.length < 12) return "Use at least 12 characters for your password.";
-  if (!/[a-z]/.test(password)) return "Add at least one lowercase letter.";
-  if (!/[A-Z]/.test(password)) return "Add at least one uppercase letter.";
-  if (!/[0-9]/.test(password)) return "Add at least one number.";
-  if (!/[^A-Za-z0-9]/.test(password)) return "Add at least one special character.";
-  return null;
-}
 
 function AuthPage() {
   const { t } = useI18n();
@@ -146,7 +138,7 @@ function AuthPage() {
               name="password"
               type="password"
               autoComplete={mode === "signin" ? "current-password" : "new-password"}
-              minLength={mode === "signin" ? 1 : 12}
+              minLength={mode === "signin" ? 1 : 14}
               required
             />
           </div>
