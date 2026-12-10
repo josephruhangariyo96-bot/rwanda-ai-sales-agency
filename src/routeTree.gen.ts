@@ -20,7 +20,9 @@ import { Route as BusinessHubRouteImport } from './routes/business-hub'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CryptoHarvestHubRouteImport } from './routes/crypto-harvest-hub'
 import { Route as CryptoMarketRouteImport } from './routes/crypto-market'
+import { Route as DailyMorningRouteImport } from './routes/daily-morning'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as JobsCareersRouteImport } from './routes/jobs-careers'
 import { Route as PayRouteImport } from './routes/pay'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -31,6 +33,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedCryptoRouteImport } from './routes/_authenticated/crypto'
 import { Route as AuthenticatedCryptoAdminRouteImport } from './routes/_authenticated/crypto-admin'
 import { Route as ApiCryptoAiScanRouteImport } from './routes/api.crypto-ai-scan'
+import { Route as ApiDailyMorningRouteImport } from './routes/api.daily-morning'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -86,9 +89,19 @@ const CryptoMarketRoute = CryptoMarketRouteImport.update({
   path: '/crypto-market',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DailyMorningRoute = DailyMorningRouteImport.update({
+  id: '/daily-morning',
+  path: '/daily-morning',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobsCareersRoute = JobsCareersRouteImport.update({
+  id: '/jobs-careers',
+  path: '/jobs-careers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PayRoute = PayRouteImport.update({
@@ -142,6 +155,11 @@ const ApiCryptoAiScanRoute = ApiCryptoAiScanRouteImport.update({
   path: '/api/crypto-ai-scan',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDailyMorningRoute = ApiDailyMorningRouteImport.update({
+  id: '/api/daily-morning',
+  path: '/api/daily-morning',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -154,7 +172,9 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/crypto-harvest-hub': typeof CryptoHarvestHubRoute
   '/crypto-market': typeof CryptoMarketRoute
+  '/daily-morning': typeof DailyMorningRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/jobs-careers': typeof JobsCareersRoute
   '/pay': typeof PayRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
@@ -165,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/crypto': typeof AuthenticatedCryptoRoute
   '/crypto-admin': typeof AuthenticatedCryptoAdminRoute
   '/api/crypto-ai-scan': typeof ApiCryptoAiScanRoute
+  '/api/daily-morning': typeof ApiDailyMorningRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -177,7 +198,9 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/crypto-harvest-hub': typeof CryptoHarvestHubRoute
   '/crypto-market': typeof CryptoMarketRoute
+  '/daily-morning': typeof DailyMorningRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/jobs-careers': typeof JobsCareersRoute
   '/pay': typeof PayRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
@@ -188,6 +211,7 @@ export interface FileRoutesByTo {
   '/crypto': typeof AuthenticatedCryptoRoute
   '/crypto-admin': typeof AuthenticatedCryptoAdminRoute
   '/api/crypto-ai-scan': typeof ApiCryptoAiScanRoute
+  '/api/daily-morning': typeof ApiDailyMorningRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -202,7 +226,9 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/crypto-harvest-hub': typeof CryptoHarvestHubRoute
   '/crypto-market': typeof CryptoMarketRoute
+  '/daily-morning': typeof DailyMorningRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/jobs-careers': typeof JobsCareersRoute
   '/pay': typeof PayRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
@@ -213,6 +239,7 @@ export interface FileRoutesById {
   '/_authenticated/crypto': typeof AuthenticatedCryptoRoute
   '/_authenticated/crypto-admin': typeof AuthenticatedCryptoAdminRoute
   '/api/crypto-ai-scan': typeof ApiCryptoAiScanRoute
+  '/api/daily-morning': typeof ApiDailyMorningRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -227,7 +254,9 @@ export interface FileRouteTypes {
     | '/contact'
     | '/crypto-harvest-hub'
     | '/crypto-market'
+    | '/daily-morning'
     | '/how-it-works'
+    | '/jobs-careers'
     | '/pay'
     | '/pricing'
     | '/privacy'
@@ -238,6 +267,7 @@ export interface FileRouteTypes {
     | '/crypto'
     | '/crypto-admin'
     | '/api/crypto-ai-scan'
+    | '/api/daily-morning'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -250,7 +280,9 @@ export interface FileRouteTypes {
     | '/contact'
     | '/crypto-harvest-hub'
     | '/crypto-market'
+    | '/daily-morning'
     | '/how-it-works'
+    | '/jobs-careers'
     | '/pay'
     | '/pricing'
     | '/privacy'
@@ -261,6 +293,7 @@ export interface FileRouteTypes {
     | '/crypto'
     | '/crypto-admin'
     | '/api/crypto-ai-scan'
+    | '/api/daily-morning'
   id:
     | '__root__'
     | '/'
@@ -274,7 +307,9 @@ export interface FileRouteTypes {
     | '/contact'
     | '/crypto-harvest-hub'
     | '/crypto-market'
+    | '/daily-morning'
     | '/how-it-works'
+    | '/jobs-careers'
     | '/pay'
     | '/pricing'
     | '/privacy'
@@ -285,6 +320,7 @@ export interface FileRouteTypes {
     | '/_authenticated/crypto'
     | '/_authenticated/crypto-admin'
     | '/api/crypto-ai-scan'
+    | '/api/daily-morning'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -299,7 +335,9 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   CryptoHarvestHubRoute: typeof CryptoHarvestHubRoute
   CryptoMarketRoute: typeof CryptoMarketRoute
+  DailyMorningRoute: typeof DailyMorningRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  JobsCareersRoute: typeof JobsCareersRoute
   PayRoute: typeof PayRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -307,6 +345,7 @@ export interface RootRouteChildren {
   StudioRoute: typeof StudioRoute
   TermsRoute: typeof TermsRoute
   ApiCryptoAiScanRoute: typeof ApiCryptoAiScanRoute
+  ApiDailyMorningRoute: typeof ApiDailyMorningRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -388,11 +427,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CryptoMarketRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/daily-morning': {
+      id: '/daily-morning'
+      path: '/daily-morning'
+      fullPath: '/daily-morning'
+      preLoaderRoute: typeof DailyMorningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/how-it-works': {
       id: '/how-it-works'
       path: '/how-it-works'
       fullPath: '/how-it-works'
       preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobs-careers': {
+      id: '/jobs-careers'
+      path: '/jobs-careers'
+      fullPath: '/jobs-careers'
+      preLoaderRoute: typeof JobsCareersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pay': {
@@ -465,6 +518,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCryptoAiScanRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/daily-morning': {
+      id: '/api/daily-morning'
+      path: '/api/daily-morning'
+      fullPath: '/api/daily-morning'
+      preLoaderRoute: typeof ApiDailyMorningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -495,7 +555,9 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   CryptoHarvestHubRoute: CryptoHarvestHubRoute,
   CryptoMarketRoute: CryptoMarketRoute,
+  DailyMorningRoute: DailyMorningRoute,
   HowItWorksRoute: HowItWorksRoute,
+  JobsCareersRoute: JobsCareersRoute,
   PayRoute: PayRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
@@ -503,6 +565,7 @@ const rootRouteChildren: RootRouteChildren = {
   StudioRoute: StudioRoute,
   TermsRoute: TermsRoute,
   ApiCryptoAiScanRoute: ApiCryptoAiScanRoute,
+  ApiDailyMorningRoute: ApiDailyMorningRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

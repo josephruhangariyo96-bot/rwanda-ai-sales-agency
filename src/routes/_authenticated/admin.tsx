@@ -45,6 +45,9 @@ import { F2PoolReadOnlyPanel } from "@/components/admin/F2PoolReadOnlyPanel";
 import { DailyMorningAdminPanel } from "@/components/admin/DailyMorningAdminPanel";
 import { AdminAICopilotPanel } from "@/components/admin/AdminAICopilotPanel";
 import { RevenuePricingCalculator } from "@/components/admin/RevenuePricingCalculator";
+import { AutomationCentrePanel } from "@/components/admin/AutomationCentrePanel";
+import { AdminPlatformModules } from "@/components/admin/AdminPlatformModules";
+import { AdminRevenueDashboard } from "@/components/admin/AdminRevenueDashboard";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () =>
@@ -378,6 +381,7 @@ function AdminPage() {
         </Button>
       </div>
       <SetupChecklist />
+      <AdminPlatformModules />
       <div className="mb-6 flex flex-wrap gap-3">
         <Button asChild variant="outline">
           <Link to="/crypto-admin">
@@ -431,7 +435,7 @@ function AdminPage() {
         </div>
       </div>
       <Tabs defaultValue="leads">
-        <TabsList className="grid h-auto w-full grid-cols-4 md:grid-cols-8">
+        <TabsList className="grid h-auto w-full grid-cols-3 md:grid-cols-10">
           <TabsTrigger value="leads">Leads</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
@@ -440,7 +444,15 @@ function AdminPage() {
           <TabsTrigger value="daily-morning">Daily Morning</TabsTrigger>
           <TabsTrigger value="ai-copilot">AI Copilot</TabsTrigger>
           <TabsTrigger value="pricing-ai">Pricing AI</TabsTrigger>
+          <TabsTrigger value="automation">Automation</TabsTrigger>
+          <TabsTrigger value="revenue">Revenue</TabsTrigger>
         </TabsList>
+        <TabsContent value="automation" className="mt-6">
+          <AutomationCentrePanel />
+        </TabsContent>
+        <TabsContent value="revenue" className="mt-6">
+          <AdminRevenueDashboard />
+        </TabsContent>
         <TabsContent value="leads" className="mt-6">
           <div className="mb-5 flex flex-col gap-3 md:flex-row">
             <div className="relative flex-1">
