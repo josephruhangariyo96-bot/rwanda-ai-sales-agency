@@ -5,13 +5,20 @@ export interface AIMarketSearchableService {
   copy: Record<Lang, { title: string; summary: string; includes: string[] }>;
 }
 
+function normalizeSearchText(value: string, lang: Lang): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLocaleLowerCase(lang);
+}
+
 export function filterAIMarketServices<T extends AIMarketSearchableService>(
   services: readonly T[],
   category: string,
   search: string,
   lang: Lang,
 ): T[] {
-  const term = search.trim().toLocaleLowerCase(lang);
+  const term = normalizeSearchText(search.trim(), lang);
 
   return services.filter((service) => {
     const copy = service.copy[lang];
@@ -20,6 +27,8 @@ export function filterAIMarketServices<T extends AIMarketSearchableService>(
       (!term ||
         [copy.title, copy.summary, ...copy.includes]
           .join(" ")
+          .normalize("NFD")
+          .replace(/\p{Diacritic}/gu, "")
           .toLocaleLowerCase(lang)
           .includes(term))
     );
