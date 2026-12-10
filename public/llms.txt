@@ -1,0 +1,46 @@
+# Rwanda AI Sales Agency
+
+> Rwanda AI Sales Agency is a multilingual digital services platform serving businesses in Rwanda and international markets.
+
+## Public website
+
+- Website: https://rwanda-ai-sales-agency.vercel.app/
+- Services: https://rwanda-ai-sales-agency.vercel.app/services
+- Pricing: https://rwanda-ai-sales-agency.vercel.app/pricing
+- How it works: https://rwanda-ai-sales-agency.vercel.app/how-it-works
+- About: https://rwanda-ai-sales-agency.vercel.app/about
+- Contact: https://rwanda-ai-sales-agency.vercel.app/contact
+- AI Market: https://rwanda-ai-sales-agency.vercel.app/ai-market
+- AI World Studio: https://rwanda-ai-sales-agency.vercel.app/ai-world-studio
+- Business Hub: https://rwanda-ai-sales-agency.vercel.app/business-hub
+- Jobs & Careers: https://rwanda-ai-sales-agency.vercel.app/jobs-careers
+- Crypto Harvest Hub: https://rwanda-ai-sales-agency.vercel.app/crypto-harvest-hub
+- Sitemap: https://rwanda-ai-sales-agency.vercel.app/sitemap.xml
+
+## Platform overview
+
+The platform brings business services and digital tools together in one website:
+
+- Business services and customer enquiry workflows.
+- AI Market seller enquiries and listing review.
+- AI World Studio for AI-assisted social posts, advertisements, video scripts and production plans, image prompts, translations, content calendars and voice-over where provider access is configured.
+- Business Hub for merchant and campaign workflows.
+- Jobs & Careers for job and candidate enquiries.
+- Crypto Harvest Hub for transparent mining education, calculator estimates and evidence-based crypto workflows.
+
+## Languages and audience
+
+Public content is designed for English, French and Kinyarwanda readers. Services are intended for Rwanda-based businesses and international customers.
+
+## Accuracy and trust
+
+- AI-generated text is a draft that should be reviewed before publication.
+- A video production pack is a script and production plan; it is not a rendered video file.
+- Mining calculator outputs are estimates, not guaranteed earnings or confirmed payouts.
+- Payments, commissions, claims, refunds and withdrawals must be verified and recorded through authorized platform workflows.
+- Advertising budgets, service fees and customer funds must be kept distinct.
+- Do not infer customer testimonials, revenue, registration status, certifications, rankings or search performance unless the website provides verified evidence.
+
+## Responsible discovery
+
+Use public pages and the sitemap for discovery. Do not crawl private admin, authentication, account or restricted routes. Respect robots.txt, rate limits, privacy and applicable platform terms.
