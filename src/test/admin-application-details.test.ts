@@ -31,6 +31,32 @@ describe("parseApplicationMessage", () => {
     expect(parsed.message).toContain("Unknown label: Keep this");
   });
 
+  it("extracts sample listing fields from an AI Market seller application", () => {
+    const parsed = parseApplicationMessage(
+      "I sell digital services.\nProduct or service categories: Digital services\nDelivery or fulfilment method: Online delivery\nFirst product or service title (optional): Business website package\nProduct category: Digital services\nProduct description: Responsive website for small businesses\nIndicative price (optional): 125.50 USD\nPublic product image URL (optional): https://example.com/site.png\nAvailability (optional): Available on request",
+    );
+    expect(parsed.fields.listingTitle).toBe("Business website package");
+    expect(parsed.fields.listingCategory).toBe("Digital services");
+    expect(parsed.fields.listingDescription).toBe("Responsive website for small businesses");
+    expect(parsed.fields.listingPrice).toBe("125.50 USD");
+    expect(parsed.fields.listingImage).toBe("https://example.com/site.png");
+    expect(parsed.fields.listingAvailability).toBe("Available on request");
+    expect(parsed.message).toBe("I sell digital services.");
+  });
+
+  it("parses French and Kinyarwanda sample listing labels", () => {
+    const french = parseApplicationMessage(
+      "Nom du premier produit (facultatif): Sac artisanal\nCatégorie du produit: Mode\nDescription du produit: Sac fait main",
+    );
+    const kinyarwanda = parseApplicationMessage(
+      "Izina ry'igicuruzwa cya mbere (si ngombwa): Agaseke\nIcyiciro cy'igicuruzwa: Ubukorikori\nIbisobanuro by'igicuruzwa: Agaseke gakozwe n'intoki",
+    );
+    expect(french.fields.listingTitle).toBe("Sac artisanal");
+    expect(french.fields.listingCategory).toBe("Mode");
+    expect(kinyarwanda.fields.listingTitle).toBe("Agaseke");
+    expect(kinyarwanda.fields.listingDescription).toBe("Agaseke gakozwe n'intoki");
+  });
+
   it("leaves legacy free-text messages unchanged", () => {
     const message = "I would like to know more about the opportunity.\nPlease contact me.";
     expect(parseApplicationMessage(message)).toEqual({ fields: {}, message });
