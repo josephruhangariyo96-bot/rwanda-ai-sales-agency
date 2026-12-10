@@ -45,6 +45,7 @@ function getPasswordStrengthError(password: string): string | null {
 }
 
 
+// prettier-ignore
 async function isPasswordCompromised(password: string): Promise<boolean> {
   const digest = await globalThis.crypto.subtle.digest(
     "SHA-1",
