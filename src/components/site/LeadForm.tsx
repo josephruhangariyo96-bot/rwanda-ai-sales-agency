@@ -29,25 +29,96 @@ export function LeadForm({
   const f = t.form;
   const { sellerOptionLabel, jobsOptionLabel } = getLeadServiceOptionLabels(lang);
   const sellerFields = {
-    categories: lang === "rw" ? "Ibyiciro by'ibicuruzwa cyangwa serivisi" : lang === "fr" ? "Catégories de produits ou services" : "Product or service categories",
-    website: lang === "rw" ? "Urubuga cyangwa catalogue rusange (si ngombwa)" : lang === "fr" ? "Site web ou catalogue public (facultatif)" : "Public website or catalogue (optional)",
-    prices: lang === "rw" ? "Ibiciro uteganya (si ngombwa)" : lang === "fr" ? "Prix indicatifs (facultatif)" : "Indicative prices (optional)",
-    fulfilment: lang === "rw" ? "Uko uzageza ibicuruzwa kuri ba-kiriya" : lang === "fr" ? "Mode de livraison ou d'exécution" : "Delivery or fulfilment method",
-    support: lang === "rw" ? "Uko abakiriya bazabona ubufasha (si ngombwa)" : lang === "fr" ? "Contact d'assistance client (facultatif)" : "Customer support contact (optional)",
-    listingTitle: lang === "rw" ? "Izina ry'igicuruzwa cya mbere (si ngombwa)" : lang === "fr" ? "Nom du premier produit (facultatif)" : "First product or service title (optional)",
-    listingCategory: lang === "rw" ? "Icyiciro cy'igicuruzwa" : lang === "fr" ? "Catégorie du produit" : "Product category",
-    listingDescription: lang === "rw" ? "Ibisobanuro by'igicuruzwa" : lang === "fr" ? "Description du produit" : "Product description",
-    listingPrice: lang === "rw" ? "Igiciro uteganya (si ngombwa)" : lang === "fr" ? "Prix indicatif (facultatif)" : "Indicative price (optional)",
+    categories:
+      lang === "rw"
+        ? "Ibyiciro by'ibicuruzwa cyangwa serivisi"
+        : lang === "fr"
+          ? "Catégories de produits ou services"
+          : "Product or service categories",
+    website:
+      lang === "rw"
+        ? "Urubuga cyangwa catalogue rusange (si ngombwa)"
+        : lang === "fr"
+          ? "Site web ou catalogue public (facultatif)"
+          : "Public website or catalogue (optional)",
+    prices:
+      lang === "rw"
+        ? "Ibiciro uteganya (si ngombwa)"
+        : lang === "fr"
+          ? "Prix indicatifs (facultatif)"
+          : "Indicative prices (optional)",
+    fulfilment:
+      lang === "rw"
+        ? "Uko uzageza ibicuruzwa kuri ba-kiriya"
+        : lang === "fr"
+          ? "Mode de livraison ou d'exécution"
+          : "Delivery or fulfilment method",
+    support:
+      lang === "rw"
+        ? "Uko abakiriya bazabona ubufasha (si ngombwa)"
+        : lang === "fr"
+          ? "Contact d'assistance client (facultatif)"
+          : "Customer support contact (optional)",
+    listingTitle:
+      lang === "rw"
+        ? "Izina ry'igicuruzwa cya mbere (si ngombwa)"
+        : lang === "fr"
+          ? "Nom du premier produit (facultatif)"
+          : "First product or service title (optional)",
+    listingCategory:
+      lang === "rw"
+        ? "Icyiciro cy'igicuruzwa"
+        : lang === "fr"
+          ? "Catégorie du produit"
+          : "Product category",
+    listingDescription:
+      lang === "rw"
+        ? "Ibisobanuro by'igicuruzwa"
+        : lang === "fr"
+          ? "Description du produit"
+          : "Product description",
+    listingPrice:
+      lang === "rw"
+        ? "Igiciro uteganya (si ngombwa)"
+        : lang === "fr"
+          ? "Prix indicatif (facultatif)"
+          : "Indicative price (optional)",
     listingCurrency: lang === "rw" ? "Ifaranga" : lang === "fr" ? "Devise" : "Currency",
-    listingImage: lang === "rw" ? "Ihuza ry'ifoto rusange (si ngombwa)" : lang === "fr" ? "Lien vers une image publique (facultatif)" : "Public product image URL (optional)",
-    listingAvailability: lang === "rw" ? "Iboneka ry'igicuruzwa (si ngombwa)" : lang === "fr" ? "Disponibilité (facultatif)" : "Availability (optional)",
+    listingImage:
+      lang === "rw"
+        ? "Ihuza ry'ifoto rusange (si ngombwa)"
+        : lang === "fr"
+          ? "Lien vers une image publique (facultatif)"
+          : "Public product image URL (optional)",
+    listingAvailability:
+      lang === "rw"
+        ? "Iboneka ry'igicuruzwa (si ngombwa)"
+        : lang === "fr"
+          ? "Disponibilité (facultatif)"
+          : "Availability (optional)",
   };
   const careerFields = {
     role: lang === "rw" ? "Akazi wifuza" : lang === "fr" ? "Poste souhaité" : "Preferred role",
-    skills: lang === "rw" ? "Ubumenyi n'ubushobozi ufite" : lang === "fr" ? "Compétences principales" : "Key skills",
-    experience: lang === "rw" ? "Uburambe mu kazi" : lang === "fr" ? "Expérience professionnelle" : "Relevant experience",
-    availability: lang === "rw" ? "Igihe ushobora gutangira" : lang === "fr" ? "Disponibilité" : "Availability",
-    portfolio: lang === "rw" ? "Portfolio cyangwa LinkedIn (si ngombwa)" : lang === "fr" ? "Portfolio ou LinkedIn (facultatif)" : "Portfolio or LinkedIn (optional)",
+    skills:
+      lang === "rw"
+        ? "Ubumenyi n'ubushobozi ufite"
+        : lang === "fr"
+          ? "Compétences principales"
+          : "Key skills",
+    experience:
+      lang === "rw"
+        ? "Uburambe mu kazi"
+        : lang === "fr"
+          ? "Expérience professionnelle"
+          : "Relevant experience",
+    availability:
+      lang === "rw" ? "Igihe ushobora gutangira" : lang === "fr" ? "Disponibilité" : "Availability",
+    portfolio:
+      lang === "rw"
+        ? "Portfolio cyangwa LinkedIn (si ngombwa)"
+        : lang === "fr"
+          ? "Portfolio ou LinkedIn (facultatif)"
+          : "Portfolio or LinkedIn (optional)",
   };
   const send = useServerFn(submitLead);
   const [errors, setErrors] = useState<Errors>({});
@@ -69,7 +140,8 @@ export function LeadForm({
       if (raw.career_portfolio?.trim()) {
         try {
           const url = new URL(raw.career_portfolio.trim());
-          if (url.protocol !== "https:" && url.protocol !== "http:") sellerErrors.career_portfolio = f.required;
+          if (url.protocol !== "https:" && url.protocol !== "http:")
+            sellerErrors.career_portfolio = f.required;
         } catch {
           sellerErrors.career_portfolio = f.required;
         }
@@ -78,15 +150,24 @@ export function LeadForm({
     if (defaultService === "seller-onboarding") {
       if (!raw.seller_categories?.trim()) sellerErrors.seller_categories = f.required;
       if (!raw.seller_fulfilment?.trim()) sellerErrors.seller_fulfilment = f.required;
-      const hasSampleListing = Boolean(raw.seller_listing_title?.trim() || raw.seller_listing_category?.trim() || raw.seller_listing_description?.trim());
-      if (hasSampleListing && !raw.seller_listing_title?.trim()) sellerErrors.seller_listing_title = f.required;
-      if (hasSampleListing && !raw.seller_listing_category?.trim()) sellerErrors.seller_listing_category = f.required;
-      if (hasSampleListing && !raw.seller_listing_description?.trim()) sellerErrors.seller_listing_description = f.required;
-      if (raw.seller_listing_price?.trim() && !raw.seller_listing_currency) sellerErrors.seller_listing_currency = f.required;
+      const hasSampleListing = Boolean(
+        raw.seller_listing_title?.trim() ||
+        raw.seller_listing_category?.trim() ||
+        raw.seller_listing_description?.trim(),
+      );
+      if (hasSampleListing && !raw.seller_listing_title?.trim())
+        sellerErrors.seller_listing_title = f.required;
+      if (hasSampleListing && !raw.seller_listing_category?.trim())
+        sellerErrors.seller_listing_category = f.required;
+      if (hasSampleListing && !raw.seller_listing_description?.trim())
+        sellerErrors.seller_listing_description = f.required;
+      if (raw.seller_listing_price?.trim() && !raw.seller_listing_currency)
+        sellerErrors.seller_listing_currency = f.required;
       if (raw.seller_listing_image?.trim()) {
         try {
           const url = new URL(raw.seller_listing_image.trim());
-          if (url.protocol !== "https:" && url.protocol !== "http:") sellerErrors.seller_listing_image = f.required;
+          if (url.protocol !== "https:" && url.protocol !== "http:")
+            sellerErrors.seller_listing_image = f.required;
         } catch {
           sellerErrors.seller_listing_image = f.required;
         }
@@ -115,7 +196,12 @@ export function LeadForm({
       [sellerFields.listingTitle, raw.seller_listing_title],
       [sellerFields.listingCategory, raw.seller_listing_category],
       [sellerFields.listingDescription, raw.seller_listing_description],
-      [sellerFields.listingPrice, raw.seller_listing_price && raw.seller_listing_currency ? `${raw.seller_listing_price} ${raw.seller_listing_currency}` : undefined],
+      [
+        sellerFields.listingPrice,
+        raw.seller_listing_price && raw.seller_listing_currency
+          ? `${raw.seller_listing_price} ${raw.seller_listing_currency}`
+          : undefined,
+      ],
       [sellerFields.listingImage, raw.seller_listing_image],
       [sellerFields.listingAvailability, raw.seller_listing_availability],
     ];
@@ -133,13 +219,25 @@ export function LeadForm({
       [careerFields.availability, raw.career_availability],
       [careerFields.portfolio, raw.career_portfolio],
     ];
-    const careerDetails = defaultService === "jobs-careers"
-      ? careerEntries.filter((entry): entry is [string, string] => Boolean(entry[1]?.trim()))
-          .map(([label, value]) => `${label}: ${value.trim()}`).join("\n")
-      : "";
-    const composedMessage = [raw.message ?? "", sellerDetails, careerDetails].filter(Boolean).join("\n\n");
+    const careerDetails =
+      defaultService === "jobs-careers"
+        ? careerEntries
+            .filter((entry): entry is [string, string] => Boolean(entry[1]?.trim()))
+            .map(([label, value]) => `${label}: ${value.trim()}`)
+            .join("\n")
+        : "";
+    const composedMessage = [raw.message ?? "", sellerDetails, careerDetails]
+      .filter(Boolean)
+      .join("\n\n");
     if (composedMessage.length > 3000) {
-      setErrors({ message: lang === "rw" ? "Ubutumwa ni burebure cyane. Mugabanye." : lang === "fr" ? "Le message est trop long. Veuillez le raccourcir." : "The message is too long. Please shorten it." });
+      setErrors({
+        message:
+          lang === "rw"
+            ? "Ubutumwa ni burebure cyane. Mugabanye."
+            : lang === "fr"
+              ? "Le message est trop long. Veuillez le raccourcir."
+              : "The message is too long. Please shorten it.",
+      });
       return;
     }
     const input = {
@@ -285,18 +383,41 @@ export function LeadForm({
           <input type="hidden" name="career_application" value="true" />
           <div className="space-y-1.5">
             <Label htmlFor="career-role">{careerFields.role}</Label>
-            <Input id="career-role" name="career_role" maxLength={120} required aria-invalid={!!errors.career_role} />
+            <Input
+              id="career-role"
+              name="career_role"
+              maxLength={120}
+              required
+              aria-invalid={!!errors.career_role}
+            />
             {errors.career_role && <p className="text-sm text-destructive">{errors.career_role}</p>}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="career-availability">{careerFields.availability}</Label>
-            <Input id="career-availability" name="career_availability" maxLength={120} required aria-invalid={!!errors.career_availability} />
-            {errors.career_availability && <p className="text-sm text-destructive">{errors.career_availability}</p>}
+            <Input
+              id="career-availability"
+              name="career_availability"
+              maxLength={120}
+              required
+              aria-invalid={!!errors.career_availability}
+            />
+            {errors.career_availability && (
+              <p className="text-sm text-destructive">{errors.career_availability}</p>
+            )}
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="career-skills">{careerFields.skills}</Label>
-            <Textarea id="career-skills" name="career_skills" rows={3} maxLength={600} required aria-invalid={!!errors.career_skills} />
-            {errors.career_skills && <p className="text-sm text-destructive">{errors.career_skills}</p>}
+            <Textarea
+              id="career-skills"
+              name="career_skills"
+              rows={3}
+              maxLength={600}
+              required
+              aria-invalid={!!errors.career_skills}
+            />
+            {errors.career_skills && (
+              <p className="text-sm text-destructive">{errors.career_skills}</p>
+            )}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="career-experience">{careerFields.experience}</Label>
@@ -304,112 +425,195 @@ export function LeadForm({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="career-portfolio">{careerFields.portfolio}</Label>
-            <Input id="career-portfolio" name="career_portfolio" type="url" maxLength={500} placeholder="https://" aria-invalid={!!errors.career_portfolio} />
-            {errors.career_portfolio && <p className="text-sm text-destructive">{errors.career_portfolio}</p>}
+            <Input
+              id="career-portfolio"
+              name="career_portfolio"
+              type="url"
+              maxLength={500}
+              placeholder="https://"
+              aria-invalid={!!errors.career_portfolio}
+            />
+            {errors.career_portfolio && (
+              <p className="text-sm text-destructive">{errors.career_portfolio}</p>
+            )}
           </div>
           <p className="text-xs text-muted-foreground sm:col-span-2">
-            {lang === "rw" ? "Ntushyiremo passwords cyangwa amakuru y'ibanga. Gusaba akazi ni ubuntu kandi ntibihamya ko uzahabwa akazi." : lang === "fr" ? "N'incluez aucun mot de passe ni donnée confidentielle. La candidature est gratuite et ne garantit pas un emploi." : "Do not include passwords or confidential information. Applications are free and do not guarantee employment."}
+            {lang === "rw"
+              ? "Ntushyiremo passwords cyangwa amakuru y'ibanga. Gusaba akazi ni ubuntu kandi ntibihamya ko uzahabwa akazi."
+              : lang === "fr"
+                ? "N'incluez aucun mot de passe ni donnée confidentielle. La candidature est gratuite et ne garantit pas un emploi."
+                : "Do not include passwords or confidential information. Applications are free and do not guarantee employment."}
           </p>
         </div>
       )}
       {defaultService === "seller-onboarding" && (
         <>
-        <input type="hidden" name="seller_application" value="true" />
-        <div className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-2">
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="seller-categories">{sellerFields.categories}</Label>
-            <Input
-              id="seller-categories"
-              name="seller_categories"
-              maxLength={240}
-              required
-              aria-invalid={!!errors.seller_categories}
-            />
-            {errors.seller_categories && <p className="text-sm text-destructive">{errors.seller_categories}</p>}
+          <input type="hidden" name="seller_application" value="true" />
+          <div className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-2">
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="seller-categories">{sellerFields.categories}</Label>
+              <Input
+                id="seller-categories"
+                name="seller_categories"
+                maxLength={240}
+                required
+                aria-invalid={!!errors.seller_categories}
+              />
+              {errors.seller_categories && (
+                <p className="text-sm text-destructive">{errors.seller_categories}</p>
+              )}
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="seller-website">{sellerFields.website}</Label>
+              <Input
+                id="seller-website"
+                name="seller_website"
+                type="url"
+                maxLength={500}
+                placeholder="https://"
+                aria-invalid={!!errors.seller_website}
+              />
+              {errors.seller_website && (
+                <p className="text-sm text-destructive">{errors.seller_website}</p>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="seller-prices">{sellerFields.prices}</Label>
+              <Input id="seller-prices" name="seller_prices" maxLength={160} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="seller-fulfilment">{sellerFields.fulfilment}</Label>
+              <Input
+                id="seller-fulfilment"
+                name="seller_fulfilment"
+                maxLength={240}
+                required
+                aria-invalid={!!errors.seller_fulfilment}
+              />
+              {errors.seller_fulfilment && (
+                <p className="text-sm text-destructive">{errors.seller_fulfilment}</p>
+              )}
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="seller-support">{sellerFields.support}</Label>
+              <Input id="seller-support" name="seller_support" maxLength={160} />
+            </div>
+            <div className="sm:col-span-2 border-t pt-4">
+              <h3 className="font-semibold">
+                {lang === "rw"
+                  ? "Urugero rw'igicuruzwa cya mbere"
+                  : lang === "fr"
+                    ? "Exemple de première annonce"
+                    : "First sample listing"}
+              </h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {lang === "rw"
+                  ? "Ibi bifasha ikipe gusuzuma ibyo ushaka kugurisha. Ntabwo bihita bishyirwa ku isoko."
+                  : lang === "fr"
+                    ? "Ces informations aident l'équipe à examiner votre offre. Elles ne publient pas automatiquement une annonce."
+                    : "Help the team review what you plan to offer. This does not publish a marketplace listing."}
+              </p>
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="seller-listing-title">{sellerFields.listingTitle}</Label>
+              <Input
+                id="seller-listing-title"
+                name="seller_listing_title"
+                maxLength={120}
+                aria-invalid={!!errors.seller_listing_title}
+              />
+              {errors.seller_listing_title && (
+                <p className="text-sm text-destructive">{errors.seller_listing_title}</p>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="seller-listing-category">{sellerFields.listingCategory}</Label>
+              <Input
+                id="seller-listing-category"
+                name="seller_listing_category"
+                maxLength={100}
+                aria-invalid={!!errors.seller_listing_category}
+              />
+              {errors.seller_listing_category && (
+                <p className="text-sm text-destructive">{errors.seller_listing_category}</p>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="seller-listing-availability">
+                {sellerFields.listingAvailability}
+              </Label>
+              <Input
+                id="seller-listing-availability"
+                name="seller_listing_availability"
+                maxLength={120}
+              />
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="seller-listing-description">{sellerFields.listingDescription}</Label>
+              <Textarea
+                id="seller-listing-description"
+                name="seller_listing_description"
+                rows={3}
+                maxLength={600}
+                aria-invalid={!!errors.seller_listing_description}
+              />
+              {errors.seller_listing_description && (
+                <p className="text-sm text-destructive">{errors.seller_listing_description}</p>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="seller-listing-price">{sellerFields.listingPrice}</Label>
+              <Input
+                id="seller-listing-price"
+                name="seller_listing_price"
+                inputMode="decimal"
+                maxLength={16}
+                aria-invalid={!!errors.seller_listing_price}
+              />
+              {errors.seller_listing_price && (
+                <p className="text-sm text-destructive">{errors.seller_listing_price}</p>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="seller-listing-currency">{sellerFields.listingCurrency}</Label>
+              <select
+                id="seller-listing-currency"
+                name="seller_listing_currency"
+                defaultValue=""
+                className={selectCls}
+              >
+                <option value="">—</option>
+                <option value="RWF">RWF</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+              </select>
+              {errors.seller_listing_currency && (
+                <p className="text-sm text-destructive">{errors.seller_listing_currency}</p>
+              )}
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="seller-listing-image">{sellerFields.listingImage}</Label>
+              <Input
+                id="seller-listing-image"
+                name="seller_listing_image"
+                type="url"
+                maxLength={500}
+                placeholder="https://"
+                aria-invalid={!!errors.seller_listing_image}
+              />
+              {errors.seller_listing_image && (
+                <p className="text-sm text-destructive">{errors.seller_listing_image}</p>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground sm:col-span-2">
+              {lang === "rw"
+                ? "Ntushyiremo passwords, private keys, seed phrases cyangwa amakuru y'ibanga."
+                : lang === "fr"
+                  ? "N'incluez aucun mot de passe, clé privée ou phrase de récupération."
+                  : "Do not include passwords, private keys or seed phrases."}
+            </p>
           </div>
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="seller-website">{sellerFields.website}</Label>
-            <Input
-              id="seller-website"
-              name="seller_website"
-              type="url"
-              maxLength={500}
-              placeholder="https://"
-              aria-invalid={!!errors.seller_website}
-            />
-            {errors.seller_website && <p className="text-sm text-destructive">{errors.seller_website}</p>}
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="seller-prices">{sellerFields.prices}</Label>
-            <Input id="seller-prices" name="seller_prices" maxLength={160} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="seller-fulfilment">{sellerFields.fulfilment}</Label>
-            <Input
-              id="seller-fulfilment"
-              name="seller_fulfilment"
-              maxLength={240}
-              required
-              aria-invalid={!!errors.seller_fulfilment}
-            />
-            {errors.seller_fulfilment && <p className="text-sm text-destructive">{errors.seller_fulfilment}</p>}
-          </div>
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="seller-support">{sellerFields.support}</Label>
-            <Input id="seller-support" name="seller_support" maxLength={160} />
-          </div>
-          <div className="sm:col-span-2 border-t pt-4">
-            <h3 className="font-semibold">{lang === "rw" ? "Urugero rw'igicuruzwa cya mbere" : lang === "fr" ? "Exemple de première annonce" : "First sample listing"}</h3>
-            <p className="mt-1 text-xs text-muted-foreground">{lang === "rw" ? "Ibi bifasha ikipe gusuzuma ibyo ushaka kugurisha. Ntabwo bihita bishyirwa ku isoko." : lang === "fr" ? "Ces informations aident l'équipe à examiner votre offre. Elles ne publient pas automatiquement une annonce." : "Help the team review what you plan to offer. This does not publish a marketplace listing."}</p>
-          </div>
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="seller-listing-title">{sellerFields.listingTitle}</Label>
-            <Input id="seller-listing-title" name="seller_listing_title" maxLength={120} aria-invalid={!!errors.seller_listing_title} />
-            {errors.seller_listing_title && <p className="text-sm text-destructive">{errors.seller_listing_title}</p>}
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="seller-listing-category">{sellerFields.listingCategory}</Label>
-            <Input id="seller-listing-category" name="seller_listing_category" maxLength={100} aria-invalid={!!errors.seller_listing_category} />
-            {errors.seller_listing_category && <p className="text-sm text-destructive">{errors.seller_listing_category}</p>}
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="seller-listing-availability">{sellerFields.listingAvailability}</Label>
-            <Input id="seller-listing-availability" name="seller_listing_availability" maxLength={120} />
-          </div>
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="seller-listing-description">{sellerFields.listingDescription}</Label>
-            <Textarea id="seller-listing-description" name="seller_listing_description" rows={3} maxLength={600} aria-invalid={!!errors.seller_listing_description} />
-            {errors.seller_listing_description && <p className="text-sm text-destructive">{errors.seller_listing_description}</p>}
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="seller-listing-price">{sellerFields.listingPrice}</Label>
-            <Input id="seller-listing-price" name="seller_listing_price" inputMode="decimal" maxLength={16} aria-invalid={!!errors.seller_listing_price} />
-            {errors.seller_listing_price && <p className="text-sm text-destructive">{errors.seller_listing_price}</p>}
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="seller-listing-currency">{sellerFields.listingCurrency}</Label>
-            <select id="seller-listing-currency" name="seller_listing_currency" defaultValue="" className={selectCls}>
-              <option value="">—</option>
-              <option value="RWF">RWF</option>
-              <option value="USD">USD</option>
-              <option value="EUR">EUR</option>
-              <option value="GBP">GBP</option>
-            </select>
-            {errors.seller_listing_currency && <p className="text-sm text-destructive">{errors.seller_listing_currency}</p>}
-          </div>
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="seller-listing-image">{sellerFields.listingImage}</Label>
-            <Input id="seller-listing-image" name="seller_listing_image" type="url" maxLength={500} placeholder="https://" aria-invalid={!!errors.seller_listing_image} />
-            {errors.seller_listing_image && <p className="text-sm text-destructive">{errors.seller_listing_image}</p>}
-          </div>
-          <p className="text-xs text-muted-foreground sm:col-span-2">
-            {lang === "rw"
-              ? "Ntushyiremo passwords, private keys, seed phrases cyangwa amakuru y'ibanga."
-              : lang === "fr"
-                ? "N'incluez aucun mot de passe, clé privée ou phrase de récupération."
-                : "Do not include passwords, private keys or seed phrases."}
-          </p>
-        </div>
         </>
       )}
       <div className="space-y-1.5">
