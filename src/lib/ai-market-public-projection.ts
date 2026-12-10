@@ -9,9 +9,19 @@ export type PublicAiMarketListing = {
 };
 
 const currencies = new Set(["USD", "RWF", "EUR", "GBP"]);
+const unsafeText = /[\u0000-\u001F\u007F-\u009F\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function normalizePublicText(value: unknown, min: number, max: number): string | null {
+  if (typeof value !== "string") return null;
+  const normalized = value.normalize("NFC").trim();
+  if (normalized.length < min || normalized.length > max || unsafeText.test(normalized)) {
+    return null;
+  }
+  return normalized;
 }
 
 /**
@@ -22,19 +32,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function projectPublicAiMarketListing(value: unknown): PublicAiMarketListing | null {
   if (!isRecord(value) || value.status !== "approved") return null;
 
-  const { id, title, description, category, price, currency, created_at } = value;
+  const id = typeof value.id === "string" ? value.id.trim() : "";
+  const title = normalizePublicText(value.title, 3, 120);
+  const description = normalizePublicText(value.description, 20, 5000);
+  const category = normalizePublicText(value.category, 2, 60);
+  const { price, currency, created_at } = value;
+
   if (
-    typeof id !== "string" ||
     id.length === 0 ||
-    typeof title !== "string" ||
-    title.length < 3 ||
-    title.length > 120 ||
-    typeof description !== "string" ||
-    description.length < 20 ||
-    description.length > 5000 ||
-    typeof category !== "string" ||
-    category.length < 2 ||
-    category.length > 60 ||
+    id.length > 128 ||
+    title === null ||
+    description === null ||
+    category === null ||
     typeof price !== "number" ||
     !Number.isFinite(price) ||
     price < 0 ||
@@ -47,5 +56,13 @@ export function projectPublicAiMarketListing(value: unknown): PublicAiMarketList
     return null;
   }
 
-  return { id, title, description, category, price, currency: currency as PublicAiMarketListing["currency"], created_at };
+  return {
+    id,
+    title,
+    description,
+    category,
+    price,
+    currency: currency as PublicAiMarketListing["currency"],
+    created_at,
+  };
 }
