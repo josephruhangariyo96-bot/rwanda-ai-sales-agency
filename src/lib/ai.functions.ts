@@ -107,6 +107,30 @@ Create the requested content using the instructions. Make the result coherent an
       console.error("[AI] All configured AI providers failed", generated.error);
       return { ok: false as const, error: generated.error };
     }
+
+    // Give Kinyarwanda a dedicated editorial review before it reaches the user.
+    if (data.language === "Kinyarwanda") {
+      const reviewSystem = [
+        "Uri umwanditsi mukuru w'Ikinyarwanda gikoreshwa mu Rwanda.",
+        "Kosora inyandiko uyigire Ikinyarwanda gisanzwe, cyumvikana, cy'umwimerere kandi cyubahiriza ikibonezamvugo.",
+        "Kosora imyandikire, utwatuzo, imiterere y'interuro n'imvugo idasanzwe. Irinde guhinduranya indimi keretse amazina yihariye n'amagambo ya tekiniki adafite ubusobanuro busanzwe.",
+        "Ntuhindure igitekerezo, amazina, imibare, ibiciro, amatariki, URL cyangwa amakuru yatanzwe. Ntuhimbe amakuru mashya.",
+        "Subiza inyandiko yakosowe gusa, nta bisobanuro by'ibyo wahinduye."
+      ].join("\\n");
+      const reviewPrompt = `Ubwoko: ${data.kind}\\nAbayigenewe: ${data.audience}\\nINYANDIKO YO GUKOSORA:\\n<<<\\n${generated.content}\\n>>>`;
+      let reviewed = geminiKey
+        ? await generateWithGemini({ apiKey: geminiKey, systemPrompt: reviewSystem, userPrompt: reviewPrompt })
+        : { ok: false as const, error: "not_configured" as const };
+      if (!reviewed.ok && openRouterKey) {
+        reviewed = await generateWithOpenRouter({ apiKey: openRouterKey, systemPrompt: reviewSystem, userPrompt: reviewPrompt });
+      }
+      if (!reviewed.ok) {
+        console.error("[AI] Kinyarwanda editorial review failed", reviewed.error);
+        return { ok: false as const, error: reviewed.error };
+      }
+      return { ok: true as const, content: reviewed.content, languageReviewed: true as const };
+    }
+
     return { ok: true as const, content: generated.content };
   });
 
