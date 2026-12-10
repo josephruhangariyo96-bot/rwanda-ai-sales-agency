@@ -46,7 +46,12 @@ export const paymentProofSchema = z.object({
     .string()
     .trim()
     .regex(/^\+?[0-9 ]{9,16}$/),
-  transactionId: z.string().trim().min(4).max(40).regex(/^[A-Za-z0-9.-]+$/),
+  transactionId: z
+    .string()
+    .trim()
+    .min(4)
+    .max(40)
+    .regex(/^[A-Za-z0-9.-]+$/),
 });
 
 export const cryptoProofSchema = z.object({
