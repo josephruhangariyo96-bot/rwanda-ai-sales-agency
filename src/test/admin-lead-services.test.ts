@@ -15,6 +15,6 @@ describe("admin CRM service filters", () => {
 
   it("formats future module identifiers without corrupting the label", () => {
     expect(getLeadServiceLabel("crypto-harvest_hub")).toBe("Crypto Harvest Hub");
-    expect(getLeadServiceLabel("ai-world-studio")).toBe("Ai World Studio");
+    expect(getLeadServiceLabel("ai-world-studio")).toBe("AI World Studio");
   });
 });
