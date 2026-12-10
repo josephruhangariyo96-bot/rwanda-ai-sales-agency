@@ -133,3 +133,117 @@ GRANT EXECUTE ON FUNCTION public.admin_set_campaign_invoice_status(uuid,text,tex
 
 COMMENT ON TABLE public.campaign_invoices IS
   'Admin-issued advertising quotes. Payment proof and verification are deliberately separate from AI estimates; no automatic ad spend or campaign activation.';
+
+
+-- Customer-safe invoice lookup: reveals invoice terms only when reference and email match.
+CREATE OR REPLACE FUNCTION public.lookup_campaign_invoice(p_reference text, p_email text)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE v_invoice public.campaign_invoices%rowtype;
+BEGIN
+  IF p_reference IS NULL OR p_reference !~* '^RAS-AD-[A-Z0-9]{8}$'
+    OR p_email IS NULL OR length(p_email) > 255
+    OR p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$' THEN
+    RETURN jsonb_build_object('ok',false,'error','not_found');
+  END IF;
+  SELECT * INTO v_invoice FROM public.campaign_invoices
+  WHERE reference = upper(btrim(p_reference))
+    AND customer_email = lower(btrim(p_email));
+  IF NOT FOUND THEN RETURN jsonb_build_object('ok',false,'error','not_found'); END IF;
+  IF v_invoice.quote_expires_at IS NOT NULL AND v_invoice.quote_expires_at <= now()
+    AND v_invoice.status IN ('quoted','awaiting_payment') THEN
+    UPDATE public.campaign_invoices SET status='expired',updated_at=now() WHERE id=v_invoice.id;
+    v_invoice.status := 'expired';
+  END IF;
+  RETURN jsonb_build_object(
+    'ok',true,'reference',v_invoice.reference,'description',v_invoice.description,
+    'serviceFeeUsd',v_invoice.service_fee_usd,'adBudgetUsd',v_invoice.ad_budget_usd,
+    'totalUsd',v_invoice.total_usd,'status',v_invoice.status,
+    'paymentMethod',v_invoice.payment_method,'expiresAt',v_invoice.quote_expires_at
+  );
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.submit_campaign_invoice_momo_proof(
+  p_reference text, p_email text, p_payer_number text, p_transaction_id text
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE v_invoice public.campaign_invoices%rowtype; v_tx text; v_number text;
+BEGIN
+  v_tx := btrim(coalesce(p_transaction_id,''));
+  v_number := btrim(coalesce(p_payer_number,''));
+  IF p_reference IS NULL OR p_reference !~* '^RAS-AD-[A-Z0-9]{8}$'
+    OR p_email IS NULL OR length(p_email)>255
+    OR p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$'
+    OR v_number !~ '^\\+?[0-9 ]{9,16}$'
+    OR length(v_tx)<4 OR length(v_tx)>40 OR v_tx !~ '^[A-Za-z0-9.-]+$' THEN
+    RETURN jsonb_build_object('ok',false,'error','not_found');
+  END IF;
+  SELECT * INTO v_invoice FROM public.campaign_invoices
+  WHERE reference=upper(btrim(p_reference)) AND customer_email=lower(btrim(p_email))
+  FOR UPDATE;
+  IF NOT FOUND OR v_invoice.status <> 'awaiting_payment'
+    OR (v_invoice.quote_expires_at IS NOT NULL AND v_invoice.quote_expires_at <= now()) THEN
+    RETURN jsonb_build_object('ok',false,'error','invalid_state');
+  END IF;
+  UPDATE public.campaign_invoices SET payment_method='momo',payer_momo_number=v_number,
+    momo_transaction_id=v_tx,status='proof_submitted',updated_at=now() WHERE id=v_invoice.id;
+  RETURN jsonb_build_object('ok',true);
+EXCEPTION WHEN unique_violation THEN
+  RETURN jsonb_build_object('ok',false,'error','duplicate_transaction');
+WHEN OTHERS THEN
+  RETURN jsonb_build_object('ok',false,'error','server');
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.submit_campaign_invoice_crypto_proof(
+  p_reference text, p_email text, p_tx_hash text
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE v_invoice public.campaign_invoices%rowtype; v_hash text; v_settings public.site_settings%rowtype;
+BEGIN
+  v_hash := lower(btrim(coalesce(p_tx_hash,'')));
+  IF p_reference IS NULL OR p_reference !~* '^RAS-AD-[A-Z0-9]{8}$'
+    OR p_email IS NULL OR length(p_email)>255
+    OR p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$'
+    OR v_hash !~ '^[0-9a-f]{64}$' THEN
+    RETURN jsonb_build_object('ok',false,'error','not_found');
+  END IF;
+  SELECT * INTO v_settings FROM public.site_settings WHERE id=1;
+  IF NOT coalesce(v_settings.crypto_enabled,false)
+    OR coalesce(v_settings.crypto_network,'') <> 'TRC20'
+    OR coalesce(v_settings.crypto_wallet_address,'') !~ '^T[1-9A-HJ-NP-Za-km-z]{33}$' THEN
+    RETURN jsonb_build_object('ok',false,'error','crypto_disabled');
+  END IF;
+  SELECT * INTO v_invoice FROM public.campaign_invoices
+  WHERE reference=upper(btrim(p_reference)) AND customer_email=lower(btrim(p_email))
+  FOR UPDATE;
+  IF NOT FOUND OR v_invoice.status <> 'awaiting_payment'
+    OR (v_invoice.quote_expires_at IS NOT NULL AND v_invoice.quote_expires_at <= now()) THEN
+    RETURN jsonb_build_object('ok',false,'error','invalid_state');
+  END IF;
+  UPDATE public.campaign_invoices SET payment_method='crypto',crypto_tx_hash=v_hash,
+    status='proof_submitted',updated_at=now() WHERE id=v_invoice.id;
+  RETURN jsonb_build_object('ok',true);
+EXCEPTION WHEN unique_violation THEN
+  RETURN jsonb_build_object('ok',false,'error','duplicate_transaction');
+WHEN OTHERS THEN
+  RETURN jsonb_build_object('ok',false,'error','server');
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.lookup_campaign_invoice(text,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.submit_campaign_invoice_momo_proof(text,text,text,text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.submit_campaign_invoice_crypto_proof(text,text,text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.lookup_campaign_invoice(text,text) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.submit_campaign_invoice_momo_proof(text,text,text,text) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.submit_campaign_invoice_crypto_proof(text,text,text) TO anon, authenticated;
