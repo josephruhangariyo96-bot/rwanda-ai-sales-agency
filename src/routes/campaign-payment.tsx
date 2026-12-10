@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +19,9 @@ export const Route = createFileRoute("/campaign-payment")({
 });
 
 function CampaignPaymentPage() {
+  const fetchConfig = useServerFn(getPublicConfig);
+  const configQuery = useQuery({ queryKey: ["public-config"], queryFn: () => fetchConfig() });
+  const config = configQuery.data ?? { momo: { number: null, accountName: null, rate: null }, crypto: { enabled: false, wallet: null, asset: "USDT", network: "TRC20" } };
   const lookup = useServerFn(lookupCampaignInvoice);
   const momoProof = useServerFn(submitCampaignInvoiceMomoProof);
   const cryptoProof = useServerFn(submitCampaignInvoiceCryptoProof);
@@ -30,7 +34,6 @@ function CampaignPaymentPage() {
   const [txHash, setTxHash] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const config = getPublicConfig();
 
   async function findInvoice(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
