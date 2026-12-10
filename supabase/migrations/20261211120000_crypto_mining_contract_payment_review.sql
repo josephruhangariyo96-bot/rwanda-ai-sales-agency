@@ -99,6 +99,23 @@ with check (
   and actor_user_id = (select auth.uid())
 );
 
+grant insert on public.crypto_mining_platform_revenue to authenticated;
+
+create policy "Admins record revenue from verified mining payments"
+on public.crypto_mining_platform_revenue for insert to authenticated
+with check (
+  public.has_role((select auth.uid()), 'admin'::public.app_role)
+  and exists (
+    select 1
+    from public.crypto_mining_contract_payments p
+    where p.purchase_request_id = crypto_mining_platform_revenue.purchase_request_id
+      and p.status = 'verified'
+      and p.amount_usd = crypto_mining_platform_revenue.gross_received_usd
+      and (case when p.method = 'crypto' then p.tx_hash else p.transaction_reference end)
+          = crypto_mining_platform_revenue.payment_reference
+  )
+);
+
 create or replace function public.audit_crypto_mining_payment_review()
 returns trigger
 language plpgsql
