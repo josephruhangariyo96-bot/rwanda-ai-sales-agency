@@ -28,7 +28,7 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
-  
+
   it("exports the campaign invoice payment page with canonical SEO metadata", () => {
     expect(campaignPaymentRoute.options.component).toBeTypeOf("function");
     const head = campaignPaymentRoute.options.head;
@@ -49,5 +49,4 @@ describe("App routing", () => {
       }),
     );
   });
-
 });
