@@ -64,6 +64,12 @@ describe("AI Market public listing projection", () => {
     expect(projectPublicAiMarketListing({ ...approvedRow, created_at: "2026-12-10T00:00:00+02:00" })).not.toBeNull();
   });
 
+  it("rejects impossible calendar dates and accepts leap days", () => {
+    expect(projectPublicAiMarketListing({ ...approvedRow, created_at: "2026-02-29T00:00:00Z" })).toBeNull();
+    expect(projectPublicAiMarketListing({ ...approvedRow, created_at: "2024-02-29T00:00:00Z" })).not.toBeNull();
+    expect(projectPublicAiMarketListing({ ...approvedRow, created_at: "2026-04-31T00:00:00Z" })).toBeNull();
+  });
+
   it("rejects control and bidirectional override characters in public text", () => {
     expect(projectPublicAiMarketListing({ ...approvedRow, title: "Safe\u202Etitle" })).toBeNull();
     expect(projectPublicAiMarketListing({ ...approvedRow, description: "Text\u0085 with hidden control characters that must be rejected." })).toBeNull();
