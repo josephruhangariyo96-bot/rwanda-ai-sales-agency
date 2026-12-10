@@ -97,3 +97,19 @@ describe("AI Market runtime input guards", () => {
     expect(validateListingDraft(base)).toEqual(expect.arrayContaining(["price", "currency"]));
   });
 });
+
+describe("AI Market review actor runtime guards", () => {
+  it("rejects unknown actors without throwing", () => {
+    expect(() =>
+      canTransitionListingReview("unknown" as never, "submitted", "approved"),
+    ).not.toThrow();
+    expect(
+      canTransitionListingReview("unknown" as never, "submitted", "approved"),
+    ).toBe(false);
+  });
+
+  it("keeps seller approval and moderation transitions denied", () => {
+    expect(canTransitionListingReview("seller", "submitted", "approved")).toBe(false);
+    expect(canTransitionListingReview("seller", "approved", "suspended")).toBe(false);
+  });
+});

@@ -25,6 +25,7 @@ export function canTransitionListingReview(
   current: ListingReviewStatus,
   next: ListingReviewStatus,
 ): boolean {
+  if (actor !== "seller" && actor !== "admin") return false;
   return transitions[actor][current]?.includes(next) ?? false;
 }
 
