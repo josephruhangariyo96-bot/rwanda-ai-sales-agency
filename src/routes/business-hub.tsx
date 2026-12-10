@@ -432,8 +432,7 @@ function BusinessHubPage() {
             {ecosystem.ctaTitle}
           </h2>
           <p className="mt-3 max-w-2xl opacity-90">
-            Share your goals, budget range and timeline. We will review the brief and respond with a
-            practical scope before any work begins.
+            {ecosystem.ctaIntro}
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg" variant="secondary">
