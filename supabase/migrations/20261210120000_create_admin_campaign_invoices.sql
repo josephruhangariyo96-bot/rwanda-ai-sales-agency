@@ -178,7 +178,7 @@ DECLARE v_invoice public.campaign_invoices%rowtype;
 BEGIN
   IF p_reference IS NULL OR p_reference !~* '^RAS-AD-[A-Z0-9]{8}$'
     OR p_email IS NULL OR length(p_email) > 255
-    OR p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$' THEN
+    OR p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' THEN
     RETURN jsonb_build_object('ok',false,'error','not_found');
   END IF;
   SELECT * INTO v_invoice FROM public.campaign_invoices
@@ -212,7 +212,7 @@ BEGIN
   v_number := btrim(coalesce(p_payer_number,''));
   IF p_reference IS NULL OR p_reference !~* '^RAS-AD-[A-Z0-9]{8}$'
     OR p_email IS NULL OR length(p_email)>255
-    OR p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$'
+    OR p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
     OR v_number !~ '^\\+?[0-9 ]{9,16}$'
     OR length(v_tx)<4 OR length(v_tx)>40 OR v_tx !~ '^[A-Za-z0-9.-]+$' THEN
     RETURN jsonb_build_object('ok',false,'error','not_found');
@@ -246,7 +246,7 @@ BEGIN
   v_hash := lower(btrim(coalesce(p_tx_hash,'')));
   IF p_reference IS NULL OR p_reference !~* '^RAS-AD-[A-Z0-9]{8}$'
     OR p_email IS NULL OR length(p_email)>255
-    OR p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$'
+    OR p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
     OR v_hash !~ '^[0-9a-f]{64}$' THEN
     RETURN jsonb_build_object('ok',false,'error','not_found');
   END IF;
