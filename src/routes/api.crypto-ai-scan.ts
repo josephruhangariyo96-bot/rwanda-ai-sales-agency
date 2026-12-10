@@ -138,7 +138,9 @@ async function runScan(request: Request) {
         .eq("is_listed", true)
         .order("market_cap_rank", { ascending: true })
         .limit(MARKET_LIMIT);
-      if (selectError) throw new Error(`Could not load market assets for AI: ${selectError.message}`);
+      if (selectError) {
+        throw new Error(`Could not load market assets for AI: ${selectError.message}`);
+      }
 
       const cutoff = Date.now() - SUMMARY_REFRESH_DAYS * 24 * 60 * 60 * 1000;
       const due = (storedCoins ?? [])
