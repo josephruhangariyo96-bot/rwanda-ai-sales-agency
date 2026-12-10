@@ -29,11 +29,36 @@ export function LeadForm({
   const f = t.form;
   const { sellerOptionLabel, jobsOptionLabel } = getLeadServiceOptionLabels(lang);
   const sellerFields = {
-    categories: lang === "rw" ? "Ibyiciro by'ibicuruzwa cyangwa serivisi" : lang === "fr" ? "Catégories de produits ou services" : "Product or service categories",
-    website: lang === "rw" ? "Urubuga cyangwa catalogue rusange (si ngombwa)" : lang === "fr" ? "Site web ou catalogue public (facultatif)" : "Public website or catalogue (optional)",
-    prices: lang === "rw" ? "Ibiciro uteganya (si ngombwa)" : lang === "fr" ? "Prix indicatifs (facultatif)" : "Indicative prices (optional)",
-    fulfilment: lang === "rw" ? "Uko uzageza ibicuruzwa kuri ba-kiriya" : lang === "fr" ? "Mode de livraison ou d'exécution" : "Delivery or fulfilment method",
-    support: lang === "rw" ? "Uko abakiriya bazabona ubufasha (si ngombwa)" : lang === "fr" ? "Contact d'assistance client (facultatif)" : "Customer support contact (optional)",
+    categories:
+      lang === "rw"
+        ? "Ibyiciro by'ibicuruzwa cyangwa serivisi"
+        : lang === "fr"
+          ? "Catégories de produits ou services"
+          : "Product or service categories",
+    website:
+      lang === "rw"
+        ? "Urubuga cyangwa catalogue rusange (si ngombwa)"
+        : lang === "fr"
+          ? "Site web ou catalogue public (facultatif)"
+          : "Public website or catalogue (optional)",
+    prices:
+      lang === "rw"
+        ? "Ibiciro uteganya (si ngombwa)"
+        : lang === "fr"
+          ? "Prix indicatifs (facultatif)"
+          : "Indicative prices (optional)",
+    fulfilment:
+      lang === "rw"
+        ? "Uko uzageza ibicuruzwa kuri ba-kiriya"
+        : lang === "fr"
+          ? "Mode de livraison ou d'exécution"
+          : "Delivery or fulfilment method",
+    support:
+      lang === "rw"
+        ? "Uko abakiriya bazabona ubufasha (si ngombwa)"
+        : lang === "fr"
+          ? "Contact d'assistance client (facultatif)"
+          : "Customer support contact (optional)",
   };
   const send = useServerFn(submitLead);
   const [errors, setErrors] = useState<Errors>({});
@@ -76,7 +101,9 @@ export function LeadForm({
     const sellerDetails =
       defaultService === "seller-onboarding"
         ? sellerEntries
-            .filter((entry): entry is [string, string] => Boolean(entry[1]?.trim()))
+            .filter(
+              (entry): entry is [string, string] => Boolean(entry[1]?.trim()),
+            )
             .map(([label, value]) => `${label}: ${value.trim()}`)
             .join("\n")
         : "";
@@ -136,7 +163,11 @@ export function LeadForm({
     );
   }
 
-  const field = (name: string, label: string, props: React.ComponentProps<typeof Input> = {}) => (
+  const field = (
+    name: string,
+    label: string,
+    props: React.ComponentProps<typeof Input> = {},
+  ) => (
     <div className="space-y-1.5">
       <Label htmlFor={`${kind}-${name}`}>{label}</Label>
       <Input
@@ -194,7 +225,12 @@ export function LeadForm({
           <>
             <div className="space-y-1.5">
               <Label htmlFor="brief-budget">{t.brief.budget}</Label>
-              <select id="brief-budget" name="budget" className={selectCls} defaultValue="">
+              <select
+                id="brief-budget"
+                name="budget"
+                className={selectCls}
+                defaultValue=""
+              >
                 <option value="">—</option>
                 {t.brief.budgets.map((b) => (
                   <option key={b} value={b}>
@@ -205,7 +241,12 @@ export function LeadForm({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="brief-timeline">{t.brief.timeline}</Label>
-              <select id="brief-timeline" name="timeline" className={selectCls} defaultValue="">
+              <select
+                id="brief-timeline"
+                name="timeline"
+                className={selectCls}
+                defaultValue=""
+              >
                 <option value="">—</option>
                 {t.brief.timelines.map((b) => (
                   <option key={b} value={b}>
@@ -219,8 +260,8 @@ export function LeadForm({
       </div>
       {defaultService === "seller-onboarding" && (
         <>
-        <input type="hidden" name="seller_application" value="true" />
-        <div className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-2">
+          <input type="hidden" name="seller_application" value="true" />
+          <div className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="seller-categories">{sellerFields.categories}</Label>
             <Input
@@ -230,7 +271,11 @@ export function LeadForm({
               required
               aria-invalid={!!errors.seller_categories}
             />
-            {errors.seller_categories && <p className="text-sm text-destructive">{errors.seller_categories}</p>}
+            {errors.seller_categories && (
+              <p className="text-sm text-destructive">
+                {errors.seller_categories}
+              </p>
+            )}
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="seller-website">{sellerFields.website}</Label>
@@ -242,7 +287,11 @@ export function LeadForm({
               placeholder="https://"
               aria-invalid={!!errors.seller_website}
             />
-            {errors.seller_website && <p className="text-sm text-destructive">{errors.seller_website}</p>}
+            {errors.seller_website && (
+              <p className="text-sm text-destructive">
+                {errors.seller_website}
+              </p>
+            )}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="seller-prices">{sellerFields.prices}</Label>
@@ -257,7 +306,11 @@ export function LeadForm({
               required
               aria-invalid={!!errors.seller_fulfilment}
             />
-            {errors.seller_fulfilment && <p className="text-sm text-destructive">{errors.seller_fulfilment}</p>}
+            {errors.seller_fulfilment && (
+              <p className="text-sm text-destructive">
+                {errors.seller_fulfilment}
+              </p>
+            )}
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="seller-support">{sellerFields.support}</Label>
@@ -270,7 +323,7 @@ export function LeadForm({
                 ? "N'incluez aucun mot de passe, clé privée ou phrase de récupération."
                 : "Do not include passwords, private keys or seed phrases."}
           </p>
-        </div>
+          </div>
         </>
       )}
       <div className="space-y-1.5">
@@ -282,7 +335,9 @@ export function LeadForm({
           maxLength={3000}
           aria-invalid={!!errors["message"]}
         />
-        {errors["message"] && <p className="text-sm text-destructive">{errors["message"]}</p>}
+        {errors["message"] && (
+          <p className="text-sm text-destructive">{errors["message"]}</p>
+        )}
       </div>
       {/* Honeypot for bots: hidden from people and screen readers */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -311,13 +366,20 @@ export function LeadForm({
           .
         </Label>
       </div>
-      {errors["consent"] && <p className="text-sm text-destructive">{errors["consent"]}</p>}
+      {errors["consent"] && (
+        <p className="text-sm text-destructive">{errors["consent"]}</p>
+      )}
       {serverError && (
         <p role="alert" className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
           {serverError}
         </p>
       )}
-      <Button type="submit" size="lg" disabled={m.isPending} className="w-full sm:w-auto">
+      <Button
+        type="submit"
+        size="lg"
+        disabled={m.isPending}
+        className="w-full sm:w-auto"
+      >
         {m.isPending ? f.sending : f.submit}
       </Button>
     </form>
