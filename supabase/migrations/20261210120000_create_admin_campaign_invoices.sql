@@ -187,11 +187,18 @@ BEGIN
   END IF;
   SELECT * INTO v_invoice FROM public.campaign_invoices
   WHERE reference = upper(btrim(p_reference))
-    AND customer_email = lower(btrim(p_email));
+    AND customer_email = lower(btrim(p_email))
+  FOR UPDATE;
   IF NOT FOUND THEN RETURN jsonb_build_object('ok',false,'error','not_found'); END IF;
   IF v_invoice.quote_expires_at IS NOT NULL AND v_invoice.quote_expires_at <= now()
     AND v_invoice.status IN ('quoted','awaiting_payment') THEN
     UPDATE public.campaign_invoices SET status='expired',updated_at=now() WHERE id=v_invoice.id;
+    INSERT INTO public.campaign_invoice_audit_events(
+      invoice_id,actor_user_id,action,previous_status,new_status,metadata
+    ) VALUES (
+      v_invoice.id,NULL,'expired',v_invoice.status,'expired',
+      jsonb_build_object('reason','quote_expired')
+    );
     v_invoice.status := 'expired';
   END IF;
   RETURN jsonb_build_object(
