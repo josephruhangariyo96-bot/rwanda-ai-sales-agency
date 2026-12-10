@@ -154,7 +154,9 @@ async function runScan(request: Request) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data: storedCoins, error: selectError } = await (admin as any)
         .from("crypto_market_assets")
-        .select("id,coingecko_id,name,symbol,current_price_usd,market_cap_usd,market_cap_rank,price_change_percentage_24h,last_ai_generated_at")
+        .select(
+          "id,coingecko_id,name,symbol,current_price_usd,market_cap_usd,market_cap_rank,price_change_percentage_24h,last_ai_generated_at",
+        )
         .eq("is_listed", true)
         .order("market_cap_rank", { ascending: true })
         .limit(MARKET_LIMIT);
