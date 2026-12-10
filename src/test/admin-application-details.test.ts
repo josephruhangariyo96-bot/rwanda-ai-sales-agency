@@ -46,10 +46,10 @@ describe("parseApplicationMessage", () => {
 
   it("parses French and Kinyarwanda sample listing labels", () => {
     const french = parseApplicationMessage(
-      "Nom du premier produit (facultatif): Sac artisanal\\nCatégorie du produit: Mode\\nDescription du produit: Sac fait main",
+      "Nom du premier produit (facultatif): Sac artisanal\nCatégorie du produit: Mode\nDescription du produit: Sac fait main",
     );
     const kinyarwanda = parseApplicationMessage(
-      "Izina ry'igicuruzwa cya mbere (si ngombwa): Agaseke\\nIcyiciro cy'igicuruzwa: Ubukorikori\\nIbisobanuro by'igicuruzwa: Agaseke gakozwe n'intoki",
+      "Izina ry'igicuruzwa cya mbere (si ngombwa): Agaseke\nIcyiciro cy'igicuruzwa: Ubukorikori\nIbisobanuro by'igicuruzwa: Agaseke gakozwe n'intoki",
     );
     expect(french.fields.listingTitle).toBe("Sac artisanal");
     expect(french.fields.listingCategory).toBe("Mode");
