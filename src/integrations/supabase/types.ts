@@ -526,7 +526,10 @@ export type Database = {
       }
       crypto_mining_purchase_requests: {
         Row: {
+          activated_at: string | null
+          activation_note: string | null
           admin_note: string | null
+          completed_at: string | null
           contract_id: string
           contract_months_snapshot: number
           contract_title_snapshot: string
@@ -535,6 +538,7 @@ export type Database = {
           id: string
           member_note: string | null
           platform_fee_bps_snapshot: number
+          provider_contract_reference: string | null
           provider_snapshot: string
           quoted_amount_usd: number
           reference: string
@@ -547,7 +551,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          activated_at?: string | null
+          activation_note?: string | null
           admin_note?: string | null
+          completed_at?: string | null
           contract_id: string
           contract_months_snapshot: number
           contract_title_snapshot: string
@@ -556,6 +563,7 @@ export type Database = {
           id?: string
           member_note?: string | null
           platform_fee_bps_snapshot?: number
+          provider_contract_reference?: string | null
           provider_snapshot: string
           quoted_amount_usd: number
           reference?: string
@@ -567,7 +575,10 @@ export type Database = {
           user_id: string
         }
         Update: {
+          activated_at?: string | null
+          activation_note?: string | null
           admin_note?: string | null
+          completed_at?: string | null
           contract_id?: string
           contract_months_snapshot?: number
           contract_title_snapshot?: string
@@ -576,6 +587,7 @@ export type Database = {
           id?: string
           member_note?: string | null
           platform_fee_bps_snapshot?: number
+          provider_contract_reference?: string | null
           provider_snapshot?: string
           quoted_amount_usd?: number
           reference?: string
