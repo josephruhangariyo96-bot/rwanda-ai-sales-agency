@@ -40,6 +40,7 @@ import {
 import { canAdminSet, type PaymentStatus } from "@/lib/payments";
 import { downloadCsv } from "@/lib/csv";
 import { pageHead } from "@/lib/seo";
+import { getLeadServiceLabel, getLeadServiceOptions } from "@/lib/admin-lead-services";
 import { F2PoolReadOnlyPanel } from "@/components/admin/F2PoolReadOnlyPanel";
 import { DailyMorningAdminPanel } from "@/components/admin/DailyMorningAdminPanel";
 import { AdminAICopilotPanel } from "@/components/admin/AdminAICopilotPanel";
@@ -176,9 +177,7 @@ function AdminPage() {
       if (leadStatus === "follow-up" && !isFollowUpDue(lead)) return false;
       if (leadStatus !== "all" && leadStatus !== "follow-up" && lead.status !== leadStatus)
         return false;
-      if (leadService === "marketing" && lead.service !== "marketing") return false;
-      if (leadService === "seller-onboarding" && lead.service !== "seller-onboarding") return false;
-      if (leadService === "jobs-careers" && lead.service !== "jobs-careers") return false;
+      if (leadService !== "all" && lead.service !== leadService) return false;
       return (
         !q ||
         [
@@ -473,9 +472,13 @@ function AdminPage() {
               className={`${selectCls} md:w-52`}
             >
               <option value="all">All services</option>
-              <option value="marketing">AI Africa Business Hub</option>
-              <option value="seller-onboarding">AI Market seller applications</option>
-              <option value="jobs-careers">Jobs &amp; Careers applications</option>
+              {getLeadServiceOptions((leadsQuery.data ?? []).map((lead) => lead.service)).map(
+                (service) => (
+                  <option key={service} value={service}>
+                    {getLeadServiceLabel(service)}
+                  </option>
+                ),
+              )}
             </select>
             <Button variant="outline" onClick={exportLeads} disabled={!filteredLeads.length}>
               <Download />
