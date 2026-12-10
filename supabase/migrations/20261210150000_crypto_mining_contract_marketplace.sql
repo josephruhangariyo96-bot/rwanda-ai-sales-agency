@@ -11,9 +11,11 @@ create table public.crypto_mining_contracts (
   network text not null check (char_length(btrim(network)) between 2 and 80),
   facility_country text not null check (char_length(btrim(facility_country)) between 2 and 100),
   facility_location text not null check (char_length(btrim(facility_location)) between 2 and 240),
+  facility_evidence_url text check (facility_evidence_url is null or facility_evidence_url ~ '^https://'),
   electricity_source text not null check (char_length(btrim(electricity_source)) between 5 and 1000),
   electricity_evidence_url text check (electricity_evidence_url is null or electricity_evidence_url ~ '^https://'),
   hardware_details text not null check (char_length(btrim(hardware_details)) between 5 and 1500),
+  hardware_evidence_url text check (hardware_evidence_url is null or hardware_evidence_url ~ '^https://'),
   hashrate_unit text not null check (hashrate_unit in ('TH/s','GH/s','MH/s')),
   min_units numeric(18,6) not null check (min_units > 0),
   max_units numeric(18,6) not null check (max_units >= min_units),
@@ -35,7 +37,14 @@ create table public.crypto_mining_contracts (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint crypto_mining_verified_requires_reviewer check (
-    status <> 'verified' or (verified_at is not null and verified_by is not null)
+    status <> 'verified' or (
+      verified_at is not null and verified_by is not null
+      and facility_evidence_url is not null
+      and electricity_evidence_url is not null
+      and hardware_evidence_url is not null
+      and provider_identity_evidence_url is not null
+      and verification_notes is not null and char_length(btrim(verification_notes)) >= 20
+    )
   ),
   constraint crypto_mining_active_only_verified check (
     not is_active or status = 'verified'
