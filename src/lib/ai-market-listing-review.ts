@@ -1,0 +1,58 @@
+export type ListingReviewStatus =
+  | "draft"
+  | "submitted"
+  | "needs_changes"
+  | "approved"
+  | "rejected"
+  | "suspended";
+
+export type ListingReviewActor = "seller" | "admin";
+
+const transitions: Record<ListingReviewActor, Partial<Record<ListingReviewStatus, ListingReviewStatus[]>>> = {
+  seller: {
+    draft: ["submitted"],
+    needs_changes: ["submitted"],
+    approved: ["submitted"],
+  },
+  admin: {
+    submitted: ["needs_changes", "approved", "rejected"],
+    approved: ["suspended"],
+    suspended: ["approved", "rejected"],
+  },
+};
+
+export function canTransitionListingReview(
+  actor: ListingReviewActor,
+  current: ListingReviewStatus,
+  next: ListingReviewStatus,
+): boolean {
+  return transitions[actor][current]?.includes(next) ?? false;
+}
+
+export function isPubliclyVisibleListing(status: ListingReviewStatus): boolean {
+  return status === "approved";
+}
+
+export type ListingDraftInput = {
+  title: string;
+  description: string;
+  price: number;
+  currency: string;
+  category: string;
+};
+
+export function validateListingDraft(input: ListingDraftInput): string[] {
+  const errors: string[] = [];
+  const title = input.title.normalize("NFC").trim();
+  const description = input.description.normalize("NFC").trim();
+  const category = input.category.normalize("NFC").trim();
+  if (title.length < 3 || title.length > 120) errors.push("title");
+  if (description.length < 20 || description.length > 5000) errors.push("description");
+  if (!Number.isFinite(input.price) || input.price < 0 || input.price > 1_000_000_000) errors.push("price");
+  if (!/^(USD|RWF|EUR|GBP)$/.test(input.currency)) errors.push("currency");
+  if (category.length < 2 || category.length > 60) errors.push("category");
+  if ([title, description, category].some((value) => /[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/u.test(value))) {
+    errors.push("control_characters");
+  }
+  return errors;
+}
