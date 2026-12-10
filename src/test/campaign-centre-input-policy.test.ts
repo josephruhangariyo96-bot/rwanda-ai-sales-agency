@@ -27,20 +27,28 @@ describe("campaign centre input policy", () => {
 
   it("rejects missing, oversized and hidden-control input", () => {
     expect(validateCampaignDraftInput({ ...validInput, business: " " })).toContain("business");
-    expect(validateCampaignDraftInput({ ...validInput, offer: "x".repeat(501) })).toContain("offer");
+    expect(validateCampaignDraftInput({ ...validInput, offer: "x".repeat(501) })).toContain(
+      "offer",
+    );
     expect(validateCampaignDraftInput({ ...validInput, audience: "buyers\u202E" })).toContain("audience");
   });
 
   it("allows only known unique channels and requires at least one", () => {
     expect(validateCampaignDraftInput({ ...validInput, channels: [] })).toContain("channels");
-    expect(validateCampaignDraftInput({ ...validInput, channels: ["Facebook", "Facebook"] })).toContain("channels");
-    expect(validateCampaignDraftInput({ ...validInput, channels: ["Unknown channel"] })).toContain("channels");
+    expect(
+      validateCampaignDraftInput({ ...validInput, channels: ["Facebook", "Facebook"] }),
+    ).toContain("channels");
+    expect(validateCampaignDraftInput({ ...validInput, channels: ["Unknown channel"] })).toContain(
+      "channels",
+    );
   });
 
   it("allows only supported campaign languages and tones", () => {
     expect(validateCampaignDraftInput({ ...validInput, language: "Kinyarwanda" })).toEqual([]);
     expect(validateCampaignDraftInput({ ...validInput, language: "Invented" })).toContain("language");
-    expect(validateCampaignDraftInput({ ...validInput, tone: "Unbounded hype" })).toContain("tone");
+    expect(validateCampaignDraftInput({ ...validInput, tone: "Unbounded hype" })).toContain(
+      "tone",
+    );
   });
 
   it("normalizes Unicode and enforces prompt length bounds", () => {
