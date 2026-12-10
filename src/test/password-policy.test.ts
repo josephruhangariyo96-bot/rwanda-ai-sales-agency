@@ -3,7 +3,7 @@ import { getPasswordStrengthError } from "@/lib/password-policy";
 
 describe("getPasswordStrengthError", () => {
   it("requires at least 14 characters", () => {
-    expect(getPasswordStrengthError("Aa1!short-pass")).toContain("at least 14 characters");
+    expect(getPasswordStrengthError("Aa1!short-pas")).toContain("at least 14 characters");
   });
 
   it("accepts a 14-character password with all required character classes", () => {
