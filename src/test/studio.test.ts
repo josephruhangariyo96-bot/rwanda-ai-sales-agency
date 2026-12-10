@@ -44,10 +44,10 @@ describe("studio advice", () => {
   });
 
   it("rejects control and bidirectional override characters in every customer-facing field", () => {
-    expect(cleanAdvice({ ...validAdvice, summary: "A clear plan\\u202E for customer enquiries." })).toBeNull();
-    expect(cleanAdvice({ ...validAdvice, services: [{ ...validAdvice.services[0], why: "This\\u200F changes text direction." }] })).toBeNull();
-    expect(cleanAdvice({ ...validAdvice, steps: ["Use a safe\\u0007 process now."] })).toBeNull();
-    expect(cleanAdvice({ ...validAdvice, caveats: "Review\\u2066 before publishing." })).toBeNull();
+    expect(cleanAdvice({ ...validAdvice, summary: "A clear plan\u202E for customer enquiries." })).toBeNull();
+    expect(cleanAdvice({ ...validAdvice, services: [{ ...validAdvice.services[0], why: "This\u200F changes text direction." }] })).toBeNull();
+    expect(cleanAdvice({ ...validAdvice, steps: ["Use a safe\u0007 process now."] })).toBeNull();
+    expect(cleanAdvice({ ...validAdvice, caveats: "Review\u2066 before publishing." })).toBeNull();
   });
 
   it("rejects unexpected fields inside generated service objects", () => {
