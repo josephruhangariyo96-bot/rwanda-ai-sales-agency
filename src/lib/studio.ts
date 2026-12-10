@@ -21,15 +21,20 @@ export type StudioResult =
   | { ok: true; advice: StudioAdvice }
   | { ok: false; error: "not_configured" | "signed_out" | "busy" | "credits" | "failed" };
 
+// Reject invisible directional controls and control characters in untrusted model text.
+const unsafeModelText = /[\u0000-\u001F\u007F-\u009F\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
+const safeModelText = (min: number, max: number) =>
+  z.string().trim().min(min).max(max).refine((value) => !unsafeModelText.test(value));
+
 // Validate untrusted model output before rendering it to a customer.
 const adviceSchema = z.object({
-  summary: z.string().trim().min(10).max(800),
+  summary: safeModelText(10, 800),
   services: z.array(z.object({
     id: z.string(),
-    why: z.string().trim().min(8).max(600),
-  })).min(1).max(12),
-  steps: z.array(z.string().trim().min(5).max(400)).min(1).max(6),
-  caveats: z.string().trim().min(5).max(600),
+    why: safeModelText(8, 600),
+  }).strict()).min(1).max(12),
+  steps: z.array(safeModelText(5, 400)).min(1).max(6),
+  caveats: safeModelText(5, 600),
 }).strict();
 
 export function cleanAdvice(raw: unknown): StudioAdvice | null {
