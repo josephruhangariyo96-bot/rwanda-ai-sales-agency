@@ -33,7 +33,7 @@ export function LanguageSwitcher() {
 }
 
 export function Header() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [open, setOpen] = useState(false);
   const links = [
     { to: "/business-hub", label: "AI Africa Business Hub" },
@@ -47,6 +47,7 @@ export function Header() {
     { to: "/how-it-works", label: t.nav.how },
     { to: "/about", label: t.nav.about },
     { to: "/contact", label: t.nav.contact },
+    { to: "/advertise", label: lang === "rw" ? "Kwamamaza business" : lang === "fr" ? "Faire de la publicité" : "Advertise your business" },
     { to: "/studio", label: t.nav.studio },
   ] as const;
   return (
