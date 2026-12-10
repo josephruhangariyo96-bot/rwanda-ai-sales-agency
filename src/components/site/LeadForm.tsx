@@ -47,6 +47,25 @@ export function LeadForm({
     setServerError(null);
     const fd = new FormData(e.currentTarget);
     const raw = Object.fromEntries(fd.entries()) as Record<string, string>;
+    const sellerErrors: Errors = {};
+    if (defaultService === "seller-onboarding") {
+      if (!raw.seller_categories?.trim()) sellerErrors.seller_categories = f.required;
+      if (!raw.seller_fulfilment?.trim()) sellerErrors.seller_fulfilment = f.required;
+      if (raw.seller_website?.trim()) {
+        try {
+          const url = new URL(raw.seller_website.trim());
+          if (url.protocol !== "https:" && url.protocol !== "http:") {
+            sellerErrors.seller_website = f.required;
+          }
+        } catch {
+          sellerErrors.seller_website = f.required;
+        }
+      }
+    }
+    if (Object.keys(sellerErrors).length) {
+      setErrors(sellerErrors);
+      return;
+    }
     const sellerEntries: Array<[string, string | undefined]> = [
       [sellerFields.categories, raw.seller_categories],
       [sellerFields.website, raw.seller_website],
@@ -201,7 +220,14 @@ export function LeadForm({
         <div className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="seller-categories">{sellerFields.categories}</Label>
-            <Input id="seller-categories" name="seller_categories" maxLength={240} required />
+            <Input
+              id="seller-categories"
+              name="seller_categories"
+              maxLength={240}
+              required
+              aria-invalid={!!errors.seller_categories}
+            />
+            {errors.seller_categories && <p className="text-sm text-destructive">{errors.seller_categories}</p>}
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="seller-website">{sellerFields.website}</Label>
@@ -211,7 +237,9 @@ export function LeadForm({
               type="url"
               maxLength={500}
               placeholder="https://"
+              aria-invalid={!!errors.seller_website}
             />
+            {errors.seller_website && <p className="text-sm text-destructive">{errors.seller_website}</p>}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="seller-prices">{sellerFields.prices}</Label>
@@ -219,7 +247,14 @@ export function LeadForm({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="seller-fulfilment">{sellerFields.fulfilment}</Label>
-            <Input id="seller-fulfilment" name="seller_fulfilment" maxLength={240} required />
+            <Input
+              id="seller-fulfilment"
+              name="seller_fulfilment"
+              maxLength={240}
+              required
+              aria-invalid={!!errors.seller_fulfilment}
+            />
+            {errors.seller_fulfilment && <p className="text-sm text-destructive">{errors.seller_fulfilment}</p>}
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="seller-support">{sellerFields.support}</Label>
