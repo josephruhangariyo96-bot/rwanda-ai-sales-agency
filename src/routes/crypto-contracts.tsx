@@ -135,10 +135,10 @@ function CryptoContracts() {
         <section className="mt-8 rounded-2xl border border-primary/30 bg-primary/5 p-6 sm:p-8">
           <h2 className="text-lg font-semibold">How Rwanda AI Sales Agency earns</h2>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
-            The marketplace is designed to retain a disclosed 5% platform service fee from each
-            successfully received and verified contract payment. The remaining 95% is allocated to
-            the mining provider, subject to the signed provider agreement and settlement checks. The
-            fee is shown separately before a member confirms a purchase request.
+            A platform service fee may be applied only after its rate is explicitly approved,
+            disclosed in the provider and member terms, and configured. Until then, the default fee
+            is 0% and no contract fee is active. Provider settlements and platform revenue will be
+            recorded separately after a payment is independently confirmed.
           </p>
           <p className="mt-3 text-xs leading-5 text-muted-foreground">
             This is a proposed marketplace fee, not current income or a guaranteed earning. The
