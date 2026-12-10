@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  generateWithConfiguredProviders,
   generateWithGateway,
   generateWithGemini,
   generateWithGeminiTTS,
-  generateWithConfiguredProviders,
   generateWithOpenRouter,
 } from "@/lib/ai-provider";
 
