@@ -42,7 +42,6 @@ function Index() {
     <>
       <section className="bg-hero">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:py-28">
-          {/* prettier-ignore */}
           <p className="inline-flex rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
             {h.eyebrow}
           </p>
@@ -75,7 +74,11 @@ function Index() {
               <Link to="/pricing">{t.cta.pricing}</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <a href="https://github.com/josephruhangariyo96-bot/rwanda-ai-sales-agency/releases" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://github.com/josephruhangariyo96-bot/rwanda-ai-sales-agency/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Android APK
               </a>
             </Button>
