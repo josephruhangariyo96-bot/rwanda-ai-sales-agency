@@ -3,8 +3,8 @@ import {
   generateWithGateway,
   generateWithGemini,
   generateWithGeminiTTS,
-  generateWithOpenRouter,
   generateWithConfiguredProviders,
+  generateWithOpenRouter,
 } from "@/lib/ai-provider";
 
 const INPUT = {
@@ -260,7 +260,9 @@ describe("configured AI provider fallback", () => {
         return new Response("Gemini denied", { status: 403 });
       }
       const auth = new Headers(init.headers).get("Authorization");
-      if (auth === "Bearer rejected-key") return new Response("OpenRouter denied", { status: 403 });
+      if (auth === "Bearer rejected-key") {
+        return new Response("OpenRouter denied", { status: 403 });
+      }
       return new Response(JSON.stringify(successBody), { status: 200 });
     });
 
