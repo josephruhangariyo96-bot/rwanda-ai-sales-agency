@@ -55,10 +55,16 @@ describe("lead schema service validation", () => {
       seller_fulfilment: "Local delivery",
     };
     expect(leadSchema.safeParse(base).success).toBe(true);
-    expect(leadSchema.safeParse({ ...base, seller_website: "javascript:alert(1)" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, seller_website: "javascript:alert(1)" }).success).toBe(
+      false,
+    );
     expect(leadSchema.safeParse({ ...base, seller_website: "https://" }).success).toBe(false);
-    expect(leadSchema.safeParse({ ...base, seller_website: "https://user:pass@example.com" }).success).toBe(false);
-    expect(leadSchema.safeParse({ ...base, seller_website: "https://example.com/catalogue" }).success).toBe(true);
+    expect(
+      leadSchema.safeParse({ ...base, seller_website: "https://user:pass@example.com" }).success,
+    ).toBe(false);
+    expect(
+      leadSchema.safeParse({ ...base, seller_website: "https://example.com/catalogue" }).success,
+    ).toBe(true);
   });
 
   it("accepts a complete optional sample listing and validates its price, currency and image URL", () => {
@@ -76,16 +82,31 @@ describe("lead schema service validation", () => {
       seller_listing_availability: "Available on request",
     };
     expect(leadSchema.safeParse(base).success).toBe(true);
-    expect(leadSchema.safeParse({
-      ...base,
-      seller_listing_price: "",
-      seller_listing_currency: "",
-    }).success).toBe(true);
+    expect(
+      leadSchema.safeParse({
+        ...base,
+        seller_listing_price: "",
+        seller_listing_currency: "",
+      }).success,
+    ).toBe(true);
     expect(leadSchema.safeParse({ ...base, seller_listing_price: "1e9" }).success).toBe(false);
-    expect(leadSchema.safeParse({ ...base, seller_listing_price: "12.50", seller_listing_currency: undefined }).success).toBe(false);
-    expect(leadSchema.safeParse({ ...base, seller_listing_image: "javascript:alert(1)" }).success).toBe(false);
+    expect(
+      leadSchema.safeParse({
+        ...base,
+        seller_listing_price: "12.50",
+        seller_listing_currency: undefined,
+      }).success,
+    ).toBe(false);
+    expect(
+      leadSchema.safeParse({ ...base, seller_listing_image: "javascript:alert(1)" }).success,
+    ).toBe(false);
     expect(leadSchema.safeParse({ ...base, seller_listing_image: "https://" }).success).toBe(false);
-    expect(leadSchema.safeParse({ ...base, seller_listing_image: "https://user:pass@example.com/image.png" }).success).toBe(false);
+    expect(
+      leadSchema.safeParse({
+        ...base,
+        seller_listing_image: "https://user:pass@example.com/image.png",
+      }).success,
+    ).toBe(false);
   });
 
   it("allows a seller application without a sample listing but rejects partial sample details", () => {
@@ -131,21 +152,28 @@ describe("lead schema service validation", () => {
       career_availability: "Immediately",
     };
     expect(leadSchema.safeParse(base).success).toBe(true);
-    expect(leadSchema.safeParse({ ...base, career_portfolio: "javascript:alert(1)" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, career_portfolio: "javascript:alert(1)" }).success).toBe(
+      false,
+    );
     expect(leadSchema.safeParse({ ...base, career_portfolio: "https://" }).success).toBe(false);
-    expect(leadSchema.safeParse({ ...base, career_portfolio: "https://user:pass@example.com" }).success).toBe(false);
-    expect(leadSchema.safeParse({ ...base, career_portfolio: "https://example.com/profile" }).success).toBe(true);
+    expect(
+      leadSchema.safeParse({ ...base, career_portfolio: "https://user:pass@example.com" }).success,
+    ).toBe(false);
+    expect(
+      leadSchema.safeParse({ ...base, career_portfolio: "https://example.com/profile" }).success,
+    ).toBe(true);
   });
 
   it("rejects career application markers on unrelated services", () => {
-    expect(leadSchema.safeParse({
-      ...validLead,
-      service: "seller-onboarding",
-      career_application: "true",
-      career_role: "Sales assistant",
-      career_skills: "Customer support",
-      career_availability: "Immediately",
-    }).success).toBe(false);
+    expect(
+      leadSchema.safeParse({
+        ...validLead,
+        service: "seller-onboarding",
+        career_application: "true",
+        career_role: "Sales assistant",
+        career_skills: "Customer support",
+        career_availability: "Immediately",
+      }).success,
+    ).toBe(false);
   });
-
 });
