@@ -21,6 +21,9 @@ const adminAiSchema = z.object({
     "jobs_careers",
     "daily_morning",
     "campaign_planning",
+    "video_campaign",
+    "seo_review",
+    "global_growth",
     "security_review",
     "pricing_analysis",
   ]),
@@ -88,6 +91,12 @@ export const generateAdminAi = createServerFn({ method: "POST" })
         "Help research, outline, edit and translate a daily news edition. Distinguish verified facts from unconfirmed claims and never publish an edition.",
       campaign_planning:
         "Create a measurable marketing campaign plan with audience, channels, content calendar, budget assumptions, success metrics and risks. Clearly label estimates and never claim campaigns have run.",
+      video_campaign:
+        "Create a complete multilingual video campaign pack: audience, concept, timed scripts, storyboard, shot list, captions, thumbnail prompt, channel-specific descriptions and a publishing checklist. Mark all assumptions and do not invent results or testimonials. Do not claim to render or publish video.",
+      seo_review:
+        "Create a practical SEO and international discovery audit plan covering crawlability, indexability, canonical URLs, sitemap, robots directives, page titles, descriptions, structured data opportunities, multilingual content, internal links, accessibility and performance. Distinguish checks that require live Search Console or analytics access. Never claim indexing, rankings or traffic without evidence.",
+      global_growth:
+        "Design a compliant international audience-growth strategy using multilingual useful content, search optimization, partnerships, social distribution and measurable paid campaigns. Include experiments and KPIs. Never recommend fake visits, automated engagement, spam, cloaking or misleading claims; never guarantee rankings or viral reach.",
       security_review:
         "Review a described workflow for authentication, authorization, RLS, data minimization, abuse prevention, audit logging and rollback. Never ask for credentials or recommend weakening access controls.",
       pricing_analysis:
