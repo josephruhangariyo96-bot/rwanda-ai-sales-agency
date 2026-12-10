@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS public.campaign_invoice_audit_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   invoice_id uuid NOT NULL REFERENCES public.campaign_invoices(id) ON DELETE RESTRICT,
   actor_user_id uuid REFERENCES auth.users(id) ON DELETE RESTRICT,
-  action text NOT NULL CHECK (action IN ('issued','awaiting_payment','verified','rejected','cancelled','expired')),
+  action text NOT NULL CHECK (action IN ('issued','awaiting_payment','proof_submitted','verified','rejected','cancelled','expired')),
   previous_status text,
   new_status text NOT NULL,
   metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -213,7 +213,79 @@ BEGIN
   IF p_reference IS NULL OR p_reference !~* '^RAS-AD-[A-Z0-9]{8}$'
     OR p_email IS NULL OR length(p_email)>255
     OR p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
-    OR v_number !~ '^\\+?[0-9 ]{9,16}$'
+    OR v_number !~ '^\+?[0-9 ]{9,16}
+    OR length(v_tx)<4 OR length(v_tx)>40 OR v_tx !~ '^[A-Za-z0-9.-]+$' THEN
+    RETURN jsonb_build_object('ok',false,'error','not_found');
+  END IF;
+  SELECT * INTO v_invoice FROM public.campaign_invoices
+  WHERE reference=upper(btrim(p_reference)) AND customer_email=lower(btrim(p_email))
+  FOR UPDATE;
+  IF NOT FOUND OR v_invoice.status <> 'awaiting_payment'
+    OR (v_invoice.quote_expires_at IS NOT NULL AND v_invoice.quote_expires_at <= now()) THEN
+    RETURN jsonb_build_object('ok',false,'error','invalid_state');
+  END IF;
+  UPDATE public.campaign_invoices SET payment_method='momo',payer_momo_number=v_number,
+    momo_transaction_id=v_tx,status='proof_submitted',updated_at=now() WHERE id=v_invoice.id;
+  INSERT INTO public.campaign_invoice_audit_events(invoice_id,actor_user_id,action,previous_status,new_status,metadata)
+  VALUES (v_invoice.id,NULL,'proof_submitted','awaiting_payment','proof_submitted',
+    jsonb_build_object('method','momo','transaction_reference_present',true));
+  RETURN jsonb_build_object('ok',true);
+EXCEPTION WHEN unique_violation THEN
+  RETURN jsonb_build_object('ok',false,'error','duplicate_transaction');
+WHEN OTHERS THEN
+  RETURN jsonb_build_object('ok',false,'error','server');
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.submit_campaign_invoice_crypto_proof(
+  p_reference text, p_email text, p_tx_hash text
+) RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE v_invoice public.campaign_invoices%rowtype; v_hash text; v_settings public.site_settings%rowtype;
+BEGIN
+  v_hash := lower(btrim(coalesce(p_tx_hash,'')));
+  IF p_reference IS NULL OR p_reference !~* '^RAS-AD-[A-Z0-9]{8}$'
+    OR p_email IS NULL OR length(p_email)>255
+    OR p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
+    OR v_hash !~ '^[0-9a-f]{64}$' THEN
+    RETURN jsonb_build_object('ok',false,'error','not_found');
+  END IF;
+  SELECT * INTO v_settings FROM public.site_settings WHERE id=1;
+  IF NOT coalesce(v_settings.crypto_enabled,false)
+    OR coalesce(v_settings.crypto_network,'') <> 'TRC20'
+    OR coalesce(v_settings.crypto_wallet_address,'') !~ '^T[1-9A-HJ-NP-Za-km-z]{33}$' THEN
+    RETURN jsonb_build_object('ok',false,'error','crypto_disabled');
+  END IF;
+  SELECT * INTO v_invoice FROM public.campaign_invoices
+  WHERE reference=upper(btrim(p_reference)) AND customer_email=lower(btrim(p_email))
+  FOR UPDATE;
+  IF NOT FOUND OR v_invoice.status <> 'awaiting_payment'
+    OR (v_invoice.quote_expires_at IS NOT NULL AND v_invoice.quote_expires_at <= now()) THEN
+    RETURN jsonb_build_object('ok',false,'error','invalid_state');
+  END IF;
+  UPDATE public.campaign_invoices SET payment_method='crypto',crypto_tx_hash=v_hash,
+    status='proof_submitted',updated_at=now() WHERE id=v_invoice.id;
+  INSERT INTO public.campaign_invoice_audit_events(invoice_id,actor_user_id,action,previous_status,new_status,metadata)
+  VALUES (v_invoice.id,NULL,'proof_submitted','awaiting_payment','proof_submitted',
+    jsonb_build_object('method','crypto','transaction_reference_present',true));
+  RETURN jsonb_build_object('ok',true);
+EXCEPTION WHEN unique_violation THEN
+  RETURN jsonb_build_object('ok',false,'error','duplicate_transaction');
+WHEN OTHERS THEN
+  RETURN jsonb_build_object('ok',false,'error','server');
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.lookup_campaign_invoice(text,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.submit_campaign_invoice_momo_proof(text,text,text,text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.submit_campaign_invoice_crypto_proof(text,text,text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.lookup_campaign_invoice(text,text) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.submit_campaign_invoice_momo_proof(text,text,text,text) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.submit_campaign_invoice_crypto_proof(text,text,text) TO anon, authenticated;
+
     OR length(v_tx)<4 OR length(v_tx)>40 OR v_tx !~ '^[A-Za-z0-9.-]+$' THEN
     RETURN jsonb_build_object('ok',false,'error','not_found');
   END IF;
