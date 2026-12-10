@@ -7,6 +7,14 @@ const optText = (max: number) => z.string().trim().max(max).optional().transform
 const leadServiceKeys = [...SERVICE_KEYS, "seller-onboarding", "jobs-careers", "other"] as const;
 const normalizeEmptyService = (value: unknown) => (value === "" ? undefined : value);
 const leadServiceSchema = z.enum(leadServiceKeys).optional();
+const isSafeHttpUrl = (value: string) => {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "http:" || url.protocol === "https:") && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+};
 
 export const leadSchema = z.object({
   kind: z.enum(["enquiry", "brief"]),
@@ -22,6 +30,23 @@ export const leadSchema = z.object({
   language: z.enum(LANGS),
   consent: z.literal(true),
   website: z.string().max(0).optional(), // honeypot: must stay empty
+  seller_application: z.literal("true").optional(),
+  seller_categories: optText(240),
+  seller_website: optText(500).refine((value) => !value || isSafeHttpUrl(value), "Use a valid public http(s) URL"),
+  seller_prices: optText(160),
+  seller_fulfilment: optText(240),
+  seller_support: optText(160),
+}).superRefine((data, ctx) => {
+  if (data.seller_application !== "true") return;
+  if (data.service !== "seller-onboarding") {
+    ctx.addIssue({ code: "custom", path: ["service"], message: "Seller applications must use seller-onboarding" });
+  }
+  if (!data.seller_categories) {
+    ctx.addIssue({ code: "custom", path: ["seller_categories"], message: "Product or service categories are required" });
+  }
+  if (!data.seller_fulfilment) {
+    ctx.addIssue({ code: "custom", path: ["seller_fulfilment"], message: "Fulfilment method is required" });
+  }
 });
 export type LeadInput = z.input<typeof leadSchema>;
 

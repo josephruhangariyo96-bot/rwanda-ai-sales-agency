@@ -28,6 +28,38 @@ export function LeadForm({
   const { t, lang } = useI18n();
   const f = t.form;
   const { sellerOptionLabel, jobsOptionLabel } = getLeadServiceOptionLabels(lang);
+  const sellerFields = {
+    categories:
+      lang === "rw"
+        ? "Ibyiciro by'ibicuruzwa cyangwa serivisi"
+        : lang === "fr"
+          ? "Catégories de produits ou services"
+          : "Product or service categories",
+    website:
+      lang === "rw"
+        ? "Urubuga cyangwa catalogue rusange (si ngombwa)"
+        : lang === "fr"
+          ? "Site web ou catalogue public (facultatif)"
+          : "Public website or catalogue (optional)",
+    prices:
+      lang === "rw"
+        ? "Ibiciro uteganya (si ngombwa)"
+        : lang === "fr"
+          ? "Prix indicatifs (facultatif)"
+          : "Indicative prices (optional)",
+    fulfilment:
+      lang === "rw"
+        ? "Uko uzageza ibicuruzwa kuri ba-kiriya"
+        : lang === "fr"
+          ? "Mode de livraison ou d'exécution"
+          : "Delivery or fulfilment method",
+    support:
+      lang === "rw"
+        ? "Uko abakiriya bazabona ubufasha (si ngombwa)"
+        : lang === "fr"
+          ? "Contact d'assistance client (facultatif)"
+          : "Customer support contact (optional)",
+  };
   const send = useServerFn(submitLead);
   const [errors, setErrors] = useState<Errors>({});
   const [consent, setConsent] = useState(false);
@@ -40,7 +72,49 @@ export function LeadForm({
     setServerError(null);
     const fd = new FormData(e.currentTarget);
     const raw = Object.fromEntries(fd.entries()) as Record<string, string>;
-    const input = { ...raw, kind, language: lang, consent };
+    const sellerErrors: Errors = {};
+    if (defaultService === "seller-onboarding") {
+      if (!raw.seller_categories?.trim()) sellerErrors.seller_categories = f.required;
+      if (!raw.seller_fulfilment?.trim()) sellerErrors.seller_fulfilment = f.required;
+      if (raw.seller_website?.trim()) {
+        try {
+          const url = new URL(raw.seller_website.trim());
+          if (url.protocol !== "https:" && url.protocol !== "http:") {
+            sellerErrors.seller_website = f.required;
+          }
+        } catch {
+          sellerErrors.seller_website = f.required;
+        }
+      }
+    }
+    if (Object.keys(sellerErrors).length) {
+      setErrors(sellerErrors);
+      return;
+    }
+    const sellerEntries: Array<[string, string | undefined]> = [
+      [sellerFields.categories, raw.seller_categories],
+      [sellerFields.website, raw.seller_website],
+      [sellerFields.prices, raw.seller_prices],
+      [sellerFields.fulfilment, raw.seller_fulfilment],
+      [sellerFields.support, raw.seller_support],
+    ];
+    const sellerDetails =
+      defaultService === "seller-onboarding"
+        ? sellerEntries
+            .filter(
+              (entry): entry is [string, string] => Boolean(entry[1]?.trim()),
+            )
+            .map(([label, value]) => `${label}: ${value.trim()}`)
+            .join("\n")
+        : "";
+    const input = {
+      ...raw,
+      ...(defaultService === "seller-onboarding" ? { seller_application: "true" } : {}),
+      message: [raw.message ?? "", sellerDetails].filter(Boolean).join("\n\n"),
+      kind,
+      language: lang,
+      consent,
+    };
     const parsed = leadSchema.safeParse(input);
     if (!parsed.success) {
       const errs: Errors = {};
@@ -89,7 +163,11 @@ export function LeadForm({
     );
   }
 
-  const field = (name: string, label: string, props: React.ComponentProps<typeof Input> = {}) => (
+  const field = (
+    name: string,
+    label: string,
+    props: React.ComponentProps<typeof Input> = {},
+  ) => (
     <div className="space-y-1.5">
       <Label htmlFor={`${kind}-${name}`}>{label}</Label>
       <Input
@@ -147,7 +225,12 @@ export function LeadForm({
           <>
             <div className="space-y-1.5">
               <Label htmlFor="brief-budget">{t.brief.budget}</Label>
-              <select id="brief-budget" name="budget" className={selectCls} defaultValue="">
+              <select
+                id="brief-budget"
+                name="budget"
+                className={selectCls}
+                defaultValue=""
+              >
                 <option value="">—</option>
                 {t.brief.budgets.map((b) => (
                   <option key={b} value={b}>
@@ -158,7 +241,12 @@ export function LeadForm({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="brief-timeline">{t.brief.timeline}</Label>
-              <select id="brief-timeline" name="timeline" className={selectCls} defaultValue="">
+              <select
+                id="brief-timeline"
+                name="timeline"
+                className={selectCls}
+                defaultValue=""
+              >
                 <option value="">—</option>
                 {t.brief.timelines.map((b) => (
                   <option key={b} value={b}>
@@ -170,6 +258,74 @@ export function LeadForm({
           </>
         )}
       </div>
+      {defaultService === "seller-onboarding" && (
+        <>
+          <input type="hidden" name="seller_application" value="true" />
+          <div className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-2">
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="seller-categories">{sellerFields.categories}</Label>
+            <Input
+              id="seller-categories"
+              name="seller_categories"
+              maxLength={240}
+              required
+              aria-invalid={!!errors.seller_categories}
+            />
+            {errors.seller_categories && (
+              <p className="text-sm text-destructive">
+                {errors.seller_categories}
+              </p>
+            )}
+          </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="seller-website">{sellerFields.website}</Label>
+            <Input
+              id="seller-website"
+              name="seller_website"
+              type="url"
+              maxLength={500}
+              placeholder="https://"
+              aria-invalid={!!errors.seller_website}
+            />
+            {errors.seller_website && (
+              <p className="text-sm text-destructive">
+                {errors.seller_website}
+              </p>
+            )}
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="seller-prices">{sellerFields.prices}</Label>
+            <Input id="seller-prices" name="seller_prices" maxLength={160} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="seller-fulfilment">{sellerFields.fulfilment}</Label>
+            <Input
+              id="seller-fulfilment"
+              name="seller_fulfilment"
+              maxLength={240}
+              required
+              aria-invalid={!!errors.seller_fulfilment}
+            />
+            {errors.seller_fulfilment && (
+              <p className="text-sm text-destructive">
+                {errors.seller_fulfilment}
+              </p>
+            )}
+          </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="seller-support">{sellerFields.support}</Label>
+            <Input id="seller-support" name="seller_support" maxLength={160} />
+          </div>
+          <p className="text-xs text-muted-foreground sm:col-span-2">
+            {lang === "rw"
+              ? "Ntushyiremo passwords, private keys, seed phrases cyangwa amakuru y'ibanga."
+              : lang === "fr"
+                ? "N'incluez aucun mot de passe, clé privée ou phrase de récupération."
+                : "Do not include passwords, private keys or seed phrases."}
+          </p>
+          </div>
+        </>
+      )}
       <div className="space-y-1.5">
         <Label htmlFor={`${kind}-message`}>{kind === "brief" ? t.brief.goals : f.message}</Label>
         <Textarea
@@ -179,7 +335,9 @@ export function LeadForm({
           maxLength={3000}
           aria-invalid={!!errors["message"]}
         />
-        {errors["message"] && <p className="text-sm text-destructive">{errors["message"]}</p>}
+        {errors["message"] && (
+          <p className="text-sm text-destructive">{errors["message"]}</p>
+        )}
       </div>
       {/* Honeypot for bots: hidden from people and screen readers */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -208,13 +366,20 @@ export function LeadForm({
           .
         </Label>
       </div>
-      {errors["consent"] && <p className="text-sm text-destructive">{errors["consent"]}</p>}
+      {errors["consent"] && (
+        <p className="text-sm text-destructive">{errors["consent"]}</p>
+      )}
       {serverError && (
         <p role="alert" className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
           {serverError}
         </p>
       )}
-      <Button type="submit" size="lg" disabled={m.isPending} className="w-full sm:w-auto">
+      <Button
+        type="submit"
+        size="lg"
+        disabled={m.isPending}
+        className="w-full sm:w-auto"
+      >
         {m.isPending ? f.sending : f.submit}
       </Button>
     </form>
