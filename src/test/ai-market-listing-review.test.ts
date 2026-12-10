@@ -112,4 +112,11 @@ describe("AI Market review actor runtime guards", () => {
     expect(canTransitionListingReview("seller", "submitted", "approved")).toBe(false);
     expect(canTransitionListingReview("seller", "approved", "suspended")).toBe(false);
   });
+  it("rejects unknown current and next statuses without throwing", () => {
+    expect(() =>
+      canTransitionListingReview("admin", "unknown" as never, "approved"),
+    ).not.toThrow();
+    expect(canTransitionListingReview("admin", "unknown" as never, "approved")).toBe(false);
+    expect(canTransitionListingReview("admin", "submitted", "unknown" as never)).toBe(false);
+  });
 });
