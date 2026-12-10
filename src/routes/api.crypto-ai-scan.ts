@@ -43,11 +43,7 @@ async function generateSummary(coin: Record<string, unknown>) {
   }
 
   if (!generated.ok && openRouterKey) {
-    generated = await generateWithOpenRouter({
-      apiKey: openRouterKey,
-      systemPrompt,
-      userPrompt,
-    });
+    generated = await generateWithOpenRouter({ apiKey: openRouterKey, systemPrompt, userPrompt });
     if (!generated.ok) {
       providerFailures.push(`OpenRouter:${generated.error}`);
     }
