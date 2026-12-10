@@ -131,6 +131,22 @@ function CampaignCentre() {
             <p className="mt-3 text-xs text-muted-foreground">Ad budgets and external platform charges are never spent automatically.</p>
           </section>
           {draft && <section className="space-y-3 rounded-2xl border bg-card p-5 sm:p-7"><div className="flex items-center justify-between gap-2"><h2 className="font-semibold">AI campaign draft</h2><Button variant="outline" size="sm" onClick={() => void copyDraft()}><Copy className="mr-2 size-4" />{copied ? "Copied" : "Copy"}</Button></div><Textarea aria-label="AI campaign draft" readOnly rows={16} value={draft} /><p className="text-xs text-muted-foreground">Draft only — nothing has been published or sent.</p></section>}
+          <section className="space-y-3 rounded-2xl border border-primary/30 bg-card p-5 sm:p-7">
+            <div className="flex items-center gap-2"><ShieldCheck className="size-5 text-primary" /><h2 className="text-lg font-semibold">Admin-approved advertising payments</h2></div>
+            <p className="text-sm text-muted-foreground">Every paid campaign must receive a written quote from Admin first. Admin sets the actual service fee and approved advertising budget; AI estimates are not invoices and never trigger a charge.</p>
+            <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
+              <li>Send a campaign brief with your audience, channels, duration and budget range.</li>
+              <li>Admin reviews the scope and confirms the exact amount and what it covers.</li>
+              <li>Use the official payment page and the payment instructions issued for your approved quote.</li>
+              <li>Admin checks the MTN Mobile Money transaction or USDT TRC20 transaction before the campaign is activated.</li>
+            </ol>
+            <p className="text-sm font-medium">No campaign is activated from a screenshot or an AI calculation alone. Payment must be matched and verified by Admin.</p>
+            <div className="flex flex-wrap gap-3">
+              <Button asChild><Link to="/brief">Request an advertising quote</Link></Button>
+              <Button asChild variant="outline"><Link to="/pay">Open payment portal</Link></Button>
+            </div>
+            <p className="text-xs text-muted-foreground">The current payment portal supports the existing agency payment plans. Campaign-specific invoices and automatic ad-platform budget settlement are not yet connected; Admin must confirm the quote and payment route before accepting campaign funds.</p>
+          </section>
           <p className="text-sm text-muted-foreground">Need managed publishing or a paid campaign quote? <Link className="text-primary underline" to="/business-hub">Request advertising support</Link>.</p>
         </aside>
       </main>
