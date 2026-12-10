@@ -472,11 +472,13 @@ function AdminPage() {
               className={`${selectCls} md:w-52`}
             >
               <option value="all">All services</option>
-              {getLeadServiceOptions((leadsQuery.data ?? []).map((lead) => lead.service)).map((service) => (
-                <option key={service} value={service}>
-                  {getLeadServiceLabel(service)}
-                </option>
-              ))}
+              {getLeadServiceOptions((leadsQuery.data ?? []).map((lead) => lead.service)).map(
+                (service) => (
+                  <option key={service} value={service}>
+                    {getLeadServiceLabel(service)}
+                  </option>
+                ),
+              )}
             </select>
             <Button variant="outline" onClick={exportLeads} disabled={!filteredLeads.length}>
               <Download />
