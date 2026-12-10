@@ -33,7 +33,15 @@ export const leadSchema = z.object({
   seller_listing_description: optText(600),
   seller_listing_price: z.string().trim().max(16).optional().transform(emptyToUndefined).refine((value) => !value || (/^(?:0|[1-9]\d{0,7})(?:\.\d{1,2})?$/.test(value) && Number(value) > 0), "Use a valid positive price"),
   seller_listing_currency: z.preprocess(normalizeEmptyService, z.enum(["RWF", "USD", "EUR", "GBP"]).optional()),
-  seller_listing_image: optText(500).refine((value) => !value || /^https?:\/\//i.test(value), "Use an http(s) URL"),
+  seller_listing_image: optText(500).refine((value) => {
+    if (!value) return true;
+    try {
+      const url = new URL(value);
+      return (url.protocol === "https:" || url.protocol === "http:") && Boolean(url.hostname);
+    } catch {
+      return false;
+    }
+  }, "Use a valid http(s) URL"),
   seller_listing_availability: optText(120),
   career_application: z.literal("true").optional(),
   career_role: optText(120),
