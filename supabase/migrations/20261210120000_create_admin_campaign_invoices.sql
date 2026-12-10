@@ -259,6 +259,7 @@ BEGIN
   END IF;
   SELECT * INTO v_settings FROM public.site_settings WHERE id=1;
   IF NOT coalesce(v_settings.crypto_enabled,false)
+    OR coalesce(v_settings.crypto_asset,'') <> 'USDT'
     OR coalesce(v_settings.crypto_network,'') <> 'TRC20'
     OR coalesce(v_settings.crypto_wallet_address,'') !~ '^T[1-9A-HJ-NP-Za-km-z]{33}$' THEN
     RETURN jsonb_build_object('ok',false,'error','crypto_disabled');
