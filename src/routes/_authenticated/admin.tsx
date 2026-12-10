@@ -47,6 +47,7 @@ import { RevenuePricingCalculator } from "@/components/admin/RevenuePricingCalcu
 import { AutomationCentrePanel } from "@/components/admin/AutomationCentrePanel";
 import { AdminPlatformModules } from "@/components/admin/AdminPlatformModules";
 import { AdminRevenueDashboard } from "@/components/admin/AdminRevenueDashboard";
+import { AdminCampaignInvoices } from "@/components/admin/AdminCampaignInvoices";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () =>
@@ -440,6 +441,7 @@ function AdminPage() {
           <TabsTrigger value="leads">Leads</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
+          <TabsTrigger value="campaign-invoices">Ad invoices</TabsTrigger>
           <TabsTrigger value="crypto">Crypto providers</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
           <TabsTrigger value="daily-morning">Daily Morning</TabsTrigger>
@@ -526,6 +528,9 @@ function AdminPage() {
               )}
             </div>
           )}
+        </TabsContent>
+        <TabsContent value="campaign-invoices" className="mt-6">
+          <AdminCampaignInvoices />
         </TabsContent>
         <TabsContent value="payments" className="mt-6">
           <div className="mb-5 flex items-center justify-between gap-3">
