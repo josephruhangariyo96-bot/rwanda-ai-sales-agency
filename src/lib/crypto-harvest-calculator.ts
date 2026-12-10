@@ -1,3 +1,4 @@
+// Bounds and derived-value checks keep estimates finite and clearly separate from actual payouts.
 export interface MiningCalculatorInputs {
   hashrate: string;
   networkHashrate: string;
