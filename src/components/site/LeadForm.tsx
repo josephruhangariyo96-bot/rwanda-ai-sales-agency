@@ -82,6 +82,7 @@ export function LeadForm({
         : "";
     const input = {
       ...raw,
+      ...(defaultService === "seller-onboarding" ? { seller_application: "true" } : {}),
       message: [raw.message ?? "", sellerDetails].filter(Boolean).join("\n\n"),
       kind,
       language: lang,
@@ -217,6 +218,8 @@ export function LeadForm({
         )}
       </div>
       {defaultService === "seller-onboarding" && (
+        <>
+        <input type="hidden" name="seller_application" value="true" />
         <div className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="seller-categories">{sellerFields.categories}</Label>
@@ -268,6 +271,7 @@ export function LeadForm({
                 : "Do not include passwords, private keys or seed phrases."}
           </p>
         </div>
+        </>
       )}
       <div className="space-y-1.5">
         <Label htmlFor={`${kind}-message`}>{kind === "brief" ? t.brief.goals : f.message}</Label>
