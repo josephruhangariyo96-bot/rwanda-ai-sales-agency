@@ -101,14 +101,22 @@ function CryptoContractsPage() {
     const method = String(values.get("method"));
     setBusy(request.id);
     try {
-      await submitProof({ data: {
-        purchase_request_id: request.id,
-        method: method === "crypto" ? "crypto" : "momo",
-        payer_momo_number: String(values.get("payer_momo_number") ?? ""),
-        transaction_reference: String(values.get("transaction_reference") ?? ""),
-        crypto_network: "TRC20",
-        tx_hash: String(values.get("tx_hash") ?? ""),
-      }});
+      if (method === "crypto") {
+        await submitProof({ data: {
+          purchase_request_id: request.id,
+          method: "crypto",
+          crypto_network: "TRC20",
+          tx_hash: String(values.get("tx_hash") ?? ""),
+        }});
+      } else {
+        if (!paymentConfig?.momoNumber) throw new Error("MTN MoMo payment destination is not configured yet.");
+        await submitProof({ data: {
+          purchase_request_id: request.id,
+          method: "momo",
+          payer_momo_number: String(values.get("payer_momo_number") ?? ""),
+          transaction_reference: String(values.get("transaction_reference") ?? ""),
+        }});
+      }
       toast.success("Payment proof submitted. Your payment is not confirmed until an administrator verifies it.");
       await queryClient.invalidateQueries({ queryKey: ["my-crypto-mining-requests", userId] });
     } catch (error) {
