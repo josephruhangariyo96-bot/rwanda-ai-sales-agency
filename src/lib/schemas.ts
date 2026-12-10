@@ -50,7 +50,11 @@ export const paymentProofSchema = z.object({
 });
 
 export const cryptoProofSchema = z.object({
-  reference: z.string().trim().toUpperCase().regex(/^RAS-[A-Z0-9]{6}$/),
+  reference: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^RAS-[A-Z0-9]{6}$/),
   email: z.string().trim().email().max(255),
   txHash: z.string().trim().regex(TX_HASH),
 });
