@@ -24,7 +24,7 @@ export const leadSchema = z.object({
   website: z.string().max(0).optional(), // honeypot: must stay empty
   seller_application: z.literal("true").optional(),
   seller_categories: optText(240),
-  seller_website: optText(500).refine((value) => !value || /^https?:\\/\\//i.test(value), "Use an http(s) URL"),
+  seller_website: optText(500).refine((value) => !value || /^https?:\/\//i.test(value), "Use an http(s) URL"),
   seller_prices: optText(160),
   seller_fulfilment: optText(240),
   seller_support: optText(160),
