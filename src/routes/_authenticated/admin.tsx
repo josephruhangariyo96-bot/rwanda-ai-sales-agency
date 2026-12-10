@@ -47,6 +47,7 @@ import { RevenuePricingCalculator } from "@/components/admin/RevenuePricingCalcu
 import { AutomationCentrePanel } from "@/components/admin/AutomationCentrePanel";
 import { AdminPlatformModules } from "@/components/admin/AdminPlatformModules";
 import { AdminRevenueDashboard } from "@/components/admin/AdminRevenueDashboard";
+import { AdminNotifications } from "@/components/admin/AdminNotifications";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () =>
@@ -160,11 +161,17 @@ function AdminPage() {
       : "denied";
   const email = accessQuery.data?.email ?? "";
   const enabled = access === "admin";
-  const leadsQuery = useQuery({ queryKey: ["admin-leads"], queryFn: () => fetchLeads(), enabled });
+  const leadsQuery = useQuery({
+    queryKey: ["admin-leads"],
+    queryFn: () => fetchLeads(),
+    enabled,
+    refetchInterval: enabled ? 30_000 : false,
+  });
   const paymentsQuery = useQuery({
     queryKey: ["admin-payments"],
     queryFn: () => fetchPayments(),
     enabled,
+    refetchInterval: enabled ? 30_000 : false,
   });
   const settingsQuery = useQuery({
     queryKey: ["admin-settings"],
@@ -383,6 +390,7 @@ function AdminPage() {
       </div>
       <SetupChecklist />
       <AdminPlatformModules />
+      <AdminNotifications leads={leads} payments={payments} />
       <div className="mb-6 flex flex-wrap gap-3">
         <Button asChild variant="outline">
           <Link to="/crypto-admin">
