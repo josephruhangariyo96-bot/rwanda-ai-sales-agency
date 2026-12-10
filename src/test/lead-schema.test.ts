@@ -82,6 +82,7 @@ describe("lead schema service validation", () => {
     expect(leadSchema.safeParse({ ...base, seller_listing_price: "1e9" }).success).toBe(false);
     expect(leadSchema.safeParse({ ...base, seller_listing_price: "12.50", seller_listing_currency: undefined }).success).toBe(false);
     expect(leadSchema.safeParse({ ...base, seller_listing_image: "javascript:alert(1)" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, seller_listing_image: "https://" }).success).toBe(false);
   });
 
   it("allows a seller application without a sample listing but rejects partial sample details", () => {
