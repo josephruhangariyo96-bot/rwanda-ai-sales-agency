@@ -92,12 +92,10 @@ function MiningContractsAdminPage() {
     } finally { setBusy(null); }
   };
 
-  const onRequestReview = async (event: FormEvent<HTMLFormElement>, id: string, status: "approved" | "rejected") => {
-    event.preventDefault();
-    const values = new FormData(event.currentTarget);
+  const reviewRequest = async (id: string, status: "approved" | "rejected", admin_note: string) => {
     setBusy(id);
     try {
-      await saveRequestReview({ data: { id, status, admin_note: String(values.get("admin_note") ?? "") } });
+      await saveRequestReview({ data: { id, status, admin_note } });
       toast.success(`Purchase request ${status}.`);
       await refresh();
     } catch (error) {
@@ -105,18 +103,28 @@ function MiningContractsAdminPage() {
     } finally { setBusy(null); }
   };
 
-  const onPaymentReview = async (event: FormEvent<HTMLFormElement>, id: string, status: "verified" | "rejected") => {
+  const onRequestReview = (event: FormEvent<HTMLFormElement>, id: string, status: "approved" | "rejected") => {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
+    void reviewRequest(id, status, String(values.get("admin_note") ?? ""));
+  };
+
+  const reviewPayment = async (id: string, status: "verified" | "rejected", admin_note: string) => {
     if (status === "verified" && !window.confirm("Confirm you independently checked the MTN MoMo transaction or blockchain transaction and exact amount?")) return;
     setBusy(id);
     try {
-      await savePaymentReview({ data: { id, status, admin_note: String(values.get("admin_note") ?? "") } });
+      await savePaymentReview({ data: { id, status, admin_note } });
       toast.success(status === "verified" ? "Payment verified and revenue ledger updated." : "Payment proof rejected.");
       await refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Payment review failed.");
     } finally { setBusy(null); }
+  };
+
+  const onPaymentReview = (event: FormEvent<HTMLFormElement>, id: string, status: "verified" | "rejected") => {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    void reviewPayment(id, status, String(values.get("admin_note") ?? ""));
   };
 
   if (dataQuery.isPending) return <main className="mx-auto max-w-5xl px-4 py-16">Checking administrator permissions…</main>;
@@ -193,7 +201,7 @@ function MiningContractsAdminPage() {
       {data.requests.map((item) => <article key={item.id} className="space-y-3 rounded-xl border bg-card p-5">
         <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-semibold">{item.reference} · {item.contract_title_snapshot}</h3><p className="text-sm text-muted-foreground">{item.provider_snapshot} · {item.requested_units} units · {money(item.quoted_amount_usd)}</p></div><Badge variant="secondary">{item.status}</Badge></div>
         {item.member_note ? <p className="text-sm text-muted-foreground">Member note: {item.member_note}</p> : null}
-        {item.status === "pending_review" ? <form className="flex flex-col gap-2 sm:flex-row" onSubmit={(event) => void onRequestReview(event, item.id, "approved")}><Input name="admin_note" placeholder="Optional admin note" /><Button type="submit" disabled={busy === item.id}>Approve request</Button><Button type="button" variant="outline" disabled={busy === item.id} onClick={(event) => { const form = event.currentTarget.form; if (form) void onRequestReview({ ...event, preventDefault: () => {} } as unknown as FormEvent<HTMLFormElement>, item.id, "rejected"); }}>Reject</Button></form> : item.admin_note ? <p className="text-sm text-muted-foreground">Admin note: {item.admin_note}</p> : null}
+        {item.status === "pending_review" ? <form className="flex flex-col gap-2 sm:flex-row" onSubmit={(event) => void onRequestReview(event, item.id, "approved")}><Input name="admin_note" placeholder="Optional admin note" /><Button type="submit" disabled={busy === item.id}>Approve request</Button><Button type="button" variant="outline" disabled={busy === item.id} onClick={(event) => { const form = event.currentTarget.form; if (form) void reviewRequest(item.id, "rejected", String(new FormData(form).get("admin_note") ?? "")); }}>Reject</Button></form> : item.admin_note ? <p className="text-sm text-muted-foreground">Admin note: {item.admin_note}</p> : null}
       </article>)}
       {!data.requests.length ? <p className="rounded-xl border p-5 text-sm text-muted-foreground">No member purchase requests yet.</p> : null}
     </section>
@@ -203,7 +211,7 @@ function MiningContractsAdminPage() {
       <p className="text-sm text-muted-foreground">Before verifying, independently check the payment in the MTN account or on the correct blockchain explorer. A submitted transaction reference is not proof of settlement by itself.</p>
       {data.payments.map((item) => <article key={item.id} className="space-y-3 rounded-xl border bg-card p-5">
         <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-semibold">{money(item.amount_usd)} · {item.method === "momo" ? "MTN MoMo" : "USDT TRC20"}</h3><p className="break-all text-sm text-muted-foreground">{item.method === "momo" ? `${item.payer_momo_number} · ${item.transaction_reference}` : item.tx_hash}</p></div><Badge variant={item.status === "verified" ? "default" : "secondary"}>{item.status}</Badge></div>
-        {item.status === "submitted" ? <form className="flex flex-col gap-2 sm:flex-row" onSubmit={(event) => void onPaymentReview(event, item.id, "verified")}><Input name="admin_note" placeholder="Optional admin note" /><Button type="submit" disabled={busy === item.id}>Verify payment</Button><Button type="button" variant="outline" disabled={busy === item.id} onClick={(event) => { const form = event.currentTarget.form; if (!form) return; const note = String(new FormData(form).get("admin_note") ?? ""); void savePaymentReview({ data: { id: item.id, status: "rejected", admin_note: note } }).then(async () => { toast.success("Payment proof rejected."); await refresh(); }).catch((error) => toast.error(error instanceof Error ? error.message : "Payment review failed.")); }}>Reject</Button></form> : item.admin_note ? <p className="text-sm text-muted-foreground">Admin note: {item.admin_note}</p> : null}
+        {item.status === "submitted" ? <form className="flex flex-col gap-2 sm:flex-row" onSubmit={(event) => void onPaymentReview(event, item.id, "verified")}><Input name="admin_note" placeholder="Optional admin note" /><Button type="submit" disabled={busy === item.id}>Verify payment</Button><Button type="button" variant="outline" disabled={busy === item.id} onClick={(event) => { const form = event.currentTarget.form; if (form) void reviewPayment(item.id, "rejected", String(new FormData(form).get("admin_note") ?? "")); }}>Reject</Button></form> : item.admin_note ? <p className="text-sm text-muted-foreground">Admin note: {item.admin_note}</p> : null}
       </article>)}
       {!data.payments.length ? <p className="rounded-xl border p-5 text-sm text-muted-foreground">No mining payment proofs submitted yet.</p> : null}
     </section>
