@@ -67,8 +67,8 @@ export const getMiningPaymentConfig = createServerFn({ method: "GET" }).handler(
   return {
     momoNumber: data?.momo_number ?? null,
     momoAccountName: data?.momo_account_name ?? null,
-    cryptoEnabled: Boolean(data?.crypto_enabled && data?.crypto_wallet_address),
-    cryptoWallet: data?.crypto_enabled ? data?.crypto_wallet_address ?? null : null,
+    cryptoEnabled: Boolean(data?.crypto_enabled && data?.crypto_wallet_address && data?.crypto_network === "TRC20"),
+    cryptoWallet: data?.crypto_enabled && data?.crypto_network === "TRC20" ? data?.crypto_wallet_address ?? null : null,
     cryptoAsset: data?.crypto_asset ?? "USDT",
     cryptoNetwork: data?.crypto_network ?? "TRC20",
   };
@@ -133,7 +133,7 @@ export const submitMiningPaymentProof = createServerFn({ method: "POST" })
     payer_momo_number: z.string().trim().min(8).max(32).optional(),
     transaction_reference: z.string().trim().min(6).max(200).optional(),
     crypto_network: z.literal("TRC20").optional(),
-    tx_hash: z.string().trim().min(20).max(200).optional(),
+    tx_hash: z.string().trim().regex(/^[A-Fa-f0-9]{64}$/).optional(),
   }).superRefine((value, ctx) => {
     if (value.method === "momo" && (!value.payer_momo_number || !value.transaction_reference)) {
       ctx.addIssue({ code: "custom", message: "Enter the payer's MoMo number and transaction ID." });
@@ -207,14 +207,14 @@ export const reviewMiningContract = createServerFn({ method: "POST" })
   }).parse(value))
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
-    const { error } = await context.supabase.from("crypto_mining_contracts").update({
+    const { data: updated, error } = await context.supabase.from("crypto_mining_contracts").update({
       status: data.status,
       is_active: data.status === "verified",
       verification_notes: data.verification_notes,
       verified_at: data.status === "verified" ? new Date().toISOString() : null,
       verified_by: data.status === "verified" ? context.userId : null,
-    }).eq("id", data.id);
-    if (error) throw new Error("Contract review could not be saved. Check that all verification evidence is present.");
+    }).eq("id", data.id).select("id").maybeSingle();
+    if (error || !updated) throw new Error("Contract review could not be saved. Check that all verification evidence is present.");
     return { ok: true };
   });
 
@@ -227,13 +227,13 @@ export const reviewMiningPurchaseRequest = createServerFn({ method: "POST" })
   }).parse(value))
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
-    const { error } = await context.supabase.from("crypto_mining_purchase_requests").update({
+    const { data: updated, error } = await context.supabase.from("crypto_mining_purchase_requests").update({
       status: data.status,
       admin_note: data.admin_note ?? null,
       reviewed_by: context.userId,
       reviewed_at: new Date().toISOString(),
-    }).eq("id", data.id).eq("status", "pending_review");
-    if (error) throw new Error("Purchase request review failed.");
+    }).eq("id", data.id).eq("status", "pending_review").select("id").maybeSingle();
+    if (error || !updated) throw new Error("Purchase request review failed or it has already been reviewed.");
     return { ok: true };
   });
 
@@ -246,12 +246,12 @@ export const reviewMiningPayment = createServerFn({ method: "POST" })
   }).parse(value))
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
-    const { error } = await context.supabase.from("crypto_mining_contract_payments").update({
+    const { data: updated, error } = await context.supabase.from("crypto_mining_contract_payments").update({
       status: data.status,
       admin_note: data.admin_note ?? null,
       reviewed_by: context.userId,
       reviewed_at: new Date().toISOString(),
-    }).eq("id", data.id).eq("status", "submitted");
-    if (error) throw new Error("Payment proof review failed.");
+    }).eq("id", data.id).eq("status", "submitted").select("id").maybeSingle();
+    if (error || !updated) throw new Error("Payment proof review failed or it has already been reviewed.");
     return { ok: true };
   });
