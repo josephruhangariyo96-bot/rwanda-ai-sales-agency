@@ -55,4 +55,17 @@ describe("AI Market listing review policy", () => {
       category: "Services",
     })).toContain("control_characters");
   });
+  it("rejects C1 controls and invisible directional marks in listing text", () => {
+    const base = {
+      title: "Safe title",
+      description: "A sufficiently detailed description for a marketplace listing.",
+      price: 25,
+      currency: "USD",
+      category: "Services",
+    };
+    expect(validateListingDraft({ ...base, title: "Safe\u0085title" })).toContain("control_characters");
+    expect(validateListingDraft({ ...base, description: "Text\u061C with an invisible directional mark in the description." })).toContain("control_characters");
+    expect(validateListingDraft({ ...base, category: "Service\u200F" })).toContain("control_characters");
+  });
+
 });
