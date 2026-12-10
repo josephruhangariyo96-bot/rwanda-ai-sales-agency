@@ -154,7 +154,9 @@ async function runScan(request: Request) {
         .eq("is_listed", true)
         .order("market_cap_rank", { ascending: true })
         .limit(MARKET_LIMIT);
-      if (selectError) throw new Error(`Could not load market assets for AI: ${selectError.message}`);
+      if (selectError) {
+        throw new Error(`Could not load market assets for AI: ${selectError.message}`);
+      }
 
       const cutoff = Date.now() - SUMMARY_REFRESH_DAYS * 24 * 60 * 60 * 1000;
       const due = (storedCoins ?? [])
@@ -170,7 +172,12 @@ async function runScan(request: Request) {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const { error: updateError } = await (admin as any)
             .from("crypto_market_assets")
-            .update({ ai_summary: summary, ai_model: MODEL, last_ai_generated_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+            .update({
+              ai_summary: summary,
+              ai_model: MODEL,
+              last_ai_generated_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            })
             .eq("id", coin.id);
           if (updateError) throw new Error(updateError.message);
           summariesGenerated += 1;
@@ -211,7 +218,11 @@ async function runScan(request: Request) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (admin as any)
       .from("crypto_ai_generation_runs")
-      .update({ status: "failed", error_message: message.slice(0, 500), finished_at: new Date().toISOString() })
+      .update({
+        status: "failed",
+        error_message: message.slice(0, 500),
+        finished_at: new Date().toISOString(),
+      })
       .eq("id", runId);
     return json({ error: message }, 502);
   }
