@@ -74,6 +74,11 @@ describe("lead schema service validation", () => {
       seller_listing_availability: "Available on request",
     };
     expect(leadSchema.safeParse(base).success).toBe(true);
+    expect(leadSchema.safeParse({
+      ...base,
+      seller_listing_price: "",
+      seller_listing_currency: "",
+    }).success).toBe(true);
     expect(leadSchema.safeParse({ ...base, seller_listing_price: "1e9" }).success).toBe(false);
     expect(leadSchema.safeParse({ ...base, seller_listing_price: "12.50", seller_listing_currency: undefined }).success).toBe(false);
     expect(leadSchema.safeParse({ ...base, seller_listing_image: "javascript:alert(1)" }).success).toBe(false);
