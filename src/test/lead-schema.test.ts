@@ -56,6 +56,8 @@ describe("lead schema service validation", () => {
     };
     expect(leadSchema.safeParse(base).success).toBe(true);
     expect(leadSchema.safeParse({ ...base, seller_website: "javascript:alert(1)" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, seller_website: "https://" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, seller_website: "https://user:pass@example.com" }).success).toBe(false);
     expect(leadSchema.safeParse({ ...base, seller_website: "https://example.com/catalogue" }).success).toBe(true);
   });
 
