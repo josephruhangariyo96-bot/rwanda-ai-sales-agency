@@ -65,7 +65,7 @@ export function calculateMiningProfitability(
   if (rawValues.some((value) => typeof value !== "string" || value.trim().length === 0)) {
     return invalidResult;
   }
-  const decimalInput = /^(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?$/;
+  const decimalInput = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
   const normalizedValues = rawValues.map((value) => (value as string).trim());
   if (normalizedValues.some((value) => !decimalInput.test(value))) return invalidResult;
   const values = normalizedValues.map(Number);
