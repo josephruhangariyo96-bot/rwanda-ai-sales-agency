@@ -64,9 +64,7 @@ export type AdvertisingInputs = {
 
 export function calculateAdvertising(input: AdvertisingInputs) {
   const valid =
-    validAmounts(Object.values(input)) &&
-    input.conversionPercent <= 100 &&
-    input.costPerClick > 0;
+    validAmounts(Object.values(input)) && input.conversionPercent <= 100 && input.costPerClick > 0;
   const clicks = valid ? input.budget / input.costPerClick : 0;
   const customers = (clicks * input.conversionPercent) / 100;
   const sales = customers * input.averageOrderValue;
