@@ -117,7 +117,7 @@ Create the requested content using the instructions. Make the result coherent an
         "Ntuhindure igitekerezo, amazina, imibare, ibiciro, amatariki, URL cyangwa amakuru yatanzwe. Ntuhimbe amakuru mashya.",
         "Subiza inyandiko yakosowe gusa, nta bisobanuro by'ibyo wahinduye."
       ].join("\n");
-      const reviewPrompt = `Ubwoko: ${data.kind}\\nAbayigenewe: ${data.audience}\\nINYANDIKO YO GUKOSORA:\\n<<<\\n${generated.content}\\n>>>`;
+      const reviewPrompt = `Ubwoko: ${data.kind}\nAbayigenewe: ${data.audience}\nINYANDIKO YO GUKOSORA:\n<<<\n${generated.content}\n>>>`;
       let reviewed = geminiKey
         ? await generateWithGemini({
             apiKey: geminiKey,
