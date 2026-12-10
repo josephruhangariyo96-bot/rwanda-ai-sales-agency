@@ -120,3 +120,17 @@ describe("AI Market review actor runtime guards", () => {
     expect(canTransitionListingReview("admin", "submitted", "unknown" as never)).toBe(false);
   });
 });
+
+
+describe("AI Market listing invisible format controls", () => {
+  it.each(["\u200B", "\u2060", "\uFEFF"])("rejects invisible formatting character %s in draft text", (control) => {
+    const valid = {
+      title: "Valid listing title",
+      description: "A sufficiently detailed description for a marketplace listing.",
+      price: 25,
+      currency: "USD",
+      category: "Services",
+    };
+    expect(validateListingDraft({ ...valid, description: \`A sufficiently detailed\${control} description for a marketplace listing.\` })).toContain("control_characters");
+  });
+});
