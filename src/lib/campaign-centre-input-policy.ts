@@ -62,12 +62,16 @@ export function buildCampaignBrief(input: CampaignDraftInput): string {
   const offer = normalizeField(input.offer, ...fieldLimits.offer)!;
   const audience = normalizeField(input.audience, ...fieldLimits.audience)!;
   const market = normalizeField(input.market, ...fieldLimits.market)!;
+  const language = normalizeField(input.language, ...fieldLimits.language)!;
+  const tone = normalizeField(input.tone, ...fieldLimits.tone)!;
   const details = normalizeField(input.details, ...fieldLimits.details)!;
   return [
     `Business: ${business}`,
     `Offer: ${offer}`,
     `Target audience: ${audience}`,
     `Target market: ${market}`,
+    `Campaign language: ${language}`,
+    `Campaign tone: ${tone}`,
     `Preferred channels: ${input.channels.join(", ")}`,
     `Additional verified details: ${details}`,
     "Create 3 short ad variations, channel-specific posts, one call to action, suitable hashtags, and a simple posting sequence. Never invent prices, discounts, guarantees, testimonials, contact details or performance claims. Mark missing facts as placeholders.",
