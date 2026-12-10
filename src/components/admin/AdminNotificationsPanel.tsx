@@ -92,10 +92,7 @@ export function AdminNotificationsPanel({
           {visible.map((notice) => {
             const Icon = notice.kind === "payment" ? CreditCard : MessageSquareText;
             return (
-              <li
-                key={notice.id}
-                className="flex min-w-0 items-start gap-3 rounded-xl border p-3"
-              >
+              <li key={notice.id} className="flex min-w-0 items-start gap-3 rounded-xl border p-3">
                 <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold">{notice.title}</p>
