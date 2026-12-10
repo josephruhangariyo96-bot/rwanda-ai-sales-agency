@@ -68,3 +68,32 @@ describe("AI Market listing review policy", () => {
     expect(validateListingDraft({ ...base, category: "Service\u200F" })).toContain("control_characters");
   });
 });
+
+
+describe("AI Market runtime input guards", () => {
+  it("returns a validation error instead of throwing for null input", () => {
+    expect(() => validateListingDraft(null as never)).not.toThrow();
+    expect(validateListingDraft(null as never)).toEqual(["input"]);
+  });
+
+  it("rejects missing or non-string text fields safely", () => {
+    expect(validateListingDraft({
+      title: null as never,
+      description: 42 as never,
+      price: 25,
+      currency: "USD",
+      category: undefined as never,
+    })).toEqual(expect.arrayContaining(["title", "description", "category"]));
+  });
+
+  it("rejects non-string currencies and non-number prices", () => {
+    const base = {
+      title: "Valid listing title",
+      description: "A sufficiently detailed description for a marketplace listing.",
+      price: "25" as never,
+      currency: 123 as never,
+      category: "Services",
+    };
+    expect(validateListingDraft(base)).toEqual(expect.arrayContaining(["price", "currency"]));
+  });
+});

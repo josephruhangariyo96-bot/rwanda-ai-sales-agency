@@ -42,16 +42,28 @@ export type ListingDraftInput = {
 
 export function validateListingDraft(input: ListingDraftInput): string[] {
   const errors: string[] = [];
-  const title = input.title.normalize("NFC").trim();
-  const description = input.description.normalize("NFC").trim();
-  const category = input.category.normalize("NFC").trim();
+  if (typeof input !== "object" || input === null) return ["input"];
+
+  const title = typeof input.title === "string" ? input.title.normalize("NFC").trim() : "";
+  const description =
+    typeof input.description === "string" ? input.description.normalize("NFC").trim() : "";
+  const category = typeof input.category === "string" ? input.category.normalize("NFC").trim() : "";
+
   if (title.length < 3 || title.length > 120) errors.push("title");
   if (description.length < 20 || description.length > 5000) errors.push("description");
-  if (!Number.isFinite(input.price) || input.price < 0 || input.price > 1_000_000_000) errors.push("price");
-  if (!/^(USD|RWF|EUR|GBP)$/.test(input.currency)) errors.push("currency");
+  if (typeof input.price !== "number" || !Number.isFinite(input.price) ||
+      input.price < 0 || input.price > 1_000_000_000) errors.push("price");
+  if (typeof input.currency !== "string" || !/^(USD|RWF|EUR|GBP)$/.test(input.currency)) {
+    errors.push("currency");
+  }
   if (category.length < 2 || category.length > 60) errors.push("category");
-  if ([title, description, category].some((value) => /[\u0000-\u001F\u007F-\u009F\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u.test(value))) {
+
+  const textFields = [title, description, category];
+  if (textFields.some((value) =>
+    /[\u0000-\u001F\u007F-\u009F\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u.test(value),
+  )) {
     errors.push("control_characters");
   }
+
   return errors;
 }
