@@ -1,0 +1,454 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { publicClient } from "@/lib/public.server";
+
+type Ctx = { supabase: SupabaseClient<Database>; userId: string };
+async function assertAdmin(ctx: Ctx) {
+  const { data, error } = await ctx.supabase.rpc("has_role", {
+    _user_id: ctx.userId,
+    _role: "admin",
+  });
+  if (error || !data) throw new Error("Forbidden");
+}
+
+const httpsUrl = z
+  .string()
+  .trim()
+  .url()
+  .refine((value) => value.startsWith("https://"), "Use an HTTPS evidence URL.");
+const contractInput = z
+  .object({
+    provider_name: z.string().trim().min(2).max(160),
+    title: z.string().trim().min(5).max(200),
+    description: z.string().trim().min(20).max(5000),
+    mining_asset: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9]{2,12}$/),
+    network: z.string().trim().min(2).max(80),
+    facility_country: z.string().trim().min(2).max(100),
+    facility_location: z.string().trim().min(2).max(240),
+    facility_evidence_url: httpsUrl,
+    electricity_source: z.string().trim().min(5).max(1000),
+    electricity_evidence_url: httpsUrl,
+    hardware_details: z.string().trim().min(5).max(1500),
+    hardware_evidence_url: httpsUrl,
+    hashrate_unit: z.enum(["TH/s", "GH/s", "MH/s"]),
+    min_units: z.number().positive().max(100000000),
+    max_units: z.number().positive().max(100000000),
+    price_per_unit_usd: z.number().positive().max(100000000),
+    contract_months: z.number().int().min(1).max(120),
+    maintenance_fee_note: z.string().trim().min(2).max(1000),
+    payout_terms: z.string().trim().min(10).max(3000),
+    provider_terms_url: httpsUrl,
+    provider_identity_evidence_url: httpsUrl,
+    risk_disclosure: z.string().trim().min(20).max(3000),
+    platform_fee_bps: z.number().int().min(0).max(2000).default(0),
+  })
+  .refine((value) => value.max_units >= value.min_units, {
+    message: "Maximum units must be at least the minimum units.",
+    path: ["max_units"],
+  });
+
+export const listActiveMiningContracts = createServerFn({ method: "GET" }).handler(async () => {
+  const db = publicClient();
+  const { data, error } = await db
+    .from("crypto_mining_contracts")
+    .select(
+      "id,provider_name,title,description,mining_asset,network,facility_country,facility_location,facility_evidence_url,electricity_source,electricity_evidence_url,hardware_details,hardware_evidence_url,hashrate_unit,min_units,max_units,price_per_unit_usd,platform_fee_bps,contract_months,maintenance_fee_note,payout_terms,provider_terms_url,provider_identity_evidence_url,risk_disclosure,created_at",
+    )
+    .eq("status", "verified")
+    .eq("is_active", true)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error("Mining offers could not be loaded.");
+  return (data ?? []).map((row) => ({
+    ...row,
+    min_units: Number(row.min_units),
+    max_units: Number(row.max_units),
+    price_per_unit_usd: Number(row.price_per_unit_usd),
+  }));
+});
+
+export const getMiningPaymentConfig = createServerFn({ method: "GET" }).handler(async () => {
+  const db = publicClient();
+  const { data, error } = await db
+    .from("site_settings")
+    .select(
+      "momo_number,momo_account_name,crypto_enabled,crypto_wallet_address,crypto_asset,crypto_network",
+    )
+    .eq("id", 1)
+    .maybeSingle();
+  if (error) throw new Error("Payment instructions are temporarily unavailable.");
+  return {
+    momoNumber: data?.momo_number ?? null,
+    momoAccountName: data?.momo_account_name ?? null,
+    cryptoEnabled: Boolean(
+      data?.crypto_enabled && data?.crypto_wallet_address && data?.crypto_network === "TRC20",
+    ),
+    cryptoWallet:
+      data?.crypto_enabled && data?.crypto_network === "TRC20"
+        ? (data?.crypto_wallet_address ?? null)
+        : null,
+    cryptoAsset: data?.crypto_asset ?? "USDT",
+    cryptoNetwork: data?.crypto_network ?? "TRC20",
+  };
+});
+
+export const listMyMiningRequests = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("crypto_mining_purchase_requests")
+      .select(
+        "id,reference,contract_id,requested_units,quoted_amount_usd,status,member_note,admin_note,created_at,reviewed_at,contract_title_snapshot,provider_snapshot,hashrate_unit_snapshot,contract_months_snapshot,provider_contract_reference,activation_note,activated_at,completed_at",
+      )
+      .eq("user_id", context.userId)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) throw new Error("Your mining purchase requests could not be loaded.");
+    const ids = (data ?? []).map((row) => row.id);
+    const payments = ids.length
+      ? await context.supabase
+          .from("crypto_mining_contract_payments")
+          .select(
+            "id,purchase_request_id,amount_usd,method,crypto_network,payer_momo_number,transaction_reference,tx_hash,status,admin_note,submitted_at,reviewed_at",
+          )
+          .in("purchase_request_id", ids)
+      : { data: [], error: null };
+    if (payments.error) throw new Error("Your payment records could not be loaded.");
+    return (data ?? []).map((row) => ({
+      ...row,
+      quoted_amount_usd: Number(row.quoted_amount_usd),
+      payment:
+        (payments.data ?? []).find((payment) => payment.purchase_request_id === row.id) ?? null,
+    }));
+  });
+
+export const createMiningPurchaseRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((value: unknown) =>
+    z
+      .object({
+        contract_id: z.string().uuid(),
+        requested_units: z.number().positive().max(100000000),
+        member_note: z.string().trim().max(1000).optional(),
+      })
+      .parse(value),
+  )
+  .handler(async ({ context, data }) => {
+    const { data: contract, error: contractError } = await context.supabase
+      .from("crypto_mining_contracts")
+      .select(
+        "id,title,provider_name,hashrate_unit,min_units,max_units,price_per_unit_usd,platform_fee_bps,contract_months",
+      )
+      .eq("id", data.contract_id)
+      .eq("status", "verified")
+      .eq("is_active", true)
+      .maybeSingle();
+    if (contractError || !contract) throw new Error("This mining offer is no longer available.");
+    if (
+      data.requested_units < Number(contract.min_units) ||
+      data.requested_units > Number(contract.max_units)
+    ) {
+      throw new Error("The requested units are outside this contract's allowed range.");
+    }
+    const quote = Number((Number(contract.price_per_unit_usd) * data.requested_units).toFixed(2));
+    const { data: request, error } = await context.supabase
+      .from("crypto_mining_purchase_requests")
+      .insert({
+        contract_id: contract.id,
+        user_id: context.userId,
+        requested_units: data.requested_units,
+        quoted_amount_usd: quote,
+        platform_fee_bps_snapshot: contract.platform_fee_bps,
+        contract_title_snapshot: contract.title,
+        provider_snapshot: contract.provider_name,
+        hashrate_unit_snapshot: contract.hashrate_unit,
+        contract_months_snapshot: contract.contract_months,
+        member_note: data.member_note || null,
+      })
+      .select("id,reference,quoted_amount_usd,status")
+      .single();
+    if (error || !request) throw new Error("Your purchase request could not be submitted.");
+    return { ...request, quoted_amount_usd: Number(request.quoted_amount_usd) };
+  });
+
+export const submitMiningPaymentProof = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((value: unknown) =>
+    z
+      .object({
+        purchase_request_id: z.string().uuid(),
+        method: z.enum(["momo", "crypto"]),
+        payer_momo_number: z.string().trim().min(8).max(32).optional(),
+        transaction_reference: z.string().trim().min(6).max(200).optional(),
+        crypto_network: z.literal("TRC20").optional(),
+        tx_hash: z
+          .string()
+          .trim()
+          .regex(/^[A-Fa-f0-9]{64}$/)
+          .optional(),
+      })
+      .superRefine((value, ctx) => {
+        if (value.method === "momo" && (!value.payer_momo_number || !value.transaction_reference)) {
+          ctx.addIssue({
+            code: "custom",
+            message: "Enter the payer's MoMo number and transaction ID.",
+          });
+        }
+        if (value.method === "crypto" && (value.crypto_network !== "TRC20" || !value.tx_hash)) {
+          ctx.addIssue({ code: "custom", message: "Enter the USDT TRC20 transaction hash." });
+        }
+      })
+      .parse(value),
+  )
+  .handler(async ({ context, data }) => {
+    const { data: request, error: requestError } = await context.supabase
+      .from("crypto_mining_purchase_requests")
+      .select("id,user_id,status,quoted_amount_usd")
+      .eq("id", data.purchase_request_id)
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    if (requestError || !request || request.status !== "approved") {
+      throw new Error("Payment can only be submitted for an approved purchase request.");
+    }
+    const row = {
+      purchase_request_id: request.id,
+      user_id: context.userId,
+      amount_usd: Number(request.quoted_amount_usd),
+      method: data.method,
+      crypto_network: data.method === "crypto" ? "TRC20" : null,
+      payer_momo_number: data.method === "momo" ? (data.payer_momo_number ?? null) : null,
+      transaction_reference: data.method === "momo" ? (data.transaction_reference ?? null) : null,
+      tx_hash: data.method === "crypto" ? (data.tx_hash ?? null) : null,
+    };
+    const { error } = await context.supabase.from("crypto_mining_contract_payments").insert(row);
+    if (error)
+      throw new Error(
+        error.code === "23505"
+          ? "Payment proof has already been submitted for this request."
+          : "Payment proof could not be submitted.",
+      );
+    return { ok: true };
+  });
+
+export const listAdminMiningData = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const [contracts, requests, payments, revenue] = await Promise.all([
+      context.supabase
+        .from("crypto_mining_contracts")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(500),
+      context.supabase
+        .from("crypto_mining_purchase_requests")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(500),
+      context.supabase
+        .from("crypto_mining_contract_payments")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(500),
+      context.supabase
+        .from("crypto_mining_platform_revenue")
+        .select("*")
+        .order("confirmed_at", { ascending: false })
+        .limit(500),
+    ]);
+    for (const result of [contracts, requests, payments, revenue])
+      if (result.error) throw new Error("Mining admin data could not be loaded.");
+    return {
+      contracts: contracts.data ?? [],
+      requests: (requests.data ?? []).map((row) => ({
+        ...row,
+        quoted_amount_usd: Number(row.quoted_amount_usd),
+      })),
+      payments: (payments.data ?? []).map((row) => ({
+        ...row,
+        amount_usd: Number(row.amount_usd),
+      })),
+      revenue: (revenue.data ?? []).map((row) => ({
+        ...row,
+        gross_received_usd: Number(row.gross_received_usd),
+        platform_revenue_usd: Number(row.platform_revenue_usd),
+        provider_settlement_usd: Number(row.provider_settlement_usd),
+      })),
+    };
+  });
+
+export const createMiningContract = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((value: unknown) => contractInput.parse(value))
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context);
+    const { error } = await context.supabase.from("crypto_mining_contracts").insert({
+      ...data,
+      status: "pending_review",
+      is_active: false,
+      created_by: context.userId,
+    });
+    if (error) throw new Error("Mining contract could not be saved.");
+    return { ok: true };
+  });
+
+export const reviewMiningContract = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((value: unknown) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        status: z.enum(["verified", "rejected", "paused"]),
+        verification_notes: z.string().trim().min(20).max(2000),
+      })
+      .parse(value),
+  )
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context);
+    const { data: updated, error } = await context.supabase
+      .from("crypto_mining_contracts")
+      .update({
+        status: data.status,
+        is_active: data.status === "verified",
+        verification_notes: data.verification_notes,
+        verified_at: data.status === "verified" ? new Date().toISOString() : null,
+        verified_by: data.status === "verified" ? context.userId : null,
+      })
+      .eq("id", data.id)
+      .select("id")
+      .maybeSingle();
+    if (error || !updated)
+      throw new Error(
+        "Contract review could not be saved. Check that all verification evidence is present.",
+      );
+    return { ok: true };
+  });
+
+export const reviewMiningPurchaseRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((value: unknown) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        status: z.enum(["approved", "rejected", "cancelled"]),
+        admin_note: z.string().trim().max(2000).optional(),
+      })
+      .parse(value),
+  )
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context);
+    const { data: updated, error } = await context.supabase
+      .from("crypto_mining_purchase_requests")
+      .update({
+        status: data.status,
+        admin_note: data.admin_note ?? null,
+        reviewed_by: context.userId,
+        reviewed_at: new Date().toISOString(),
+      })
+      .eq("id", data.id)
+      .eq("status", "pending_review")
+      .select("id")
+      .maybeSingle();
+    if (error || !updated)
+      throw new Error("Purchase request review failed or it has already been reviewed.");
+    return { ok: true };
+  });
+
+export const reviewMiningPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((value: unknown) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        status: z.enum(["verified", "rejected"]),
+        admin_note: z.string().trim().max(2000).optional(),
+      })
+      .parse(value),
+  )
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context);
+    const { data: updated, error } = await context.supabase
+      .from("crypto_mining_contract_payments")
+      .update({
+        status: data.status,
+        admin_note: data.admin_note ?? null,
+        reviewed_by: context.userId,
+        reviewed_at: new Date().toISOString(),
+      })
+      .eq("id", data.id)
+      .eq("status", "submitted")
+      .select("id")
+      .maybeSingle();
+    if (error || !updated)
+      throw new Error("Payment proof review failed or it has already been reviewed.");
+    return { ok: true };
+  });
+
+export const updateMiningContractLifecycle = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((value: unknown) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        status: z.enum(["active", "completed"]),
+        provider_contract_reference: z.string().trim().min(3).max(200).optional(),
+        activation_note: z.string().trim().max(2000).optional(),
+      })
+      .parse(value),
+  )
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context);
+    const { data: request, error: requestError } = await context.supabase
+      .from("crypto_mining_purchase_requests")
+      .select("id,status")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (requestError || !request) throw new Error("Purchase request not found.");
+
+    if (data.status === "active") {
+      if (request.status !== "approved" || !data.provider_contract_reference) {
+        throw new Error(
+          "Only an approved request with a provider contract reference can be activated.",
+        );
+      }
+      const { data: payment, error: paymentError } = await context.supabase
+        .from("crypto_mining_contract_payments")
+        .select("id")
+        .eq("purchase_request_id", data.id)
+        .eq("status", "verified")
+        .maybeSingle();
+      if (paymentError || !payment)
+        throw new Error("A verified payment is required before contract activation.");
+    } else if (request.status !== "active") {
+      throw new Error("Only an active contract can be marked completed.");
+    }
+
+    const now = new Date().toISOString();
+    const { data: updated, error } = await context.supabase
+      .from("crypto_mining_purchase_requests")
+      .update({
+        status: data.status,
+        provider_contract_reference:
+          data.status === "active" ? data.provider_contract_reference : undefined,
+        activation_note: data.activation_note ?? null,
+        activated_at: data.status === "active" ? now : undefined,
+        completed_at: data.status === "completed" ? now : null,
+        reviewed_by: context.userId,
+        reviewed_at: now,
+      })
+      .eq("id", data.id)
+      .eq("status", request.status)
+      .select("id")
+      .maybeSingle();
+    if (error || !updated)
+      throw new Error(
+        "Contract lifecycle update failed. Refresh and check the current request status.",
+      );
+    return { ok: true };
+  });
