@@ -28,6 +28,13 @@ export const leadSchema = z.object({
   seller_prices: optText(160),
   seller_fulfilment: optText(240),
   seller_support: optText(160),
+  seller_listing_title: optText(120),
+  seller_listing_category: optText(100),
+  seller_listing_description: optText(600),
+  seller_listing_price: z.string().trim().max(16).optional().transform(emptyToUndefined).refine((value) => !value || /^(?:0|[1-9]\\d{0,7})(?:\\.\\d{1,2})?$/.test(value), "Use a valid positive price"),
+  seller_listing_currency: z.enum(["RWF", "USD", "EUR", "GBP"]).optional(),
+  seller_listing_image: optText(500).refine((value) => !value || /^https?:\\/\\//i.test(value), "Use an http(s) URL"),
+  seller_listing_availability: optText(120),
   career_application: z.literal("true").optional(),
   career_role: optText(120),
   career_skills: optText(600),
@@ -43,6 +50,19 @@ export const leadSchema = z.object({
   }
   if (data.seller_application === "true" && !data.seller_fulfilment) {
     ctx.addIssue({ code: "custom", path: ["seller_fulfilment"], message: "Fulfilment method is required" });
+  }
+  const hasSampleListing = Boolean(data.seller_listing_title || data.seller_listing_category || data.seller_listing_description);
+  if (hasSampleListing && !data.seller_listing_title) {
+    ctx.addIssue({ code: "custom", path: ["seller_listing_title"], message: "Sample listing title is required" });
+  }
+  if (hasSampleListing && !data.seller_listing_category) {
+    ctx.addIssue({ code: "custom", path: ["seller_listing_category"], message: "Sample listing category is required" });
+  }
+  if (hasSampleListing && !data.seller_listing_description) {
+    ctx.addIssue({ code: "custom", path: ["seller_listing_description"], message: "Sample listing description is required" });
+  }
+  if (data.seller_listing_price && !data.seller_listing_currency) {
+    ctx.addIssue({ code: "custom", path: ["seller_listing_currency"], message: "Choose a currency for the sample price" });
   }
   if (data.career_application === "true" && data.service !== "jobs-careers") {
     ctx.addIssue({ code: "custom", path: ["service"], message: "Career applications must use jobs-careers" });
