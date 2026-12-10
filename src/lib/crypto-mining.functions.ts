@@ -78,7 +78,7 @@ export const listMyMiningRequests = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase.from("crypto_mining_purchase_requests")
-      .select("id,reference,contract_id,requested_units,quoted_amount_usd,status,member_note,admin_note,created_at,reviewed_at,contract_title_snapshot,provider_snapshot,hashrate_unit_snapshot,contract_months_snapshot")
+      .select("id,reference,contract_id,requested_units,quoted_amount_usd,status,member_note,admin_note,created_at,reviewed_at,contract_title_snapshot,provider_snapshot,hashrate_unit_snapshot,contract_months_snapshot,provider_contract_reference,activation_note,activated_at,completed_at")
       .eq("user_id", context.userId).order("created_at", { ascending: false }).limit(100);
     if (error) throw new Error("Your mining purchase requests could not be loaded.");
     const ids = (data ?? []).map((row) => row.id);
