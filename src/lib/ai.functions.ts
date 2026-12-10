@@ -1,7 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { generateWithGemini, generateWithGeminiTTS, generateWithOpenRouter } from "./ai-provider";
+import {
+  generateWithGemini,
+  generateWithGeminiTTS,
+  generateWithOpenRouter,
+} from "./ai-provider";
 
 const inputSchema = z.object({
   kind: z.enum([
@@ -41,8 +45,11 @@ export const generateStudioContent = createServerFn({ method: "POST" })
       return { ok: false as const, error: "not_configured" as const };
 
     const now = Date.now();
-    const calls = (recentCalls.get(context.userId) ?? []).filter((time) => now - time < 60_000);
-    if (calls.length >= 5) return { ok: false as const, error: "rate_limited" as const };
+    const calls = (recentCalls.get(context.userId) ?? []).filter(
+      (time) => now - time < 60_000,
+    );
+    if (calls.length >= 5)
+      return { ok: false as const, error: "rate_limited" as const };
     calls.push(now);
     recentCalls.set(context.userId, calls);
 
@@ -96,11 +103,19 @@ ${data.brief}
 Create the requested content using the instructions. Make the result coherent and complete. If the brief contains conflicting or missing facts, do not guess; use a clearly marked placeholder.`;
 
     let generated = geminiKey
-      ? await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt })
+      ? await generateWithGemini({
+          apiKey: geminiKey,
+          systemPrompt,
+          userPrompt,
+        })
       : { ok: false as const, error: "not_configured" as const };
 
     if (!generated.ok && openRouterKey) {
-      generated = await generateWithOpenRouter({ apiKey: openRouterKey, systemPrompt, userPrompt });
+      generated = await generateWithOpenRouter({
+        apiKey: openRouterKey,
+        systemPrompt,
+        userPrompt,
+      });
     }
 
     if (!generated.ok) {
@@ -136,7 +151,11 @@ Create the requested content using the instructions. Make the result coherent an
         console.error("[AI] Kinyarwanda editorial review failed", reviewed.error);
         return { ok: false as const, error: reviewed.error };
       }
-      return { ok: true as const, content: reviewed.content, languageReviewed: true as const };
+      return {
+        ok: true as const,
+        content: reviewed.content,
+        languageReviewed: true as const,
+      };
     }
 
     return { ok: true as const, content: generated.content };
@@ -144,8 +163,22 @@ Create the requested content using the instructions. Make the result coherent an
 
 const audioInputSchema = z.object({
   text: z.string().trim().min(3).max(700),
-  voice: z.enum(["Kore", "Puck", "Charon", "Aoede", "Leda", "Orus", "Zephyr", "Fenrir"]),
-  style: z.string().trim().min(3).max(240).default("Clear, warm, natural narration."),
+  voice: z.enum([
+    "Kore",
+    "Puck",
+    "Charon",
+    "Aoede",
+    "Leda",
+    "Orus",
+    "Zephyr",
+    "Fenrir",
+  ]),
+  style: z
+    .string()
+    .trim()
+    .min(3)
+    .max(240)
+    .default("Clear, warm, natural narration."),
 });
 
 export const generateStudioAudio = createServerFn({ method: "POST" })
@@ -153,7 +186,8 @@ export const generateStudioAudio = createServerFn({ method: "POST" })
   .validator((value: unknown) => audioInputSchema.parse(value))
   .handler(async ({ context, data }) => {
     const apiKey = process.env["GEMINI_API_KEY"]?.trim();
-    if (!apiKey) return { ok: false as const, error: "not_configured" as const };
+    if (!apiKey)
+      return { ok: false as const, error: "not_configured" as const };
 
     const now = Date.now();
     const calls = (recentCalls.get(context.userId) ?? []).filter((time) => now - time < 60_000);
