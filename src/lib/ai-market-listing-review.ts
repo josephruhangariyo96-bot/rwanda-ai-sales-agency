@@ -8,6 +8,15 @@ export type ListingReviewStatus =
 
 export type ListingReviewActor = "seller" | "admin";
 
+const validReviewStatuses = new Set<ListingReviewStatus>([
+  "draft",
+  "submitted",
+  "needs_changes",
+  "approved",
+  "rejected",
+  "suspended",
+]);
+
 const transitions: Record<ListingReviewActor, Partial<Record<ListingReviewStatus, ListingReviewStatus[]>>> = {
   seller: {
     draft: ["submitted"],
@@ -26,6 +35,7 @@ export function canTransitionListingReview(
   next: ListingReviewStatus,
 ): boolean {
   if (actor !== "seller" && actor !== "admin") return false;
+  if (!validReviewStatuses.has(current) || !validReviewStatuses.has(next)) return false;
   return transitions[actor][current]?.includes(next) ?? false;
 }
 
