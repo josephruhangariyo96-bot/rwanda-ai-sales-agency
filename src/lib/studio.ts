@@ -22,7 +22,7 @@ export type StudioResult =
   | { ok: false; error: "not_configured" | "signed_out" | "busy" | "credits" | "failed" };
 
 // Reject invisible directional controls and control characters in untrusted model text.
-const unsafeModelText = /[\u0000-\u001F\u007F-\u009F\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
+const unsafeModelText = /[\u0000-\u001F\u007F-\u009F\u061C\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/u;
 const safeModelText = (min: number, max: number) =>
   z.string().trim().min(min).max(max).refine((value) => !unsafeModelText.test(value));
 
