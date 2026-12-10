@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
 import { SERVICE_KEYS } from "@/lib/i18n-dict";
+import { getLeadServiceOptionLabels } from "@/lib/lead-form-labels";
 import { submitLead } from "@/lib/public.functions";
 import { leadSchema } from "@/lib/schemas";
 
@@ -26,18 +27,7 @@ export function LeadForm({
 }) {
   const { t, lang } = useI18n();
   const f = t.form;
-  const sellerOptionLabel =
-    lang === "fr"
-      ? "Candidature vendeur (examen par l’administration)"
-      : lang === "rw"
-        ? "Ubusabe bw’umucuruzi (busuzumwa na Admin)"
-        : "Seller application (Admin review)";
-  const jobsOptionLabel =
-    lang === "fr"
-      ? "Emplois et carrières"
-      : lang === "rw"
-        ? "Akazi n'iterambere ry'umwuga"
-        : "Jobs & Careers";
+  const { sellerOptionLabel, jobsOptionLabel } = getLeadServiceOptionLabels(lang);
   const send = useServerFn(submitLead);
   const [errors, setErrors] = useState<Errors>({});
   const [consent, setConsent] = useState(false);
