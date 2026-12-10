@@ -1,15 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AlertTriangle, ArrowRight, BadgeCheck, Bolt, Cpu, FileSearch, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  BadgeCheck,
+  Bolt,
+  Cpu,
+  FileSearch,
+  ShieldCheck,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/PageHeader";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/crypto-contracts")({
-  head: () => pageHead(
-    "Crypto Mining Contracts",
-    "Explore independently verifiable cryptocurrency mining contracts, infrastructure evidence, contract terms and risk disclosures.",
-    "/crypto-contracts",
-  ),
+  head: () =>
+    pageHead(
+      "Crypto Mining Contracts",
+      "Explore independently verifiable cryptocurrency mining contracts, infrastructure evidence, contract terms and risk disclosures.",
+      "/crypto-contracts",
+    ),
   component: CryptoContracts,
 });
 
@@ -58,8 +67,14 @@ function CryptoContracts() {
             No provider or contract is currently listed as verified, so purchases and crypto deposits are not enabled on this page.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button asChild><Link to="/contact">Ask about mining contracts <ArrowRight className="ml-2 size-4" /></Link></Button>
-            <Button asChild variant="outline"><Link to="/how-it-works">How our review works</Link></Button>
+            <Button asChild>
+              <Link to="/contact">
+                Ask about mining contracts <ArrowRight className="ml-2 size-4" />
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/how-it-works">How our review works</Link>
+            </Button>
           </div>
         </div>
 
@@ -67,7 +82,9 @@ function CryptoContracts() {
           <div className="max-w-2xl">
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Due diligence checklist</p>
             <h2 className="mt-2 text-2xl font-bold">What every contract must show</h2>
-            <p className="mt-2 text-muted-foreground">Missing information will be marked as not supplied or not independently verified. It will never be presented as a confirmed fact.</p>
+            <p className="mt-2 text-muted-foreground">
+              Missing information will be marked as not supplied or not independently verified. It will never be presented as a confirmed fact.
+            </p>
           </div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {checks.map(({ icon: Icon, title, body }) => (
@@ -80,9 +97,38 @@ function CryptoContracts() {
           </div>
         </div>
 
+        <section className="mt-12 rounded-2xl border border-border bg-card p-6 sm:p-8">
+          <div className="flex items-center gap-2 text-primary">
+            <BadgeCheck className="size-5" />
+            <h2 className="text-lg font-semibold">Member profit & payout transparency</h2>
+          </div>
+          <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
+            Members will be able to see their actual mining results in their account when a real contract is active and the provider supplies verifiable payout evidence. The statement will separate gross mining revenue, electricity and hosting costs, maintenance and pool fees, and net realized profit.
+          </p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["Gross mining revenue", "Verified mining proceeds"],
+              ["Operating costs", "Electricity, hosting and maintenance"],
+              ["Pool & service fees", "Itemized deductions"],
+              ["Net realized profit", "After verified costs and fees"],
+            ].map(([label, detail]) => (
+              <div key={label} className="rounded-xl border border-border p-4">
+                <p className="text-sm font-semibold">{label}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-xs text-muted-foreground">
+            No estimated amount will be shown as earned profit. Each reported payout will include its period, asset, verification status and transaction reference where available. Unverified or projected figures will be labelled separately.
+          </p>
+        </section>
+
         <div className="mt-12 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
           <section className="rounded-2xl border border-border bg-card p-6 sm:p-8">
-            <div className="flex items-center gap-2 text-primary"><BadgeCheck className="size-5" /><h2 className="text-lg font-semibold">How a purchase will work</h2></div>
+            <div className="flex items-center gap-2 text-primary">
+              <BadgeCheck className="size-5" />
+              <h2 className="text-lg font-semibold">How a purchase will work</h2>
+            </div>
             <ol className="mt-5 space-y-4 text-sm text-muted-foreground">
               <li><strong className="text-foreground">1. Compare:</strong> Review the provider, facility evidence, hashrate, fees, contract term and payout conditions.</li>
               <li><strong className="text-foreground">2. Understand:</strong> Read the complete contract and risk disclosure before submitting a request.</li>
@@ -91,7 +137,10 @@ function CryptoContracts() {
             </ol>
           </section>
           <aside className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6 sm:p-8">
-            <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300"><AlertTriangle className="size-5" /><h2 className="font-semibold">Important risk notice</h2></div>
+            <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300">
+              <AlertTriangle className="size-5" />
+              <h2 className="font-semibold">Important risk notice</h2>
+            </div>
             <p className="mt-4 text-sm leading-6 text-muted-foreground">
               Mining contracts are high-risk. Crypto prices, network difficulty, electricity costs, equipment failure, provider insolvency and downtime can reduce or eliminate returns. You may lose some or all of the amount paid. No profit, payout, uptime or return is guaranteed.
             </p>
