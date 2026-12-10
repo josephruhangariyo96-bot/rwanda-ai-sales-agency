@@ -82,6 +82,12 @@ describe("calculateBusinessProfit", () => {
         taxReservePercent: 0,
       }).valid,
     ).toBe(false);
+    expect(
+      calculateBusinessProfit({
+        revenue: 1e13, directCosts: 0, operatingCosts: 0,
+        marketingCosts: 0, paymentFeePercent: 0, taxReservePercent: 0,
+      }).valid,
+    ).toBe(false);
   });
 });
 
