@@ -71,7 +71,11 @@ export function validateCampaignDraftInput(input: CampaignDraftInput): string[] 
   }
 
   const channels: unknown = input.channels;
-  if (!Array.isArray(channels) || channels.length < 1 || channels.length > CAMPAIGN_CHANNELS.length) {
+  if (
+    !Array.isArray(channels) ||
+    channels.length < 1 ||
+    channels.length > CAMPAIGN_CHANNELS.length
+  ) {
     errors.push("channels");
   } else if (
     channels.some(
@@ -106,5 +110,7 @@ export function buildCampaignBrief(input: CampaignDraftInput): string {
     `Preferred channels: ${input.channels.join(", ")}`,
     `Additional verified details: ${details}`,
     "Create 3 short ad variations, channel-specific posts, one call to action, suitable hashtags, and a simple posting sequence. Adapt to the selected market and language. Never invent prices, discounts, guarantees, testimonials, contact details or performance claims. Mark missing facts as placeholders.",
-  ].join("\n").slice(0, 3000);
+  ]
+    .join("\n")
+    .slice(0, 3000);
 }
