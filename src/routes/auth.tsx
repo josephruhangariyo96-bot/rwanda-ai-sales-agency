@@ -7,7 +7,6 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { pageHead } from "@/lib/seo";
-import { isPasswordCompromised } from "@/lib/password-security";
 
 // Always send confirmation and password-recovery links back to the public production site,
 // not a local Lovable/preview origin.
@@ -43,6 +42,49 @@ function getPasswordStrengthError(password: string): string | null {
   if (!/[0-9]/.test(password)) return "Add at least one number.";
   if (!/[^A-Za-z0-9]/.test(password)) return "Add at least one special character.";
   return null;
+}
+
+
+async function isPasswordCompromised(password: string): Promise<boolean> {
+  const digest = await globalThis.crypto.subtle.digest(
+    "SHA-1",
+    new TextEncoder().encode(password),
+  );
+  const hash = Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  )
+    .join("")
+    .toUpperCase();
+
+  if (!/^[A-F0-9]{40}$/.test(hash)) {
+    throw new Error("Password security check could not be completed.");
+  }
+
+  const prefix = hash.slice(0, 5);
+  const suffix = hash.slice(5);
+  let response: Response;
+
+  try {
+    response = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
+      method: "GET",
+      headers: { "Add-Padding": "true" },
+      cache: "no-store",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+    });
+  } catch {
+    throw new Error("Password security check is temporarily unavailable. Please try again.");
+  }
+
+  if (!response.ok) {
+    throw new Error("Password security check is temporarily unavailable. Please try again.");
+  }
+
+  const body = await response.text();
+  return body.split(/\r?\n/).some((line) => {
+    const [candidateSuffix, rawCount] = line.trim().split(":");
+    return candidateSuffix?.toUpperCase() === suffix && Number(rawCount) > 0;
+  });
 }
 
 function AuthPage() {
