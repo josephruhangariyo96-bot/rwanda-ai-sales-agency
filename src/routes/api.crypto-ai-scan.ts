@@ -205,14 +205,17 @@ async function runScan(request: Request) {
       })
       .eq("id", runId);
 
-    return json({
-      ok: !aiError,
-      status,
-      assets_synced: rows.length,
-      summaries_generated: summariesGenerated,
-      ai_note: aiError,
-      model: MODEL,
-    }, aiError ? 207 : 200);
+    return json(
+      {
+        ok: !aiError,
+        status,
+        assets_synced: rows.length,
+        summaries_generated: summariesGenerated,
+        ai_note: aiError,
+        model: MODEL,
+      },
+      aiError ? 207 : 200,
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown crypto AI scan error.";
     console.error("Crypto AI market scan failed", message);
