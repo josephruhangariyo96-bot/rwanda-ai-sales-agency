@@ -39,9 +39,7 @@ async function generateSummary(coin: Record<string, unknown>) {
     : { ok: false as const, error: "not_configured" as const };
 
   if (!generated.ok && geminiKey) {
-    providerFailures.push(
-      `Gemini:${generated.error}`,
-    );
+    providerFailures.push(`Gemini:${generated.error}`);
   }
 
   if (!generated.ok && openRouterKey) {
@@ -51,9 +49,7 @@ async function generateSummary(coin: Record<string, unknown>) {
       userPrompt,
     });
     if (!generated.ok) {
-      providerFailures.push(
-        `OpenRouter:${generated.error}`,
-      );
+      providerFailures.push(`OpenRouter:${generated.error}`);
     }
   }
 
