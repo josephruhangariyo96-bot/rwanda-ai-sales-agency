@@ -143,7 +143,8 @@ function CampaignCentre() {
             <p className="text-sm font-medium">No campaign is activated from a screenshot or an AI calculation alone. Payment must be matched and verified by Admin.</p>
             <div className="flex flex-wrap gap-3">
               <Button asChild><Link to="/brief">Request an advertising quote</Link></Button>
-              <Button asChild variant="outline"><Link to="/pay">Open payment portal</Link></Button>
+              <Button asChild variant="outline"><Link to="/campaign-payment">Pay campaign invoice</Link></Button>
+              <Button asChild variant="outline"><Link to="/pay">Agency plans payment</Link></Button>
             </div>
             <p className="text-xs text-muted-foreground">The current payment portal supports the existing agency payment plans. Campaign-specific invoices and automatic ad-platform budget settlement are not yet connected; Admin must confirm the quote and payment route before accepting campaign funds.</p>
           </section>
