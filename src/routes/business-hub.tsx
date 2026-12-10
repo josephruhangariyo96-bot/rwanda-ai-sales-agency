@@ -90,6 +90,7 @@ const pageCopy: Record<
     validate: string;
     deliver: string;
     deliverIntro: string;
+    requestService: string;
   }
 > = {
   en: {
@@ -111,6 +112,7 @@ const pageCopy: Record<
     deliver: "What the hub delivers",
     deliverIntro:
       "Start with services customers can buy now. Build larger products only after real demand and delivery costs are understood.",
+    requestService: "Request this service",
   },
   fr: {
     title: "Pôle commercial IA Afrique",
@@ -131,6 +133,7 @@ const pageCopy: Record<
     deliver: "Ce que propose le pôle",
     deliverIntro:
       "Commencez par les services disponibles. Les produits plus importants seront développés après validation de la demande et des coûts.",
+    requestService: "Demander ce service",
   },
   rw: {
     title: "AI Africa Business Hub",
@@ -151,6 +154,80 @@ const pageCopy: Record<
     deliver: "Ibyo iri huriro ritanga",
     deliverIntro:
       "Tangira kuri serivisi zishobora kugurwa ubu. Ibicuruzwa binini bya porogaramu bizubakwa ari uko ibyifuzo n'ikiguzi cyo kubitanga bimaze gusuzumwa.",
+    requestService: "Saba iyi serivisi",
+  },
+};
+
+const promotionCopy: Record<
+  Lang,
+  {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    cards: { title: string; description: string; audience: string }[];
+    plans: { name: string; detail: string }[];
+    requestTitle: string;
+    requestIntro: string;
+    safeguards: string;
+    quoteNote: string;
+  }
+> = {
+  en: {
+    eyebrow: "Business promotion and advertising",
+    title: "Get your business, products, services or event in front of more customers.",
+    intro: "We accept promotion enquiries from shops, restaurants, service providers, professionals, creators, event organisers, NGOs and other legitimate activities. Tell us who you want to reach and where; the team will prepare a written campaign scope and quotation.",
+    cards: [
+      { title: "Business visibility", description: "Business profile, verified contact details, service-area presentation and a promotional landing-page brief.", audience: "For shops, restaurants, salons, tourism, transport and local services." },
+      { title: "Product, service and event campaigns", description: "Promotional copy, product showcases, social posts, short-video scripts and event announcements.", audience: "For products, professionals, courses, launches, events and community initiatives." },
+      { title: "Customer acquisition", description: "Campaign planning for suitable channels, enquiry capture, follow-up workflows and simple performance reporting.", audience: "Possible channels: Facebook, Instagram, TikTok, Google Search, WhatsApp and email." },
+    ],
+    plans: [
+      { name: "Visibility Starter", detail: "Business profile review, one campaign brief and a starter set of promotional copy." },
+      { name: "Growth Campaign", detail: "Multi-channel campaign plan, content set, enquiry path and agreed reporting." },
+      { name: "Managed Promotion", detail: "Ongoing campaign coordination, content refreshes and monthly performance review." },
+    ],
+    requestTitle: "Request a promotion campaign",
+    requestIntro: "Include your business or activity, target customers, location, preferred channels, campaign dates and approximate budget. We review each request before accepting payment or publishing an advertisement.",
+    safeguards: "Ad spend, platform subscriptions, production costs and taxes are itemised separately in the written quotation. No reach, leads, sales or profit are guaranteed. Paid placements are never published without admin approval and proof that the advertiser is authorised to promote the offer.",
+    quoteNote: "Custom quotation after scope review",
+  },
+  fr: {
+    eyebrow: "Promotion des entreprises et publicité",
+    title: "Faites connaître votre entreprise, vos produits, vos services ou vos événements.",
+    intro: "Nous recevons les demandes de promotion des commerces, restaurants, prestataires, professionnels, créateurs, organisateurs d'événements, ONG et autres activités légitimes. Précisez votre public et votre zone; notre équipe préparera un périmètre de campagne et un devis écrits.",
+    cards: [
+      { title: "Visibilité de l'entreprise", description: "Profil d'entreprise, coordonnées vérifiées, zone de service et présentation d'une page promotionnelle.", audience: "Pour les commerces, restaurants, salons, activités touristiques, transports et services locaux." },
+      { title: "Campagnes de produits, services et événements", description: "Textes promotionnels, présentations de produits, publications sociales, scripts vidéo courts et annonces.", audience: "Pour les produits, professionnels, formations, lancements, événements et initiatives communautaires." },
+      { title: "Acquisition de clients", description: "Planification des canaux, collecte des demandes, suivi et rapports simples sur les résultats.", audience: "Canaux possibles : Facebook, Instagram, TikTok, Google Search, WhatsApp et e-mail." },
+    ],
+    plans: [
+      { name: "Visibilité Essentielle", detail: "Évaluation du profil, un brief de campagne et un premier ensemble de textes promotionnels." },
+      { name: "Campagne Croissance", detail: "Plan multicanal, contenus, parcours de demande et rapports convenus." },
+      { name: "Promotion Gérée", detail: "Coordination continue, actualisation des contenus et bilan mensuel." },
+    ],
+    requestTitle: "Demander une campagne promotionnelle",
+    requestIntro: "Indiquez votre activité, votre public cible, votre lieu, les canaux souhaités, les dates et votre budget approximatif. Chaque demande est examinée avant tout paiement ou publication.",
+    safeguards: "Les dépenses publicitaires, abonnements, coûts de production et taxes sont détaillés séparément dans le devis. Aucun volume de visibilité, prospect, vente ou bénéfice n'est garanti. Toute publicité payante exige l'approbation de l'administration et la preuve du droit de promouvoir l'offre.",
+    quoteNote: "Devis personnalisé après examen du projet",
+  },
+  rw: {
+    eyebrow: "Kwamamaza ubucuruzi no kwamamaza",
+    title: "Menyesha abantu benshi ubucuruzi, ibicuruzwa, serivisi cyangwa ibirori byawe.",
+    intro: "Twakira ubusabe bwo kwamamaza buturutse ku maduka, restaurants, abatanga serivisi, abanyamwuga, abakora ibihangano, abategura ibirori, imiryango itegamiye kuri Leta n'ibindi bikorwa byemewe. Tumenyeshe abo ushaka kugeraho n'aho bari; ikipe izagutegurira inyandiko igaragaza ibyo tuzakora n'ikiguzi.",
+    cards: [
+      { title: "Kumenyekanisha ubucuruzi", description: "Umwirondoro w'ubucuruzi, amakuru y'itumanaho yagenzuwe, aho serivisi zitangirwa n'igitekerezo cy'urupapuro rwo kwamamaza.", audience: "Ku maduka, restaurants, salons, ubukerarugendo, ubwikorezi na serivisi zo mu karere." },
+      { title: "Kwamamaza ibicuruzwa, serivisi n'ibirori", description: "Amagambo yo kwamamaza, kwerekana ibicuruzwa, ubutumwa ku mbuga nkoranyambaga, inyandiko za videwo ngufi n'amatangazo y'ibirori.", audience: "Ku bicuruzwa, abanyamwuga, amahugurwa, ibikorwa bishya, ibirori n'imishinga rusange." },
+      { title: "Kureshya abakiriya", description: "Gahunda y'imbuga zo kwamamaza, kwakira ubusabe, gukurikirana abakiriya no gutanga raporo y'ibanze.", audience: "Imbuga zishoboka: Facebook, Instagram, TikTok, Google Search, WhatsApp na email." },
+    ],
+    plans: [
+      { name: "Gutangira Kumenyekana", detail: "Gusuzuma umwirondoro w'ubucuruzi, gutegura gahunda imwe n'amagambo y'ibanze yo kwamamaza." },
+      { name: "Kwamamaza Iterambere", detail: "Gahunda yo kwamamaza ku mbuga zitandukanye, ibirimo, uburyo bwo kwakira ubusabe na raporo zumvikanyweho." },
+      { name: "Kwamamaza Ducunga", detail: "Guhuza ibikorwa byo kwamamaza, kuvugurura ibirimo no gusuzuma umusaruro buri kwezi." },
+    ],
+    requestTitle: "Saba gahunda yo kwamamaza",
+    requestIntro: "Vuga ubucuruzi cyangwa igikorwa cyawe, abakiriya ugamije, aho uherereye, imbuga wifuza gukoresha, amatariki n'ingengo y'imari. Dusuzuma ubusabe mbere yo kwakira ubwishyu cyangwa gushyira hanze itangazo.",
+    safeguards: "Amafaranga yo kwamamaza ku mbuga, subscriptions, ikiguzi cyo gukora ibirimo n'imisoro bigaragazwa ukwabyo mu nyandiko y'ikiguzi. Nta mubare w'abazabona itangazo, abakiriya, igurisha cyangwa inyungu twizeza. Itangazo ryishyuwe ntirisohoka hatabanje kwemezwa na Admin no kugenzura ko usaba yemerewe kwamamaza icyo gikorwa.",
+    quoteNote: "Ikiguzi cyihariye nyuma yo gusuzuma ibyo usaba",
   },
 };
 
@@ -229,7 +306,7 @@ function BusinessHubPage() {
                   {offer.requestService && (
                     <Button asChild className="mt-4 w-full" variant="outline">
                       <Link to="/contact" search={{ service: offer.requestService }}>
-                        Request this service <ArrowRight className="ml-2 size-4" />
+                        {t.requestService} <ArrowRight className="ml-2 size-4" />
                       </Link>
                     </Button>
                   )}
@@ -244,90 +321,34 @@ function BusinessHubPage() {
         <div className="mx-auto max-w-6xl px-4 py-14">
           <div className="max-w-3xl">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-              Business promotion and advertising
+              {promotionCopy[lang].eyebrow}
             </p>
-            <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
-              Get your business, products, services or event in front of more customers.
-            </h2>
-            <p className="mt-3 text-muted-foreground">
-              We accept promotion enquiries from shops, restaurants, service providers,
-              professionals, creators, event organisers, NGOs and other legitimate activities. Tell
-              us who you want to reach and where; the team will prepare a written campaign scope and
-              quotation.
-            </p>
+            <h2 className="mt-3 text-2xl font-bold sm:text-3xl">{promotionCopy[lang].title}</h2>
+            <p className="mt-3 text-muted-foreground">{promotionCopy[lang].intro}</p>
           </div>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {[
-              {
-                title: "Business visibility",
-                description:
-                  "Business profile, verified contact details, service-area presentation and a promotional landing-page brief.",
-                items: "For shops, restaurants, salons, tourism, transport and local services.",
-              },
-              {
-                title: "Product, service and event campaigns",
-                description:
-                  "Promotional copy, product showcases, social posts, short-video scripts and event announcements.",
-                items:
-                  "For products, professionals, courses, launches, events and community initiatives.",
-              },
-              {
-                title: "Customer acquisition",
-                description:
-                  "Campaign planning for suitable channels, enquiry capture, follow-up workflows and simple performance reporting.",
-                items:
-                  "Possible channels: Facebook, Instagram, TikTok, Google Search, WhatsApp and email.",
-              },
-            ].map((item) => (
-              <article
-                key={item.title}
-                className="rounded-2xl border border-border bg-background p-6"
-              >
+            {promotionCopy[lang].cards.map((item) => (
+              <article key={item.title} className="rounded-2xl border border-border bg-background p-6">
                 <h3 className="font-semibold">{item.title}</h3>
                 <p className="mt-3 text-sm text-muted-foreground">{item.description}</p>
-                <p className="mt-3 text-xs leading-5 text-primary">{item.items}</p>
+                <p className="mt-3 text-xs leading-5 text-primary">{item.audience}</p>
               </article>
             ))}
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {[
-              {
-                name: "Visibility Starter",
-                detail:
-                  "Business profile review, one campaign brief and a starter set of promotional copy.",
-              },
-              {
-                name: "Growth Campaign",
-                detail:
-                  "Multi-channel campaign plan, content set, enquiry path and agreed reporting.",
-              },
-              {
-                name: "Managed Promotion",
-                detail:
-                  "Ongoing campaign coordination, content refreshes and monthly performance review.",
-              },
-            ].map((plan) => (
+            {promotionCopy[lang].plans.map((plan) => (
               <article key={plan.name} className="rounded-2xl border bg-card p-5">
                 <h3 className="font-semibold">{plan.name}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{plan.detail}</p>
-                <p className="mt-3 text-xs font-medium">Custom quotation after scope review</p>
+                <p className="mt-3 text-xs font-medium">{promotionCopy[lang].quoteNote}</p>
               </article>
             ))}
           </div>
           <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.1fr]">
             <div className="space-y-3">
-              <h3 className="text-xl font-bold">Request a promotion campaign</h3>
-              <p className="text-sm leading-6 text-muted-foreground">
-                Include your business or activity, target customers, location, preferred channels,
-                campaign dates and approximate budget. We review each request before accepting
-                payment or publishing an advertisement.
-              </p>
-              <p className="text-xs leading-5 text-muted-foreground">
-                Ad spend, platform subscriptions, production costs and taxes are itemised separately
-                in the written quotation. No reach, leads, sales or profit are guaranteed. Paid
-                placements are never published without admin approval and proof that the advertiser
-                is authorised to promote the offer.
-              </p>
+              <h3 className="text-xl font-bold">{promotionCopy[lang].requestTitle}</h3>
+              <p className="text-sm leading-6 text-muted-foreground">{promotionCopy[lang].requestIntro}</p>
+              <p className="text-xs leading-5 text-muted-foreground">{promotionCopy[lang].safeguards}</p>
             </div>
             <LeadForm kind="enquiry" defaultService="marketing" />
           </div>
