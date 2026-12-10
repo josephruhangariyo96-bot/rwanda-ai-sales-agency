@@ -57,7 +57,7 @@ const copy: Record<
       "Do not include passwords, private keys, seed phrases, identity-document numbers or bank credentials. Never pay an application fee. Seller approval, public listings, multi-vendor checkout and payouts remain disabled until their controls are implemented and verified.",
     formTitle: "Seller application form",
     formIntro:
-      "In the message field, describe your business name, country, product or service categories, sample catalogue or public website, indicative prices, fulfilment method and customer-support contact. Share only information you are comfortable sending for review.",
+      "Complete the dedicated fields below to describe your product or service categories, public catalogue, indicative prices, fulfilment method and customer-support contact. Share only information you are comfortable sending for review.",
   },
   fr: {
     title: "Devenir vendeur sur AI Market",
@@ -86,7 +86,7 @@ const copy: Record<
       "N'incluez aucun mot de passe, clé privée, phrase de récupération, numéro de document d'identité ou identifiant bancaire. Aucun frais de candidature ne doit être payé. L'approbation, les boutiques publiques, le paiement multi-vendeurs et les versements restent désactivés jusqu'à validation des contrôles.",
     formTitle: "Formulaire de candidature vendeur",
     formIntro:
-      "Dans le message, indiquez le nom de l'entreprise, le pays, les catégories, un catalogue ou site public, les prix indicatifs, le mode de livraison et le contact d'assistance. Ne partagez que les informations que vous acceptez de soumettre.",
+      "Renseignez les champs dédiés ci-dessous pour présenter vos catégories, catalogue public, prix indicatifs, mode de livraison et contact d'assistance. Ne partagez que les informations que vous acceptez de soumettre.",
   },
   rw: {
     title: "Saba kuba umucuruzi muri AI Market",
@@ -115,7 +115,7 @@ const copy: Record<
       "Ntushyiremo ijambo ry'ibanga, private key, seed phrase, nimero z'ibyangombwa cyangwa amakuru ya konti ya banki. Ntuzishyure amafaranga yo gusaba kwinjira. Kwemerera abacuruzi, amaduka agaragara, kwishyura abacuruzi benshi no kubishyura biracyafunze kugeza igenzura ry'umutekano rirangiye.",
     formTitle: "Ifishi yo gusaba kuba umucuruzi",
     formIntro:
-      "Mu butumwa, sobanura izina ry'ubucuruzi, igihugu, ibyiciro by'ibicuruzwa cyangwa serivisi, urugero rw'ibicuruzwa cyangwa urubuga rusange, ibiciro uteganya, uko uzageza ibicuruzwa ku bakiriya n'aho bazakubonera. Tanga gusa amakuru wemera ko asuzumwa.",
+      "Uzuza imyanya yabugenewe iri hasi usobanure ibyiciro by'ibicuruzwa cyangwa serivisi, urubuga rusange, ibiciro uteganya, uko uzageza ibicuruzwa ku bakiriya n'uko bazabona ubufasha. Tanga gusa amakuru wemera ko asuzumwa.",
   },
 };
 
