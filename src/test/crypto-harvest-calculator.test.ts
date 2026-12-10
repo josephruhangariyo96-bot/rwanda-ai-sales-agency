@@ -100,3 +100,22 @@ describe("calculateMiningProfitability", () => {
     expect(Number.isFinite(result.netDaily)).toBe(true);
   });
 });
+
+describe("calculator runtime input guards", () => {
+  it("returns an invalid result for null or non-object runtime input", () => {
+    expect(() => calculateMiningProfitability(null as never)).not.toThrow();
+    expect(calculateMiningProfitability(null as never).valid).toBe(false);
+    expect(calculateMiningProfitability("invalid" as never).valid).toBe(false);
+  });
+
+  it("rejects missing and non-string fields without throwing", () => {
+    expect(() =>
+      calculateMiningProfitability({ ...validInputs, hashrate: null as never }),
+    ).not.toThrow();
+    expect(
+      calculateMiningProfitability({ ...validInputs, hashrate: null as never }).valid,
+    ).toBe(false);
+    const { coolingDaily: _coolingDaily, ...missingField } = validInputs;
+    expect(calculateMiningProfitability(missingField as never).valid).toBe(false);
+  });
+});
