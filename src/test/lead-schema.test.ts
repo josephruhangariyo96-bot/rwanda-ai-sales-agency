@@ -34,8 +34,6 @@ describe("lead schema service validation", () => {
   });
 
   it("rejects unknown service values", () => {
-    expect(
-      leadSchema.safeParse({ ...validLead, service: "admin-access" }).success,
-    ).toBe(false);
+    expect(leadSchema.safeParse({ ...validLead, service: "admin-access" }).success).toBe(false);
   });
 });
