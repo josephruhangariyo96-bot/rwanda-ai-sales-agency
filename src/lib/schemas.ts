@@ -28,16 +28,33 @@ export const leadSchema = z.object({
   seller_prices: optText(160),
   seller_fulfilment: optText(240),
   seller_support: optText(160),
+  career_application: z.literal("true").optional(),
+  career_role: optText(120),
+  career_skills: optText(600),
+  career_experience: optText(400),
+  career_availability: optText(120),
+  career_portfolio: optText(500).refine((value) => !value || /^https?:\/\//i.test(value), "Use an http(s) URL"),
 }).superRefine((data, ctx) => {
-  if (data.seller_application !== "true") return;
-  if (data.service !== "seller-onboarding") {
+  if (data.seller_application === "true" && data.service !== "seller-onboarding") {
     ctx.addIssue({ code: "custom", path: ["service"], message: "Seller applications must use seller-onboarding" });
   }
-  if (!data.seller_categories) {
+  if (data.seller_application === "true" && !data.seller_categories) {
     ctx.addIssue({ code: "custom", path: ["seller_categories"], message: "Product or service categories are required" });
   }
-  if (!data.seller_fulfilment) {
+  if (data.seller_application === "true" && !data.seller_fulfilment) {
     ctx.addIssue({ code: "custom", path: ["seller_fulfilment"], message: "Fulfilment method is required" });
+  }
+  if (data.career_application === "true" && data.service !== "jobs-careers") {
+    ctx.addIssue({ code: "custom", path: ["service"], message: "Career applications must use jobs-careers" });
+  }
+  if (data.career_application === "true" && !data.career_role) {
+    ctx.addIssue({ code: "custom", path: ["career_role"], message: "Preferred role is required" });
+  }
+  if (data.career_application === "true" && !data.career_skills) {
+    ctx.addIssue({ code: "custom", path: ["career_skills"], message: "Key skills are required" });
+  }
+  if (data.career_application === "true" && !data.career_availability) {
+    ctx.addIssue({ code: "custom", path: ["career_availability"], message: "Availability is required" });
   }
 });
 export type LeadInput = z.input<typeof leadSchema>;

@@ -62,4 +62,48 @@ describe("lead schema service validation", () => {
   it("rejects unknown service values", () => {
     expect(leadSchema.safeParse({ ...validLead, service: "admin-access" }).success).toBe(false);
   });
+
+  it("requires role, skills and availability for structured career applications", () => {
+    const result = leadSchema.safeParse({
+      ...validLead,
+      service: "jobs-careers",
+      career_application: "true",
+      career_role: "",
+      career_skills: "",
+      career_availability: "",
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const paths = result.error.issues.map((issue) => issue.path[0]);
+      expect(paths).toContain("career_role");
+      expect(paths).toContain("career_skills");
+      expect(paths).toContain("career_availability");
+    }
+  });
+
+  it("accepts complete career details and rejects unsafe portfolio URLs", () => {
+    const base = {
+      ...validLead,
+      service: "jobs-careers",
+      career_application: "true",
+      career_role: "Sales assistant",
+      career_skills: "Customer support, communication and sales",
+      career_availability: "Immediately",
+    };
+    expect(leadSchema.safeParse(base).success).toBe(true);
+    expect(leadSchema.safeParse({ ...base, career_portfolio: "javascript:alert(1)" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, career_portfolio: "https://example.com/profile" }).success).toBe(true);
+  });
+
+  it("rejects career application markers on unrelated services", () => {
+    expect(leadSchema.safeParse({
+      ...validLead,
+      service: "seller-onboarding",
+      career_application: "true",
+      career_role: "Sales assistant",
+      career_skills: "Customer support",
+      career_availability: "Immediately",
+    }).success).toBe(false);
+  });
+
 });
