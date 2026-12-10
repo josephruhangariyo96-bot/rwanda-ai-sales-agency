@@ -56,6 +56,8 @@ describe("lead schema service validation", () => {
     };
     expect(leadSchema.safeParse(base).success).toBe(true);
     expect(leadSchema.safeParse({ ...base, seller_website: "javascript:alert(1)" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, seller_website: "https://" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, seller_website: "https://user:pass@example.com" }).success).toBe(false);
     expect(leadSchema.safeParse({ ...base, seller_website: "https://example.com/catalogue" }).success).toBe(true);
   });
 
@@ -83,6 +85,7 @@ describe("lead schema service validation", () => {
     expect(leadSchema.safeParse({ ...base, seller_listing_price: "12.50", seller_listing_currency: undefined }).success).toBe(false);
     expect(leadSchema.safeParse({ ...base, seller_listing_image: "javascript:alert(1)" }).success).toBe(false);
     expect(leadSchema.safeParse({ ...base, seller_listing_image: "https://" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, seller_listing_image: "https://user:pass@example.com/image.png" }).success).toBe(false);
   });
 
   it("allows a seller application without a sample listing but rejects partial sample details", () => {
@@ -129,6 +132,8 @@ describe("lead schema service validation", () => {
     };
     expect(leadSchema.safeParse(base).success).toBe(true);
     expect(leadSchema.safeParse({ ...base, career_portfolio: "javascript:alert(1)" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, career_portfolio: "https://" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, career_portfolio: "https://user:pass@example.com" }).success).toBe(false);
     expect(leadSchema.safeParse({ ...base, career_portfolio: "https://example.com/profile" }).success).toBe(true);
   });
 
