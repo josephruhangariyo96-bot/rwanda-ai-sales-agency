@@ -51,7 +51,7 @@ export function validateListingDraft(input: ListingDraftInput): string[] {
   if (!Number.isFinite(input.price) || input.price < 0 || input.price > 1_000_000_000) errors.push("price");
   if (!/^(USD|RWF|EUR|GBP)$/.test(input.currency)) errors.push("currency");
   if (category.length < 2 || category.length > 60) errors.push("category");
-  if ([title, description, category].some((value) => /[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/u.test(value))) {
+  if ([title, description, category].some((value) => /[\u0000-\u001F\u007F-\u009F\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u.test(value))) {
     errors.push("control_characters");
   }
   return errors;
