@@ -17,6 +17,8 @@ describe("campaign centre input policy", () => {
     expect(validateCampaignDraftInput(validInput)).toEqual([]);
     expect(buildCampaignBrief(validInput)).toContain("Never invent prices");
     expect(buildCampaignBrief(validInput)).toContain("WhatsApp Business");
+    expect(buildCampaignBrief(validInput)).toContain("Campaign language: English");
+    expect(buildCampaignBrief(validInput)).toContain("Campaign tone: Friendly and persuasive");
   });
 
   it("rejects missing, oversized and hidden-control input", () => {
