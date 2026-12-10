@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
@@ -164,7 +164,7 @@ function CryptoAdminPage() {
   if (dataQuery.isError) return <main className="mx-auto max-w-xl px-4 py-16"><h1 className="text-2xl font-bold">Crypto Hub admin access required</h1><p className="mt-2 text-muted-foreground">Access was denied or secure data could not be loaded. Sign in with the account assigned the admin role.</p></main>;
 
   return <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">
-    <header><h1 className="text-3xl font-bold">Crypto Harvest Hub — Owner Admin</h1><p className="mt-2 text-sm text-muted-foreground">Manage listings, review withdrawal records and inspect public wallet addresses. Every action is checked again on the server.</p></header>
+    <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-3xl font-bold">Crypto Harvest Hub — Owner Admin</h1><p className="mt-2 text-sm text-muted-foreground">Manage listings, review withdrawal records and inspect public wallet addresses. Every action is checked again on the server.</p></div><Button asChild variant="outline"><Link to="/crypto-mining-admin">Mining Contracts Admin</Link></Button></header>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
       {([["Opportunities", data.opportunities.length], ["Withdrawal records", data.withdrawals.length], ["Wallet addresses", data.wallets.length], ["Commissions", data.commissions.length], ["Referral signups", data.referralAttributions.length]] as const).map(([label, count]) => <div key={label} className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">{label}</p><p className="text-2xl font-bold">{count}</p></div>)}
     </div>
