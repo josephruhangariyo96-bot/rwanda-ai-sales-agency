@@ -38,19 +38,22 @@ const workflows = [
   {
     title: "AI video production pipeline",
     module: "AI World Studio",
-    detail: "Prepare multilingual scripts, storyboards, shot lists, captions and thumbnail prompts for admin review.",
+    detail:
+      "Prepare multilingual scripts, storyboards, shot lists, captions and thumbnail prompts for admin review.",
     state: "Draft-only",
   },
   {
     title: "International SEO and discovery checks",
     module: "Growth & SEO",
-    detail: "Review public metadata, sitemap coverage, robots directives and localization gaps; indexing claims require Search Console evidence.",
+    detail:
+      "Review public metadata, sitemap coverage, robots directives and localization gaps; indexing claims require Search Console evidence.",
     state: "Read-only",
   },
   {
     title: "Multilingual social publishing queue",
     module: "Campaign Centre",
-    detail: "Prepare channel-specific posts and a schedule; publishing and external messages require admin approval.",
+    detail:
+      "Prepare channel-specific posts and a schedule; publishing and external messages require admin approval.",
     state: "Draft-only",
   },
 ] as const;
@@ -75,8 +78,9 @@ export function AutomationCentrePanel() {
             </p>
             <h2 className="mt-1 text-xl font-bold">Suggest-only · human approval required</h2>
             <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-              This centre organises proposed workflows and review queues. It does not run jobs, change records,
-              send messages, publish listings or move money without a separately authorized admin action.
+              This centre organises proposed workflows and review queues. It does not run jobs,
+              change records, send messages, publish listings or move money without a separately
+              authorized admin action.
             </p>
           </div>
           <span className="rounded-full border border-warning/40 px-3 py-1 text-xs font-semibold">
