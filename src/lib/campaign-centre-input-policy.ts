@@ -48,7 +48,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function normalizeField(value: unknown, min: number, max: number): string | null {
   if (typeof value !== "string") return null;
   const normalized = value.normalize("NFC").trim();
-  return normalized.length < min || normalized.length > max || hiddenControls.test(normalized)
+  return normalized.length < min || normalized.length > max || containsHiddenControls(normalized)
     ? null
     : normalized;
 }
