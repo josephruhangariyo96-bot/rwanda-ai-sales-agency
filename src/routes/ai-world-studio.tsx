@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/PageHeader";
 import { pageHead } from "@/lib/seo";
 import { generateStudioContent } from "@/lib/ai.functions";
+import { addStudioFactualityGuard } from "@/lib/studio-factuality";
 import { useI18n } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n-dict";
 
@@ -324,7 +325,7 @@ function AIWorldStudio() {
       const result = await generateStudioContent({
         data: {
           kind,
-          brief: output.slice(0, 3000),
+          brief: addStudioFactualityGuard(output),
           audience: audience.trim() || "general customers",
           tone,
           language,
