@@ -48,6 +48,17 @@ describe("calculateMiningProfitability", () => {
     },
   );
 
+  it.each(["0x10", "0b1010", "0o17", "1_000"]) (
+    "rejects non-decimal numeric notation %s",
+    (value) => {
+      expect(calculateMiningProfitability({ ...validInputs, hashrate: value }).valid).toBe(false);
+    },
+  );
+
+  it("continues to accept ordinary decimal and scientific notation", () => {
+    expect(calculateMiningProfitability({ ...validInputs, hashrate: "1.25e2" }).valid).toBe(true);
+  });
+
   it("rejects zero network hashrate, blocks per day and hardware lifespan", () => {
     expect(
       calculateMiningProfitability({ ...validInputs, networkHashrate: "0" }).valid,
