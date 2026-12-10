@@ -32,9 +32,7 @@ export function calculateBusinessProfit(input: BusinessProfitInputs) {
 
   const contributionMargin =
     input.revenue > 0
-      ? 1 -
-        input.directCosts / input.revenue -
-        (input.paymentFeePercent + input.taxReservePercent) / 100
+      ? 1 - input.directCosts / input.revenue - (input.paymentFeePercent + input.taxReservePercent) / 100
       : 1;
   const rawBreakEven =
     valid && contributionMargin > 1e-9
