@@ -33,15 +33,30 @@ async function generateSummary(coin: Record<string, unknown>) {
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   const openRouterKey = (process.env.OPENROUTER_API_KEY ?? process.env.OPENROUTERAPIKEY)?.trim();
 
+  const providerFailures: string[] = [];
   let generated = geminiKey
     ? await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt })
     : { ok: false as const, error: "not_configured" as const };
 
+  if (!generated.ok && geminiKey) {
+    providerFailures.push(`Gemini:${generated.error}`);
+  }
+
   if (!generated.ok && openRouterKey) {
     generated = await generateWithOpenRouter({ apiKey: openRouterKey, systemPrompt, userPrompt });
+    if (!generated.ok) providerFailures.push(`OpenRouter:${generated.error}`);
   }
+
   if (!generated.ok) {
-    throw new Error(`Configured AI providers failed: ${generated.error}`);
+    const diagnostic = providerFailures.length
+      ? providerFailures.join(", ")
+      : "No AI provider key is configured";
+    console.error("[Crypto AI] Provider attempts failed", {
+      geminiConfigured: Boolean(geminiKey),
+      openRouterConfigured: Boolean(openRouterKey),
+      failures: providerFailures,
+    });
+    throw new Error(`Configured AI providers failed: ${diagnostic}`);
   }
   const content = generated.content.trim();
   if (content.length < 30 || content.length > 1200) {
