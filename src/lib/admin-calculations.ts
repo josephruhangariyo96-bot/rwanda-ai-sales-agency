@@ -73,7 +73,9 @@ export function calculateAdvertising(input: AdvertisingInputs) {
   const netBeforeOtherCosts = sales - input.budget;
   const calculationsValid =
     [clicks, customers, sales, roas, costPerCustomer, netBeforeOtherCosts].every(Number.isFinite) &&
-    [clicks, customers, sales, Math.abs(netBeforeOtherCosts)].every((value) => value <= 1e15);
+    [clicks, customers, sales, roas, costPerCustomer, Math.abs(netBeforeOtherCosts)].every(
+      (value) => value <= 1e15,
+    );
 
   return {
     valid: valid && calculationsValid,
