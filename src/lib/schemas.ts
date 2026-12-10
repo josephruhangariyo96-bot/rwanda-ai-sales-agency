@@ -33,7 +33,7 @@ export const leadSchema = z.object({
   career_skills: optText(600),
   career_experience: optText(400),
   career_availability: optText(120),
-  career_portfolio: optText(500).refine((value) => !value || /^https?:\\/\\//i.test(value), "Use an http(s) URL"),
+  career_portfolio: optText(500).refine((value) => !value || /^https?:\/\//i.test(value), "Use an http(s) URL"),
 }).superRefine((data, ctx) => {
   if (data.seller_application === "true" && data.service !== "seller-onboarding") {
     ctx.addIssue({ code: "custom", path: ["service"], message: "Seller applications must use seller-onboarding" });
