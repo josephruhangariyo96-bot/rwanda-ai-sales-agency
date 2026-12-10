@@ -218,7 +218,8 @@ const modeCopy: Record<Lang, Record<Mode, { label: string; description: string }
     },
     video: {
       label: "Pack de production vidéo",
-      description: "Créez un script minuté, un storyboard, des plans, des sous-titres et un plan de montage.",
+      description:
+        "Créez un script minuté, un storyboard, des plans, des sous-titres et un plan de montage.",
     },
     image: {
       label: "Prompt d'image",
