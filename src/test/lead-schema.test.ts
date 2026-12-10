@@ -13,12 +13,19 @@ const validLead = {
 };
 
 describe("lead schema service validation", () => {
-  it.each(["whatsapp", "chatbot", "marketing", "content", "sales", "automation", "seller-onboarding", "jobs-careers", "other"])(
-    "accepts supported service %s",
-    (service) => {
-      expect(leadSchema.safeParse({ ...validLead, service }).success).toBe(true);
-    },
-  );
+  it.each([
+    "whatsapp",
+    "chatbot",
+    "marketing",
+    "content",
+    "sales",
+    "automation",
+    "seller-onboarding",
+    "jobs-careers",
+    "other",
+  ])("accepts supported service %s", (service) => {
+    expect(leadSchema.safeParse({ ...validLead, service }).success).toBe(true);
+  });
 
   it("treats an empty service selection as omitted", () => {
     const result = leadSchema.safeParse({ ...validLead, service: "" });
@@ -27,6 +34,8 @@ describe("lead schema service validation", () => {
   });
 
   it("rejects unknown service values", () => {
-    expect(leadSchema.safeParse({ ...validLead, service: "admin-access" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...validLead, service: "admin-access" }).success).toBe(
+      false,
+    );
   });
 });
