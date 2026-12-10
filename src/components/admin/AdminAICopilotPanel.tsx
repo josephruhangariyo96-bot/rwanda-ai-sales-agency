@@ -51,9 +51,12 @@ const activityExamples: Record<(typeof activities)[number]["value"], string> = {
   jobs_careers: "Draft a job description and a fair candidate screening checklist.",
   daily_morning: "Prepare a three-language daily edition outline and a fact-checking checklist.",
   campaign_planning: "Build a 30-day campaign plan with measurable KPIs and a modest test budget.",
-  video_campaign: "Create a multilingual video production pack for one agency service: script, storyboard, shot list, captions, thumbnail prompt and publishing checklist.",
-  seo_review: "Audit the public website's SEO and international discoverability using only supplied URLs and facts. Return technical checks, content gaps and a prioritized action plan; do not claim search indexing.",
-  global_growth: "Design a compliant international growth plan using useful content, multilingual SEO, partnerships and measured paid campaigns. Avoid fake traffic, spam, bot engagement and guaranteed ranking claims.",
+  video_campaign:
+    "Create a multilingual video production pack for one agency service: script, storyboard, shot list, captions, thumbnail prompt and publishing checklist.",
+  seo_review:
+    "Audit the public website's SEO and international discoverability using only supplied URLs and facts. Return technical checks, content gaps and a prioritized action plan; do not claim search indexing.",
+  global_growth:
+    "Design a compliant international growth plan using useful content, multilingual SEO, partnerships and measured paid campaigns. Avoid fake traffic, spam, bot engagement and guaranteed ranking claims.",
   marketing_content:
     "Write honest social media copy for one agency service. Do not invent testimonials.",
   customer_reply:
