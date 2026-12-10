@@ -69,8 +69,7 @@ export function calculateMiningProfitability(
   const electricityCost = (byName.powerWatts / 1000) * 24 * byName.electricityRate;
   const operatingExtras = byName.maintenanceDaily + byName.coolingDaily;
   const operatingNetDaily = grossDaily - poolCost - electricityCost - operatingExtras;
-  const hardwareDepreciationDaily =
-    byName.hardwareCost / (byName.hardwareLifeMonths * 30);
+  const hardwareDepreciationDaily = byName.hardwareCost / (byName.hardwareLifeMonths * 30);
   const netDaily = operatingNetDaily - hardwareDepreciationDaily;
   const calculationsValid = [
     share,
