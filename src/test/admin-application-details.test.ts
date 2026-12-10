@@ -44,6 +44,19 @@ describe("parseApplicationMessage", () => {
     expect(parsed.message).toBe("I sell digital services.");
   });
 
+  it("parses French and Kinyarwanda sample listing labels", () => {
+    const french = parseApplicationMessage(
+      "Nom du premier produit (facultatif): Sac artisanal\\nCatégorie du produit: Mode\\nDescription du produit: Sac fait main",
+    );
+    const kinyarwanda = parseApplicationMessage(
+      "Izina ry'igicuruzwa cya mbere (si ngombwa): Agaseke\\nIcyiciro cy'igicuruzwa: Ubukorikori\\nIbisobanuro by'igicuruzwa: Agaseke gakozwe n'intoki",
+    );
+    expect(french.fields.listingTitle).toBe("Sac artisanal");
+    expect(french.fields.listingCategory).toBe("Mode");
+    expect(kinyarwanda.fields.listingTitle).toBe("Agaseke");
+    expect(kinyarwanda.fields.listingDescription).toBe("Agaseke gakozwe n'intoki");
+  });
+
   it("leaves legacy free-text messages unchanged", () => {
     const message = "I would like to know more about the opportunity.\nPlease contact me.";
     expect(parseApplicationMessage(message)).toEqual({ fields: {}, message });
