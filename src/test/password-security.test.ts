@@ -24,7 +24,9 @@ describe("Pwned Passwords screening", () => {
 
   it("does not treat padded zero-count entries as compromised", async () => {
     const hash = "5BAA6" + "A".repeat(35);
-    const fetcher = vi.fn().mockResolvedValue(new Response(`${"A".repeat(35)}:0`, { status: 200 }));
+    const fetcher = vi
+      .fn()
+      .mockResolvedValue(new Response(`${"A".repeat(35)}:0`, { status: 200 }));
 
     await expect(
       isPasswordCompromised("candidate", { sha1: async () => hash, fetcher }),
