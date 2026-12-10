@@ -171,7 +171,7 @@ end;
 $$;
 
 create trigger crypto_mining_payment_review_audit
-before update on public.crypto_mining_contract_payments
+after update on public.crypto_mining_contract_payments
 for each row execute function public.audit_crypto_mining_payment_review();
 
 comment on table public.crypto_mining_contract_payments is
