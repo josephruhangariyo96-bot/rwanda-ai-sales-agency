@@ -20,11 +20,12 @@ export type GatewayResult = { ok: true; content: string } | { ok: false; error: 
 export async function generateWithConfiguredProviders(
   input: { systemPrompt: string; userPrompt: string },
   config: { geminiApiKey?: string; openRouterApiKeys?: Array<string | undefined> },
+  fetchImpl: GatewayFetch = fetch,
 ): Promise<GatewayResult> {
   let lastResult: GatewayResult = { ok: false, error: "not_configured" };
   const geminiApiKey = config.geminiApiKey?.trim();
   if (geminiApiKey) {
-    lastResult = await generateWithGemini({ ...input, apiKey: geminiApiKey });
+    lastResult = await generateWithGemini({ ...input, apiKey: geminiApiKey }, fetchImpl);
     if (lastResult.ok) return lastResult;
     console.warn("[AI] Gemini provider fallback", { error: lastResult.error });
   }
@@ -33,7 +34,7 @@ export async function generateWithConfiguredProviders(
     (config.openRouterApiKeys ?? []).map((key) => key?.trim()).filter((key): key is string => Boolean(key)),
   )];
   for (const apiKey of openRouterKeys) {
-    const result = await generateWithOpenRouter({ ...input, apiKey });
+    const result = await generateWithOpenRouter({ ...input, apiKey }, fetchImpl);
     if (result.ok) return result;
     lastResult = result;
     console.warn("[AI] OpenRouter provider fallback", { error: result.error });
