@@ -234,7 +234,7 @@ const promotionCopy: Record<
 function BusinessHubPage() {
   const { lang } = useI18n();
   const t = pageCopy[lang];
-  const ecosystem = {
+  const ecosystem = ({
     en: {
       eyebrow: "One connected platform",
       title: "Explore the Rwanda AI Sales Agency ecosystem",
@@ -283,7 +283,7 @@ function BusinessHubPage() {
       briefAction: "Tanga ibisobanuro by'umushinga",
       contactAction: "Vugana n'ikipe",
     },
-  }[lang];
+  } as const)[lang];
   return (
     <>
       <PageHeader title={t.title} subtitle={t.subtitle} />
