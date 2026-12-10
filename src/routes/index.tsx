@@ -43,14 +43,13 @@ function Index() {
       <section className="bg-hero">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:py-28">
           <p
-            className={[
-              "inline-flex rounded-full border border-primary/40 bg-primary/10",
-              "px-3 py-1 text-xs font-medium text-primary",
-            ].join(" ")}
+            className="inline-flex rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"
           >
             {h.eyebrow}
           </p>
-          <h1 className="mt-6 max-w-4xl text-4xl font-extrabold leading-tight sm:text-6xl">
+          <h1
+            className="mt-6 max-w-4xl text-4xl font-extrabold leading-tight sm:text-6xl"
+          >
             <span className="text-gradient">{h.title}</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
@@ -119,15 +118,14 @@ function Index() {
                   key={k}
                   to="/services"
                   hash={k}
-                  className={[
-                    "group rounded-2xl border border-border bg-background p-6",
-                    "transition-colors hover:border-primary/60",
-                  ].join(" ")}
+                  className="group rounded-2xl border border-border bg-background p-6 transition-colors hover:border-primary/60"
                 >
                   <Icon className="size-6 text-primary" />
                   <h3 className="mt-4 font-semibold">{s.t}</h3>
                   <p className="mt-2 text-sm text-muted-foreground">{s.d}</p>
-                  <span className="mt-4 inline-flex items-center gap-1 text-sm text-primary">
+                  <span
+                    className="mt-4 inline-flex items-center gap-1 text-sm text-primary"
+                  >
                     {h.learnMore} <ArrowRight className="size-4" />
                   </span>
                 </Link>
@@ -147,7 +145,9 @@ function Index() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-20">
-        <div className="rounded-3xl bg-gradient-brand p-8 text-primary-foreground sm:p-12">
+        <div
+          className="rounded-3xl bg-gradient-brand p-8 text-primary-foreground sm:p-12"
+        >
           <h2 className="text-2xl font-bold sm:text-3xl">{h.ctaTitle}</h2>
           <p className="mt-3 max-w-2xl opacity-90">{h.ctaBody}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -158,10 +158,7 @@ function Index() {
               asChild
               size="lg"
               variant="outline"
-              className={[
-                "border-primary-foreground/40 bg-transparent text-primary-foreground",
-                "hover:bg-primary-foreground/10",
-              ].join(" ")}
+              className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10"
             >
               <Link to="/brief">{t.cta.brief}</Link>
             </Button>
