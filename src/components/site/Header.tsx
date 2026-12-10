@@ -47,7 +47,15 @@ export function Header() {
     { to: "/how-it-works", label: t.nav.how },
     { to: "/about", label: t.nav.about },
     { to: "/contact", label: t.nav.contact },
-    { to: "/advertise", label: lang === "rw" ? "Kwamamaza business" : lang === "fr" ? "Faire de la publicité" : "Advertise your business" },
+    {
+      to: "/advertise",
+      label:
+        lang === "rw"
+          ? "Kwamamaza business"
+          : lang === "fr"
+            ? "Faire de la publicité"
+            : "Advertise your business",
+    },
     { to: "/studio", label: t.nav.studio },
   ] as const;
   return (
