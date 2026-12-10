@@ -43,7 +43,10 @@ function Index() {
       <section className="bg-hero">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:py-28">
           <p
-            className="inline-flex rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"
+            className={[
+              "inline-flex rounded-full border border-primary/40 bg-primary/10",
+              "px-3 py-1 text-xs font-medium text-primary",
+            ].join(" ")}
           >
             {h.eyebrow}
           </p>
@@ -116,7 +119,10 @@ function Index() {
                   key={k}
                   to="/services"
                   hash={k}
-                  className="group rounded-2xl border border-border bg-background p-6 transition-colors hover:border-primary/60"
+                  className={[
+                    "group rounded-2xl border border-border bg-background p-6",
+                    "transition-colors hover:border-primary/60",
+                  ].join(" ")}
                 >
                   <Icon className="size-6 text-primary" />
                   <h3 className="mt-4 font-semibold">{s.t}</h3>
@@ -152,7 +158,10 @@ function Index() {
               asChild
               size="lg"
               variant="outline"
-              className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10"
+              className={[
+                "border-primary-foreground/40 bg-transparent text-primary-foreground",
+                "hover:bg-primary-foreground/10",
+              ].join(" ")}
             >
               <Link to="/brief">{t.cta.brief}</Link>
             </Button>
