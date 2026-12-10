@@ -45,7 +45,9 @@ describe("campaign centre input policy", () => {
 
   it("allows only supported campaign languages and tones", () => {
     expect(validateCampaignDraftInput({ ...validInput, language: "Kinyarwanda" })).toEqual([]);
-    expect(validateCampaignDraftInput({ ...validInput, language: "Invented" })).toContain("language");
+    expect(validateCampaignDraftInput({ ...validInput, language: "Invented" })).toContain(
+      "language",
+    );
     expect(validateCampaignDraftInput({ ...validInput, tone: "Unbounded hype" })).toContain(
       "tone",
     );
