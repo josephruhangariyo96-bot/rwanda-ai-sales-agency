@@ -15,8 +15,12 @@ describe("parseApplicationMessage", () => {
   });
 
   it("extracts French and Kinyarwanda candidate labels", () => {
-    const french = parseApplicationMessage("Poste souhaité: Assistant commercial\nCompétences principales: Vente\nDisponibilité: Immédiate");
-    const kinyarwanda = parseApplicationMessage("Akazi wifuza: Umucuruzi\nUbumenyi n'ubushobozi ufite: Itumanaho\nIgihe ushobora gutangira: Ako kanya");
+    const french = parseApplicationMessage(
+      "Poste souhaité: Assistant commercial\nCompétences principales: Vente\nDisponibilité: Immédiate",
+    );
+    const kinyarwanda = parseApplicationMessage(
+      "Akazi wifuza: Umucuruzi\nUbumenyi n'ubushobozi ufite: Itumanaho\nIgihe ushobora gutangira: Ako kanya",
+    );
     expect(french.fields.role).toBe("Assistant commercial");
     expect(french.fields.skills).toBe("Vente");
     expect(kinyarwanda.fields.role).toBe("Umucuruzi");
@@ -24,7 +28,9 @@ describe("parseApplicationMessage", () => {
   });
 
   it("extracts seller fields without consuming unknown message lines", () => {
-    const parsed = parseApplicationMessage("I run a small shop.\nProduct or service categories: Clothing\nDelivery or fulfilment method: Local delivery\nUnknown label: Keep this");
+    const parsed = parseApplicationMessage(
+      "I run a small shop.\nProduct or service categories: Clothing\nDelivery or fulfilment method: Local delivery\nUnknown label: Keep this",
+    );
     expect(parsed.fields.categories).toBe("Clothing");
     expect(parsed.fields.fulfilment).toBe("Local delivery");
     expect(parsed.message).toContain("I run a small shop.");
