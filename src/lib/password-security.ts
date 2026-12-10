@@ -4,8 +4,13 @@ type PasswordCheckOptions = {
 };
 
 async function sha1Hex(password: string): Promise<string> {
-  const digest = await globalThis.crypto.subtle.digest("SHA-1", new TextEncoder().encode(password));
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+  const digest = await globalThis.crypto.subtle.digest(
+    "SHA-1",
+    new TextEncoder().encode(password),
+  );
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase();
 }
 
 /**
