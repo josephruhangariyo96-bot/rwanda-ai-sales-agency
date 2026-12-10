@@ -21,8 +21,12 @@ export function calculateBusinessProfit(input: BusinessProfitInputs) {
     input.paymentFeePercent + input.taxReservePercent < 100 &&
     (input.revenue > 0 || input.directCosts === 0);
 
-  const paymentFees = valid ? (input.revenue * input.paymentFeePercent) / 100 : 0;
-  const taxReserve = valid ? (input.revenue * input.taxReservePercent) / 100 : 0;
+  const paymentFees = valid
+    ? (input.revenue * input.paymentFeePercent) / 100
+    : 0;
+  const taxReserve = valid
+    ? (input.revenue * input.taxReservePercent) / 100
+    : 0;
   const profit = valid
     ? input.revenue -
       input.directCosts -
@@ -52,7 +56,10 @@ export function calculateBusinessProfit(input: BusinessProfitInputs) {
     paymentFees,
     taxReserve,
     profit: calculationsValid ? profit : 0,
-    margin: calculationsValid && input.revenue > 0 ? (profit / input.revenue) * 100 : 0,
+    margin:
+      calculationsValid && input.revenue > 0
+        ? (profit / input.revenue) * 100
+        : 0,
     breakEven: calculationsValid ? rawBreakEven : 0,
   };
 }
@@ -76,9 +83,14 @@ export function calculateAdvertising(input: AdvertisingInputs) {
   const costPerCustomer = customers > 0 ? input.budget / customers : 0;
   const netBeforeOtherCosts = sales - input.budget;
   const calculationsValid =
-    [clicks, customers, sales, roas, costPerCustomer, netBeforeOtherCosts].every(
-      Number.isFinite,
-    ) &&
+    [
+      clicks,
+      customers,
+      sales,
+      roas,
+      costPerCustomer,
+      netBeforeOtherCosts,
+    ].every(Number.isFinite) &&
     [clicks, customers, sales, Math.abs(netBeforeOtherCosts)].every(
       (value) => value <= 1e15,
     );
