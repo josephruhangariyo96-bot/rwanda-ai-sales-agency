@@ -48,9 +48,7 @@ describe("campaign centre input policy", () => {
     expect(validateCampaignDraftInput({ ...validInput, language: "Invented" })).toContain(
       "language",
     );
-    expect(validateCampaignDraftInput({ ...validInput, tone: "Unbounded hype" })).toContain(
-      "tone",
-    );
+    expect(validateCampaignDraftInput({ ...validInput, tone: "Unbounded hype" })).toContain("tone");
   });
 
   it("normalizes Unicode and enforces prompt length bounds", () => {
