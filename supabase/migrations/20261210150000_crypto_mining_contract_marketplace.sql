@@ -18,6 +18,8 @@ create table public.crypto_mining_contracts (
   min_units numeric(18,6) not null check (min_units > 0),
   max_units numeric(18,6) not null check (max_units >= min_units),
   price_per_unit_usd numeric(18,2) not null check (price_per_unit_usd > 0),
+  -- 500 bps = 5% platform service fee, retained from verified receipts.
+  platform_fee_bps integer not null default 500 check (platform_fee_bps between 0 and 2000),
   contract_months integer not null check (contract_months between 1 and 120),
   maintenance_fee_note text not null check (char_length(btrim(maintenance_fee_note)) between 2 and 1000),
   payout_terms text not null check (char_length(btrim(payout_terms)) between 10 and 3000),
@@ -51,6 +53,7 @@ create table public.crypto_mining_purchase_requests (
   user_id uuid not null references auth.users(id),
   requested_units numeric(18,6) not null check (requested_units > 0),
   quoted_amount_usd numeric(18,2) not null check (quoted_amount_usd > 0),
+  platform_fee_bps_snapshot integer not null default 500 check (platform_fee_bps_snapshot between 0 and 2000),
   contract_title_snapshot text not null,
   provider_snapshot text not null,
   hashrate_unit_snapshot text not null,
@@ -85,9 +88,33 @@ create table public.crypto_mining_request_audit (
   created_at timestamptz not null default now()
 );
 
+
+-- Immutable owner-revenue ledger. Trusted server-side settlement code writes
+-- a row only after a real payment has been independently confirmed.
+create table public.crypto_mining_platform_revenue (
+  id uuid primary key default gen_random_uuid(),
+  purchase_request_id uuid not null unique references public.crypto_mining_purchase_requests(id),
+  payment_reference text not null unique check (char_length(btrim(payment_reference)) between 6 and 200),
+  gross_received_usd numeric(18,2) not null check (gross_received_usd > 0),
+  platform_fee_bps integer not null check (platform_fee_bps between 0 and 2000),
+  platform_revenue_usd numeric(18,2) not null check (
+    platform_revenue_usd = round(gross_received_usd * platform_fee_bps / 10000.0, 2)
+  ),
+  provider_settlement_usd numeric(18,2) not null check (
+    provider_settlement_usd = gross_received_usd - platform_revenue_usd
+  ),
+  payment_evidence_url text check (payment_evidence_url is null or payment_evidence_url ~ '^https://'),
+  confirmed_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+
+create index crypto_mining_platform_revenue_confirmed_idx
+  on public.crypto_mining_platform_revenue (confirmed_at desc);
+
 alter table public.crypto_mining_contracts enable row level security;
 alter table public.crypto_mining_purchase_requests enable row level security;
 alter table public.crypto_mining_request_audit enable row level security;
+alter table public.crypto_mining_platform_revenue enable row level security;
 
 -- Public visitors and signed-in members can only see offers that passed review.
 create policy "Public read verified active mining contracts"
@@ -113,6 +140,7 @@ with check (
     where c.id = contract_id and c.status = 'verified' and c.is_active = true
       and requested_units between c.min_units and c.max_units
       and quoted_amount_usd = round(c.price_per_unit_usd * requested_units, 2)
+      and platform_fee_bps_snapshot = c.platform_fee_bps
       and contract_title_snapshot = c.title
       and provider_snapshot = c.provider_name
       and hashrate_unit_snapshot = c.hashrate_unit
@@ -136,6 +164,10 @@ with check (
   and reviewed_at is not null
 );
 
+create policy "Admins read mining platform revenue"
+on public.crypto_mining_platform_revenue for select to authenticated
+using (public.has_role((select auth.uid()), 'admin'::public.app_role));
+
 create policy "Admins read mining request audit"
 on public.crypto_mining_request_audit for select to authenticated
 using (public.has_role((select auth.uid()), 'admin'::public.app_role));
@@ -151,6 +183,8 @@ grant select on public.crypto_mining_contracts to anon, authenticated;
 grant insert, select, update, delete on public.crypto_mining_contracts to authenticated;
 grant insert, select, update on public.crypto_mining_purchase_requests to authenticated;
 grant select, insert on public.crypto_mining_request_audit to authenticated;
+grant select on public.crypto_mining_platform_revenue to authenticated;
+grant all on public.crypto_mining_platform_revenue to service_role;
 grant all on public.crypto_mining_contracts to service_role;
 grant all on public.crypto_mining_purchase_requests to service_role;
 grant all on public.crypto_mining_request_audit to service_role;
@@ -201,5 +235,7 @@ comment on table public.crypto_mining_contracts is
   'Admin-managed real-world mining contract offers. Only verified active offers are public.';
 comment on table public.crypto_mining_purchase_requests is
   'Member requests for review only. No payment, contract activation, wallet credit or payout occurs here.';
+comment on table public.crypto_mining_platform_revenue is
+  'Immutable platform service-fee ledger. Entries represent verified receipts only; estimated revenue is never recorded.';
 comment on table public.crypto_mining_request_audit is
   'Append-only audit records for administrator review status changes.';
