@@ -57,7 +57,14 @@ describe("AI Market public listing projection", () => {
     expect(projectPublicAiMarketListing({ ...approvedRow, created_at: "not-a-date" })).toBeNull();
   });
 
-  it("rejects loose and date-only timestamps but accepts timezone offsets", () => {\n    for (const created_at of ["0", "December 10, 2026", "2026-12-10"]) {\n      expect(projectPublicAiMarketListing({ ...approvedRow, created_at })).toBeNull();\n    }\n    expect(projectPublicAiMarketListing({ ...approvedRow, created_at: "2026-12-10T00:00:00+02:00" })).not.toBeNull();\n  });\n\n  it("rejects control and bidirectional override characters in public text", () => {
+  it("rejects loose and date-only timestamps but accepts timezone offsets", () => {
+    for (const created_at of ["0", "December 10, 2026", "2026-12-10"]) {
+      expect(projectPublicAiMarketListing({ ...approvedRow, created_at })).toBeNull();
+    }
+    expect(projectPublicAiMarketListing({ ...approvedRow, created_at: "2026-12-10T00:00:00+02:00" })).not.toBeNull();
+  });
+
+  it("rejects control and bidirectional override characters in public text", () => {
     expect(projectPublicAiMarketListing({ ...approvedRow, title: "Safe\u202Etitle" })).toBeNull();
     expect(projectPublicAiMarketListing({ ...approvedRow, description: "Text\u0085 with hidden control characters that must be rejected." })).toBeNull();
     expect(projectPublicAiMarketListing({ ...approvedRow, category: "Service\u200F" })).toBeNull();
