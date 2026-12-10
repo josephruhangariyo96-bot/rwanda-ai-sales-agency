@@ -8,7 +8,9 @@ async function sha1Hex(password: string): Promise<string> {
     "SHA-1",
     new TextEncoder().encode(password),
   );
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0"))
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  )
     .join("")
     .toUpperCase();
 }
