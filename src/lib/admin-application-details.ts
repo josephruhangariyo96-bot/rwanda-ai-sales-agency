@@ -4,6 +4,12 @@ export type ApplicationField =
   | "prices"
   | "fulfilment"
   | "support"
+  | "listingTitle"
+  | "listingCategory"
+  | "listingDescription"
+  | "listingPrice"
+  | "listingImage"
+  | "listingAvailability"
   | "role"
   | "skills"
   | "experience"
@@ -16,6 +22,12 @@ const labels: Record<ApplicationField, string[]> = {
   prices: ["Indicative prices (optional)", "Prix indicatifs (facultatif)", "Ibiciro uteganya (si ngombwa)"],
   fulfilment: ["Delivery or fulfilment method", "Mode de livraison ou d'exécution", "Uko uzageza ibicuruzwa kuri ba-kiriya"],
   support: ["Customer support contact (optional)", "Contact d'assistance client (facultatif)", "Uko abakiriya bazabona ubufasha (si ngombwa)"],
+  listingTitle: ["First product or service title (optional)", "Nom du premier produit (facultatif)", "Izina ry'igicuruzwa cya mbere (si ngombwa)"],
+  listingCategory: ["Product category", "Catégorie du produit", "Icyiciro cy'igicuruzwa"],
+  listingDescription: ["Product description", "Description du produit", "Ibisobanuro by'igicuruzwa"],
+  listingPrice: ["Indicative price (optional)", "Prix indicatif (facultatif)", "Igiciro uteganya (si ngombwa)"],
+  listingImage: ["Public product image URL (optional)", "Lien vers une image publique (facultatif)", "Ihuza ry'ifoto rusange (si ngombwa)"],
+  listingAvailability: ["Availability (optional)", "Disponibilité (facultatif)", "Iboneka ry'igicuruzwa (si ngombwa)"],
   role: ["Preferred role", "Poste souhaité", "Akazi wifuza"],
   skills: ["Key skills", "Compétences principales", "Ubumenyi n'ubushobozi ufite"],
   experience: ["Relevant experience", "Expérience professionnelle", "Uburambe mu kazi"],
@@ -59,6 +71,12 @@ export function getApplicationFieldLabel(field: ApplicationField): string {
     prices: "Indicative prices",
     fulfilment: "Delivery or fulfilment",
     support: "Customer support contact",
+    listingTitle: "First product or service title",
+    listingCategory: "Product category",
+    listingDescription: "Product description",
+    listingPrice: "Indicative price",
+    listingImage: "Public product image",
+    listingAvailability: "Availability",
     role: "Preferred role",
     skills: "Key skills",
     experience: "Relevant experience",
