@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Gift, Pickaxe, ShieldCheck, Users, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
+import { calculateMiningProfitability } from "@/lib/crypto-harvest-calculator";
 
 export const Route = createFileRoute("/crypto-harvest-hub")({
   head: () =>
@@ -66,7 +67,18 @@ function MiningProfitabilityCalculator() {
   const [maintenanceDaily, setMaintenanceDaily] = useState("0");
   const [coolingDaily, setCoolingDaily] = useState("0");
 
-  const values = [
+  const {
+    valid,
+    calculationsValid,
+    estimatedCoinsPerDay,
+    grossDaily,
+    poolCost,
+    electricityCost,
+    operatingExtras,
+    hardwareDepreciationDaily,
+    netDaily,
+    hardwarePayback,
+  } = calculateMiningProfitability({
     hashrate,
     networkHashrate,
     blockReward,
@@ -80,28 +92,7 @@ function MiningProfitabilityCalculator() {
     hardwareLifeMonths,
     maintenanceDaily,
     coolingDaily,
-  ].map(Number);
-  const valid =
-    values.every((value) => Number.isFinite(value) && value >= 0) &&
-    Number(networkHashrate) > 0 &&
-    Number(blocksPerDay) > 0 &&
-    Number(hardwareLifeMonths) > 0 &&
-    Number(uptime) <= 100 &&
-    Number(poolFee) <= 100;
-  const share = valid ? Number(hashrate) / Number(networkHashrate) : 0;
-  const estimatedCoinsPerDay =
-    share * Number(blockReward) * Number(blocksPerDay) * (Number(uptime) / 100);
-  const grossDaily = estimatedCoinsPerDay * Number(coinPrice);
-  const poolCost = grossDaily * (Number(poolFee) / 100);
-  const electricityCost = (Number(powerWatts) / 1000) * 24 * Number(electricityRate);
-  const operatingExtras = Number(maintenanceDaily) + Number(coolingDaily);
-  const operatingNetDaily = grossDaily - poolCost - electricityCost - operatingExtras;
-  const hardwareDepreciationDaily = Number(hardwareCost) / (Number(hardwareLifeMonths) * 30);
-  const netDaily = operatingNetDaily - hardwareDepreciationDaily;
-  const hardwarePayback =
-    operatingNetDaily > 0
-      ? `${(Number(hardwareCost) / operatingNetDaily).toFixed(0)} days before depreciation/tax`
-      : "not reached with these assumptions";
+  });
   const formatUsd = (amount: number) =>
     new Intl.NumberFormat("en-US", {
       style: "currency",
@@ -224,8 +215,14 @@ function MiningProfitabilityCalculator() {
       <div className="mt-6 rounded-2xl bg-muted/60 p-4 sm:p-5">
         {!valid ? (
           <p className="text-sm font-medium text-destructive">
-            Reba imibare winjije: network hashrate, blocks/day na hardware lifespan bigomba kuruta
+            Reba imibare winjije: uzuza buri murongo ukoresheje imibare iri hagati ya 0 na
+            1,000,000,000,000; network hashrate, blocks/day na hardware lifespan bigomba kuruta
             zero; uptime na pool fee ntibigomba kurenga 100%.
+          </p>
+        ) : !calculationsValid ? (
+          <p className="text-sm font-medium text-destructive">
+            Iyi mibare itanga igisubizo kinini cyane kidashobora kubarwa neza. Gabanya inputs
+            cyangwa usuzume units za hashrate n'ibiciro.
           </p>
         ) : (
           <>
@@ -272,13 +269,13 @@ function MiningProfitabilityCalculator() {
       </div>
 
       <p className="mt-4 text-xs leading-5 text-muted-foreground">
-        Ibyo kwitondera: hash rate ya miner na network bigomba kuba mu unit imwe (TH/s). Ku mibare
-        ya EH/s, koresha 1 EH/s = 1,000,000 TH/s. Calculator ntiyinjiza difficulty changes,
-        block-fee variation, stale shares, taxes cyangwa payout thresholds. Hardware depreciation
-        ibarwa hifashishijwe lifespan winjije; ntabwo ari market resale value. Maintenance na
-        cooling bigomba kwinjizwa n’ukoresha nk’ikigereranyo cya buri munsi. Hindura inputs
-        ukoresheje amakuru agezweho aturuka kuri official network na pool; estimates zishobora
-        guhinduka cyane.
+        Ibyo kwitondera: iyi calculator ikoresha assumptions winjije, si live network cyangwa
+        provider data. Hash rate ya miner na network bigomba kuba mu unit imwe (TH/s). Ku mibare ya
+        EH/s, koresha 1 EH/s = 1,000,000 TH/s. Calculator ntiyinjiza difficulty changes, block-fee
+        variation, stale shares, taxes cyangwa payout thresholds. Hardware depreciation ibarwa
+        hifashishijwe lifespan winjije; ntabwo ari market resale value. Maintenance na cooling
+        bigomba kwinjizwa n’ukoresha nk’ikigereranyo cya buri munsi. Hindura inputs ukoresheje
+        amakuru agezweho aturuka kuri official network na pool; estimates zishobora guhinduka cyane.
       </p>
     </section>
   );
