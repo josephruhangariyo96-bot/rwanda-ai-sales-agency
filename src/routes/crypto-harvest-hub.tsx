@@ -216,9 +216,8 @@ function MiningProfitabilityCalculator() {
         {!valid ? (
           <p className="text-sm font-medium text-destructive">
             Reba imibare winjije: uzuza buri murongo ukoresheje imibare iri hagati ya 0 na
-            1,000,000,000,000; network
-            hashrate, blocks/day na hardware lifespan bigomba kuruta zero; uptime na pool fee
-            ntibigomba kurenga 100%.
+            1,000,000,000,000; network hashrate, blocks/day na hardware lifespan bigomba kuruta
+            zero; uptime na pool fee ntibigomba kurenga 100%.
           </p>
         ) : !calculationsValid ? (
           <p className="text-sm font-medium text-destructive">
@@ -271,13 +270,12 @@ function MiningProfitabilityCalculator() {
 
       <p className="mt-4 text-xs leading-5 text-muted-foreground">
         Ibyo kwitondera: iyi calculator ikoresha assumptions winjije, si live network cyangwa
-        provider data. Hash rate ya miner na network bigomba kuba mu unit imwe (TH/s). Ku mibare
-        ya EH/s, koresha 1 EH/s = 1,000,000 TH/s. Calculator ntiyinjiza difficulty changes,
-        block-fee variation, stale shares, taxes cyangwa payout thresholds. Hardware depreciation
-        ibarwa hifashishijwe lifespan winjije; ntabwo ari market resale value. Maintenance na
-        cooling bigomba kwinjizwa n’ukoresha nk’ikigereranyo cya buri munsi. Hindura inputs
-        ukoresheje amakuru agezweho aturuka kuri official network na pool; estimates zishobora
-        guhinduka cyane.
+        provider data. Hash rate ya miner na network bigomba kuba mu unit imwe (TH/s). Ku mibare ya
+        EH/s, koresha 1 EH/s = 1,000,000 TH/s. Calculator ntiyinjiza difficulty changes, block-fee
+        variation, stale shares, taxes cyangwa payout thresholds. Hardware depreciation ibarwa
+        hifashishijwe lifespan winjije; ntabwo ari market resale value. Maintenance na cooling
+        bigomba kwinjizwa n’ukoresha nk’ikigereranyo cya buri munsi. Hindura inputs ukoresheje
+        amakuru agezweho aturuka kuri official network na pool; estimates zishobora guhinduka cyane.
       </p>
     </section>
   );
