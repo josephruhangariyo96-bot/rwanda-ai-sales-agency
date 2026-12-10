@@ -1171,7 +1171,9 @@ function LeadCard({
       {applicationDetails && Object.keys(applicationDetails.fields).length > 0 ? (
         <section className="mt-4 rounded-xl border bg-background p-4 text-sm">
           <h3 className="font-semibold">
-            {lead.service === "jobs-careers" ? "Candidate application details" : "Seller application details"}
+            {lead.service === "jobs-careers"
+              ? "Candidate application details"
+              : "Seller application details"}
           </h3>
           <dl className="mt-3 grid gap-3 sm:grid-cols-2">
             {Object.entries(applicationDetails.fields).map(([key, value]) => (
