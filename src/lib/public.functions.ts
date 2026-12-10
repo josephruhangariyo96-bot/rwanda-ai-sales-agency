@@ -215,7 +215,7 @@ export const lookupCampaignInvoice = createServerFn({ method: "POST" })
 
 export const submitCampaignInvoiceMomoProof = createServerFn({ method: "POST" })
   .validator((value: unknown) => campaignInvoiceIdentitySchema.extend({
-    payerMomoNumber: z.string().trim().regex(/^\\+?[0-9 ]{9,16}$/),
+    payerMomoNumber: z.string().trim().regex(/^\+?[0-9 ]{9,16}$/),
     transactionId: z.string().trim().min(4).max(40).regex(/^[A-Za-z0-9.-]+$/),
   }).parse(value))
   .handler(async ({ data }) => {
