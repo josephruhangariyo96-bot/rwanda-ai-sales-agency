@@ -48,8 +48,7 @@ export function calculateBusinessProfit(input: BusinessProfitInputs) {
     paymentFees,
     taxReserve,
     profit: calculationsValid ? profit : 0,
-    margin:
-      calculationsValid && input.revenue > 0 ? (profit / input.revenue) * 100 : 0,
+    margin: calculationsValid && input.revenue > 0 ? (profit / input.revenue) * 100 : 0,
     breakEven: calculationsValid ? rawBreakEven : 0,
   };
 }
