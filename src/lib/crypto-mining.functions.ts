@@ -255,3 +255,55 @@ export const reviewMiningPayment = createServerFn({ method: "POST" })
     if (error || !updated) throw new Error("Payment proof review failed or it has already been reviewed.");
     return { ok: true };
   });
+
+export const updateMiningContractLifecycle = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((value: unknown) => z.object({
+    id: z.string().uuid(),
+    status: z.enum(["active", "completed"]),
+    provider_contract_reference: z.string().trim().min(3).max(200).optional(),
+    activation_note: z.string().trim().max(2000).optional(),
+  }).parse(value))
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context);
+    const { data: request, error: requestError } = await context.supabase
+      .from("crypto_mining_purchase_requests")
+      .select("id,status")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (requestError || !request) throw new Error("Purchase request not found.");
+
+    if (data.status === "active") {
+      if (request.status !== "approved" || !data.provider_contract_reference) {
+        throw new Error("Only an approved request with a provider contract reference can be activated.");
+      }
+      const { data: payment, error: paymentError } = await context.supabase
+        .from("crypto_mining_contract_payments")
+        .select("id")
+        .eq("purchase_request_id", data.id)
+        .eq("status", "verified")
+        .maybeSingle();
+      if (paymentError || !payment) throw new Error("A verified payment is required before contract activation.");
+    } else if (request.status !== "active") {
+      throw new Error("Only an active contract can be marked completed.");
+    }
+
+    const now = new Date().toISOString();
+    const { data: updated, error } = await context.supabase
+      .from("crypto_mining_purchase_requests")
+      .update({
+        status: data.status,
+        provider_contract_reference: data.status === "active" ? data.provider_contract_reference : undefined,
+        activation_note: data.activation_note ?? null,
+        activated_at: data.status === "active" ? now : undefined,
+        completed_at: data.status === "completed" ? now : null,
+        reviewed_by: context.userId,
+        reviewed_at: now,
+      })
+      .eq("id", data.id)
+      .eq("status", request.status)
+      .select("id")
+      .maybeSingle();
+    if (error || !updated) throw new Error("Contract lifecycle update failed. Refresh and check the current request status.");
+    return { ok: true };
+  });
