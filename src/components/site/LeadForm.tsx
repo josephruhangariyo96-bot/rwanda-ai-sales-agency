@@ -63,7 +63,7 @@ export function LeadForm({
         : "";
     const input = {
       ...raw,
-      message: [raw.message ?? "", sellerDetails].filter(Boolean).join("\\n\\n"),
+      message: [raw.message ?? "", sellerDetails].filter(Boolean).join("\n\n"),
       kind,
       language: lang,
       consent,
