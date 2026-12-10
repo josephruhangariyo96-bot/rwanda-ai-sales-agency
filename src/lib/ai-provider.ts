@@ -42,7 +42,6 @@ export async function generateWithConfiguredProviders(
     if (result.ok) return result;
     lastResult = result;
     console.warn("[AI] OpenRouter provider fallback", { error: result.error });
-    if (result.error === "provider_busy" || result.error === "credits") break;
   }
   return lastResult;
 }
