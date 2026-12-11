@@ -60,12 +60,7 @@ export function MarketplaceOrderCompletion({ payment, order, onCompleted }: Prop
   };
 
   return (
-    <Button
-      className="mt-3"
-      size="sm"
-      disabled={busy}
-      onClick={() => void completeOrder()}
-    >
+    <Button className="mt-3" size="sm" disabled={busy} onClick={() => void completeOrder()}>
       {busy ? "Completing…" : "Confirm fulfillment & complete order"}
     </Button>
   );
