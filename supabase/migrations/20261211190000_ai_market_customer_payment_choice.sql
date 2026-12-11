@@ -1,6 +1,19 @@
 -- Capture the customer's preferred supported payment rail on AI Market requests.
 -- This phase supports only MTN MoMo (RWF) and USDT TRC20 (USDT).
 -- Airtel and card gateways remain inactive until separately approved and integrated.
+-- Keep settlement currency distinct: a USDT payment is recorded as USDT, never USD.
+
+alter table public.marketplace_order_payments
+  drop constraint if exists marketplace_order_payments_currency_check;
+alter table public.marketplace_order_payments
+  add constraint marketplace_order_payments_currency_check
+  check (currency in ('USD', 'RWF', 'USDT'));
+
+alter table public.marketplace_platform_revenue
+  drop constraint if exists marketplace_platform_revenue_currency_check;
+alter table public.marketplace_platform_revenue
+  add constraint marketplace_platform_revenue_currency_check
+  check (currency in ('USD', 'RWF', 'USDT'));
 
 alter table public.orders
   add column if not exists preferred_payment_method text not null default 'momo';
@@ -81,7 +94,7 @@ begin
   ) values (
     v_order_number, v_name, v_email, v_phone,
     v_service, v_description, p_quantity, 0, 0,
-    case when v_payment_method = 'momo' then 'RWF' else 'USD' end,
+    case when v_payment_method = 'momo' then 'RWF' else 'USDT' end,
     'pending', auth.uid(), now(), v_payment_method
   );
 
