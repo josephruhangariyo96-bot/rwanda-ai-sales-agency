@@ -53,14 +53,19 @@ function MemberWalletPage() {
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    const [balanceResult, activityResult] = await Promise.all([
+    const [balanceResult, activityResult, handleResult] = await Promise.all([
       callRpc("wallet_get_balances"),
       callRpc("wallet_get_activity", { p_limit: 30 }),
+      callRpc("wallet_get_my_handle"),
     ]);
     if (balanceResult.error) setMessage(balanceResult.error.message);
     else setBalances((balanceResult.data ?? []) as Balance[]);
     if (activityResult.error) setMessage(activityResult.error.message);
     else setActivity((activityResult.data ?? []) as Activity[]);
+    if (!handleResult.error && typeof handleResult.data === "string") {
+      setHandle(handleResult.data);
+      setSavedHandle(handleResult.data);
+    }
     setLoading(false);
   }, []);
 
@@ -119,12 +124,16 @@ function MemberWalletPage() {
     setBusy(false);
   }
 
-  const money = (value: number | string, code: Currency) =>
-    new Intl.NumberFormat("en-US", {
+  const money = (value: number | string, code: Currency) => {
+    if (code === "USDT") {
+      return `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 }).format(Number(value))} USDT`;
+    }
+    return new Intl.NumberFormat("en-US", {
       style: "currency",
-      currency: code === "USDT" ? "USD" : code,
+      currency: code,
       maximumFractionDigits: code === "RWF" ? 0 : 4,
     }).format(Number(value));
+  };
   const grossAmount = Number(amount);
   const estimatedFee = currency === "RWF"
     ? Math.round(grossAmount * 0.2)
@@ -184,7 +193,7 @@ function MemberWalletPage() {
           <div className="mt-4 space-y-2">
             <Label htmlFor="recipient-handle">Recipient handle</Label>
             <div className="flex gap-2">
-              <Input id="recipient-handle" value={lookup} onChange={(event) => setLookup(event.target.value.toLowerCase())} placeholder="@member_handle" maxLength={24} />
+              <Input id="recipient-handle" value={lookup} onChange={(event) => setLookup(event.target.value.toLowerCase())} placeholder="member_handle" maxLength={24} />
               <Button variant="outline" onClick={() => void findRecipient()} disabled={busy || lookup.trim().length < 3}>
                 <Search className="mr-2 size-4" /> Find
               </Button>
