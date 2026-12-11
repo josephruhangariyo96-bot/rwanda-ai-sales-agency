@@ -1653,6 +1653,7 @@ export type Database = {
           p_customer_phone: string | null;
           p_service: string;
           p_description: string;
+          p_consent: boolean;
           p_quantity?: number;
         };
         Returns: { order_number: string }[];
