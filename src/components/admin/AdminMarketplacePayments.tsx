@@ -123,16 +123,23 @@ export function AdminMarketplacePayments() {
   const orders = dataQuery.data?.orders ?? [];
   const payments = dataQuery.data?.payments ?? [];
   return (
-    <section className="space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-5">
+    <section
+      className="space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-5"
+    >
       <div>
-        <h2 className="text-lg font-bold">AI Market order payments & platform revenue</h2>
+        <h2 className="text-lg font-bold">
+          AI Market order payments & platform revenue
+        </h2>
         <p className="text-sm text-muted-foreground">
           Create payment requests only after agreeing the quotation. The agency commission is
           fixed at 20% for eligible completed sales. Verify funds in the receiving account before
           approving.
         </p>
       </div>
-      <form onSubmit={createRequest} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <form
+        onSubmit={createRequest}
+        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+      >
         <label className="space-y-1 text-sm sm:col-span-2">
           <span>Quoted order</span>
           <select
@@ -198,7 +205,9 @@ export function AdminMarketplacePayments() {
                       {order?.customer_name ?? "Customer"} · {order?.service ?? "Order"}
                     </p>
                   </div>
-                  <span className="rounded-full bg-muted px-3 py-1 text-xs">{payment.status}</span>
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs">
+                    {payment.status}
+                  </span>
                 </div>
                 <p className="mt-2 text-sm">
                   <strong>
@@ -250,7 +259,9 @@ export function AdminMarketplacePayments() {
             );
           })}
           {!payments.length && (
-            <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
+            <p
+              className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
+            >
               No AI Market payment requests yet.
             </p>
           )}
