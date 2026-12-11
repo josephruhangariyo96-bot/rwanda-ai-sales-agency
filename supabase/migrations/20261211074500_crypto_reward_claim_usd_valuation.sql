@@ -89,6 +89,11 @@ begin
        or p_price_observed_at is null then
       raise exception 'USD valuation requires a confirmed on-chain receipt and timestamped HTTPS price source';
     end if;
+    -- Reject stale quotes (>24h) and future-dated quotes (>5m clock skew).
+    if p_price_observed_at < now() - interval '24 hours'
+       or p_price_observed_at > now() + interval '5 minutes' then
+      raise exception 'Price observation must be no older than 24 hours and no more than 5 minutes in the future';
+    end if;
     v_usd_value := round(p_verified_amount * p_usd_price, 8);
     if v_usd_value <= 0 then raise exception 'Calculated USD value must be positive'; end if;
     v_value_verified := true;
@@ -122,7 +127,8 @@ begin
       'verified_asset_symbol', case when p_status = 'confirmed' then upper(trim(p_verified_asset_symbol)) else null end,
       'value_verified', v_value_verified,
       'usd_value', case when v_value_verified then v_usd_value else null end,
-      'price_source_url', case when v_value_verified then p_price_source_url else null end
+      'price_source_url', case when v_value_verified then p_price_source_url else null end,
+      'price_observed_at', case when v_value_verified then p_price_observed_at else null end
     )
   );
 end;
