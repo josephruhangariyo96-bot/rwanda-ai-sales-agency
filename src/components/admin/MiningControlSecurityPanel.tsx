@@ -5,10 +5,7 @@ import { AlertTriangle, LockKeyhole, ShieldCheck, Siren } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  listAdminMiningData,
-  reviewMiningContract,
-} from "@/lib/crypto-mining.functions";
+import { listAdminMiningData, reviewMiningContract } from "@/lib/crypto-mining.functions";
 
 /**
  * Owner-only platform control panel. The emergency action closes every currently
@@ -32,10 +29,11 @@ export function MiningControlSecurityPanel() {
 
   const pauseAllOffers = async () => {
     if (active.length === 0 || busy) return;
-    const confirmed = window.confirm(
-      `Pause all ${active.length} verified mining-contract offers? This closes the platform marketplace offers ` +
-        `but cannot stop an external provider worker.`,
-    );
+    const confirmationMessage = [
+      `Pause all ${active.length} verified mining-contract offers?`,
+      "This closes the platform marketplace offers but cannot stop an external provider worker.",
+    ].join(" ");
+    const confirmed = window.confirm(confirmationMessage);
     if (!confirmed) return;
 
     setBusy(true);
@@ -47,20 +45,17 @@ export function MiningControlSecurityPanel() {
           data: {
             id: contract.id,
             status: "paused",
-            verification_notes:
-              "Emergency platform-wide pause by owner admin. Reverify provider, facility, worker and " +
-                "contract evidence before reactivation.",
+            verification_notes: [
+              "Emergency platform-wide pause by owner admin.",
+              "Reverify provider, facility, worker and contract evidence before reactivation.",
+            ].join(" "),
           },
         });
         paused += 1;
       }
-      toast.success(
-        `Emergency pause completed: ${paused} mining offer(s) closed.`,
-      );
+      toast.success(`Emergency pause completed: ${paused} mining offer(s) closed.`);
       await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ["admin-crypto-mining-control"],
-        }),
+        queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining-control"] }),
         queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining"] }),
       ]);
     } catch (error) {
@@ -68,18 +63,14 @@ export function MiningControlSecurityPanel() {
         `Emergency pause partially completed (${paused}/${active.length}). ` +
           `${error instanceof Error ? error.message : "Refresh and retry."}`,
       );
-      await queryClient.invalidateQueries({
-        queryKey: ["admin-crypto-mining-control"],
-      });
+      await queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining-control"] });
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <section
-      className="space-y-5 rounded-2xl border border-destructive/30 bg-card p-5"
-    >
+    <section className="space-y-5 rounded-2xl border border-destructive/30 bg-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <Siren className="mt-1 size-6 text-destructive" />
@@ -177,9 +168,7 @@ export function MiningControlSecurityPanel() {
           </Button>
           <Button asChild size="sm" variant="outline">
             <a
-              href={
-                "https://vercel.com/josephruhangariyo96-6994/rwanda-ai-sales-agency/settings/environment-variables"
-              }
+              href="https://vercel.com/josephruhangariyo96-6994/rwanda-ai-sales-agency/settings/environment-variables"
               target="_blank"
               rel="noreferrer"
             >
