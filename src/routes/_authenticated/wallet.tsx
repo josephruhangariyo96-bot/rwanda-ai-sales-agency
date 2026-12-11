@@ -125,6 +125,11 @@ function MemberWalletPage() {
       currency: code === "USDT" ? "USD" : code,
       maximumFractionDigits: code === "RWF" ? 0 : 4,
     }).format(Number(value));
+  const grossAmount = Number(amount);
+  const estimatedFee = currency === "RWF"
+    ? Math.round(grossAmount * 0.2)
+    : Math.round(grossAmount * 0.2 * 100000000) / 100000000;
+  const estimatedRecipientAmount = Math.max(0, grossAmount - estimatedFee);
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
@@ -204,7 +209,14 @@ function MemberWalletPage() {
                   <Input id="transfer-amount" type="number" min="0.00000001" step="any" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0.00" />
                 </div>
               </div>
-              <Button className="mt-4 w-full" onClick={() => void sendTransfer()} disabled={busy || !amount || Number(amount) <= 0}>
+              {amount && Number.isFinite(grossAmount) && grossAmount > 0 && (
+                <div className="mt-3 rounded-lg bg-muted/60 p-3 text-sm">
+                  <div className="flex justify-between gap-3"><span>Amount debited</span><strong>{money(grossAmount, currency)}</strong></div>
+                  <div className="mt-1 flex justify-between gap-3"><span>Platform commission (20%)</span><strong>{money(estimatedFee, currency)}</strong></div>
+                  <div className="mt-1 flex justify-between gap-3"><span>Recipient receives</span><strong className="text-primary">{money(estimatedRecipientAmount, currency)}</strong></div>
+                </div>
+              )}
+              <Button className="mt-4 w-full" onClick={() => void sendTransfer()} disabled={busy || !amount || Number(amount) <= 0 || estimatedRecipientAmount <= 0}>
                 <Send className="mr-2 size-4" /> {busy ? "Processing…" : "Send transfer"}
               </Button>
             </div>
@@ -244,7 +256,7 @@ function MemberWalletPage() {
       </section>
 
       <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-        P2P transfers are internal wallet transfers and do not use MTN MoMo or the blockchain. They require an available, verified wallet balance. External deposits and withdrawals remain subject to admin verification until official payment and payout integrations are connected. Personal P2P transfers are not charged the 20% marketplace commission.
+        P2P transfers are internal wallet transfers and do not use MTN MoMo or the blockchain. They require an available, verified wallet balance. A 20% platform commission is deducted from the sender's gross amount and recorded in the platform revenue ledger; the recipient receives the remaining 80%. External deposits and withdrawals remain subject to admin verification until official payment and payout integrations are connected.
       </p>
     </main>
   );
