@@ -30,17 +30,37 @@ export function MarketOrderForm({ options }: Props) {
         : "Choose a service and describe what you need. We will send a quotation for approval before any payment.",
     name: rw ? "Amazina yawe" : fr ? "Votre nom" : "Your name",
     email: "Email",
-    phone: rw ? "Telefone (si ngombwa)" : fr ? "Téléphone (facultatif)" : "Phone (optional)",
-    service: rw ? "Serivisi ushaka" : fr ? "Service souhaité" : "Service requested",
-    details: rw ? "Sobanura ibyo ukeneye" : fr ? "Décrivez votre demande" : "Describe what you need",
+    phone: rw
+      ? "Telefone (si ngombwa)"
+      : fr
+        ? "Téléphone (facultatif)"
+        : "Phone (optional)",
+    service: rw
+      ? "Serivisi ushaka"
+      : fr
+        ? "Service souhaité"
+        : "Service requested",
+    details: rw
+      ? "Sobanura ibyo ukeneye"
+      : fr
+        ? "Décrivez votre demande"
+        : "Describe what you need",
     quantity: rw ? "Umubare" : fr ? "Quantité" : "Quantity",
     consent: rw
       ? "Nemeye ko amakuru ntanze akoreshwa mu kunsubiza kuri ubu busabe."
       : fr
         ? "J'accepte l'utilisation de mes informations pour traiter cette demande."
         : "I agree that my details may be used to respond to this request.",
-    submit: rw ? "Ohereza ubusabe" : fr ? "Envoyer la demande" : "Send order request",
-    sending: rw ? "Birimo koherezwa..." : fr ? "Envoi..." : "Submitting...",
+    submit: rw
+      ? "Ohereza ubusabe"
+      : fr
+        ? "Envoyer la demande"
+        : "Send order request",
+    sending: rw
+      ? "Birimo koherezwa..."
+      : fr
+        ? "Envoi..."
+        : "Submitting...",
     success: rw
       ? "Ubusabe bwawe bwakiriwe. Nimero yabwo ni:"
       : fr
