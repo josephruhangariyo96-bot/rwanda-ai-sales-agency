@@ -92,8 +92,9 @@ returns uuid language plpgsql security definer set search_path = public as $$
 declare v_id uuid;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
-  if p_currency not in ('USD','RWF','USDT') or p_amount <= 0 or p_amount > 100000000 then raise exception 'Invalid currency or amount'; end if;
+  if p_currency not in ('USD','RWF','USDT') or p_amount is null or p_amount <= 0 or p_amount > 100000000 then raise exception 'Invalid currency or amount'; end if;
   if p_method not in ('momo','usdt_trc20') or length(trim(coalesce(p_payer_reference,''))) < 4 or length(p_payer_reference) > 160 then raise exception 'Invalid payment details'; end if;
+  if (p_method = 'momo' and p_currency <> 'RWF') or (p_method = 'usdt_trc20' and p_currency <> 'USDT') then raise exception 'MTN MoMo deposits must use RWF and USDT TRC20 deposits must use USDT'; end if;
   insert into public.wallet_deposit_requests(user_id,currency,amount,method,payer_reference)
   values(auth.uid(),p_currency,p_amount,p_method,trim(p_payer_reference)) returning id into v_id;
   return v_id;
@@ -105,8 +106,9 @@ returns uuid language plpgsql security definer set search_path = public as $$
 declare v_account uuid; v_balance numeric; v_request uuid; v_entry uuid;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
-  if p_currency not in ('USD','RWF','USDT') or p_amount <= 0 or p_amount > 100000000 then raise exception 'Invalid currency or amount'; end if;
+  if p_currency not in ('USD','RWF','USDT') or p_amount is null or p_amount <= 0 or p_amount > 100000000 then raise exception 'Invalid currency or amount'; end if;
   if p_method not in ('momo','usdt_trc20') or length(trim(coalesce(p_destination,''))) < 6 or length(p_destination) > 200 then raise exception 'Invalid withdrawal destination'; end if;
+  if (p_method = 'momo' and p_currency <> 'RWF') or (p_method = 'usdt_trc20' and p_currency <> 'USDT') then raise exception 'MTN MoMo withdrawals must use RWF and USDT TRC20 withdrawals must use USDT'; end if;
   insert into public.wallet_accounts(user_id,currency) values(auth.uid(),p_currency) on conflict(user_id,currency) do nothing;
   select id into v_account from public.wallet_accounts where user_id=auth.uid() and currency=p_currency for update;
   select coalesce(sum(amount),0) into v_balance from public.wallet_ledger where account_id=v_account;
@@ -126,7 +128,7 @@ returns uuid language plpgsql security definer set search_path = public as $$
 declare v_from uuid; v_to uuid; v_ref uuid := gen_random_uuid(); v_balance numeric;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
-  if p_to_user is null or p_to_user=auth.uid() or p_currency not in ('USD','RWF','USDT') or p_amount <= 0 or p_amount > 100000000 then raise exception 'Invalid transfer'; end if;
+  if p_to_user is null or p_to_user=auth.uid() or p_currency not in ('USD','RWF','USDT') or p_amount is null or p_amount <= 0 or p_amount > 100000000 then raise exception 'Invalid transfer'; end if;
   if not exists(select 1 from auth.users where id=p_to_user) then raise exception 'Recipient not found'; end if;
   insert into public.wallet_accounts(user_id,currency) values(auth.uid(),p_currency),(p_to_user,p_currency) on conflict(user_id,currency) do nothing;
   perform id from public.wallet_accounts where user_id in (auth.uid(),p_to_user) and currency=p_currency order by user_id for update;
