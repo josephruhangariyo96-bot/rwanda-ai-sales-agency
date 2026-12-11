@@ -15,6 +15,7 @@ export function MarketOrderForm({ options }: Props) {
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState("");
   const rw = lang === "rw";
   const fr = lang === "fr";
   const labels = {
@@ -30,7 +31,7 @@ export function MarketOrderForm({ options }: Props) {
         : "Choose a service and describe what you need. We will send a quotation for approval before any payment.",
     name: rw ? "Amazina yawe" : fr ? "Votre nom" : "Your name",
     email: "Email",
-    phone: rw ? "Telefone (si ngombwa)" : fr ? "Téléphone (facultatif)" : "Phone (optional)",
+    phone: rw ? "Numero ya telefone (ikenewe kuri MoMo/Airtel)" : fr ? "Téléphone (requis pour MoMo/Airtel)" : "Phone number (required for MoMo/Airtel)",
     service: rw ? "Serivisi ushaka" : fr ? "Service souhaité" : "Service requested",
     details: rw
       ? "Sobanura ibyo ukeneye"
@@ -41,13 +42,13 @@ export function MarketOrderForm({ options }: Props) {
     paymentMethod: rw ? "Uburyo bwo kwishyura" : fr ? "Mode de paiement" : "Preferred payment method",
     momoMethod: "MTN MoMo (RWF)",
     airtelMethod: "Airtel Money (RWF)",
-    cardMethod: "Visa / Mastercard (RWF or USD)",
+    cardMethod: "Visa / Mastercard (international card; activation pending)",
     cryptoMethod: "USDT TRC20 (USD)",
     paymentNotice: rw
-      ? "Amakarita yishyurirwa kuri paji itekanye y'utanga serivisi yo kwishyurana; ntuzigere wandika nimero y'ikarita cyangwa CVV hano."
+      ? "MTN MoMo na Airtel bisaba telefone. Visa/Mastercard bizakoresha secure checkout nyuma yo gufungura konti ya gateway; ntuzigere wandika nimero y'ikarita cyangwa CVV hano."
       : fr
-        ? "Les cartes seront traitées sur la page sécurisée du prestataire; ne saisissez jamais votre numéro de carte ou CVV ici."
-        : "Cards will be processed on the provider’s secure hosted checkout; never enter card numbers or CVV here.",
+        ? "MoMo et Airtel nécessitent un numéro de téléphone. Visa/Mastercard utiliseront le checkout sécurisé après activation du prestataire; ne saisissez jamais votre numéro de carte ou CVV ici."
+        : "MoMo and Airtel require a phone number. Visa/Mastercard will use secure hosted checkout after merchant gateway activation; never enter card details or CVV here.",
     consent: rw
       ? "Nemeye ko amakuru ntanze akoreshwa mu kunsubiza kuri ubu busabe."
       : fr
@@ -164,6 +165,7 @@ export function MarketOrderForm({ options }: Props) {
             type="tel"
             maxLength={30}
             autoComplete="tel"
+            required={paymentMethod === "momo" || paymentMethod === "airtel"}
             className="h-10 w-full rounded-lg border border-input bg-background px-3"
           />
         </label>
@@ -190,7 +192,8 @@ export function MarketOrderForm({ options }: Props) {
           <select
             name="preferredPaymentMethod"
             required
-            defaultValue=""
+            value={paymentMethod}
+            onChange={(event) => setPaymentMethod(event.target.value)}
             className="h-10 w-full rounded-lg border border-input bg-background px-3"
           >
             <option value="" disabled>— {labels.paymentMethod} —</option>
