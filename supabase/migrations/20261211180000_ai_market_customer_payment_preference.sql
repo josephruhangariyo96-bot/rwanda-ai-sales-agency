@@ -2,7 +2,7 @@
 -- The administrator still confirms the final quote/currency and manually reviews payment proof.
 
 alter table public.orders
-  add column if not exists preferred_payment_method text not null default 'crypto'
+  add column if not exists preferred_payment_method text not null default 'momo'
   check (preferred_payment_method in ('momo', 'airtel', 'card', 'crypto'));
 
 create or replace function public.submit_marketplace_order_request(
