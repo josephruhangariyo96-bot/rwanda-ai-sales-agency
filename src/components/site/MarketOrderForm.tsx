@@ -246,3 +246,5 @@ export function MarketOrderForm({ options }: Props) {
     </section>
   );
 }
+
+// Formatting bootstrap trigger.
