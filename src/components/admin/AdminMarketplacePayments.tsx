@@ -122,6 +122,9 @@ export function AdminMarketplacePayments() {
     }
   };
 
+  const refreshPayments = async () => {
+    await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
+  };
   const orders = dataQuery.data?.orders ?? [];
   const payments = dataQuery.data?.payments ?? [];
   return (
@@ -214,13 +217,7 @@ export function AdminMarketplacePayments() {
                 {payment.payer_number && (
                   <p className="mt-1 text-sm">Payer: {payment.payer_number}</p>
                 )}
-                <MarketplaceOrderCompletion
-                  payment={payment}
-                  order={order}
-                  onCompleted={() =>
-                    queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] })
-                  }
-                />
+                <MarketplaceOrderCompletion payment={payment} order={order} onCompleted={refreshPayments} />
                 {payment.status === "submitted" && (
                   <div className="mt-3 space-y-2">
                     <textarea
@@ -263,9 +260,8 @@ export function AdminMarketplacePayments() {
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        Payment verification confirms receipt only. The 20% agency commission is recorded after
-        the administrator confirms fulfillment, and is deducted from seller proceeds rather than
-        added to the buyer's agreed price. Deposits, transfers and withdrawals are excluded.
+        Payment receipt is verified first. The 20% commission is recorded only after the
+        administrator confirms delivery, and is deducted from the seller's proceeds.
       </p>
     </section>
   );
