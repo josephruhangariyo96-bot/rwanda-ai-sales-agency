@@ -15,6 +15,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { useI18n } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n-dict";
 import { pageHead } from "@/lib/seo";
+import { whatsappLink } from "@/lib/contact";
 
 type Category = "all" | "automation" | "content" | "web";
 type Copy = {
@@ -65,6 +66,7 @@ const ui = {
     seller: "Apply to become a seller",
     search: "Search services",
     request: "Request this service",
+    whatsapp: "Chat on WhatsApp",
     empty: "No services match that search. Try another term or category.",
     steps: [
       "Enquire",
@@ -89,6 +91,7 @@ const ui = {
     seller: "Proposer une candidature vendeur",
     search: "Rechercher un service",
     request: "Demander ce service",
+    whatsapp: "Discuter sur WhatsApp",
     empty: "Aucun service ne correspond. Essayez un autre terme ou une autre catégorie.",
     steps: [
       "Demande",
@@ -113,6 +116,7 @@ const ui = {
     seller: "Saba kuba umucuruzi",
     search: "Shakisha serivisi",
     request: "Saba iyi serivisi",
+    whatsapp: "Vugana natwe kuri WhatsApp",
     empty: "Nta serivisi ihuye n'ibyo washakishije. Gerageza andi magambo cyangwa icyiciro.",
     steps: [
       "Saba serivisi",
@@ -432,24 +436,41 @@ function AIMarketPage() {
                 </ul>
                 <div className="mt-5 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <span className="text-xs text-muted-foreground">{text.availability}</span>
-                  <Button asChild size="sm">
-                    <Link
-                      to="/contact"
-                      search={{
-                        service: (
-                          {
-                            "ai-chatbot": "chatbot",
-                            "sales-automation": "automation",
-                            "content-package": "content",
-                            "business-website": "other",
-                            "whatsapp-workflow": "whatsapp",
-                          } as const
-                        )[service.id],
-                      }}
-                    >
-                      {copy.request} <ArrowRight className="ml-2 size-4" />
-                    </Link>
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button asChild size="sm">
+                      <Link
+                        to="/contact"
+                        search={{
+                          service: (
+                            {
+                              "ai-chatbot": "chatbot",
+                              "sales-automation": "automation",
+                              "content-package": "content",
+                              "business-website": "other",
+                              "whatsapp-workflow": "whatsapp",
+                            } as const
+                          )[service.id],
+                        }}
+                      >
+                        {copy.request} <ArrowRight className="ml-2 size-4" />
+                      </Link>
+                    </Button>
+                    <Button asChild size="sm" variant="outline">
+                      <a
+                        href={whatsappLink(
+                          lang === "rw"
+                            ? `Muraho, nshaka kumenya byinshi kuri serivisi ya ${text.title}. Mwampa ibisobanuro n'igiciro?`
+                            : lang === "fr"
+                              ? `Bonjour, je souhaite en savoir plus sur le service ${text.title}. Pouvez-vous m'envoyer les détails et un devis ?`
+                              : `Hello, I am interested in ${text.title}. Please share the details and a quotation.`,
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {copy.whatsapp}
+                      </a>
+                    </Button>
+                  </div>
                 </div>
               </article>
             );
