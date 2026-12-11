@@ -224,7 +224,7 @@ function CryptoAdminPage() {
       toast.error("Enter the verified reward amount and asset.");
       return;
     }
-    if (hasAnyPriceField && (!transactionHash || !(usdPrice && usdPrice > 0) || !priceSourceUrl.startsWith("https://") || !priceObservedAt)) {
+    if (hasAnyPriceField && (status !== "confirmed" || !transactionHash || !(usdPrice && usdPrice > 0) || !priceSourceUrl.startsWith("https://") || !priceObservedAt)) {
       toast.error("USD value needs a transaction hash, positive token price, HTTPS price source and observation time.");
       return;
     }
