@@ -72,6 +72,11 @@ export function AdminMarketplacePayments() {
       toast.error("Select an order before creating a payment request.");
       return;
     }
+    const selectedOrder = orders.find((order) => order.id === orderId);
+    if (!selectedOrder) {
+      toast.error("The selected order could not be found.");
+      return;
+    }
     setBusy("create");
     try {
       const { data, error } = await db.rpc("admin_create_marketplace_payment_request", {
@@ -149,7 +154,12 @@ export function AdminMarketplacePayments() {
           </select>
         </label>
         <div className="rounded-md border border-input bg-muted px-3 py-2 text-sm">
-          Customer's chosen payment method: <strong>{orders.find((order) => order.id === orderId)?.preferred_payment_method === "crypto" ? "USDT TRC20" : "MTN MoMo"}</strong>
+          Customer's chosen payment method:{" "}
+          <strong>
+            {orders.find((order) => order.id === orderId)?.preferred_payment_method === "crypto"
+              ? "USDT TRC20"
+              : "MTN MoMo"}
+          </strong>
         </div>
         <label className="space-y-1 text-sm">
           <span>Agency commission</span>
