@@ -45,6 +45,19 @@ exception
 end;
 $$;
 
+create or replace function public.wallet_get_my_handle()
+returns text
+language sql
+stable
+security invoker
+set search_path = ''
+as $
+  select p.handle
+    from public.profiles p
+   where p.id = (select auth.uid())
+   limit 1;
+$;
+
 create or replace function public.wallet_find_member(p_handle text)
 returns table(user_id uuid, display_name text, handle text)
 language plpgsql
@@ -95,8 +108,10 @@ as $$
 $$;
 
 revoke all on function public.wallet_set_handle(text) from public, anon;
+revoke all on function public.wallet_get_my_handle() from public, anon;
 revoke all on function public.wallet_find_member(text) from public, anon;
 revoke all on function public.wallet_get_activity(integer) from public, anon;
 grant execute on function public.wallet_set_handle(text) to authenticated;
+grant execute on function public.wallet_get_my_handle() to authenticated;
 grant execute on function public.wallet_find_member(text) to authenticated;
 grant execute on function public.wallet_get_activity(integer) to authenticated;
