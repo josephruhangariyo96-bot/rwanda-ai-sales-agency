@@ -155,7 +155,7 @@ export function AdminMarketplacePayments() {
             className="h-10 w-full rounded-md border border-input bg-background px-3"
           >
             <option value="momo">MTN MoMo</option>
-            <option value="crypto">USDT / Crypto</option>
+            <option value="crypto">USDT TRC20</option>
           </select>
         </label>
         <div className="flex items-center rounded-md border border-input bg-background px-3 text-sm">
@@ -193,7 +193,7 @@ export function AdminMarketplacePayments() {
                   <strong>
                     {payment.currency} {Number(payment.amount).toFixed(2)}
                   </strong>{" "}
-                  · {payment.method === "momo" ? "MTN MoMo" : "Crypto"} · platform fee{" "}
+                  · {payment.method === "momo" ? "MTN MoMo" : "USDT TRC20"} · platform fee{" "}
                   {(payment.platform_fee_bps / 100).toFixed(1)}%
                 </p>
                 {payment.transaction_reference && (
