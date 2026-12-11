@@ -9,7 +9,7 @@ import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/wallet")({
   head: () =>
-    pageHead("Member Wallet & P2P | Rwanda AI Sales Agency", "Manage your wallet and send funds to another verified member.", {
+    pageHead("Member Wallet & P2P | Rwanda AI Sales Agency", "Manage your wallet and send funds to another registered member.", {
       noindex: true,
     }),
   component: MemberWalletPage,
