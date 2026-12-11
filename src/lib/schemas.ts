@@ -213,7 +213,6 @@ export const cryptoProofSchema = z.object({
   txHash: z.string().trim().regex(TX_HASH),
 });
 
-
 export const marketplaceOrderSchema = z.object({
   customerName: z.string().trim().min(2).max(120),
   customerEmail: z.string().trim().email().max(254),
