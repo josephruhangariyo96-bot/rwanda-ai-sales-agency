@@ -111,7 +111,7 @@ export function AdminMarketplacePayments() {
       if (!result?.ok) throw new Error("Payment review failed.");
       toast.success(
         status === "verified"
-          ? "Payment verified; order confirmed. Commission is recorded after fulfillment."
+          ? "Payment verified; order confirmed."
           : "Payment rejected.",
       );
       await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
@@ -217,7 +217,11 @@ export function AdminMarketplacePayments() {
                 {payment.payer_number && (
                   <p className="mt-1 text-sm">Payer: {payment.payer_number}</p>
                 )}
-                <MarketplaceOrderCompletion payment={payment} order={order} onCompleted={refreshPayments} />
+                <MarketplaceOrderCompletion
+                  payment={payment}
+                  order={order}
+                  onCompleted={refreshPayments}
+                />
                 {payment.status === "submitted" && (
                   <div className="mt-3 space-y-2">
                     <textarea
@@ -260,8 +264,8 @@ export function AdminMarketplacePayments() {
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        Payment receipt is verified first. The 20% commission is recorded only after the
-        administrator confirms delivery, and is deducted from the seller's proceeds.
+        Commission is recorded only after delivery is confirmed, and is deducted from the
+        seller's proceeds rather than added to the buyer's price.
       </p>
     </section>
   );
