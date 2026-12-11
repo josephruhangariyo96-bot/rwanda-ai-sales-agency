@@ -13,6 +13,7 @@ type OrderOption = {
   service: string;
   total_amount: number;
   currency: string;
+  preferred_payment_method: "momo" | "crypto";
   status: string;
 };
 type MarketPayment = {
@@ -46,7 +47,7 @@ export function AdminMarketplacePayments() {
         db
           .from("orders")
           .select(
-            "id,order_number,customer_name,customer_email,service,total_amount,currency,status",
+            "id,order_number,customer_name,customer_email,service,total_amount,currency,preferred_payment_method,status",
           )
           .gt("total_amount", 0)
           .order("created_at", { ascending: false })
@@ -132,7 +133,12 @@ export function AdminMarketplacePayments() {
           <span>Quoted order</span>
           <select
             value={orderId}
-            onChange={(e) => setOrderId(e.target.value)}
+            onChange={(e) => {
+              const nextOrderId = e.target.value;
+              setOrderId(nextOrderId);
+              const selectedOrder = orders.find((order) => order.id === nextOrderId);
+              if (selectedOrder) setMethod(selectedOrder.preferred_payment_method);
+            }}
             required
             className="h-10 w-full rounded-md border border-input bg-background px-3"
           >
@@ -142,7 +148,8 @@ export function AdminMarketplacePayments() {
               .map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.order_number} · {o.customer_name} · {o.currency}{" "}
-                  {Number(o.total_amount).toFixed(2)}
+                  {Number(o.total_amount).toFixed(2)} · prefers{" "}
+                  {o.preferred_payment_method === "momo" ? "MTN MoMo" : "USDT TRC20"}
                 </option>
               ))}
           </select>
