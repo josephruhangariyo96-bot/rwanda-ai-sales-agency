@@ -200,7 +200,6 @@ export function MarketOrderForm({ options }: Props) {
             <option value="crypto">{labels.cryptoMethod}</option>
           </select>
           <p className="text-xs text-muted-foreground">{labels.paymentNotice}</p>
-          </select>
         </label>
         <label className="space-y-1.5 text-sm">
           <span>{labels.quantity} *</span>
