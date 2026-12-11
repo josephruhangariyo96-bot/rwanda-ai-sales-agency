@@ -104,8 +104,6 @@ declare
   v_order_id uuid;
   v_order public.orders%rowtype;
   v_payment public.marketplace_order_payments%rowtype;
-  v_platform numeric(14,2);
-  v_settlement numeric(14,2);
 begin
   if not public.has_role(auth.uid(), 'admin'::public.app_role) then
     raise exception 'Admin access required.' using errcode = '42501';
@@ -166,9 +164,6 @@ begin
       raise exception 'Another payment has already been verified for this order.';
     end if;
 
-    v_platform := round(v_payment.amount * 0.20, 2);
-    v_settlement := v_payment.amount - v_platform;
-
     update public.marketplace_order_payments
     set status = 'verified',
         platform_fee_bps = 2000,
@@ -176,15 +171,6 @@ begin
         verified_by = auth.uid(),
         admin_notes = nullif(left(coalesce(p_admin_notes, ''), 2000), '')
     where id = p_payment_id;
-
-    insert into public.marketplace_platform_revenue (
-      payment_id, order_id, gross_received, platform_fee_bps,
-      platform_revenue, provider_settlement, currency, confirmed_by
-    )
-    values (
-      v_payment.id, v_payment.order_id, v_payment.amount, 2000,
-      v_platform, v_settlement, v_payment.currency, auth.uid()
-    );
 
     update public.orders
     set status = 'confirmed',
@@ -201,11 +187,113 @@ begin
   return jsonb_build_object(
     'ok', true,
     'status', p_status,
-    'platform_fee_percent', case when p_status = 'verified' then 20 else null end
+    'commission_percent_after_completion', case when p_status = 'verified' then 20 else null end,
+    'commission_recorded', false
   );
 end;
 $function$;
 
+
+
+-- Recognize the agency commission only after the order is fulfilled.
+-- Payment verification confirms receipt and moves the order to confirmed;
+-- it does not yet book platform revenue or allocate seller settlement.
+create or replace function public.admin_complete_marketplace_order(
+  p_order_id uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path to 'pg_catalog'
+as $function$
+declare
+  v_order public.orders%rowtype;
+  v_payment public.marketplace_order_payments%rowtype;
+  v_platform numeric(14,2);
+  v_settlement numeric(14,2);
+begin
+  if not public.has_role(auth.uid(), 'admin'::public.app_role) then
+    raise exception 'Admin access required.' using errcode = '42501';
+  end if;
+
+  select *
+  into v_order
+  from public.orders
+  where id = p_order_id
+  for update;
+
+  if not found then
+    raise exception 'Order was not found.';
+  end if;
+
+  if v_order.status = 'completed' then
+    return jsonb_build_object('ok', true, 'already_completed', true);
+  end if;
+
+  if v_order.status not in ('confirmed', 'in_progress') then
+    raise exception 'Only paid and confirmed orders can be completed.';
+  end if;
+
+  select *
+  into v_payment
+  from public.marketplace_order_payments
+  where order_id = p_order_id
+    and status = 'verified'
+  for update;
+
+  if not found then
+    raise exception 'A verified payment is required before completing this order.';
+  end if;
+
+  if exists (
+    select 1
+    from public.marketplace_platform_revenue
+    where payment_id = v_payment.id
+  ) then
+    update public.orders
+    set status = 'completed',
+        updated_at = now()
+    where id = p_order_id;
+
+    return jsonb_build_object(
+      'ok', true,
+      'already_recorded', true,
+      'commission_percent', 20
+    );
+  end if;
+
+  -- The buyer pays the agreed gross price. The 20% fee is deducted from
+  -- the seller's proceeds; it is not added as a buyer surcharge.
+  v_platform := round(v_payment.amount * 0.20, 2);
+  v_settlement := v_payment.amount - v_platform;
+
+  insert into public.marketplace_platform_revenue (
+    payment_id, order_id, gross_received, platform_fee_bps,
+    platform_revenue, provider_settlement, currency, confirmed_by
+  )
+  values (
+    v_payment.id, v_payment.order_id, v_payment.amount, 2000,
+    v_platform, v_settlement, v_payment.currency, auth.uid()
+  );
+
+  update public.orders
+  set status = 'completed',
+      updated_at = now()
+  where id = p_order_id;
+
+  return jsonb_build_object(
+    'ok', true,
+    'already_recorded', false,
+    'commission_percent', 20,
+    'commission_amount', v_platform,
+    'seller_settlement_amount', v_settlement,
+    'currency', v_payment.currency
+  );
+end;
+$function$;
+
+revoke all on function public.admin_complete_marketplace_order(uuid) from public, anon;
+grant execute on function public.admin_complete_marketplace_order(uuid) to authenticated;
 
 -- Enforce the one-verified-payment rule for every writer, not only these RPCs.
 -- Fail safely with a clear diagnostic if legacy duplicates exist.
