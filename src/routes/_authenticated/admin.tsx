@@ -468,7 +468,7 @@ function AdminPage() {
           <AutomationCentrePanel />
         </TabsContent>
         <TabsContent value="revenue" className="mt-6">
-          <AdminRevenueDashboard />
+          <AdminRevenueDashboard payments={verifiedPayments} />
         </TabsContent>
         <TabsContent value="business-calculators" className="mt-6">
           <BusinessProfitAndAdCalculator />
