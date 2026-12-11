@@ -36,7 +36,6 @@ const db = supabase as unknown as SupabaseClient;
 export function AdminMarketplacePayments() {
   const queryClient = useQueryClient();
   const [orderId, setOrderId] = useState("");
-  const [method, setMethod] = useState("momo");
   const [busy, setBusy] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
 
@@ -73,11 +72,22 @@ export function AdminMarketplacePayments() {
       toast.error("Select an order.");
       return;
     }
+    const selectedOrder = orders.find((order) => order.id === orderId);
+    if (!selectedOrder) {
+      toast.error("The selected order could not be found.");
+      return;
+    }
+    if (!["momo", "crypto"].includes(selectedOrder.preferred_payment_method)) {
+      toast.error(
+        "This customer selected Airtel Money or Visa/Mastercard. Activate the approved gateway before issuing this payment request.",
+      );
+      return;
+    }
     setBusy("create");
     try {
       const { data, error } = await db.rpc("admin_create_marketplace_payment_request", {
         p_order_id: orderId,
-        p_method: method,
+        p_method: selectedOrder.preferred_payment_method,
         p_platform_fee_bps: 2000,
       } as never);
       if (error) throw error;
@@ -133,14 +143,7 @@ export function AdminMarketplacePayments() {
           <span>Quoted order</span>
           <select
             value={orderId}
-            onChange={(e) => {
-              const nextOrderId = e.target.value;
-              setOrderId(nextOrderId);
-              const selectedOrder = orders.find((order) => order.id === nextOrderId);
-              if (selectedOrder && ["momo", "crypto"].includes(selectedOrder.preferred_payment_method)) {
-                setMethod(selectedOrder.preferred_payment_method);
-              }
-            }}
+            onChange={(e) => setOrderId(e.target.value)}
             required
             className="h-10 w-full rounded-md border border-input bg-background px-3"
           >
@@ -156,17 +159,22 @@ export function AdminMarketplacePayments() {
               ))}
           </select>
         </label>
-        <label className="space-y-1 text-sm">
-          <span>Payment method</span>
-          <select
-            value={method}
-            onChange={(e) => setMethod(e.target.value)}
-            className="h-10 w-full rounded-md border border-input bg-background px-3"
-          >
-            <option value="momo">MTN MoMo</option>
-            <option value="crypto">USDT TRC20</option>
-          </select>
-        </label>
+        <div className="rounded-md border border-input bg-background px-3 py-2 text-sm">
+          Customer's chosen method:{" "}
+          <strong>
+            {(() => {
+              const selected = orders.find((order) => order.id === orderId);
+              return selected
+                ? {
+                    momo: "MTN MoMo",
+                    airtel: "Airtel Money",
+                    card: "Visa / Mastercard",
+                    crypto: "USDT TRC20",
+                  }[selected.preferred_payment_method]
+                : "Select an order";
+            })()}
+          </strong>
+        </div>
         <p className="text-xs text-muted-foreground sm:col-span-2 lg:col-span-3">
           Customer preference is recorded above. Card and Airtel checkout must be activated with an approved gateway before issuing those payment requests.
         </p>
@@ -174,7 +182,17 @@ export function AdminMarketplacePayments() {
           Platform commission: <strong className="ml-2">20%</strong>
         </div>
         <div className="sm:col-span-2 lg:col-span-4">
-          <Button type="submit" disabled={busy === "create" || dataQuery.isPending}>
+          <Button
+            type="submit"
+            disabled={
+              busy === "create" ||
+              dataQuery.isPending ||
+              !orderId ||
+              !["momo", "crypto"].includes(
+                orders.find((order) => order.id === orderId)?.preferred_payment_method ?? "",
+              )
+            }
+          >
             {busy === "create" ? "Creating…" : "Create customer payment request"}
           </Button>
         </div>
