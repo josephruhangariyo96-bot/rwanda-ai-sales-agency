@@ -189,7 +189,10 @@ export const submitMarketplaceOrder = createServerFn({ method: "POST" })
   .validator((d: unknown) => marketplaceOrderSchema.parse(d))
   .handler(async ({ data }): Promise<Result<{ orderNumber: string }>> => {
     try {
-      const db = await getAdmin();
+      // Use the publishable client so the RPC runs with the public caller's
+      // identity, not the service-role key. The SECURITY DEFINER function
+      // enforces validation and rate limits inside Postgres.
+      const db = publicClient();
       const { data: result, error } = await db.rpc("submit_marketplace_order_request", {
         p_customer_name: data.customerName,
         p_customer_email: data.customerEmail.toLowerCase(),
