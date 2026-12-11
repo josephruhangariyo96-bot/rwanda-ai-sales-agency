@@ -74,11 +74,14 @@ export function AdminMarketplacePayments() {
     }
     setBusy("create");
     try {
-      const { data, error } = await db.rpc("admin_create_marketplace_payment_request", {
+      const { data, error } = await db.rpc(
+        "admin_create_marketplace_payment_request",
+        {
         p_order_id: orderId,
         p_method: method,
         p_platform_fee_bps: 2000,
-      } as never);
+        } as never,
+      );
       if (error) throw error;
       const result = data as unknown as { ok?: boolean; reference?: string };
       if (!result?.ok) throw new Error("Payment request was not created.");
@@ -97,11 +100,14 @@ export function AdminMarketplacePayments() {
   const review = async (payment: MarketPayment, status: "verified" | "rejected") => {
     setBusy(payment.id);
     try {
-      const { data, error } = await db.rpc("admin_update_marketplace_order_payment", {
+      const { data, error } = await db.rpc(
+        "admin_update_marketplace_order_payment",
+        {
         p_payment_id: payment.id,
         p_status: status,
         p_admin_notes: notes[payment.id] ?? "",
-      } as never);
+        } as never,
+      );
       if (error) throw error;
       const result = data as unknown as { ok?: boolean };
       if (!result?.ok) throw new Error("Payment review failed.");
@@ -136,10 +142,7 @@ export function AdminMarketplacePayments() {
           approving.
         </p>
       </div>
-      <form
-        onSubmit={createRequest}
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-      >
+      <form onSubmit={createRequest} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label className="space-y-1 text-sm sm:col-span-2">
           <span>Quoted order</span>
           <select
@@ -259,9 +262,7 @@ export function AdminMarketplacePayments() {
             );
           })}
           {!payments.length && (
-            <p
-              className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
-            >
+            <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
               No AI Market payment requests yet.
             </p>
           )}
