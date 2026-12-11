@@ -57,7 +57,11 @@ function Index() {
               size="lg"
               className="bg-whatsapp text-whatsapp-foreground hover:bg-whatsapp/90"
             >
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <WhatsAppIcon /> {t.cta.whatsapp}
               </a>
             </Button>
@@ -151,6 +155,37 @@ function Index() {
               <Link to="/brief">{t.cta.brief}</Link>
             </Button>
           </div>
+        </div>
+      </section>
+
+      <section id="android-app" className="mx-auto max-w-6xl px-4 pb-20">
+        <div className="flex flex-col gap-6 rounded-3xl border border-primary/30 bg-card p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+              Android app
+            </p>
+            <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
+              Get Rwanda AI Sales Agency on Android
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              Find the latest Android APK release, version notes and
+              installation guidance. Download only a release published by our
+              official GitHub project.
+            </p>
+          </div>
+          <Button
+            asChild
+            size="lg"
+            className="shrink-0 bg-gradient-brand shadow-glow"
+          >
+            <a
+              href="https://github.com/josephruhangariyo96-bot/rwanda-ai-sales-agency/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Download Android APK <ArrowRight />
+            </a>
+          </Button>
         </div>
       </section>
     </>
