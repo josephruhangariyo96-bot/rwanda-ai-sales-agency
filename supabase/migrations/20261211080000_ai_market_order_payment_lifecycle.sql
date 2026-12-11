@@ -143,7 +143,11 @@ begin
     for update of p;
   if not found then return jsonb_build_object('ok',false,'error','not_found'); end if;
   if v_payment.status <> 'pending' then return jsonb_build_object('ok',false,'error','invalid_state'); end if;
-  if v_payment.method = 'momo' and v_payer !~ '^\\+?[0-9]{8,15}
+  if v_payment.method = 'momo' and v_payer !~ '^\+?[0-9]{8,15}$' then
+    return jsonb_build_object('ok',false,'error','invalid_payer_number');
+  end if;
+  if v_payment.method = 'crypto' then v_payer := null; end if;
+  if exists(select 1 from public.marketplace_order_payments where lower(transaction_reference)=lower(v_tx)) then
     return jsonb_build_object('ok',false,'error','duplicate_reference');
   end if;
   update public.marketplace_order_payments set status='submitted',
