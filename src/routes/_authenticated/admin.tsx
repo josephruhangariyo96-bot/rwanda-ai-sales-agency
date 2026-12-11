@@ -1003,8 +1003,19 @@ function OrdersPanel() {
           </p>
         </div>
         <Input name="customer_name" placeholder="Customer name" maxLength={100} required />
-        <Input name="customer_email" type="email" placeholder="Customer email" maxLength={255} required />
-        <Input name="customer_phone" type="tel" placeholder="Phone (optional)" maxLength={40} />
+        <Input
+          name="customer_email"
+          type="email"
+          placeholder="Customer email"
+          maxLength={255}
+          required
+        />
+        <Input
+          name="customer_phone"
+          type="tel"
+          placeholder="Phone (optional)"
+          maxLength={40}
+        />
         <Input name="service" placeholder="Agreed service" maxLength={160} required />
         <textarea
           name="description"
@@ -1013,8 +1024,24 @@ function OrdersPanel() {
           rows={3}
           className={selectCls + " h-auto py-2 sm:col-span-2"}
         />
-        <Input name="quantity" type="number" min="1" max="10000" step="1" defaultValue="1" required />
-        <Input name="unit_price" type="number" min="0.01" max="1000000" step="0.01" placeholder="Agreed unit price" required />
+        <Input
+          name="quantity"
+          type="number"
+          min="1"
+          max="10000"
+          step="1"
+          defaultValue="1"
+          required
+        />
+        <Input
+          name="unit_price"
+          type="number"
+          min="0.01"
+          max="1000000"
+          step="0.01"
+          placeholder="Agreed unit price"
+          required
+        />
         <select name="currency" defaultValue="USD" className={selectCls}>
           <option value="USD">USD</option>
           <option value="RWF">RWF</option>
