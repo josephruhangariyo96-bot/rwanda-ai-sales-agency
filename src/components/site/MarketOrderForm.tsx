@@ -38,6 +38,9 @@ export function MarketOrderForm({ options }: Props) {
         ? "Décrivez votre demande"
         : "Describe what you need",
     quantity: rw ? "Umubare" : fr ? "Quantité" : "Quantity",
+    paymentMethod: rw ? "Uburyo bwo kwishyura" : fr ? "Mode de paiement" : "Preferred payment method",
+    momoMethod: "MTN MoMo (RWF)",
+    cryptoMethod: "USDT TRC20 (USD)",
     consent: rw
       ? "Nemeye ko amakuru ntanze akoreshwa mu kunsubiza kuri ubu busabe."
       : fr
@@ -84,6 +87,7 @@ export function MarketOrderForm({ options }: Props) {
           service: String(form.get("service") ?? ""),
           description: String(form.get("description") ?? ""),
           quantity: Number(form.get("quantity") ?? 1),
+          preferredPaymentMethod: String(form.get("preferredPaymentMethod") ?? "crypto") as "momo" | "crypto",
           consent: true,
         },
       });
@@ -172,6 +176,18 @@ export function MarketOrderForm({ options }: Props) {
                 {option.label}
               </option>
             ))}
+          </select>
+        </label>
+        <label className="space-y-1.5 text-sm">
+          <span>{labels.paymentMethod} *</span>
+          <select
+            name="preferredPaymentMethod"
+            required
+            defaultValue="crypto"
+            className="h-10 w-full rounded-lg border border-input bg-background px-3"
+          >
+            <option value="momo">{labels.momoMethod}</option>
+            <option value="crypto">{labels.cryptoMethod}</option>
           </select>
         </label>
         <label className="space-y-1.5 text-sm">
