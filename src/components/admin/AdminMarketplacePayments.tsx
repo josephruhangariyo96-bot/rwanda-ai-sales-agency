@@ -130,10 +130,9 @@ export function AdminMarketplacePayments() {
       return;
     setBusy(payment.id);
     try {
-      const { data, error } = await db.rpc(
-        "admin_complete_marketplace_order",
-        { p_order_id: payment.order_id } as never,
-      );
+      const { data, error } = await db.rpc("admin_complete_marketplace_order", {
+        p_order_id: payment.order_id,
+      } as never);
       if (error) throw error;
       const result = data as unknown as { ok?: boolean };
       if (!result?.ok) throw new Error("Order completion failed.");
@@ -252,7 +251,9 @@ export function AdminMarketplacePayments() {
                       disabled={busy === payment.id}
                       onClick={() => void completeOrder(payment)}
                     >
-                      {busy === payment.id ? "Completing…" : "Confirm fulfillment & complete order"}
+                      {busy === payment.id
+                        ? "Completing…"
+                        : "Confirm fulfillment & complete order"}
                     </Button>
                   )}
                 {payment.status === "submitted" && (
