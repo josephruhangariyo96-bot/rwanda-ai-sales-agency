@@ -13,6 +13,7 @@ type OrderOption = {
   service: string;
   total_amount: number;
   currency: string;
+  preferred_payment_method: "momo" | "crypto";
   status: string;
 };
 type MarketPayment = {
@@ -35,7 +36,6 @@ const db = supabase as unknown as SupabaseClient;
 export function AdminMarketplacePayments() {
   const queryClient = useQueryClient();
   const [orderId, setOrderId] = useState("");
-  const [method, setMethod] = useState("momo");
   const [busy, setBusy] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
 
@@ -46,7 +46,7 @@ export function AdminMarketplacePayments() {
         db
           .from("orders")
           .select(
-            "id,order_number,customer_name,customer_email,service,total_amount,currency,status",
+            "id,order_number,customer_name,customer_email,service,total_amount,currency,preferred_payment_method,status",
           )
           .gt("total_amount", 0)
           .order("created_at", { ascending: false })
@@ -76,7 +76,7 @@ export function AdminMarketplacePayments() {
     try {
       const { data, error } = await db.rpc("admin_create_marketplace_payment_request", {
         p_order_id: orderId,
-        p_method: method,
+        p_method: selectedOrder.preferred_payment_method,
         p_platform_fee_bps: 2000,
       } as never);
       if (error) throw error;
@@ -148,17 +148,9 @@ export function AdminMarketplacePayments() {
               ))}
           </select>
         </label>
-        <label className="space-y-1 text-sm">
-          <span>Payment method</span>
-          <select
-            value={method}
-            onChange={(e) => setMethod(e.target.value)}
-            className="h-10 w-full rounded-md border border-input bg-background px-3"
-          >
-            <option value="momo">MTN MoMo</option>
-            <option value="crypto">USDT / Crypto</option>
-          </select>
-        </label>
+        <div className="rounded-md border border-input bg-muted px-3 py-2 text-sm">
+          Customer's chosen payment method: <strong>{orders.find((order) => order.id === orderId)?.preferred_payment_method === "crypto" ? "USDT TRC20" : "MTN MoMo"}</strong>
+        </div>
         <label className="space-y-1 text-sm">
           <span>Agency commission</span>
           <div
