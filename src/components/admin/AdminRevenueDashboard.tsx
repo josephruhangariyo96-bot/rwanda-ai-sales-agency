@@ -73,9 +73,7 @@ export function AdminRevenueDashboard({
   return (
     <section className="space-y-6">
       <div className="rounded-2xl border p-5">
-        <p
-          className="text-xs font-semibold uppercase tracking-wide text-success"
-        >
+        <p className="text-xs font-semibold uppercase tracking-wide text-success">
           Verified agency receipts
         </p>
         <h2 className="mt-1 text-xl font-bold">Revenue dashboard</h2>
@@ -186,9 +184,7 @@ export function AdminRevenueDashboard({
         <h3 className="font-semibold">
           Evidence required before revenue is paid
         </h3>
-        <ul
-          className="mt-3 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2"
-        >
+        <ul className="mt-3 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
           {evidenceRequirements.map((item) => (
             <li key={item}>{item}</li>
           ))}
