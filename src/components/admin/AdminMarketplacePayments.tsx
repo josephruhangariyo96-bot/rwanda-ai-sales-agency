@@ -74,14 +74,11 @@ export function AdminMarketplacePayments() {
     }
     setBusy("create");
     try {
-      const { data, error } = await db.rpc(
-        "admin_create_marketplace_payment_request",
-        {
-          p_order_id: orderId,
-          p_method: method,
-          p_platform_fee_bps: 2000,
-        } as never,
-      );
+      const { data, error } = await db.rpc("admin_create_marketplace_payment_request", {
+        p_order_id: orderId,
+        p_method: method,
+        p_platform_fee_bps: 2000,
+      } as never);
       if (error) throw error;
       const result = data as unknown as { ok?: boolean; reference?: string };
       if (!result?.ok) throw new Error("Payment request was not created.");
@@ -100,14 +97,11 @@ export function AdminMarketplacePayments() {
   const review = async (payment: MarketPayment, status: "verified" | "rejected") => {
     setBusy(payment.id);
     try {
-      const { data, error } = await db.rpc(
-        "admin_update_marketplace_order_payment",
-        {
-          p_payment_id: payment.id,
-          p_status: status,
-          p_admin_notes: notes[payment.id] ?? "",
-        } as never,
-      );
+      const { data, error } = await db.rpc("admin_update_marketplace_order_payment", {
+        p_payment_id: payment.id,
+        p_status: status,
+        p_admin_notes: notes[payment.id] ?? "",
+      } as never);
       if (error) throw error;
       const result = data as unknown as { ok?: boolean };
       if (!result?.ok) throw new Error("Payment review failed.");
