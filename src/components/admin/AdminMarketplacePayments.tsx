@@ -86,9 +86,7 @@ export function AdminMarketplacePayments() {
       setOrderId("");
       await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not create payment request.",
-      );
+      toast.error(error instanceof Error ? error.message : "Could not create payment request.");
     } finally {
       setBusy(null);
     }
@@ -112,9 +110,7 @@ export function AdminMarketplacePayments() {
       );
       await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not review payment.",
-      );
+      toast.error(error instanceof Error ? error.message : "Could not review payment.");
     } finally {
       setBusy(null);
     }
@@ -123,16 +119,12 @@ export function AdminMarketplacePayments() {
   const orders = dataQuery.data?.orders ?? [];
   const payments = dataQuery.data?.payments ?? [];
   return (
-    <section
-      className="space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-5"
-    >
+    <section className="space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-5">
       <div>
-        <h2 className="text-lg font-bold">
-          AI Market order payments & platform revenue
-        </h2>
+        <h2 className="text-lg font-bold">AI Market order payments & platform revenue</h2>
         <p className="text-sm text-muted-foreground">
-          Create payment requests only after agreeing the quotation. The agency commission is
-          fixed at 20% for eligible completed sales. Verify funds in the receiving account before
+          Create payment requests only after agreeing the quotation. The agency commission is fixed
+          at 20% for eligible completed sales. Verify funds in the receiving account before
           approving.
         </p>
       </div>
@@ -202,9 +194,7 @@ export function AdminMarketplacePayments() {
                       {order?.customer_name ?? "Customer"} · {order?.service ?? "Order"}
                     </p>
                   </div>
-                  <span className="rounded-full bg-muted px-3 py-1 text-xs">
-                    {payment.status}
-                  </span>
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs">{payment.status}</span>
                 </div>
                 <p className="mt-2 text-sm">
                   <strong>
@@ -264,7 +254,8 @@ export function AdminMarketplacePayments() {
       )}
       <p className="text-xs text-muted-foreground">
         Revenue is recorded only after manual verification. The 20% agency commission applies only
-        to eligible completed sales; deposits, transfers, withdrawals and provider fees are excluded.
+        to eligible completed sales; deposits, transfers, withdrawals and provider fees are
+        excluded.
       </p>
     </section>
   );
