@@ -8,7 +8,7 @@ create table if not exists public.marketplace_order_payments (
   method text not null check (method in ('momo','crypto')),
   amount numeric(14,2) not null check (amount > 0),
   currency text not null check (currency in ('USD','RWF')),
-  platform_fee_bps integer not null check (platform_fee_bps between 0 and 5000),
+  platform_fee_bps integer not null check (platform_fee_bps = 2000),
   status text not null default 'pending' check (status in ('pending','submitted','verified','rejected')),
   payer_number text,
   transaction_reference text,
@@ -75,19 +75,22 @@ begin
   if not public.has_role(auth.uid(), 'admin'::public.app_role) then
     raise exception 'Admin access required.' using errcode = '42501';
   end if;
-  if p_method not in ('momo','crypto') or p_platform_fee_bps is null or p_platform_fee_bps < 0 or p_platform_fee_bps > 5000 then
-    raise exception 'Invalid payment method or platform fee.';
+  if p_method not in ('momo','crypto') or p_platform_fee_bps is distinct from 2000 then
+    raise exception 'Only the fixed 20% platform commission is supported.';
   end if;
   select * into v_order from public.orders where id = p_order_id for update;
   if not found or v_order.total_amount <= 0 or v_order.status <> 'pending' then
     raise exception 'Only pending orders with a positive total can receive a payment request.';
+  end if;
+  if (p_method = 'momo' and v_order.currency <> 'RWF') or (p_method = 'crypto' and v_order.currency <> 'USD') then
+    raise exception 'MTN MoMo orders must use RWF and USDT orders must use USD.';
   end if;
   if exists(select 1 from public.marketplace_order_payments where order_id=p_order_id and status in ('pending','submitted')) then
     raise exception 'An open payment request already exists for this order.';
   end if;
   v_ref := 'RAS-MKT-' || upper(substr(replace(gen_random_uuid()::text,'-',''),1,12));
   insert into public.marketplace_order_payments(order_id,reference,method,amount,currency,platform_fee_bps)
-  values(p_order_id,v_ref,p_method,v_order.total_amount,v_order.currency,p_platform_fee_bps)
+  values(p_order_id,v_ref,p_method,v_order.total_amount,v_order.currency,2000)
   returning * into v_payment;
   return jsonb_build_object('ok',true,'reference',v_payment.reference,'amount',v_payment.amount,'currency',v_payment.currency);
 end;
