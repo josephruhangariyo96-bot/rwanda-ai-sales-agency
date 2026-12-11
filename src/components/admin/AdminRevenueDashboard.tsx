@@ -10,20 +10,26 @@ type VerifiedPayment = {
 const revenueStreams = [
   {
     title: "Owner-operated mining",
-    description:
-      "Only hardware or a provider account controlled by the owner may be counted. Provider-confirmed receipts and operating costs are required.",
+    description: [
+      "Only hardware or a provider account controlled by the owner may be counted.",
+      "Provider-confirmed receipts and operating costs are required.",
+    ].join(" "),
     status: "No verified payout connected",
   },
   {
     title: "Owner referral / operator commissions",
-    description:
-      "Accrue only from eligible, provider-confirmed net proceeds actually received from referred members, after disclosed costs and provider approval.",
+    description: [
+      "Accrue only from eligible, provider-confirmed net proceeds actually received from referred members,",
+      "after disclosed costs and provider approval.",
+    ].join(" "),
     status: "Not active",
   },
   {
     title: "Agency and platform revenue",
-    description:
-      "Verified MTN MoMo and USDT receipts are summarized below from the agency payment review records.",
+    description: [
+      "Verified MTN MoMo and USDT receipts are summarized below from the agency payment review",
+      "records.",
+    ].join(" "),
     status: "Connected to verified payments",
   },
 ] as const;
