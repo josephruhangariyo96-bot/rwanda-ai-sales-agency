@@ -40,7 +40,11 @@ export function MarketOrderForm({ options }: Props) {
         : "Describe what you need",
     quantity: rw ? "Umubare" : fr ? "Quantité" : "Quantity",
     paymentMethod: rw ? "Uburyo bwo kwishyura" : fr ? "Mode de paiement" : "Payment method",
-    paymentNotice: rw ? "Hitamo MTN MoMo (RWF) cyangwa USDT TRC20. PIN cyangwa ijambo ry'ibanga ntibisabwa." : fr ? "Choisissez MTN MoMo (RWF) ou USDT TRC20. Aucun code PIN ni mot de passe n'est demandé." : "Choose MTN MoMo (RWF) or USDT TRC20. Never enter a PIN or password.",
+    paymentNotice: rw
+      ? "Hitamo MTN MoMo (RWF) cyangwa USDT TRC20. PIN cyangwa ijambo ry'ibanga ntibisabwa."
+      : fr
+        ? "Choisissez MTN MoMo (RWF) ou USDT TRC20. Aucun code PIN ni mot de passe n'est demandé."
+        : "Choose MTN MoMo (RWF) or USDT TRC20. Never enter a PIN or password.",
     consent: rw
       ? "Nemeye ko amakuru ntanze akoreshwa mu kunsubiza kuri ubu busabe."
       : fr
@@ -180,7 +184,13 @@ export function MarketOrderForm({ options }: Props) {
         </label>
         <label className="space-y-1.5 text-sm">
           <span>{labels.paymentMethod} *</span>
-          <select name="preferredPaymentMethod" required value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)} className="h-10 w-full rounded-lg border border-input bg-background px-3">
+          <select
+            name="preferredPaymentMethod"
+            required
+            value={paymentMethod}
+            onChange={(event) => setPaymentMethod(event.target.value)}
+            className="h-10 w-full rounded-lg border border-input bg-background px-3"
+          >
             <option value="momo">MTN MoMo (RWF)</option>
             <option value="crypto">USDT TRC20 (USDT)</option>
           </select>
