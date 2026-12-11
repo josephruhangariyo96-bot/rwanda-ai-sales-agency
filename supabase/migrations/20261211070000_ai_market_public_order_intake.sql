@@ -8,6 +8,7 @@ create or replace function public.submit_marketplace_order_request(
   p_customer_phone text,
   p_service text,
   p_description text,
+  p_consent boolean,
   p_quantity integer default 1
 )
 returns table(order_number text)
@@ -37,6 +38,9 @@ begin
   end if;
   if length(v_description) < 10 or length(v_description) > 2000 then
     raise exception 'Please describe your request (10 to 2000 characters).';
+  end if;
+  if p_consent is not true then
+    raise exception 'Consent is required to submit an order request.';
   end if;
   if p_quantity is null or p_quantity < 1 or p_quantity > 20 then
     raise exception 'Quantity must be between 1 and 20.';
@@ -68,8 +72,8 @@ begin
 end;
 $$;
 
-revoke all on function public.submit_marketplace_order_request(text, text, text, text, text, integer) from public;
-grant execute on function public.submit_marketplace_order_request(text, text, text, text, text, integer) to anon, authenticated;
+revoke all on function public.submit_marketplace_order_request(text, text, text, text, text, boolean, integer) from public;
+grant execute on function public.submit_marketplace_order_request(text, text, text, text, text, boolean, integer) to anon, authenticated;
 
-comment on function public.submit_marketplace_order_request(text, text, text, text, text, integer)
+comment on function public.submit_marketplace_order_request(text, text, text, text, text, boolean, integer)
 is 'Creates an unpriced AI Market order enquiry. Admin must quote and approve terms before payment is requested.';
