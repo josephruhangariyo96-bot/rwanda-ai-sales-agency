@@ -200,6 +200,7 @@ export const submitMarketplaceOrder = createServerFn({ method: "POST" })
         p_service: data.service,
         p_description: data.description,
         p_consent: data.consent,
+        p_payment_method: data.preferredPaymentMethod,
         p_quantity: data.quantity,
       });
       if (error) {
