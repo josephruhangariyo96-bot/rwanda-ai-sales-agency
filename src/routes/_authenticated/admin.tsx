@@ -895,7 +895,61 @@ function CryptoProvidersPanel() {
 function OrdersPanel() {
   const queryClient = useQueryClient();
   const [savingOrder, setSavingOrder] = useState<string | null>(null);
+  const [creatingOrder, setCreatingOrder] = useState(false);
   const [filter, setFilter] = useState("all");
+
+  const createQuotedOrder = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setCreatingOrder(true);
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const quantity = Number(values.get("quantity"));
+    const unitPrice = Number(values.get("unit_price"));
+    const customerName = String(values.get("customer_name") ?? "").trim();
+    const customerEmail = String(values.get("customer_email") ?? "").trim().toLowerCase();
+    const customerPhone = String(values.get("customer_phone") ?? "").trim();
+    const service = String(values.get("service") ?? "").trim();
+    const description = String(values.get("description") ?? "").trim();
+    const currency = String(values.get("currency") ?? "USD");
+    if (
+      !customerName ||
+      !customerEmail ||
+      !service ||
+      !Number.isSafeInteger(quantity) ||
+      quantity < 1 ||
+      !Number.isFinite(unitPrice) ||
+      unitPrice <= 0 ||
+      !["USD", "RWF"].includes(currency)
+    ) {
+      toast.error("Enter valid customer details, quantity and an agreed positive price.");
+      setCreatingOrder(false);
+      return;
+    }
+    try {
+      const orderNumber = `RAS-ORD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+      const { error } = await supabase.from("orders").insert({
+        order_number: orderNumber,
+        customer_name: customerName,
+        customer_email: customerEmail,
+        customer_phone: customerPhone || null,
+        service,
+        description: description || null,
+        quantity,
+        unit_price: unitPrice,
+        total_amount: quantity * unitPrice,
+        currency,
+        status: "pending",
+      });
+      if (error) throw error;
+      form.reset();
+      await queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
+      toast.success(`Order ${orderNumber} created. It is still pending confirmation.`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Order could not be created.");
+    } finally {
+      setCreatingOrder(false);
+    }
+  };
   // Admin RLS policies remain the authority; this panel uses the signed-in Supabase session.
   const ordersQuery = useQuery({
     queryKey: ["admin-orders"],
@@ -937,6 +991,38 @@ function OrdersPanel() {
   const orders = (ordersQuery.data ?? []).filter((o) => filter === "all" || o.status === filter);
   return (
     <section className="space-y-4">
+      <form
+        onSubmit={createQuotedOrder}
+        className="grid gap-3 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2"
+      >
+        <div className="sm:col-span-2">
+          <h2 className="text-lg font-semibold">Create an agreed customer order</h2>
+          <p className="text-sm text-muted-foreground">
+            Use only after the customer has accepted a written scope and price. Creating an order
+            does not verify payment or add revenue.
+          </p>
+        </div>
+        <Input name="customer_name" placeholder="Customer name" maxLength={100} required />
+        <Input name="customer_email" type="email" placeholder="Customer email" maxLength={255} required />
+        <Input name="customer_phone" type="tel" placeholder="Phone (optional)" maxLength={40} />
+        <Input name="service" placeholder="Agreed service" maxLength={160} required />
+        <textarea
+          name="description"
+          placeholder="Scope, deliverables and agreed terms (optional)"
+          maxLength={3000}
+          rows={3}
+          className={selectCls + " h-auto py-2 sm:col-span-2"}
+        />
+        <Input name="quantity" type="number" min="1" max="10000" step="1" defaultValue="1" required />
+        <Input name="unit_price" type="number" min="0.01" max="1000000" step="0.01" placeholder="Agreed unit price" required />
+        <select name="currency" defaultValue="USD" className={selectCls}>
+          <option value="USD">USD</option>
+          <option value="RWF">RWF</option>
+        </select>
+        <Button type="submit" disabled={creatingOrder} className="sm:col-span-2">
+          {creatingOrder ? "Creating order…" : "Create pending order"}
+        </Button>
+      </form>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-semibold">Customer orders</h2>
