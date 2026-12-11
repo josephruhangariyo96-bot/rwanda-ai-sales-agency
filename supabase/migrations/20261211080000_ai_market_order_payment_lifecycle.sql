@@ -63,6 +63,7 @@ create policy "Admins read marketplace platform revenue" on public.marketplace_p
 revoke all on public.marketplace_order_payments from anon, authenticated;
 revoke all on public.marketplace_platform_revenue from anon, authenticated;
 revoke all on public.marketplace_payment_access_attempts from anon, authenticated;
+grant select on public.marketplace_order_payments, public.marketplace_platform_revenue to authenticated;
 
 create or replace function public.admin_create_marketplace_payment_request(
   p_order_id uuid, p_method text, p_platform_fee_bps integer
@@ -98,7 +99,7 @@ as $$
 declare v_email text := lower(btrim(coalesce(p_email,''))); v_payment public.marketplace_order_payments%rowtype; v_order public.orders%rowtype; v_settings public.site_settings%rowtype; v_hash text;
 begin
   if length(v_email)>254 or v_email !~* '^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$' then return jsonb_build_object('ok',false,'error','not_found'); end if;
-  v_hash := encode(public.digest(v_email,'sha256'),'hex');
+  v_hash := encode(extensions.digest(v_email,'sha256'),'hex');
   perform pg_advisory_xact_lock(hashtextextended(v_hash,0));
   delete from public.marketplace_payment_access_attempts where attempted_at < now()-interval '2 days';
   if (select count(*) from public.marketplace_payment_access_attempts where email_hash=v_hash and attempted_at>now()-interval '1 hour') >= 10 then
@@ -130,7 +131,7 @@ begin
   if length(v_email)>254 or v_email !~* '^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$' or length(v_tx)<8 or length(v_tx)>180 then
     return jsonb_build_object('ok',false,'error','invalid_input');
   end if;
-  v_hash := encode(public.digest(v_email,'sha256'),'hex');
+  v_hash := encode(extensions.digest(v_email,'sha256'),'hex');
   perform pg_advisory_xact_lock(hashtextextended(v_hash,0));
   if (select count(*) from public.marketplace_payment_access_attempts where email_hash=v_hash and attempted_at>now()-interval '1 hour') >= 10 then
     return jsonb_build_object('ok',false,'error','rate_limited');
