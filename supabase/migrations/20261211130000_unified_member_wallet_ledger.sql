@@ -150,7 +150,7 @@ begin
   if not found or v_req.status <> 'pending' then raise exception 'Pending deposit not found'; end if;
   if p_approve then
     insert into public.wallet_accounts(user_id,currency) values(v_req.user_id,v_req.currency) on conflict(user_id,currency) do nothing;
-    select id into v_account from public.wallet_accounts where user_id=v_req.user_id and currency=v_req.currency;
+    select id into v_account from public.wallet_accounts where user_id=v_req.user_id and currency=v_req.currency for update;
     insert into public.wallet_ledger(account_id,user_id,currency,entry_type,amount,reference,description,created_by)
     values(v_account,v_req.user_id,v_req.currency,'deposit',v_req.amount,v_req.id::text,'Admin-verified external deposit',auth.uid());
     update public.wallet_deposit_requests set status='approved',admin_note=p_note,reviewed_by=auth.uid(),reviewed_at=now() where id=p_request;
