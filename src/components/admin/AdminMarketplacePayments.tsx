@@ -122,12 +122,10 @@ export function AdminMarketplacePayments() {
   };
 
   const completeOrder = async (payment: MarketPayment) => {
-    if (
-      !window.confirm(
-        "Confirm the service or product has been delivered and accepted before completing this order?",
-      )
-    )
-      return;
+    const confirmed = window.confirm(
+      "Confirm the service or product has been delivered and accepted before completing this order?",
+    );
+    if (!confirmed) return;
     setBusy(payment.id);
     try {
       const { data, error } = await db.rpc("admin_complete_marketplace_order", {
