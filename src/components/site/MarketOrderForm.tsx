@@ -32,7 +32,11 @@ export function MarketOrderForm({ options }: Props) {
     email: "Email",
     phone: rw ? "Telefone (si ngombwa)" : fr ? "Téléphone (facultatif)" : "Phone (optional)",
     service: rw ? "Serivisi ushaka" : fr ? "Service souhaité" : "Service requested",
-    details: rw ? "Sobanura ibyo ukeneye" : fr ? "Décrivez votre demande" : "Describe what you need",
+    details: rw
+      ? "Sobanura ibyo ukeneye"
+      : fr
+        ? "Décrivez votre demande"
+        : "Describe what you need",
     quantity: rw ? "Umubare" : fr ? "Quantité" : "Quantity",
     consent: rw
       ? "Nemeye ko amakuru ntanze akoreshwa mu kunsubiza kuri ubu busabe."
@@ -99,9 +103,7 @@ export function MarketOrderForm({ options }: Props) {
       >
         <CheckCircle2 className="size-8 text-success" />
         <h2 className="mt-3 text-xl font-semibold">{labels.success}</h2>
-        <p className="mt-2 rounded-lg bg-background p-3 font-mono font-semibold">
-          {orderNumber}
-        </p>
+        <p className="mt-2 rounded-lg bg-background p-3 font-mono font-semibold">{orderNumber}</p>
         <p className="mt-3 text-sm text-muted-foreground">{labels.next}</p>
       </section>
     );
@@ -218,4 +220,3 @@ export function MarketOrderForm({ options }: Props) {
     </section>
   );
 }
-
