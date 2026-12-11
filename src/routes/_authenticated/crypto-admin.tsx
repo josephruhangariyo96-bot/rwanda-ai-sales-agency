@@ -213,8 +213,19 @@ function CryptoAdminPage() {
     );
     const asset = (document.getElementById("claim-asset-" + id) as HTMLInputElement)?.value ?? "";
     const note = (document.getElementById("claim-note-" + id) as HTMLInputElement)?.value ?? "";
+    const transactionHash = (document.getElementById("claim-tx-" + id) as HTMLInputElement)?.value.trim() ?? "";
+    const usdPriceRaw = (document.getElementById("claim-usd-price-" + id) as HTMLInputElement)?.value ?? "";
+    const priceSourceUrl = (document.getElementById("claim-price-source-" + id) as HTMLInputElement)?.value.trim() ?? "";
+    const priceObservedRaw = (document.getElementById("claim-price-time-" + id) as HTMLInputElement)?.value ?? "";
+    const usdPrice = usdPriceRaw ? Number(usdPriceRaw) : undefined;
+    const priceObservedAt = priceObservedRaw ? new Date(priceObservedRaw).toISOString() : undefined;
+    const hasAnyPriceField = Boolean(usdPriceRaw || priceSourceUrl || priceObservedRaw);
     if (status === "confirmed" && (!(amount > 0) || !asset.trim())) {
       toast.error("Enter the verified reward amount and asset.");
+      return;
+    }
+    if (hasAnyPriceField && (!transactionHash || !(usdPrice && usdPrice > 0) || !priceSourceUrl.startsWith("https://") || !priceObservedAt)) {
+      toast.error("USD value needs a transaction hash, positive token price, HTTPS price source and observation time.");
       return;
     }
     setSaving(true);
@@ -226,6 +237,10 @@ function CryptoAdminPage() {
           verified_amount: status === "confirmed" ? amount : undefined,
           verified_asset_symbol: status === "confirmed" ? asset.trim().toUpperCase() : undefined,
           admin_note: note,
+          transaction_hash: transactionHash || undefined,
+          usd_price: hasAnyPriceField ? usdPrice : undefined,
+          price_source_url: hasAnyPriceField ? priceSourceUrl : undefined,
+          price_observed_at: hasAnyPriceField ? priceObservedAt : undefined,
         },
       });
       toast.success(
@@ -750,6 +765,22 @@ function CryptoAdminPage() {
                     />
                   </div>
                   <div>
+                    <Label htmlFor={"claim-tx-" + item.id}>Verified transaction hash (required for USD valuation)</Label>
+                    <Input id={"claim-tx-" + item.id} defaultValue={item.transaction_hash || ""} maxLength={200} />
+                  </div>
+                  <div>
+                    <Label htmlFor={"claim-usd-price-" + item.id}>Token price (USD per token, optional)</Label>
+                    <Input id={"claim-usd-price-" + item.id} type="number" min="0.000000000001" step="any" placeholder="Only with reliable market quote" />
+                  </div>
+                  <div>
+                    <Label htmlFor={"claim-price-source-" + item.id}>Price source URL (HTTPS)</Label>
+                    <Input id={"claim-price-source-" + item.id} type="url" placeholder="https://…" />
+                  </div>
+                  <div>
+                    <Label htmlFor={"claim-price-time-" + item.id}>Price observed at</Label>
+                    <Input id={"claim-price-time-" + item.id} type="datetime-local" />
+                  </div>
+                  <div>
                     <Label htmlFor={"claim-note-" + item.id}>Admin note</Label>
                     <Input
                       id={"claim-note-" + item.id}
@@ -787,6 +818,11 @@ function CryptoAdminPage() {
                 <p className="text-sm text-muted-foreground">
                   Confirmed: {item.verified_amount} {item.verified_asset_symbol} ·{" "}
                   {item.reviewed_at ? new Date(item.reviewed_at).toLocaleString() : ""}
+                  {item.value_verified && item.usd_value != null ? (
+                    <span className="ml-2 font-semibold">Verified market value: ${Number(item.usd_value).toFixed(2)} USD</span>
+                  ) : (
+                    <span className="ml-2">USD value not verified</span>
+                  )}
                 </p>
               )}
               {item.admin_note && (
