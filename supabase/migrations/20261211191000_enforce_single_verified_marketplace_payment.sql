@@ -226,11 +226,7 @@ begin
     raise exception 'Order was not found.';
   end if;
 
-  if v_order.status = 'completed' then
-    return jsonb_build_object('ok', true, 'already_completed', true);
-  end if;
-
-  if v_order.status not in ('confirmed', 'in_progress') then
+  if v_order.status not in ('confirmed', 'in_progress', 'completed') then
     raise exception 'Only paid and confirmed orders can be completed.';
   end if;
 
@@ -253,7 +249,8 @@ begin
     update public.orders
     set status = 'completed',
         updated_at = now()
-    where id = p_order_id;
+    where id = p_order_id
+      and status <> 'completed';
 
     return jsonb_build_object(
       'ok', true,
