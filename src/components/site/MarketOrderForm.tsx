@@ -40,7 +40,14 @@ export function MarketOrderForm({ options }: Props) {
     quantity: rw ? "Umubare" : fr ? "Quantité" : "Quantity",
     paymentMethod: rw ? "Uburyo bwo kwishyura" : fr ? "Mode de paiement" : "Preferred payment method",
     momoMethod: "MTN MoMo (RWF)",
+    airtelMethod: "Airtel Money (RWF)",
+    cardMethod: "Visa / Mastercard (RWF or USD)",
     cryptoMethod: "USDT TRC20 (USD)",
+    paymentNotice: rw
+      ? "Amakarita yishyurirwa kuri paji itekanye y'utanga serivisi yo kwishyurana; ntuzigere wandika nimero y'ikarita cyangwa CVV hano."
+      : fr
+        ? "Les cartes seront traitées sur la page sécurisée du prestataire; ne saisissez jamais votre numéro de carte ou CVV ici."
+        : "Cards will be processed on the provider’s secure hosted checkout; never enter card numbers or CVV here.",
     consent: rw
       ? "Nemeye ko amakuru ntanze akoreshwa mu kunsubiza kuri ubu busabe."
       : fr
@@ -87,7 +94,7 @@ export function MarketOrderForm({ options }: Props) {
           service: String(form.get("service") ?? ""),
           description: String(form.get("description") ?? ""),
           quantity: Number(form.get("quantity") ?? 1),
-          preferredPaymentMethod: String(form.get("preferredPaymentMethod") ?? "crypto") as "momo" | "crypto",
+          preferredPaymentMethod: String(form.get("preferredPaymentMethod") ?? "") as "momo" | "airtel" | "card" | "crypto",
           consent: true,
         },
       });
@@ -183,11 +190,16 @@ export function MarketOrderForm({ options }: Props) {
           <select
             name="preferredPaymentMethod"
             required
-            defaultValue="crypto"
+            defaultValue=""
             className="h-10 w-full rounded-lg border border-input bg-background px-3"
           >
+            <option value="" disabled>— {labels.paymentMethod} —</option>
             <option value="momo">{labels.momoMethod}</option>
+            <option value="airtel">{labels.airtelMethod}</option>
+            <option value="card">{labels.cardMethod}</option>
             <option value="crypto">{labels.cryptoMethod}</option>
+          </select>
+          <p className="text-xs text-muted-foreground">{labels.paymentNotice}</p>
           </select>
         </label>
         <label className="space-y-1.5 text-sm">
