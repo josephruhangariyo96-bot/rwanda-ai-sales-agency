@@ -143,7 +143,7 @@ begin
     for update of p;
   if not found then return jsonb_build_object('ok',false,'error','not_found'); end if;
   if v_payment.status <> 'pending' then return jsonb_build_object('ok',false,'error','invalid_state'); end if;
-  if v_payment.method = 'momo' and v_payer !~ '^\+?[0-9]{8,15}$' then
+  if v_payment.method = 'momo' and v_payer !~ '^[+]?[0-9]{8,15}$' then
     return jsonb_build_object('ok',false,'error','invalid_payer_number');
   end if;
   if v_payment.method = 'crypto' then v_payer := null; end if;
