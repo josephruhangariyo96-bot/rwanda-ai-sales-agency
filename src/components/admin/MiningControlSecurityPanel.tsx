@@ -30,7 +30,8 @@ export function MiningControlSecurityPanel() {
   const pauseAllOffers = async () => {
     if (active.length === 0 || busy) return;
     const confirmed = window.confirm(
-      `Pause all ${active.length} verified mining-contract offers? This closes the platform marketplace offers but cannot stop an external provider worker.`,
+      `Pause all ${active.length} verified mining-contract offers? This closes the platform marketplace offers ` +
+        `but cannot stop an external provider worker.`,
     );
     if (!confirmed) return;
 
@@ -44,7 +45,8 @@ export function MiningControlSecurityPanel() {
             id: contract.id,
             status: "paused",
             verification_notes:
-              "Emergency platform-wide pause by owner admin. Reverify provider, facility, worker and contract evidence before reactivation.",
+              "Emergency platform-wide pause by owner admin. Reverify provider, facility, worker and " +
+                "contract evidence before reactivation.",
           },
         });
         paused += 1;
@@ -56,7 +58,8 @@ export function MiningControlSecurityPanel() {
       ]);
     } catch (error) {
       toast.error(
-        `Emergency pause partially completed (${paused}/${active.length}). ${error instanceof Error ? error.message : "Refresh and retry."}`,
+        `Emergency pause partially completed (${paused}/${active.length}). ` +
+          `${error instanceof Error ? error.message : "Refresh and retry."}`,
       );
       await queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining-control"] });
     } finally {
