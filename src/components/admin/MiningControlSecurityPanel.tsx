@@ -29,6 +29,10 @@ export function MiningControlSecurityPanel() {
 
   const pauseAllOffers = async () => {
     if (active.length === 0 || busy) return;
+    const confirmed = window.confirm(
+      `Pause all ${active.length} verified mining-contract offers? This closes the platform marketplace offers but cannot stop an external provider worker.`,
+    );
+    if (!confirmed) return;
     setBusy(true);
     let paused = 0;
     try {
