@@ -29,3 +29,5 @@ jobs:
             git commit -m "style: format AI Market payment portal"
             git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
           fi
+
+# Scoped to the existing AI Market payment portal pull request.
