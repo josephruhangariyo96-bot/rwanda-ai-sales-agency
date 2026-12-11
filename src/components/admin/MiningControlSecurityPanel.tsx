@@ -23,9 +23,7 @@ export function MiningControlSecurityPanel() {
     queryFn: () => load(),
     retry: false,
   });
-  const active = (query.data?.contracts ?? []).filter(
-    (item) => item.status === "verified" && item.is_active,
-  );
+  const active = (query.data?.contracts ?? []).filter((item) => item.status === "verified" && item.is_active);
 
   const pauseAllOffers = async () => {
     if (active.length === 0 || busy) return;
