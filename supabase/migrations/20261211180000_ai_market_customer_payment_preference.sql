@@ -3,7 +3,7 @@
 
 alter table public.orders
   add column if not exists preferred_payment_method text not null default 'crypto'
-  check (preferred_payment_method in ('momo', 'crypto'));
+  check (preferred_payment_method in ('momo', 'airtel', 'card', 'crypto'));
 
 create or replace function public.submit_marketplace_order_request(
   p_customer_name text,
@@ -47,8 +47,8 @@ begin
   if p_consent is not true then
     raise exception 'Consent is required to submit an order request.';
   end if;
-  if v_payment_method not in ('momo', 'crypto') then
-    raise exception 'Choose MTN MoMo or USDT TRC20 as your preferred payment method.';
+  if v_payment_method not in ('momo', 'airtel', 'card', 'crypto') then
+    raise exception 'Choose MTN MoMo, Airtel Money, Visa/Mastercard, or USDT TRC20 as your preferred payment method.';
   end if;
   if p_quantity is null or p_quantity < 1 or p_quantity > 20 then
     raise exception 'Quantity must be between 1 and 20.';
