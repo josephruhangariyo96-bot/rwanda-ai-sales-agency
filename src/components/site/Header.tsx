@@ -1,7 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useI18n } from "@/lib/i18n";
 import { LANGS, LANG_LABELS, LANG_NAMES } from "@/lib/i18n-dict";
 import { WHATSAPP_URL } from "@/lib/contact";
@@ -35,44 +43,76 @@ export function LanguageSwitcher() {
 export function Header() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const links = [
+
+  // Put the four main business modules first; keep secondary destinations
+  // in a compact, keyboard-accessible menu so desktop navigation stays clear.
+  const modules = [
     { to: "/business-hub", label: "AI Africa Business Hub" },
-    { to: "/ai-market", label: "AI Market" },
-    { to: "/jobs-careers", label: "Jobs & Careers" },
-    { to: "/daily-morning", label: "Daily Morning" },
-    { to: "/crypto-harvest-hub", label: "Crypto Harvest Hub" },
-    { to: "/crypto-market", label: "Crypto AI Market" },
-    { to: "/crypto-contracts", label: "Crypto Mining Contracts" },
     { to: "/ai-world-studio", label: "AI World Studio" },
+    { to: "/ai-market", label: "AI Market" },
+    { to: "/crypto-harvest-hub", label: "Crypto Harvest Hub" },
+  ] as const;
+
+  const exploreLinks = [
     { to: "/services", label: t.nav.services },
     { to: "/pricing", label: t.nav.pricing },
     { to: "/how-it-works", label: t.nav.how },
+    { to: "/crypto-market", label: "Crypto AI Market" },
+    { to: "/crypto-contracts", label: "Crypto Mining Contracts" },
+    { to: "/jobs-careers", label: "Jobs & Careers" },
+    { to: "/daily-morning", label: "Daily Morning" },
+    { to: "/studio", label: t.nav.studio },
     { to: "/about", label: t.nav.about },
     { to: "/contact", label: t.nav.contact },
-    { to: "/studio", label: t.nav.studio },
   ] as const;
+
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-        <Link to="/" className="flex min-w-0 items-center gap-2" onClick={() => setOpen(false)}>
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
+        <Link
+          to="/"
+          className="flex min-w-0 shrink-0 items-center gap-2"
+          onClick={() => setOpen(false)}
+        >
           <LogoMark className="size-8 shrink-0" />
           <span className="truncate font-display text-sm font-bold sm:text-base">
             Rwanda AI Sales Agency
           </span>
         </Link>
-        <nav aria-label="Main" className="ml-auto hidden items-center gap-1 lg:flex">
-          {links.map((l) => (
+
+        <nav aria-label="Main" className="ml-auto hidden items-center gap-1 xl:flex">
+          {modules.map((item) => (
             <Link
-              key={l.to}
-              to={l.to}
-              className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
-              activeProps={{ className: "text-foreground font-medium" }}
+              key={item.to}
+              to={item.to}
+              className="whitespace-nowrap rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              activeProps={{ className: "bg-accent text-foreground font-semibold" }}
             >
-              {l.label}
+              {item.label}
             </Link>
           ))}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                Explore <ChevronDown className="size-4" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+              <DropdownMenuLabel>Explore Rwanda AI</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {exploreLinks.map((item) => (
+                <DropdownMenuItem key={item.to} asChild>
+                  <Link to={item.to}>{item.label}</Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </nav>
-        <div className="ml-auto flex items-center gap-2 lg:ml-2">
+
+        <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-2">
           <LanguageSwitcher />
           <Button
             asChild
@@ -86,40 +126,71 @@ export function Header() {
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="xl:hidden"
             aria-label={t.nav.menu}
             aria-expanded={open}
-            onClick={() => setOpen((o) => !o)}
+            aria-controls="mobile-primary-navigation"
+            onClick={() => setOpen((value) => !value)}
           >
             {open ? <X /> : <Menu />}
           </Button>
         </div>
       </div>
+
       {open && (
         <nav
+          id="mobile-primary-navigation"
           aria-label="Mobile"
-          className="border-t border-border bg-background px-4 py-3 lg:hidden"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border bg-background px-4 py-3 xl:hidden"
         >
+          <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Main modules
+          </p>
+          {modules.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              onClick={() => setOpen(false)}
+              className="block rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
+              activeProps={{ className: "bg-accent text-foreground" }}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <div className="my-2 border-t border-border" />
+          <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Explore
+          </p>
+          {exploreLinks.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              onClick={() => setOpen(false)}
+              className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+              activeProps={{ className: "bg-accent text-foreground font-medium" }}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <div className="my-2 border-t border-border" />
           {[
-            { to: "/", label: t.nav.home },
-            ...links,
             { to: "/brief", label: t.nav.brief },
             { to: "/pay", label: t.nav.pay },
-          ].map((l) => (
+          ].map((item) => (
             <Link
-              key={l.to}
-              to={l.to}
+              key={item.to}
+              to={item.to}
               onClick={() => setOpen(false)}
-              className="block rounded-md px-3 py-3 text-base hover:bg-accent"
+              className="block rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
             >
-              {l.label}
+              {item.label}
             </Link>
           ))}
           <a
             href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2 flex items-center gap-2 rounded-md bg-whatsapp px-3 py-3 font-medium text-whatsapp-foreground"
+            className="mt-2 flex items-center gap-2 rounded-lg bg-whatsapp px-3 py-3 font-medium text-whatsapp-foreground"
           >
             <WhatsAppIcon /> {t.cta.whatsapp}
           </a>
