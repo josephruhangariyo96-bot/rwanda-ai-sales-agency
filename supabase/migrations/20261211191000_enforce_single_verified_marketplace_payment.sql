@@ -41,6 +41,11 @@ begin
     raise exception 'Order is not ready for payment.';
   end if;
 
+  if v_order.preferred_payment_method is distinct from p_method then
+    raise exception 'Payment method must match the customer selected method.'
+      using errcode = '22023';
+  end if;
+
   if exists (
     select 1
     from public.marketplace_order_payments
