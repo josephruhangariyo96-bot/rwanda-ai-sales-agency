@@ -482,7 +482,12 @@ function AIMarketPage() {
             {copy.empty}
           </p>
         )}
-        <MarketOrderForm options={services.map((service) => ({ value: service.id, label: service.copy[lang].title }))} />
+        <MarketOrderForm
+          options={services.map((service) => ({
+            value: service.id,
+            label: service.copy[lang].title,
+          }))}
+        />
         <div className="mt-10 grid gap-4 rounded-2xl border border-border bg-muted/30 p-6 sm:grid-cols-3">
           {[0, 2, 4].map((index) => (
             <div key={index}>
