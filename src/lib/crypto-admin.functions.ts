@@ -192,8 +192,16 @@ const rewardClaimReviewSchema = z.object({
   verified_amount: z.coerce.number().positive().max(1_000_000_000).optional(),
   verified_asset_symbol: z.string().trim().max(20).optional(),
   admin_note: z.string().trim().max(1000).optional(),
+  transaction_hash: z.string().trim().max(200).optional(),
+  usd_price: z.coerce.number().positive().max(1_000_000_000_000).optional(),
+  price_source_url: z.string().url().refine((v) => v.startsWith("https://")).optional(),
+  price_observed_at: z.string().datetime().optional(),
 }).refine((v) => v.status !== "confirmed" || (!!v.verified_amount && !!v.verified_asset_symbol),
-  "Confirmed claims require the verified amount and asset symbol.");
+  "Confirmed claims require the verified amount and asset symbol.")
+  .refine((v) => {
+    const fields = [v.usd_price, v.price_source_url, v.price_observed_at].filter((x) => x !== undefined).length;
+    return fields === 0 || (fields === 3 && !!v.transaction_hash);
+  }, "USD valuation requires a transaction hash, price, HTTPS source URL and observation time.");
 
 export const reviewCryptoRewardClaim = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -209,6 +217,10 @@ export const reviewCryptoRewardClaim = createServerFn({ method: "POST" })
       p_verified_amount: data.verified_amount ?? null,
       p_verified_asset_symbol: data.verified_asset_symbol ?? null,
       p_admin_note: data.admin_note ?? null,
+      p_transaction_hash: data.transaction_hash ?? null,
+      p_usd_price: data.usd_price ?? null,
+      p_price_source_url: data.price_source_url ?? null,
+      p_price_observed_at: data.price_observed_at ?? null,
     });
     if (error) throw new Error(error.message);
     return { ok: true };
