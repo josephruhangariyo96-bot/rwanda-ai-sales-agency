@@ -50,6 +50,7 @@ import { AutomationCentrePanel } from "@/components/admin/AutomationCentrePanel"
 import { AdminPlatformModules } from "@/components/admin/AdminPlatformModules";
 import { AdminRevenueDashboard } from "@/components/admin/AdminRevenueDashboard";
 import { AdminNotificationsPanel } from "@/components/admin/AdminNotificationsPanel";
+import { AdminMarketplacePayments } from "@/components/admin/AdminMarketplacePayments";
 import {
   getApplicationFieldLabel,
   parseApplicationMessage,
@@ -998,6 +999,7 @@ function OrdersPanel() {
   const orders = (ordersQuery.data ?? []).filter((o) => filter === "all" || o.status === filter);
   return (
     <section className="space-y-4">
+      <AdminMarketplacePayments />
       <form
         onSubmit={createQuotedOrder}
         className="grid gap-3 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2"
