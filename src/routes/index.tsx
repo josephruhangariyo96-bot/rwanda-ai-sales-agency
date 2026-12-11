@@ -42,14 +42,10 @@ function Index() {
     <>
       <section className="bg-hero">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:py-28">
-          <p
-            className="inline-flex rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"
-          >
+          <p className="inline-flex rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
             {h.eyebrow}
           </p>
-          <h1
-            className="mt-6 max-w-4xl text-4xl font-extrabold leading-tight sm:text-6xl"
-          >
+          <h1 className="mt-6 max-w-4xl text-4xl font-extrabold leading-tight sm:text-6xl">
             <span className="text-gradient">{h.title}</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
@@ -61,11 +57,7 @@ function Index() {
               size="lg"
               className="bg-whatsapp text-whatsapp-foreground hover:bg-whatsapp/90"
             >
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
                 <WhatsAppIcon /> {t.cta.whatsapp}
               </a>
             </Button>
@@ -123,9 +115,7 @@ function Index() {
                   <Icon className="size-6 text-primary" />
                   <h3 className="mt-4 font-semibold">{s.t}</h3>
                   <p className="mt-2 text-sm text-muted-foreground">{s.d}</p>
-                  <span
-                    className="mt-4 inline-flex items-center gap-1 text-sm text-primary"
-                  >
+                  <span className="mt-4 inline-flex items-center gap-1 text-sm text-primary">
                     {h.learnMore} <ArrowRight className="size-4" />
                   </span>
                 </Link>
@@ -145,9 +135,7 @@ function Index() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-20">
-        <div
-          className="rounded-3xl bg-gradient-brand p-8 text-primary-foreground sm:p-12"
-        >
+        <div className="rounded-3xl bg-gradient-brand p-8 text-primary-foreground sm:p-12">
           <h2 className="text-2xl font-bold sm:text-3xl">{h.ctaTitle}</h2>
           <p className="mt-3 max-w-2xl opacity-90">{h.ctaBody}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
