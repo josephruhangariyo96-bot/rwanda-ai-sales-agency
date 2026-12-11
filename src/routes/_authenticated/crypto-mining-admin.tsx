@@ -688,6 +688,46 @@ function MiningContractsAdminPage() {
         ) : null}
       </section>
 
+      <section className="space-y-4 rounded-xl border p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-2xl font-bold">Live Mining connection</h2>
+            <p className="text-sm text-muted-foreground">
+              Provider telemetry is separate from free reward claims and mining contract sales.
+            </p>
+          </div>
+          <Badge variant="outline">Not connected</Badge>
+        </div>
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
+          <p className="font-semibold">No verified mining worker is reporting live data.</p>
+          <p className="mt-1 text-muted-foreground">
+            Connect an official provider account and an owner-verified worker before showing a
+            hashrate, accepted shares, uptime, unpaid balance or payout. Provider credentials must
+            remain server-side; browser-submitted figures are not proof of mining.
+          </p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            ["Provider / coin", "Awaiting verified provider"],
+            ["Worker / device", "None paired"],
+            ["Hashrate and unit", "No signed telemetry"],
+            ["Accepted / rejected shares", "No provider data"],
+            ["Uptime / last sync", "No provider data"],
+            ["Confirmed wallet payout", "No verified receipt"],
+          ].map(([label, value]) => (
+            <div key={label} className="rounded-lg border p-3">
+              <p className="text-xs text-muted-foreground">{label}</p>
+              <p className="mt-1 font-medium">{value}</p>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Only signed, timestamped provider observations can populate this panel. Estimates,
+          airdrops, testnet points and unconfirmed payouts never increase customer balances or
+          platform revenue.
+        </p>
+      </section>
+
       <section className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-sm text-muted-foreground">
         <div className="flex items-center gap-2 font-semibold text-amber-700 dark:text-amber-300">
           <AlertTriangle className="size-4" />
