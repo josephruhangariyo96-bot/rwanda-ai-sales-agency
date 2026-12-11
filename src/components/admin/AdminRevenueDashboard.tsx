@@ -41,8 +41,15 @@ const money = (amount: number) =>
     maximumFractionDigits: 2,
   }).format(amount);
 
-export function AdminRevenueDashboard({ payments }: { payments: VerifiedPayment[] }) {
-  const totalReceived = payments.reduce((total, payment) => total + Number(payment.amount_usd || 0), 0);
+export function AdminRevenueDashboard({
+  payments,
+}: {
+  payments: VerifiedPayment[];
+}) {
+  const totalReceived = payments.reduce(
+    (total, payment) => total + Number(payment.amount_usd || 0),
+    0,
+  );
   const now = new Date();
   const receivedThisMonth = payments.reduce((total, payment) => {
     const settledAt = new Date(payment.verified_at ?? payment.created_at);
@@ -77,7 +84,9 @@ export function AdminRevenueDashboard({ payments }: { payments: VerifiedPayment[
             Total verified receipts
           </p>
           <p className="mt-2 text-2xl font-bold tabular-nums">{money(totalReceived)}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{payments.length} verified payments</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {payments.length} verified payments
+          </p>
         </article>
         <article className="rounded-xl border bg-card p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
