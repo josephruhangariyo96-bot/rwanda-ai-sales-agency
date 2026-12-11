@@ -5,7 +5,10 @@ import { AlertTriangle, LockKeyhole, ShieldCheck, Siren } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { listAdminMiningData, reviewMiningContract } from "@/lib/crypto-mining.functions";
+import {
+  listAdminMiningData,
+  reviewMiningContract,
+} from "@/lib/crypto-mining.functions";
 
 /**
  * Owner-only platform control panel. The emergency action closes every currently
@@ -51,9 +54,13 @@ export function MiningControlSecurityPanel() {
         });
         paused += 1;
       }
-      toast.success(`Emergency pause completed: ${paused} mining offer(s) closed.`);
+      toast.success(
+        `Emergency pause completed: ${paused} mining offer(s) closed.`,
+      );
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining-control"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["admin-crypto-mining-control"],
+        }),
         queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining"] }),
       ]);
     } catch (error) {
@@ -61,14 +68,18 @@ export function MiningControlSecurityPanel() {
         `Emergency pause partially completed (${paused}/${active.length}). ` +
           `${error instanceof Error ? error.message : "Refresh and retry."}`,
       );
-      await queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining-control"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["admin-crypto-mining-control"],
+      });
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <section className="space-y-5 rounded-2xl border border-destructive/30 bg-card p-5">
+    <section
+      className="space-y-5 rounded-2xl border border-destructive/30 bg-card p-5"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <Siren className="mt-1 size-6 text-destructive" />
@@ -166,7 +177,9 @@ export function MiningControlSecurityPanel() {
           </Button>
           <Button asChild size="sm" variant="outline">
             <a
-              href="https://vercel.com/josephruhangariyo96-6994/rwanda-ai-sales-agency/settings/environment-variables"
+              href={
+                "https://vercel.com/josephruhangariyo96-6994/rwanda-ai-sales-agency/settings/environment-variables"
+              }
               target="_blank"
               rel="noreferrer"
             >
