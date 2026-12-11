@@ -28,7 +28,11 @@ export function MarketOrderForm({ options }: Props) {
       : fr
         ? "Choisissez un service et décrivez votre besoin. Nous vous répondrons avec un devis avant tout paiement."
         : "Choose a service and describe what you need. We will send a quotation for approval before any payment.",
-    name: rw ? "Amazina yawe" : fr ? "Votre nom" : "Your name",
+    name: rw
+      ? "Amazina yawe"
+      : fr
+        ? "Votre nom"
+        : "Your name",
     email: "Email",
     phone: rw
       ? "Telefone (si ngombwa)"
@@ -45,7 +49,11 @@ export function MarketOrderForm({ options }: Props) {
       : fr
         ? "Décrivez votre demande"
         : "Describe what you need",
-    quantity: rw ? "Umubare" : fr ? "Quantité" : "Quantity",
+    quantity: rw
+      ? "Umubare"
+      : fr
+        ? "Quantité"
+        : "Quantity",
     consent: rw
       ? "Nemeye ko amakuru ntanze akoreshwa mu kunsubiza kuri ubu busabe."
       : fr
