@@ -222,4 +222,12 @@ export const marketplaceOrderSchema = z.object({
   quantity: z.number().int().min(1).max(20),
   preferredPaymentMethod: z.enum(["momo", "airtel", "card", "crypto"]),
   consent: z.literal(true),
+}).superRefine((data, ctx) => {
+  if (["momo", "airtel"].includes(data.preferredPaymentMethod) && !data.customerPhone) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["customerPhone"],
+      message: "A phone number is required for mobile-money payments.",
+    });
+  }
 });
