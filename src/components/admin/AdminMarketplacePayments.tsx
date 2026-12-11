@@ -36,7 +36,6 @@ export function AdminMarketplacePayments() {
   const queryClient = useQueryClient();
   const [orderId, setOrderId] = useState("");
   const [method, setMethod] = useState("momo");
-  const [feePercent, setFeePercent] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
 
@@ -69,13 +68,8 @@ export function AdminMarketplacePayments() {
 
   const createRequest = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!orderId || feePercent.trim() === "") {
-      toast.error("Select an order and set the agreed platform fee.");
-      return;
-    }
-    const feeBps = Math.round(Number(feePercent) * 100);
-    if (!Number.isFinite(feeBps) || feeBps < 0 || feeBps > 5000) {
-      toast.error("Platform fee must be between 0% and 50%.");
+    if (!orderId) {
+      toast.error("Select an order before creating a payment request.");
       return;
     }
     setBusy("create");
@@ -83,14 +77,13 @@ export function AdminMarketplacePayments() {
       const { data, error } = await db.rpc("admin_create_marketplace_payment_request", {
         p_order_id: orderId,
         p_method: method,
-        p_platform_fee_bps: feeBps,
+        p_platform_fee_bps: 2000,
       } as never);
       if (error) throw error;
       const result = data as unknown as { ok?: boolean; reference?: string };
       if (!result?.ok) throw new Error("Payment request was not created.");
       toast.success(`Payment request ${result.reference} created.`);
       setOrderId("");
-      setFeePercent("");
       await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not create payment request.");
@@ -130,8 +123,9 @@ export function AdminMarketplacePayments() {
       <div>
         <h2 className="text-lg font-bold">AI Market order payments & platform revenue</h2>
         <p className="text-sm text-muted-foreground">
-          Create payment requests only after agreeing the quotation and platform fee. Verify funds
-          in the receiving account before approving.
+          Create payment requests only after agreeing the quotation. The agency commission is fixed
+          at 20% for eligible completed sales. Verify funds in the receiving account before
+          approving.
         </p>
       </div>
       <form onSubmit={createRequest} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -166,18 +160,13 @@ export function AdminMarketplacePayments() {
           </select>
         </label>
         <label className="space-y-1 text-sm">
-          <span>Platform fee (%)</span>
-          <input
-            type="number"
-            min="0"
-            max="50"
-            step="0.1"
-            value={feePercent}
-            onChange={(e) => setFeePercent(e.target.value)}
-            required
-            placeholder="Agreed fee"
-            className="h-10 w-full rounded-md border border-input bg-background px-3"
-          />
+          <span>Agency commission</span>
+          <div
+            aria-label="Fixed agency commission: 20 percent"
+            className="flex h-10 items-center rounded-md border border-input bg-muted px-3 font-semibold"
+          >
+            20% — eligible completed sales only
+          </div>
         </label>
         <div className="sm:col-span-2 lg:col-span-4">
           <Button type="submit" disabled={busy === "create" || dataQuery.isPending}>
@@ -264,8 +253,9 @@ export function AdminMarketplacePayments() {
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        Revenue is recorded only after manual verification. Platform fee and provider settlement are
-        stored separately; no pending proof is counted as income.
+        Revenue is recorded only after manual verification. The 20% agency commission applies only
+        to eligible completed sales; deposits, transfers, withdrawals and provider fees are
+        excluded.
       </p>
     </section>
   );
