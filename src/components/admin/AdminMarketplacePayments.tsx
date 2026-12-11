@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { MarketplaceOrderCompletion } from "@/components/admin/MarketplaceOrderCompletion";
 
 type OrderOption = {
   id: string;
@@ -121,28 +122,6 @@ export function AdminMarketplacePayments() {
     }
   };
 
-  const completeOrder = async (payment: MarketPayment) => {
-    const confirmed = window.confirm(
-      "Confirm the service or product has been delivered and accepted before completing this order?",
-    );
-    if (!confirmed) return;
-    setBusy(payment.id);
-    try {
-      const { data, error } = await db.rpc("admin_complete_marketplace_order", {
-        p_order_id: payment.order_id,
-      } as never);
-      if (error) throw error;
-      const result = data as unknown as { ok?: boolean };
-      if (!result?.ok) throw new Error("Order completion failed.");
-      toast.success("Order completed; 20% commission allocated from seller proceeds.");
-      await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not complete the order.");
-    } finally {
-      setBusy(null);
-    }
-  };
-
   const orders = dataQuery.data?.orders ?? [];
   const payments = dataQuery.data?.payments ?? [];
   return (
@@ -235,25 +214,13 @@ export function AdminMarketplacePayments() {
                 {payment.payer_number && (
                   <p className="mt-1 text-sm">Payer: {payment.payer_number}</p>
                 )}
-                {payment.status === "verified" && order?.status === "completed" && (
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Order completed; 20% seller-proceeds commission recorded.
-                  </p>
-                )}
-                {payment.status === "verified" &&
-                  order &&
-                  (order.status === "confirmed" || order.status === "in_progress") && (
-                    <Button
-                      className="mt-3"
-                      size="sm"
-                      disabled={busy === payment.id}
-                      onClick={() => void completeOrder(payment)}
-                    >
-                      {busy === payment.id
-                        ? "Completing…"
-                        : "Confirm fulfillment & complete order"}
-                    </Button>
-                  )}
+                <MarketplaceOrderCompletion
+                  payment={payment}
+                  order={order}
+                  onCompleted={() =>
+                    queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] })
+                  }
+                />
                 {payment.status === "submitted" && (
                   <div className="mt-3 space-y-2">
                     <textarea
