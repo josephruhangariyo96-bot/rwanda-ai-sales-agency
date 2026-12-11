@@ -892,6 +892,7 @@ function CryptoProvidersPanel() {
   );
 }
 
+// prettier-ignore
 function OrdersPanel() {
   const queryClient = useQueryClient();
   const [savingOrder, setSavingOrder] = useState<string | null>(null);
@@ -989,7 +990,6 @@ function OrdersPanel() {
     }
   };
   const orders = (ordersQuery.data ?? []).filter((o) => filter === "all" || o.status === filter);
-  // prettier-ignore
   return (
     <section className="space-y-4">
       <form
