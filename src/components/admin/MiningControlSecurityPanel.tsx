@@ -5,7 +5,10 @@ import { AlertTriangle, LockKeyhole, ShieldCheck, Siren } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { listAdminMiningData, reviewMiningContract } from "@/lib/crypto-mining.functions";
+import {
+  listAdminMiningData,
+  reviewMiningContract,
+} from "@/lib/crypto-mining.functions";
 
 /**
  * Owner-only platform control panel. The emergency action closes every currently
@@ -48,16 +51,24 @@ export function MiningControlSecurityPanel() {
         });
         paused += 1;
       }
-      toast.success(`Emergency pause completed: ${paused} mining offer(s) closed.`);
+      toast.success(
+        `Emergency pause completed: ${paused} mining offer(s) closed.`,
+      );
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining-control"] }),
-        queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["admin-crypto-mining-control"],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["admin-crypto-mining"],
+        }),
       ]);
     } catch (error) {
       toast.error(
         `Emergency pause partially completed (${paused}/${active.length}). ${error instanceof Error ? error.message : "Refresh and retry."}`,
       );
-      await queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining-control"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["admin-crypto-mining-control"],
+      });
     } finally {
       setBusy(false);
     }
@@ -69,9 +80,12 @@ export function MiningControlSecurityPanel() {
         <div className="flex items-start gap-3">
           <Siren className="mt-1 size-6 text-destructive" />
           <div>
-            <h2 className="text-xl font-bold">Mining Control & Security Center</h2>
+            <h2 className="text-xl font-bold">
+              Mining Control & Security Center
+            </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Central owner-admin controls for marketplace mining offers and the current security review.
+              Central owner-admin controls for marketplace mining offers and
+              the current security review.
             </p>
           </div>
         </div>
@@ -85,13 +99,18 @@ export function MiningControlSecurityPanel() {
             <h3 className="font-semibold">Emergency mining-offer stop</h3>
           </div>
           {query.isPending ? (
-            <p className="mt-2 text-sm text-muted-foreground">Checking active offers…</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Checking active offers…
+            </p>
           ) : query.isError ? (
-            <p className="mt-2 text-sm text-destructive">Admin data unavailable. No action can be taken.</p>
+            <p className="mt-2 text-sm text-destructive">
+              Admin data unavailable. No action can be taken.
+            </p>
           ) : (
             <>
               <p className="mt-2 text-sm text-muted-foreground">
-                {active.length} verified active contract offer(s) can be closed from this control.
+                {active.length} verified active contract offer(s) can be closed
+                from this control.
               </p>
               <Button
                 className="mt-4 w-full"
@@ -102,7 +121,9 @@ export function MiningControlSecurityPanel() {
                 {busy ? "Pausing offers…" : "Pause all mining offers"}
               </Button>
               <p className="mt-2 text-xs text-muted-foreground">
-                This closes platform contract offers and blocks new purchases through the verified-offer listing. It does not stop a third-party worker or external mining pool.
+                This closes platform contract offers and blocks new purchases
+                through the verified-offer listing. It does not stop a
+                third-party worker or external mining pool.
               </p>
             </>
           )}
@@ -113,9 +134,14 @@ export function MiningControlSecurityPanel() {
             <LockKeyhole className="size-4" />
             <h3 className="font-semibold">Live worker kill-switch status</h3>
           </div>
-          <Badge className="mt-2" variant="outline">Not connected</Badge>
+          <Badge className="mt-2" variant="outline">
+            Not connected
+          </Badge>
           <p className="mt-2 text-sm text-muted-foreground">
-            No verified provider worker is connected. The platform cannot truthfully start or stop external mining yet. A server-side signed provider adapter and owner-verified worker pairing are required before this control can operate live mining.
+            No verified provider worker is connected. The platform cannot
+            truthfully start or stop external mining yet. A server-side signed
+            provider adapter and owner-verified worker pairing are required
+            before this control can operate live mining.
           </p>
         </div>
       </div>
@@ -123,30 +149,51 @@ export function MiningControlSecurityPanel() {
       <div className="rounded-xl border p-4">
         <div className="flex items-center gap-2">
           <ShieldCheck className="size-4" />
-          <h3 className="font-semibold">Security review — latest Supabase scan</h3>
+          <h3 className="font-semibold">
+            Security review — latest Supabase scan
+          </h3>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          The latest scan reported security warnings: 3 public SECURITY DEFINER RPCs used by public order/payment flows, 9 authenticated SECURITY DEFINER admin RPCs, and leaked-password protection disabled. The admin RPCs inspected enforce the admin role internally; public endpoints use rate limiting. These findings need periodic review and least-privilege grant checks.
+          The latest scan reported security warnings: 3 public SECURITY
+          DEFINER RPCs used by public order/payment flows, 9 authenticated
+          SECURITY DEFINER admin RPCs, and leaked-password protection
+          disabled. The admin RPCs inspected enforce the admin role internally;
+          public endpoints use rate limiting. These findings need periodic
+          review and least-privilege grant checks.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button asChild size="sm" variant="outline">
-            <a href="https://supabase.com/dashboard/project/aqyeyeernsybazldhuaj/advisors" target="_blank" rel="noreferrer">
+            <a
+              href="https://supabase.com/dashboard/project/aqyeyeernsybazldhuaj/advisors"
+              target="_blank"
+              rel="noreferrer"
+            >
               Open Supabase Security Advisor
             </a>
           </Button>
           <Button asChild size="sm" variant="outline">
-            <a href="https://supabase.com/dashboard/project/aqyeyeernsybazldhuaj/auth/users" target="_blank" rel="noreferrer">
+            <a
+              href="https://supabase.com/dashboard/project/aqyeyeernsybazldhuaj/auth/users"
+              target="_blank"
+              rel="noreferrer"
+            >
               Review Auth users & sessions
             </a>
           </Button>
           <Button asChild size="sm" variant="outline">
-            <a href="https://vercel.com/josephruhangariyo96-6994/rwanda-ai-sales-agency/settings/environment-variables" target="_blank" rel="noreferrer">
+            <a
+              href="https://vercel.com/josephruhangariyo96-6994/rwanda-ai-sales-agency/settings/environment-variables"
+              target="_blank"
+              rel="noreferrer"
+            >
               Review Vercel environment variables
             </a>
           </Button>
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          This is a review panel, not a real-time intrusion detector. Never expose service-role keys, provider secrets, passwords, wallet seed phrases or one-time codes in the browser or support chat.
+          This is a review panel, not a real-time intrusion detector. Never
+          expose service-role keys, provider secrets, passwords, wallet seed
+          phrases or one-time codes in the browser or support chat.
         </p>
       </div>
     </section>
