@@ -991,6 +991,7 @@ function OrdersPanel() {
   const orders = (ordersQuery.data ?? []).filter((o) => filter === "all" || o.status === filter);
   return (
     <section className="space-y-4">
+      {/* prettier-ignore */}
       <form
         onSubmit={createQuotedOrder}
         className="grid gap-3 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2"
