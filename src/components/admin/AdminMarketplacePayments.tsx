@@ -4,7 +4,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { MarketplaceOrderCompletion } from "@/components/admin/MarketplaceOrderCompletion";
+import {
+  MarketplaceOrderCompletion,
+} from "@/components/admin/MarketplaceOrderCompletion";
 
 type OrderOption = {
   id: string;
@@ -90,9 +92,13 @@ export function AdminMarketplacePayments() {
       if (!result?.ok) throw new Error("Payment request was not created.");
       toast.success(`Payment request ${result.reference} created.`);
       setOrderId("");
-      await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["admin-marketplace-payments"],
+      });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not create payment request.");
+      toast.error(
+        error instanceof Error ? error.message : "Could not create payment request.",
+      );
     } finally {
       setBusy(null);
     }
@@ -114,9 +120,13 @@ export function AdminMarketplacePayments() {
           ? "Payment verified; order confirmed."
           : "Payment rejected.",
       );
-      await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
+      await queryClient.invalidateQueries({
+      queryKey: ["admin-marketplace-payments"],
+    });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not review payment.");
+      toast.error(
+        error instanceof Error ? error.message : "Could not review payment.",
+      );
     } finally {
       setBusy(null);
     }
@@ -130,14 +140,19 @@ export function AdminMarketplacePayments() {
   return (
     <section className="space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-5">
       <div>
-        <h2 className="text-lg font-bold">AI Market order payments & platform revenue</h2>
+        <h2 className="text-lg font-bold">
+          AI Market order payments & platform revenue
+        </h2>
         <p className="text-sm text-muted-foreground">
           Create payment requests only after agreeing the quotation. The agency commission is fixed
           at 20% for eligible completed sales. Verify funds in the receiving account before
           approving.
         </p>
       </div>
-      <form onSubmit={createRequest} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <form
+        onSubmit={createRequest}
+        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+      >
         <label className="space-y-1 text-sm sm:col-span-2">
           <span>Quoted order</span>
           <select
@@ -160,7 +175,8 @@ export function AdminMarketplacePayments() {
         <div className="rounded-md border border-input bg-muted px-3 py-2 text-sm">
           Customer's chosen payment method:{" "}
           <strong>
-            {orders.find((order) => order.id === orderId)?.preferred_payment_method === "crypto"
+            {orders.find((order) => order.id === orderId)
+              ?.preferred_payment_method === "crypto"
               ? "USDT TRC20"
               : "MTN MoMo"}
           </strong>
@@ -192,7 +208,10 @@ export function AdminMarketplacePayments() {
           {payments.map((payment) => {
             const order = orders.find((item) => item.id === payment.order_id);
             return (
-              <article key={payment.id} className="rounded-xl border bg-card p-4">
+              <article
+                key={payment.id}
+                className="rounded-xl border bg-card p-4"
+              >
                 <div className="flex flex-wrap justify-between gap-2">
                   <div>
                     <p className="font-mono font-semibold">{payment.reference}</p>
@@ -200,7 +219,9 @@ export function AdminMarketplacePayments() {
                       {order?.customer_name ?? "Customer"} · {order?.service ?? "Order"}
                     </p>
                   </div>
-                  <span className="rounded-full bg-muted px-3 py-1 text-xs">{payment.status}</span>
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs">
+                    {payment.status}
+                  </span>
                 </div>
                 <p className="mt-2 text-sm">
                   <strong>
