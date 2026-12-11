@@ -51,12 +51,12 @@ language sql
 stable
 security invoker
 set search_path = ''
-as $
+as $$
   select p.handle
     from public.profiles p
    where p.id = (select auth.uid())
    limit 1;
-$;
+$$;
 
 create or replace function public.wallet_find_member(p_handle text)
 returns table(user_id uuid, display_name text, handle text)
