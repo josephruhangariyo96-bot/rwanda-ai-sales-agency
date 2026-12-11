@@ -1,5 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
-import { cryptoProofSchema, leadSchema, marketplaceOrderSchema, paymentCreateSchema, paymentProofSchema } from "./schemas";
+import {
+  cryptoProofSchema,
+  leadSchema,
+  marketplaceOrderSchema,
+  paymentCreateSchema,
+  paymentProofSchema,
+} from "./schemas";
 import type { PaymentMethod, PaymentStatus } from "./payments";
 import { getAdmin, ipHash, publicClient } from "./public.server";
 
@@ -179,7 +185,6 @@ export const submitCryptoProof = createServerFn({ method: "POST" })
     return result as Result;
   });
 
-
 export const submitMarketplaceOrder = createServerFn({ method: "POST" })
   .validator((d: unknown) => marketplaceOrderSchema.parse(d))
   .handler(async ({ data }): Promise<Result<{ orderNumber: string }>> => {
@@ -201,7 +206,10 @@ export const submitMarketplaceOrder = createServerFn({ method: "POST" })
       if (!row?.order_number) return { ok: false, error: "server" };
       return { ok: true, orderNumber: row.order_number };
     } catch (error) {
-      console.error("marketplace order request unavailable", error instanceof Error ? error.message : "unknown error");
+      console.error(
+        "marketplace order request unavailable",
+        error instanceof Error ? error.message : "unknown error",
+      );
       return { ok: false, error: "server" };
     }
   });
