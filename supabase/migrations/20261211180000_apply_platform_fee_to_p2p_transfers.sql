@@ -63,6 +63,9 @@ begin
   exception when invalid_text_representation then
     raise exception 'Transfer reference must be a UUID';
   end;
+  if p_currency = 'RWF' and p_amount <> trunc(p_amount) then
+    raise exception 'RWF transfers must use whole-number amounts';
+  end if;
   if not exists(select 1 from auth.users where id = p_to_user) then
     raise exception 'Recipient not found';
   end if;
