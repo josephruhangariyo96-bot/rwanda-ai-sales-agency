@@ -28,10 +28,14 @@ type Activity = {
   created_at: string;
 };
 type RpcResult<T> = { data: T | null; error: { message: string } | null };
-const rpc = supabase.rpc as unknown as (
-  name: string,
-  args?: Record<string, unknown>,
-) => Promise<RpcResult<unknown>>;
+async function callRpc(name: string, args?: Record<string, unknown>) {
+  const invoke = supabase.rpc as unknown as (
+    this: typeof supabase,
+    name: string,
+    args?: Record<string, unknown>,
+  ) => Promise<RpcResult<unknown>>;
+  return invoke.call(supabase, name, args);
+}
 
 function MemberWalletPage() {
   const [balances, setBalances] = useState<Balance[]>([]);
@@ -50,8 +54,8 @@ function MemberWalletPage() {
   const refresh = useCallback(async () => {
     setLoading(true);
     const [balanceResult, activityResult] = await Promise.all([
-      rpc("wallet_get_balances"),
-      rpc("wallet_get_activity", { p_limit: 30 }),
+      callRpc("wallet_get_balances"),
+      callRpc("wallet_get_activity", { p_limit: 30 }),
     ]);
     if (balanceResult.error) setMessage(balanceResult.error.message);
     else setBalances((balanceResult.data ?? []) as Balance[]);
@@ -67,7 +71,7 @@ function MemberWalletPage() {
   async function saveHandle() {
     setBusy(true);
     setMessage("");
-    const result = await rpc("wallet_set_handle", { p_handle: handle });
+    const result = await callRpc("wallet_set_handle", { p_handle: handle });
     if (result.error) setMessage(result.error.message);
     else {
       setSavedHandle(String(result.data ?? handle.toLowerCase().trim()));
@@ -81,7 +85,7 @@ function MemberWalletPage() {
     setBusy(true);
     setMessage("");
     setRecipient(null);
-    const result = await rpc("wallet_find_member", { p_handle: lookup });
+    const result = await callRpc("wallet_find_member", { p_handle: lookup });
     if (result.error) setMessage(result.error.message);
     else {
       const found = (result.data as Member[] | null)?.[0] ?? null;
@@ -96,7 +100,7 @@ function MemberWalletPage() {
     setBusy(true);
     setMessage("");
     idempotencyKey.current ??= crypto.randomUUID();
-    const result = await rpc("wallet_transfer", {
+    const result = await callRpc("wallet_transfer", {
       p_to_user: recipient.user_id,
       p_currency: currency,
       p_amount: Number(amount),
