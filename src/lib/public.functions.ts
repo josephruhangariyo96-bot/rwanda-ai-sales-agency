@@ -199,6 +199,7 @@ export const submitMarketplaceOrder = createServerFn({ method: "POST" })
         p_customer_phone: data.customerPhone ?? null,
         p_service: data.service,
         p_description: data.description,
+        p_consent: data.consent,
         p_quantity: data.quantity,
       });
       if (error) {
