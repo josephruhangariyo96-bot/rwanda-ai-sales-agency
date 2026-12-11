@@ -85,7 +85,9 @@ export function AdminRevenueDashboard({
 
       <div className="grid gap-3 sm:grid-cols-3">
         <article className="rounded-xl border bg-card p-4">
-          <p className="text-xs text-muted-foreground">Total verified receipts</p>
+          <p className="text-xs text-muted-foreground">
+            Total verified receipts
+          </p>
           <p className="mt-2 text-2xl font-bold tabular-nums">
             {money(totalReceived)}
           </p>
@@ -142,7 +144,9 @@ export function AdminRevenueDashboard({
                     </td>
                     <td className="px-4 py-3">{payment.plan}</td>
                     <td className="px-4 py-3 uppercase">{payment.method}</td>
-                    <td className="px-4 py-3 text-right font-medium tabular-nums">
+                    <td
+                      className="px-4 py-3 text-right font-medium tabular-nums"
+                    >
                       {money(Number(payment.amount_usd || 0))}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
@@ -164,8 +168,12 @@ export function AdminRevenueDashboard({
         {revenueStreams.map((stream) => (
           <article key={stream.title} className="rounded-xl border bg-card p-4">
             <p className="font-semibold">{stream.title}</p>
-            <p className="mt-2 text-sm text-muted-foreground">{stream.detail}</p>
-            <p className="mt-4 rounded-lg bg-muted px-3 py-2 text-xs font-medium">
+            <p className="mt-2 text-sm text-muted-foreground">
+              {stream.detail}
+            </p>
+            <p
+              className="mt-4 rounded-lg bg-muted px-3 py-2 text-xs font-medium"
+            >
               {stream.status}
             </p>
           </article>
@@ -173,7 +181,9 @@ export function AdminRevenueDashboard({
       </div>
 
       <section className="rounded-xl border p-5">
-        <h3 className="font-semibold">Evidence required before revenue is paid</h3>
+        <h3 className="font-semibold">
+          Evidence required before revenue is paid
+        </h3>
         <ul className="mt-3 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
           {evidenceRequirements.map((item) => (
             <li key={item}>{item}</li>
