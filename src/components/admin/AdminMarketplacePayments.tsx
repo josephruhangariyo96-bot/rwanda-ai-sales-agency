@@ -13,7 +13,7 @@ type OrderOption = {
   service: string;
   total_amount: number;
   currency: string;
-  preferred_payment_method: "momo" | "crypto";
+  preferred_payment_method: "momo" | "airtel" | "card" | "crypto";
   status: string;
 };
 type MarketPayment = {
@@ -137,7 +137,9 @@ export function AdminMarketplacePayments() {
               const nextOrderId = e.target.value;
               setOrderId(nextOrderId);
               const selectedOrder = orders.find((order) => order.id === nextOrderId);
-              if (selectedOrder) setMethod(selectedOrder.preferred_payment_method);
+              if (selectedOrder && ["momo", "crypto"].includes(selectedOrder.preferred_payment_method)) {
+                setMethod(selectedOrder.preferred_payment_method);
+              }
             }}
             required
             className="h-10 w-full rounded-md border border-input bg-background px-3"
@@ -149,7 +151,7 @@ export function AdminMarketplacePayments() {
                 <option key={o.id} value={o.id}>
                   {o.order_number} · {o.customer_name} · {o.currency}{" "}
                   {Number(o.total_amount).toFixed(2)} · prefers{" "}
-                  {o.preferred_payment_method === "momo" ? "MTN MoMo" : "USDT TRC20"}
+                  {{ momo: "MTN MoMo", airtel: "Airtel Money", card: "Visa / Mastercard", crypto: "USDT TRC20" }[o.preferred_payment_method]}
                 </option>
               ))}
           </select>
@@ -165,6 +167,9 @@ export function AdminMarketplacePayments() {
             <option value="crypto">USDT TRC20</option>
           </select>
         </label>
+        <p className="text-xs text-muted-foreground sm:col-span-2 lg:col-span-3">
+          Customer preference is recorded above. Card and Airtel checkout must be activated with an approved gateway before issuing those payment requests.
+        </p>
         <div className="flex items-center rounded-md border border-input bg-background px-3 text-sm">
           Platform commission: <strong className="ml-2">20%</strong>
         </div>
