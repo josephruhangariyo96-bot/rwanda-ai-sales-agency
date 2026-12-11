@@ -41,6 +41,7 @@ const evidenceRequirements = [
   "Immutable audit record",
 ];
 
+// prettier-ignore
 export function AdminRevenueDashboard({
   payments,
 }: {
