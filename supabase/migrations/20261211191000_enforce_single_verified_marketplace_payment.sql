@@ -56,8 +56,8 @@ begin
   end if;
 
   if (p_method = 'momo' and v_order.currency <> 'RWF')
-     or (p_method = 'crypto' and v_order.currency <> 'USD') then
-    raise exception 'MTN MoMo orders must use RWF and USDT orders must use USD.'
+     or (p_method = 'crypto' and v_order.currency <> 'USDT') then
+    raise exception 'MTN MoMo orders must use RWF and USDT orders must use USDT.'
       using errcode = '22023';
   end if;
 
