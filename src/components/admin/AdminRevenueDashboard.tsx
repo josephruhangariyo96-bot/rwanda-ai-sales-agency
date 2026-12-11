@@ -71,7 +71,6 @@ export function AdminRevenueDashboard({
     })
     .slice(0, 8);
 
-  // Keep the dashboard JSX layout stable while Prettier checks the surrounding TypeScript.
   // prettier-ignore
   return (
     <section className="space-y-6">
