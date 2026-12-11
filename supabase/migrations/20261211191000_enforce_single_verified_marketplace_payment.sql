@@ -205,3 +205,31 @@ begin
   );
 end;
 $function$;
+
+
+-- Enforce the one-verified-payment rule for every writer, not only these RPCs.
+-- Fail safely with a clear diagnostic if legacy duplicates exist.
+do $preflight$
+begin
+  if exists (
+    select 1
+    from public.marketplace_order_payments
+    where status = 'verified'
+    group by order_id
+    having count(*) > 1
+  ) then
+    raise exception 'Cannot add one-verified-payment index: legacy orders contain multiple verified payments. Reconcile them before retrying.';
+  end if;
+end;
+$preflight$;
+
+create unique index if not exists marketplace_order_payments_one_verified_per_order
+  on public.marketplace_order_payments (order_id)
+  where status = 'verified';
+
+-- Admin RPCs must not be executable by anon/PUBLIC callers.
+revoke all on function public.admin_create_marketplace_payment_request(uuid, text, integer) from public, anon;
+grant execute on function public.admin_create_marketplace_payment_request(uuid, text, integer) to authenticated;
+
+revoke all on function public.admin_update_marketplace_order_payment(uuid, text, text) from public, anon;
+grant execute on function public.admin_update_marketplace_order_payment(uuid, text, text) to authenticated;
