@@ -1,4 +1,6 @@
 -- Public AI Market enquiries create unpriced order requests only.
+-- Preserve the customer's affirmative consent for the enquiry.
+alter table public.orders add column if not exists customer_consent_at timestamptz;
 -- Customers cannot set prices, totals, status, payment state or admin notes.
 create or replace function public.submit_marketplace_order_request(
   p_customer_name text,
@@ -55,11 +57,11 @@ begin
   insert into public.orders (
     order_number, customer_name, customer_email, customer_phone,
     service, description, quantity, unit_price, total_amount,
-    currency, status, user_id
+    currency, status, user_id, customer_consent_at
   ) values (
     v_order_number, v_name, v_email, v_phone,
     v_service, v_description, p_quantity, 0, 0,
-    'USD', 'pending', auth.uid()
+    'USD', 'pending', auth.uid(), now()
   );
 
   return query select v_order_number;
