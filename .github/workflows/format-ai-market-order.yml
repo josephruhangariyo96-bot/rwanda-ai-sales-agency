@@ -32,3 +32,5 @@ jobs:
           git add src/components/site/MarketOrderForm.tsx
           git commit -m "style: format AI Market order form"
           git push
+
+# Temporary branch-only formatter workflow.
