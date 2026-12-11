@@ -36,7 +36,6 @@ export function AdminMarketplacePayments() {
   const queryClient = useQueryClient();
   const [orderId, setOrderId] = useState("");
   const [method, setMethod] = useState("momo");
-  const [feePercent, setFeePercent] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
 
@@ -69,13 +68,8 @@ export function AdminMarketplacePayments() {
 
   const createRequest = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!orderId || feePercent.trim() === "") {
-      toast.error("Select an order and set the agreed platform fee.");
-      return;
-    }
-    const feeBps = Math.round(Number(feePercent) * 100);
-    if (!Number.isFinite(feeBps) || feeBps < 0 || feeBps > 5000) {
-      toast.error("Platform fee must be between 0% and 50%.");
+    if (!orderId) {
+      toast.error("Select an order.");
       return;
     }
     setBusy("create");
@@ -83,14 +77,13 @@ export function AdminMarketplacePayments() {
       const { data, error } = await db.rpc("admin_create_marketplace_payment_request", {
         p_order_id: orderId,
         p_method: method,
-        p_platform_fee_bps: feeBps,
+        p_platform_fee_bps: 2000,
       } as never);
       if (error) throw error;
       const result = data as unknown as { ok?: boolean; reference?: string };
       if (!result?.ok) throw new Error("Payment request was not created.");
       toast.success(`Payment request ${result.reference} created.`);
       setOrderId("");
-      setFeePercent("");
       await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not create payment request.");
@@ -134,7 +127,7 @@ export function AdminMarketplacePayments() {
           in the receiving account before approving.
         </p>
       </div>
-      <form onSubmit={createRequest} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <form onSubmit={createRequest} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <label className="space-y-1 text-sm sm:col-span-2">
           <span>Quoted order</span>
           <select
@@ -165,20 +158,9 @@ export function AdminMarketplacePayments() {
             <option value="crypto">USDT / Crypto</option>
           </select>
         </label>
-        <label className="space-y-1 text-sm">
-          <span>Platform fee (%)</span>
-          <input
-            type="number"
-            min="0"
-            max="50"
-            step="0.1"
-            value={feePercent}
-            onChange={(e) => setFeePercent(e.target.value)}
-            required
-            placeholder="Agreed fee"
-            className="h-10 w-full rounded-md border border-input bg-background px-3"
-          />
-        </label>
+        <div className="flex items-center rounded-md border border-input bg-background px-3 text-sm">
+          Platform commission: <strong className="ml-2">20%</strong>
+        </div>
         <div className="sm:col-span-2 lg:col-span-4">
           <Button type="submit" disabled={busy === "create" || dataQuery.isPending}>
             {busy === "create" ? "Creating…" : "Create customer payment request"}
