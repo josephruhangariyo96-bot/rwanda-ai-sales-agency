@@ -7,45 +7,39 @@ type VerifiedPayment = {
   created_at: string;
 };
 
-const revenueStreams = [
-  {
-    title: "Owner-operated mining",
-    description: [
-      "Only hardware or a provider account controlled by the owner may be counted.",
-      "Provider-confirmed receipts and operating costs are required.",
-    ].join(" "),
-    status: "No verified payout connected",
-  },
-  {
-    title: "Owner referral / operator commissions",
-    description: [
-      "Accrue only from eligible, provider-confirmed net proceeds actually received from referred members,",
-      "after disclosed costs and provider approval.",
-    ].join(" "),
-    status: "Not active",
-  },
-  {
-    title: "Agency and platform revenue",
-    description: [
-      "Verified MTN MoMo and USDT receipts are summarized below from the agency payment review",
-      "records.",
-    ].join(" "),
-    status: "Connected to verified payments",
-  },
-] as const;
-
-const ownerDestinations = [
-  "Owner-operated mining proceeds",
-  "Earned referral / operator commissions",
-  "Other agency business revenue",
-] as const;
-
 const money = (amount: number) =>
   new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 2,
   }).format(amount);
+
+const revenueStreams = [
+  {
+    title: "Agency payments",
+    detail: "Only admin-verified MTN MoMo and USDT receipts are counted.",
+    status: "Connected",
+  },
+  {
+    title: "Mining proceeds",
+    detail: "Requires real provider evidence and confirmed payouts.",
+    status: "Not connected",
+  },
+  {
+    title: "Referral commissions",
+    detail: "Requires eligible, provider-confirmed net proceeds.",
+    status: "Not active",
+  },
+] as const;
+
+const evidenceRequirements = [
+  "Provider or payment-rail confirmation",
+  "Exact amount and original currency",
+  "Unique transaction reference",
+  "Verified destination ownership",
+  "Eligible costs and net proceeds",
+  "Immutable audit record",
+];
 
 export function AdminRevenueDashboard({
   payments,
@@ -57,59 +51,62 @@ export function AdminRevenueDashboard({
     0,
   );
   const now = new Date();
-  const receivedThisMonth = payments.reduce((total, payment) => {
-    const settledAt = new Date(payment.verified_at ?? payment.created_at);
-    return settledAt.getFullYear() === now.getFullYear() &&
-      settledAt.getMonth() === now.getMonth()
-      ? total + Number(payment.amount_usd || 0)
-      : total;
-  }, 0);
+  const currentMonthPayments = payments.filter((payment) => {
+    const date = new Date(payment.verified_at ?? payment.created_at);
+    return (
+      date.getFullYear() === now.getFullYear() &&
+      date.getMonth() === now.getMonth()
+    );
+  });
+  const monthReceived = currentMonthPayments.reduce(
+    (total, payment) => total + Number(payment.amount_usd || 0),
+    0,
+  );
   const recentPayments = [...payments]
-    .sort((a, b) =>
-      new Date(b.verified_at ?? b.created_at).getTime() -
-      new Date(a.verified_at ?? a.created_at).getTime(),
-    )
+    .sort((a, b) => {
+      const dateA = new Date(a.verified_at ?? a.created_at).getTime();
+      const dateB = new Date(b.verified_at ?? b.created_at).getTime();
+      return dateB - dateA;
+    })
     .slice(0, 8);
 
   return (
     <section className="space-y-6">
-      <div className="rounded-2xl border border-success/40 bg-success/5 p-5">
+      <div className="rounded-2xl border p-5">
         <p className="text-xs font-semibold uppercase tracking-wide text-success">
-          Verified agency receipts · gross, not net profit
+          Verified agency receipts
         </p>
         <h2 className="mt-1 text-xl font-bold">Revenue dashboard</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          These figures include only payment requests marked verified by the admin. They exclude
-          pending or rejected payments and do not represent mining earnings or net profit.
+          Gross verified receipts only. These figures are not net profit.
+          Pending and rejected payments are excluded.
         </p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
         <article className="rounded-xl border bg-card p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Total verified receipts
+          <p className="text-xs text-muted-foreground">Total verified receipts</p>
+          <p className="mt-2 text-2xl font-bold tabular-nums">
+            {money(totalReceived)}
           </p>
-          <p className="mt-2 text-2xl font-bold tabular-nums">{money(totalReceived)}</p>
           <p className="mt-1 text-xs text-muted-foreground">
             {payments.length} verified payments
           </p>
         </article>
         <article className="rounded-xl border bg-card p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Verified this month
+          <p className="text-xs text-muted-foreground">Verified this month</p>
+          <p className="mt-2 text-2xl font-bold tabular-nums">
+            {money(monthReceived)}
           </p>
-          <p className="mt-2 text-2xl font-bold tabular-nums">{money(receivedThisMonth)}</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Based on payment verification date
+            {currentMonthPayments.length} verified payments
           </p>
         </article>
         <article className="rounded-xl border bg-card p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Owner platform service fee
-          </p>
+          <p className="text-xs text-muted-foreground">Owner platform fee</p>
           <p className="mt-2 text-2xl font-bold tabular-nums">0%</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Third-party and operating costs still apply.
+            Operating and provider costs still apply.
           </p>
         </article>
       </div>
@@ -118,10 +115,14 @@ export function AdminRevenueDashboard({
         <div className="border-b p-4">
           <h3 className="font-semibold">Latest verified payments</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Reconciled agency receipts only. Check the Payments tab for full review details.
+            Reconciled receipts from the admin payment review.
           </p>
         </div>
-        {recentPayments.length ? (
+        {recentPayments.length === 0 ? (
+          <p className="p-4 text-sm text-muted-foreground">
+            No payments have been verified yet.
+          </p>
+        ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[620px] text-left text-sm">
               <thead className="bg-muted/60 text-xs text-muted-foreground">
@@ -136,14 +137,18 @@ export function AdminRevenueDashboard({
               <tbody>
                 {recentPayments.map((payment) => (
                   <tr key={payment.reference} className="border-t">
-                    <td className="px-4 py-3 font-mono text-xs">{payment.reference}</td>
+                    <td className="px-4 py-3 font-mono text-xs">
+                      {payment.reference}
+                    </td>
                     <td className="px-4 py-3">{payment.plan}</td>
                     <td className="px-4 py-3 uppercase">{payment.method}</td>
                     <td className="px-4 py-3 text-right font-medium tabular-nums">
                       {money(Number(payment.amount_usd || 0))}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
-                      {new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(
+                      {new Intl.DateTimeFormat("en", {
+                        dateStyle: "medium",
+                      }).format(
                         new Date(payment.verified_at ?? payment.created_at),
                       )}
                     </td>
@@ -152,18 +157,14 @@ export function AdminRevenueDashboard({
               </tbody>
             </table>
           </div>
-        ) : (
-          <p className="p-4 text-sm text-muted-foreground">
-            No payments have been verified yet. Verified receipts will appear here automatically.
-          </p>
         )}
       </section>
 
       <div className="grid gap-3 md:grid-cols-3">
         {revenueStreams.map((stream) => (
           <article key={stream.title} className="rounded-xl border bg-card p-4">
-            <p className="text-sm font-semibold">{stream.title}</p>
-            <p className="mt-2 text-sm leading-5 text-muted-foreground">{stream.description}</p>
+            <p className="font-semibold">{stream.title}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{stream.detail}</p>
             <p className="mt-4 rounded-lg bg-muted px-3 py-2 text-xs font-medium">
               {stream.status}
             </p>
@@ -172,39 +173,17 @@ export function AdminRevenueDashboard({
       </div>
 
       <section className="rounded-xl border p-5">
-        <h3 className="font-semibold">Separate owner receiving destinations</h3>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The future setup will store only public receiving details, after ownership verification
-          and admin confirmation. Never enter a seed phrase, private key, exchange password or
-          account login here.
-        </p>
-        <ul className="mt-4 grid gap-2 sm:grid-cols-3">
-          {ownerDestinations.map((destination) => (
-            <li key={destination} className="rounded-lg border bg-card p-3 text-sm">
-              <p className="font-medium">{destination}</p>
-              <p className="mt-2 text-xs text-muted-foreground">Not configured</p>
-            </li>
+        <h3 className="font-semibold">Evidence required before revenue is paid</h3>
+        <ul className="mt-3 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+          {evidenceRequirements.map((item) => (
+            <li key={item}>{item}</li>
           ))}
         </ul>
+        <p className="mt-4 text-xs text-muted-foreground">
+          Member balances and withdrawals remain separate from owner revenue.
+          Mining income is not counted without verified provider payouts.
+        </p>
       </section>
-
-      <section className="rounded-xl border p-5">
-        <h3 className="font-semibold">Required evidence before marking revenue paid</h3>
-        <ul className="mt-3 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
-          <li>Provider or payment-rail confirmation</li>
-          <li>Exact amount and original asset/currency</li>
-          <li>Verified destination ownership</li>
-          <li>Unique transaction or provider reference</li>
-          <li>Eligible costs and net proceeds calculation</li>
-          <li>Immutable audit event and reconciliation</li>
-        </ul>
-      </section>
-
-      <p className="text-xs text-muted-foreground">
-        Owner platform-fee waivers do not cover hardware, electricity, hosting, pool, network, tax
-        or provider costs. Member-owned proceeds and withdrawals must remain separate and must never
-        be redirected to the owner.
-      </p>
     </section>
   );
 }
