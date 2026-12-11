@@ -405,6 +405,12 @@ function AdminPage() {
             <ExternalLink className="ml-2 size-4" />
           </Link>
         </Button>
+        <Button asChild variant="outline">
+          <Link to="/crypto-mining-admin">
+            Mining Contracts administration
+            <ExternalLink className="ml-2 size-4" />
+          </Link>
+        </Button>
       </div>
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border bg-card p-4">
