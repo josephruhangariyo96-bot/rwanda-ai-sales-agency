@@ -110,12 +110,37 @@ export function AdminMarketplacePayments() {
       if (!result?.ok) throw new Error("Payment review failed.");
       toast.success(
         status === "verified"
-          ? "Payment verified; platform revenue recorded."
+          ? "Payment verified; order confirmed. Commission is recorded after fulfillment."
           : "Payment rejected.",
       );
       await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not review payment.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const completeOrder = async (payment: MarketPayment) => {
+    if (
+      !window.confirm(
+        "Confirm the service or product has been delivered and accepted before completing this order?",
+      )
+    )
+      return;
+    setBusy(payment.id);
+    try {
+      const { data, error } = await db.rpc(
+        "admin_complete_marketplace_order",
+        { p_order_id: payment.order_id } as never,
+      );
+      if (error) throw error;
+      const result = data as unknown as { ok?: boolean };
+      if (!result?.ok) throw new Error("Order completion failed.");
+      toast.success("Order completed; 20% commission allocated from seller proceeds.");
+      await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not complete the order.");
     } finally {
       setBusy(null);
     }
@@ -213,6 +238,23 @@ export function AdminMarketplacePayments() {
                 {payment.payer_number && (
                   <p className="mt-1 text-sm">Payer: {payment.payer_number}</p>
                 )}
+                {payment.status === "verified" && order?.status === "completed" && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Order completed; 20% seller-proceeds commission recorded.
+                  </p>
+                )}
+                {payment.status === "verified" &&
+                  order &&
+                  (order.status === "confirmed" || order.status === "in_progress") && (
+                    <Button
+                      className="mt-3"
+                      size="sm"
+                      disabled={busy === payment.id}
+                      onClick={() => void completeOrder(payment)}
+                    >
+                      {busy === payment.id ? "Completing…" : "Confirm fulfillment & complete order"}
+                    </Button>
+                  )}
                 {payment.status === "submitted" && (
                   <div className="mt-3 space-y-2">
                     <textarea
@@ -255,9 +297,9 @@ export function AdminMarketplacePayments() {
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        Revenue is recorded only after manual verification. The 20% agency commission applies only
-        to eligible completed sales; deposits, transfers, withdrawals and provider fees are
-        excluded.
+        Payment verification confirms receipt only. The 20% agency commission is recorded after
+        the administrator confirms fulfillment, and is deducted from seller proceeds rather than
+        added to the buyer's agreed price. Deposits, transfers and withdrawals are excluded.
       </p>
     </section>
   );
