@@ -70,6 +70,13 @@ create policy "wallet_deposits_select_own" on public.wallet_deposit_requests for
 drop policy if exists "wallet_withdrawals_select_own" on public.wallet_withdrawal_requests;
 create policy "wallet_withdrawals_select_own" on public.wallet_withdrawal_requests for select to authenticated using (user_id = auth.uid() or exists (select 1 from public.user_roles r where r.user_id = auth.uid() and r.role::text = 'admin'));
 
+
+drop policy if exists "wallet_accounts_admin_read" on public.wallet_accounts;
+create policy "wallet_accounts_admin_read" on public.wallet_accounts for select to authenticated using (exists (select 1 from public.user_roles r where r.user_id=auth.uid() and r.role::text='admin'));
+drop policy if exists "wallet_ledger_admin_read" on public.wallet_ledger;
+create policy "wallet_ledger_admin_read" on public.wallet_ledger for select to authenticated using (exists (select 1 from public.user_roles r where r.user_id=auth.uid() and r.role::text='admin'));
+grant select on public.wallet_accounts, public.wallet_ledger, public.wallet_deposit_requests, public.wallet_withdrawal_requests to authenticated;
+
 create or replace function public.wallet_block_ledger_mutation()
 returns trigger language plpgsql set search_path = public as $$
 begin
