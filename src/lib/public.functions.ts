@@ -1,5 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
-import { cryptoProofSchema, leadSchema, paymentCreateSchema, paymentProofSchema } from "./schemas";
+import {
+  cryptoProofSchema,
+  leadSchema,
+  marketplaceOrderSchema,
+  paymentCreateSchema,
+  paymentProofSchema,
+} from "./schemas";
 import type { PaymentMethod, PaymentStatus } from "./payments";
 import { getAdmin, ipHash, publicClient } from "./public.server";
 
@@ -177,4 +183,37 @@ export const submitCryptoProof = createServerFn({ method: "POST" })
     });
     if (error) return { ok: false, error: "server" };
     return result as Result;
+  });
+
+export const submitMarketplaceOrder = createServerFn({ method: "POST" })
+  .validator((d: unknown) => marketplaceOrderSchema.parse(d))
+  .handler(async ({ data }): Promise<Result<{ orderNumber: string }>> => {
+    try {
+      // Use the publishable client so the RPC runs with the public caller's
+      // identity, not the service-role key. The SECURITY DEFINER function
+      // enforces validation and rate limits inside Postgres.
+      const db = publicClient();
+      const { data: result, error } = await db.rpc("submit_marketplace_order_request", {
+        p_customer_name: data.customerName,
+        p_customer_email: data.customerEmail.toLowerCase(),
+        p_customer_phone: data.customerPhone ?? null,
+        p_service: data.service,
+        p_description: data.description,
+        p_consent: data.consent,
+        p_quantity: data.quantity,
+      });
+      if (error) {
+        console.error("marketplace order request failed", error.message);
+        return { ok: false, error: "server" };
+      }
+      const row = Array.isArray(result) ? result[0] : result;
+      if (!row?.order_number) return { ok: false, error: "server" };
+      return { ok: true, orderNumber: row.order_number };
+    } catch (error) {
+      console.error(
+        "marketplace order request unavailable",
+        error instanceof Error ? error.message : "unknown error",
+      );
+      return { ok: false, error: "server" };
+    }
   });

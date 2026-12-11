@@ -212,3 +212,13 @@ export const cryptoProofSchema = z.object({
   email: z.string().trim().email().max(255),
   txHash: z.string().trim().regex(TX_HASH),
 });
+
+export const marketplaceOrderSchema = z.object({
+  customerName: z.string().trim().min(2).max(120),
+  customerEmail: z.string().trim().email().max(254),
+  customerPhone: optText(30),
+  service: z.string().trim().min(2).max(120),
+  description: z.string().trim().min(10).max(2000),
+  quantity: z.number().int().min(1).max(20),
+  consent: z.literal(true),
+});

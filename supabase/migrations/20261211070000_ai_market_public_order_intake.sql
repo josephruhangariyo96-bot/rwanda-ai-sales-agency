@@ -1,0 +1,79 @@
+-- Public AI Market enquiries create unpriced order requests only.
+-- Preserve the customer's affirmative consent for the enquiry.
+alter table public.orders add column if not exists customer_consent_at timestamptz;
+-- Customers cannot set prices, totals, status, payment state or admin notes.
+create or replace function public.submit_marketplace_order_request(
+  p_customer_name text,
+  p_customer_email text,
+  p_customer_phone text,
+  p_service text,
+  p_description text,
+  p_consent boolean,
+  p_quantity integer default 1
+)
+returns table(order_number text)
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_name text := btrim(coalesce(p_customer_name, ''));
+  v_email text := lower(btrim(coalesce(p_customer_email, '')));
+  v_phone text := nullif(btrim(coalesce(p_customer_phone, '')), '');
+  v_service text := btrim(coalesce(p_service, ''));
+  v_description text := btrim(coalesce(p_description, ''));
+  v_order_number text;
+begin
+  if length(v_name) < 2 or length(v_name) > 120 then
+    raise exception 'Please enter a valid customer name.';
+  end if;
+  if length(v_email) > 254 or v_email !~* '^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$' then
+    raise exception 'Please enter a valid email address.';
+  end if;
+  if v_phone is not null and length(v_phone) > 30 then
+    raise exception 'Phone number is too long.';
+  end if;
+  if length(v_service) < 2 or length(v_service) > 120 then
+    raise exception 'Please select or enter a valid service.';
+  end if;
+  if length(v_description) < 10 or length(v_description) > 2000 then
+    raise exception 'Please describe your request (10 to 2000 characters).';
+  end if;
+  if p_consent is not true then
+    raise exception 'Consent is required to submit an order request.';
+  end if;
+  if p_quantity is null or p_quantity < 1 or p_quantity > 20 then
+    raise exception 'Quantity must be between 1 and 20.';
+  end if;
+
+  -- Serialize requests for the same email and limit abuse without trusting client prices.
+  perform pg_advisory_xact_lock(hashtext(v_email));
+  if (
+    select count(*)
+    from public.orders o
+    where lower(o.customer_email) = v_email
+      and o.created_at > now() - interval '1 hour'
+  ) >= 3 then
+    raise exception 'Too many requests. Please try again later.';
+  end if;
+
+  v_order_number := 'RAS-REQ-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12));
+  insert into public.orders (
+    order_number, customer_name, customer_email, customer_phone,
+    service, description, quantity, unit_price, total_amount,
+    currency, status, user_id, customer_consent_at
+  ) values (
+    v_order_number, v_name, v_email, v_phone,
+    v_service, v_description, p_quantity, 0, 0,
+    'USD', 'pending', auth.uid(), now()
+  );
+
+  return query select v_order_number;
+end;
+$$;
+
+revoke all on function public.submit_marketplace_order_request(text, text, text, text, text, boolean, integer) from public;
+grant execute on function public.submit_marketplace_order_request(text, text, text, text, text, boolean, integer) to anon, authenticated;
+
+comment on function public.submit_marketplace_order_request(text, text, text, text, text, boolean, integer)
+is 'Creates an unpriced AI Market order enquiry. Admin must quote and approve terms before payment is requested.';

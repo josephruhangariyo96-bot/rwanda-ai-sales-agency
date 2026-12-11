@@ -1244,6 +1244,7 @@ export type Database = {
           customer_email: string;
           customer_name: string;
           customer_phone: string | null;
+          customer_consent_at: string | null;
           description: string | null;
           id: string;
           order_number: string;
@@ -1264,6 +1265,7 @@ export type Database = {
           customer_email: string;
           customer_name: string;
           customer_phone?: string | null;
+          customer_consent_at?: string | null;
           description?: string | null;
           id?: string;
           order_number: string;
@@ -1643,6 +1645,18 @@ export type Database = {
       submit_crypto_proof: {
         Args: { p_email: string; p_reference: string; p_tx_hash: string };
         Returns: Json;
+      };
+      submit_marketplace_order_request: {
+        Args: {
+          p_customer_name: string;
+          p_customer_email: string;
+          p_customer_phone: string | null;
+          p_service: string;
+          p_description: string;
+          p_consent: boolean;
+          p_quantity?: number;
+        };
+        Returns: { order_number: string }[];
       };
       submit_lead: {
         Args: { p_ip_hash: string; p_payload: Json };
