@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/PageHeader";
 import { MarketOrderForm } from "@/components/site/MarketOrderForm";
+import { MarketPaymentPortal } from "@/components/site/MarketPaymentPortal";
 import { useI18n } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n-dict";
 import { pageHead } from "@/lib/seo";
@@ -488,6 +489,7 @@ function AIMarketPage() {
             label: service.copy[lang].title,
           }))}
         />
+        <MarketPaymentPortal />
         <div className="mt-10 grid gap-4 rounded-2xl border border-border bg-muted/30 p-6 sm:grid-cols-3">
           {[0, 2, 4].map((index) => (
             <div key={index}>
