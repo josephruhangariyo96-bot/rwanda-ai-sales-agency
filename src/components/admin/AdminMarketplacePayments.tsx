@@ -77,9 +77,9 @@ export function AdminMarketplacePayments() {
       const { data, error } = await db.rpc(
         "admin_create_marketplace_payment_request",
         {
-        p_order_id: orderId,
-        p_method: method,
-        p_platform_fee_bps: 2000,
+          p_order_id: orderId,
+          p_method: method,
+          p_platform_fee_bps: 2000,
         } as never,
       );
       if (error) throw error;
@@ -103,9 +103,9 @@ export function AdminMarketplacePayments() {
       const { data, error } = await db.rpc(
         "admin_update_marketplace_order_payment",
         {
-        p_payment_id: payment.id,
-        p_status: status,
-        p_admin_notes: notes[payment.id] ?? "",
+          p_payment_id: payment.id,
+          p_status: status,
+          p_admin_notes: notes[payment.id] ?? "",
         } as never,
       );
       if (error) throw error;
