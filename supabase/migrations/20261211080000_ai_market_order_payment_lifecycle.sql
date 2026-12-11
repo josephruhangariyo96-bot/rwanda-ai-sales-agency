@@ -79,8 +79,8 @@ begin
     raise exception 'Invalid payment method or platform fee.';
   end if;
   select * into v_order from public.orders where id = p_order_id for update;
-  if not found or v_order.total_amount <= 0 or v_order.status in ('cancelled','completed') then
-    raise exception 'Order is not ready for payment.';
+  if not found or v_order.total_amount <= 0 or v_order.status <> 'pending' then
+    raise exception 'Only pending orders with a positive total can receive a payment request.';
   end if;
   if exists(select 1 from public.marketplace_order_payments where order_id=p_order_id and status in ('pending','submitted')) then
     raise exception 'An open payment request already exists for this order.';
@@ -126,7 +126,7 @@ create or replace function public.submit_marketplace_order_payment_proof(
   p_reference text,p_email text,p_payer_number text,p_transaction_reference text
 ) returns jsonb language plpgsql security definer set search_path = pg_catalog
 as $$
-declare v_email text := lower(btrim(coalesce(p_email,''))); v_payment public.marketplace_order_payments%rowtype; v_hash text; v_tx text := btrim(coalesce(p_transaction_reference,''));
+declare v_email text := lower(btrim(coalesce(p_email,''))); v_payment public.marketplace_order_payments%rowtype; v_hash text; v_tx text := btrim(coalesce(p_transaction_reference,'')); v_payer text := regexp_replace(btrim(coalesce(p_payer_number,'')), '[[:space:]()-]', '', 'g');
 begin
   if length(v_email)>254 or v_email !~* '^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$' or length(v_tx)<8 or length(v_tx)>180 then
     return jsonb_build_object('ok',false,'error','invalid_input');
@@ -143,6 +143,56 @@ begin
     for update of p;
   if not found then return jsonb_build_object('ok',false,'error','not_found'); end if;
   if v_payment.status <> 'pending' then return jsonb_build_object('ok',false,'error','invalid_state'); end if;
+  if v_payment.method = 'momo' and v_payer !~ '^\\+?[0-9]{8,15}
+    return jsonb_build_object('ok',false,'error','duplicate_reference');
+  end if;
+  update public.marketplace_order_payments set status='submitted',
+    payer_number=nullif(v_payer,''),
+    transaction_reference=v_tx, submitted_at=now()
+    where id=v_payment.id;
+  return jsonb_build_object('ok',true,'status','submitted');
+end;
+$$;
+
+create or replace function public.admin_update_marketplace_order_payment(
+  p_payment_id uuid,p_status text,p_admin_notes text default null
+) returns jsonb language plpgsql security definer set search_path = pg_catalog
+as $$
+declare v_payment public.marketplace_order_payments%rowtype; v_platform numeric(14,2); v_settlement numeric(14,2);
+begin
+  if not public.has_role(auth.uid(), 'admin'::public.app_role) then
+    raise exception 'Admin access required.' using errcode = '42501';
+  end if;
+  if p_status not in ('verified','rejected') then raise exception 'Invalid payment status.'; end if;
+  select * into v_payment from public.marketplace_order_payments where id=p_payment_id for update;
+  if not found or v_payment.status <> 'submitted' then raise exception 'Only submitted payments can be reviewed.'; end if;
+  if p_status='verified' then
+    if v_payment.transaction_reference is null then raise exception 'Transaction reference is required.'; end if;
+    v_platform := round(v_payment.amount * v_payment.platform_fee_bps / 10000.0,2);
+    v_settlement := v_payment.amount - v_platform;
+    update public.marketplace_order_payments set status='verified',verified_at=now(),verified_by=auth.uid(),admin_notes=nullif(left(coalesce(p_admin_notes,''),2000),'') where id=p_payment_id;
+    insert into public.marketplace_platform_revenue(payment_id,order_id,gross_received,platform_fee_bps,platform_revenue,provider_settlement,currency,confirmed_by)
+    values(v_payment.id,v_payment.order_id,v_payment.amount,v_payment.platform_fee_bps,v_platform,v_settlement,v_payment.currency,auth.uid());
+    update public.orders set status='confirmed',updated_at=now() where id=v_payment.order_id and status in ('pending','confirmed');
+  else
+    update public.marketplace_order_payments set status='rejected',admin_notes=nullif(left(coalesce(p_admin_notes,''),2000),'') where id=p_payment_id;
+  end if;
+  return jsonb_build_object('ok',true,'status',p_status);
+end;
+$$;
+
+revoke all on function public.admin_create_marketplace_payment_request(uuid,text,integer) from public, anon;
+revoke all on function public.lookup_marketplace_order_payment(text,text) from public;
+revoke all on function public.submit_marketplace_order_payment_proof(text,text,text,text) from public;
+revoke all on function public.admin_update_marketplace_order_payment(uuid,text,text) from public, anon;
+grant execute on function public.admin_create_marketplace_payment_request(uuid,text,integer) to authenticated;
+grant execute on function public.lookup_marketplace_order_payment(text,text) to anon, authenticated;
+grant execute on function public.submit_marketplace_order_payment_proof(text,text,text,text) to anon, authenticated;
+grant execute on function public.admin_update_marketplace_order_payment(uuid,text,text) to authenticated;
+ then
+    return jsonb_build_object('ok',false,'error','invalid_payer_number');
+  end if;
+  if v_payment.method = 'crypto' then v_payer := null; end if;
   if exists(select 1 from public.marketplace_order_payments where lower(transaction_reference)=lower(v_tx)) then
     return jsonb_build_object('ok',false,'error','duplicate_reference');
   end if;
