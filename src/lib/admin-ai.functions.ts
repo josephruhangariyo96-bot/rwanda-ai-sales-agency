@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { generateWithGemini, generateWithOpenRouter } from "./ai-provider";
+import { generateWithConfiguredProviders } from "./ai-provider";
 
 const adminAiSchema = z.object({
   activity: z.enum([
@@ -116,26 +116,17 @@ export const generateAdminAi = createServerFn({ method: "POST" })
     ].join("\n");
     const userPrompt = `Activity: ${data.activity}\nTone: ${data.tone}\nRequest:\n${data.brief}`;
 
-    const geminiKey = process.env["GEMINI_API_KEY"]?.trim();
-    const openRouterKey = (
-      process.env["OPENROUTER_API_KEY"] ?? process.env["OPENROUTERAPIKEY"]
-    )?.trim();
-
-    if (geminiKey) {
-      const result = await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt });
-      if (result.ok)
-        return { ok: true as const, content: result.content, provider: "Gemini" as const };
-      if (!openRouterKey) return { ok: false as const, error: result.error };
-    }
-    if (openRouterKey) {
-      const result = await generateWithOpenRouter({
-        apiKey: openRouterKey,
-        systemPrompt,
-        userPrompt,
-      });
-      if (result.ok)
-        return { ok: true as const, content: result.content, provider: "OpenRouter" as const };
-      return { ok: false as const, error: result.error };
-    }
-    return { ok: false as const, error: "not_configured" as const };
+    const result = await generateWithConfiguredProviders(
+      { systemPrompt, userPrompt },
+      {
+        geminiApiKey: process.env["GEMINI_API_KEY"],
+        openRouterApiKeys: [process.env["OPENROUTER_API_KEY"], process.env["OPENROUTERAPIKEY"]],
+      },
+    );
+    if (!result.ok) return { ok: false as const, error: result.error };
+    return {
+      ok: true as const,
+      content: result.content,
+      provider: "Configured AI provider" as const,
+    };
   });
