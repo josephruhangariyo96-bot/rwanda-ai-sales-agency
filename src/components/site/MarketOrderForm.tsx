@@ -15,6 +15,7 @@ export function MarketOrderForm({ options }: Props) {
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState("momo");
   const rw = lang === "rw";
   const fr = lang === "fr";
   const labels = {
@@ -38,6 +39,12 @@ export function MarketOrderForm({ options }: Props) {
         ? "Décrivez votre demande"
         : "Describe what you need",
     quantity: rw ? "Umubare" : fr ? "Quantité" : "Quantity",
+    paymentMethod: rw ? "Uburyo bwo kwishyura" : fr ? "Mode de paiement" : "Payment method",
+    paymentNotice: rw
+      ? "Hitamo MTN MoMo (RWF) cyangwa USDT TRC20. PIN cyangwa ijambo ry'ibanga ntibisabwa."
+      : fr
+        ? "Choisissez MTN MoMo (RWF) ou USDT TRC20. Aucun code PIN ni mot de passe n'est demandé."
+        : "Choose MTN MoMo (RWF) or USDT TRC20. Never enter a PIN or password.",
     consent: rw
       ? "Nemeye ko amakuru ntanze akoreshwa mu kunsubiza kuri ubu busabe."
       : fr
@@ -84,6 +91,7 @@ export function MarketOrderForm({ options }: Props) {
           service: String(form.get("service") ?? ""),
           description: String(form.get("description") ?? ""),
           quantity: Number(form.get("quantity") ?? 1),
+          preferredPaymentMethod: paymentMethod as "momo" | "crypto",
           consent: true,
         },
       });
@@ -173,6 +181,20 @@ export function MarketOrderForm({ options }: Props) {
               </option>
             ))}
           </select>
+        </label>
+        <label className="space-y-1.5 text-sm">
+          <span>{labels.paymentMethod} *</span>
+          <select
+            name="preferredPaymentMethod"
+            required
+            value={paymentMethod}
+            onChange={(event) => setPaymentMethod(event.target.value)}
+            className="h-10 w-full rounded-lg border border-input bg-background px-3"
+          >
+            <option value="momo">MTN MoMo (RWF)</option>
+            <option value="crypto">USDT TRC20 (USDT)</option>
+          </select>
+          <p className="text-xs text-muted-foreground">{labels.paymentNotice}</p>
         </label>
         <label className="space-y-1.5 text-sm">
           <span>{labels.quantity} *</span>

@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { MarketplaceOrderCompletion } from "@/components/admin/MarketplaceOrderCompletion";
 
 type OrderOption = {
   id: string;
@@ -13,6 +14,7 @@ type OrderOption = {
   service: string;
   total_amount: number;
   currency: string;
+  preferred_payment_method: "momo" | "crypto";
   status: string;
 };
 type MarketPayment = {
@@ -31,11 +33,15 @@ type MarketPayment = {
   admin_notes: string | null;
 };
 const db = supabase as unknown as SupabaseClient;
+const commissionDisplayClassName = [
+  "flex h-10 items-center rounded-md border border-input bg-muted",
+  "px-3 font-semibold",
+].join(" ");
 
+// prettier-ignore
 export function AdminMarketplacePayments() {
   const queryClient = useQueryClient();
   const [orderId, setOrderId] = useState("");
-  const [method, setMethod] = useState("momo");
   const [busy, setBusy] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
 
@@ -46,7 +52,7 @@ export function AdminMarketplacePayments() {
         db
           .from("orders")
           .select(
-            "id,order_number,customer_name,customer_email,service,total_amount,currency,status",
+            "id,order_number,customer_name,customer_email,service,total_amount,currency,preferred_payment_method,status",
           )
           .gt("total_amount", 0)
           .order("created_at", { ascending: false })
@@ -72,63 +78,98 @@ export function AdminMarketplacePayments() {
       toast.error("Select an order before creating a payment request.");
       return;
     }
+    const selectedOrder = orders.find((order) => order.id === orderId);
+    if (!selectedOrder) {
+      toast.error("The selected order could not be found.");
+      return;
+    }
     setBusy("create");
     try {
-      const { data, error } = await db.rpc("admin_create_marketplace_payment_request", {
-        p_order_id: orderId,
-        p_method: method,
-        p_platform_fee_bps: 2000,
-      } as never);
+      const { data, error } = await db.rpc(
+        "admin_create_marketplace_payment_request",
+        {
+          p_order_id: orderId,
+          p_method: selectedOrder.preferred_payment_method,
+          p_platform_fee_bps: 2000,
+        } as never,
+      );
       if (error) throw error;
       const result = data as unknown as { ok?: boolean; reference?: string };
       if (!result?.ok) throw new Error("Payment request was not created.");
       toast.success(`Payment request ${result.reference} created.`);
       setOrderId("");
-      await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["admin-marketplace-payments"],
+      });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not create payment request.");
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Could not create payment request.",
+      );
     } finally {
       setBusy(null);
     }
   };
 
-  const review = async (payment: MarketPayment, status: "verified" | "rejected") => {
+  const review = async (
+    payment: MarketPayment,
+    status: "verified" | "rejected",
+  ) => {
     setBusy(payment.id);
     try {
-      const { data, error } = await db.rpc("admin_update_marketplace_order_payment", {
-        p_payment_id: payment.id,
-        p_status: status,
-        p_admin_notes: notes[payment.id] ?? "",
-      } as never);
+      const { data, error } = await db.rpc(
+        "admin_update_marketplace_order_payment",
+        {
+          p_payment_id: payment.id,
+          p_status: status,
+          p_admin_notes: notes[payment.id] ?? "",
+        } as never,
+      );
       if (error) throw error;
       const result = data as unknown as { ok?: boolean };
       if (!result?.ok) throw new Error("Payment review failed.");
       toast.success(
         status === "verified"
-          ? "Payment verified; platform revenue recorded."
+          ? "Payment verified; order confirmed."
           : "Payment rejected.",
       );
-      await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["admin-marketplace-payments"],
+      });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not review payment.");
+      toast.error(
+        error instanceof Error ? error.message : "Could not review payment.",
+      );
     } finally {
       setBusy(null);
     }
   };
 
+  const refreshPayments = async () => {
+    await queryClient.invalidateQueries({
+      queryKey: ["admin-marketplace-payments"],
+    });
+  };
   const orders = dataQuery.data?.orders ?? [];
   const payments = dataQuery.data?.payments ?? [];
+  // prettier-ignore
   return (
     <section className="space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-5">
       <div>
-        <h2 className="text-lg font-bold">AI Market order payments & platform revenue</h2>
+        <h2 className="text-lg font-bold">
+          AI Market order payments & platform revenue
+        </h2>
         <p className="text-sm text-muted-foreground">
-          Create payment requests only after agreeing the quotation. The agency commission is fixed
-          at 20% for eligible completed sales. Verify funds in the receiving account before
-          approving.
+          Create payment requests only after agreeing the quotation. The agency
+          commission is fixed at 20% for eligible completed sales. Verify funds
+          in the receiving account before approving.
         </p>
       </div>
-      <form onSubmit={createRequest} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <form
+        onSubmit={createRequest}
+        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+      >
         <label className="space-y-1 text-sm sm:col-span-2">
           <span>Quoted order</span>
           <select
@@ -139,7 +180,9 @@ export function AdminMarketplacePayments() {
           >
             <option value="">Select order…</option>
             {orders
-              .filter((o) => o.status !== "cancelled" && o.status !== "completed")
+              .filter(
+                (o) => o.status !== "cancelled" && o.status !== "completed",
+              )
               .map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.order_number} · {o.customer_name} · {o.currency}{" "}
@@ -148,22 +191,20 @@ export function AdminMarketplacePayments() {
               ))}
           </select>
         </label>
-        <label className="space-y-1 text-sm">
-          <span>Payment method</span>
-          <select
-            value={method}
-            onChange={(e) => setMethod(e.target.value)}
-            className="h-10 w-full rounded-md border border-input bg-background px-3"
-          >
-            <option value="momo">MTN MoMo</option>
-            <option value="crypto">USDT / Crypto</option>
-          </select>
-        </label>
+        <div className="rounded-md border border-input bg-muted px-3 py-2 text-sm">
+          Customer's chosen payment method:{" "}
+          <strong>
+            {orders.find((order) => order.id === orderId)
+              ?.preferred_payment_method === "crypto"
+              ? "USDT TRC20"
+              : "MTN MoMo"}
+          </strong>
+        </div>
         <label className="space-y-1 text-sm">
           <span>Agency commission</span>
           <div
             aria-label="Fixed agency commission: 20 percent"
-            className="flex h-10 items-center rounded-md border border-input bg-muted px-3 font-semibold"
+            className={commissionDisplayClassName}
           >
             20% — eligible completed sales only
           </div>
@@ -178,7 +219,8 @@ export function AdminMarketplacePayments() {
         <p className="text-sm">Loading AI Market payments…</p>
       ) : dataQuery.isError ? (
         <p role="alert" className="text-sm text-destructive">
-          Could not load marketplace payment records. Check admin access and RLS.
+          Could not load marketplace payment records. Check admin access and
+          RLS.
         </p>
       ) : (
         <div className="space-y-3">
@@ -186,22 +228,28 @@ export function AdminMarketplacePayments() {
           {payments.map((payment) => {
             const order = orders.find((item) => item.id === payment.order_id);
             return (
-              <article key={payment.id} className="rounded-xl border bg-card p-4">
+              <article
+                key={payment.id}
+                className="rounded-xl border bg-card p-4"
+              >
                 <div className="flex flex-wrap justify-between gap-2">
                   <div>
                     <p className="font-mono font-semibold">{payment.reference}</p>
                     <p className="text-sm text-muted-foreground">
-                      {order?.customer_name ?? "Customer"} · {order?.service ?? "Order"}
+                      {order?.customer_name ?? "Customer"} ·{" "}
+                      {order?.service ?? "Order"}
                     </p>
                   </div>
-                  <span className="rounded-full bg-muted px-3 py-1 text-xs">{payment.status}</span>
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs">
+                    {payment.status}
+                  </span>
                 </div>
                 <p className="mt-2 text-sm">
                   <strong>
                     {payment.currency} {Number(payment.amount).toFixed(2)}
                   </strong>{" "}
-                  · {payment.method === "momo" ? "MTN MoMo" : "Crypto"} · platform fee{" "}
-                  {(payment.platform_fee_bps / 100).toFixed(1)}%
+                  · {payment.method === "momo" ? "MTN MoMo" : "Crypto"} ·
+                  platform fee {(payment.platform_fee_bps / 100).toFixed(1)}%
                 </p>
                 {payment.transaction_reference && (
                   <p className="mt-1 break-all text-sm">
@@ -211,12 +259,20 @@ export function AdminMarketplacePayments() {
                 {payment.payer_number && (
                   <p className="mt-1 text-sm">Payer: {payment.payer_number}</p>
                 )}
+                <MarketplaceOrderCompletion
+                  payment={payment}
+                  order={order}
+                  onCompleted={refreshPayments}
+                />
                 {payment.status === "submitted" && (
                   <div className="mt-3 space-y-2">
                     <textarea
                       value={notes[payment.id] ?? ""}
                       onChange={(e) =>
-                        setNotes((old) => ({ ...old, [payment.id]: e.target.value }))
+                        setNotes((old) => ({
+                          ...old,
+                          [payment.id]: e.target.value,
+                        }))
                       }
                       maxLength={2000}
                       rows={2}
@@ -253,9 +309,8 @@ export function AdminMarketplacePayments() {
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        Revenue is recorded only after manual verification. The 20% agency commission applies only
-        to eligible completed sales; deposits, transfers, withdrawals and provider fees are
-        excluded.
+        Commission is recorded only after delivery is confirmed, and is deducted
+        from the seller's proceeds rather than added to the buyer's price.
       </p>
     </section>
   );

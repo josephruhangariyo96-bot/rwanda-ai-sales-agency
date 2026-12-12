@@ -220,5 +220,6 @@ export const marketplaceOrderSchema = z.object({
   service: z.string().trim().min(2).max(120),
   description: z.string().trim().min(10).max(2000),
   quantity: z.number().int().min(1).max(20),
+  preferredPaymentMethod: z.enum(["momo", "crypto"]),
   consent: z.literal(true),
 });
