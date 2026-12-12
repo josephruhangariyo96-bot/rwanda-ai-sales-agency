@@ -38,7 +38,7 @@ const commissionDisplayClassName = [
   "px-3 font-semibold",
 ].join(" ");
 
-// prettier-ignore -- temporary until this admin panel is split into smaller components.
+// prettier-ignore
 export function AdminMarketplacePayments() {
   const queryClient = useQueryClient();
   const [orderId, setOrderId] = useState("");
@@ -153,7 +153,7 @@ export function AdminMarketplacePayments() {
   };
   const orders = dataQuery.data?.orders ?? [];
   const payments = dataQuery.data?.payments ?? [];
-  // prettier-ignore -- isolate this legacy JSX block for a later component extraction.
+  // prettier-ignore
   return (
     <section className="space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-5">
       <div>
