@@ -120,10 +120,7 @@ export const generateAdminAi = createServerFn({ method: "POST" })
       { systemPrompt, userPrompt },
       {
         geminiApiKey: process.env["GEMINI_API_KEY"],
-        openRouterApiKeys: [
-          process.env["OPENROUTER_API_KEY"],
-          process.env["OPENROUTERAPIKEY"],
-        ],
+        openRouterApiKeys: [process.env["OPENROUTER_API_KEY"], process.env["OPENROUTERAPIKEY"]],
       },
     );
     if (!result.ok) return { ok: false as const, error: result.error };
