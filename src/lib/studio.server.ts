@@ -6,7 +6,9 @@ const LANG = { en: "English", fr: "French", rw: "Kinyarwanda" } as const;
 export async function runStudio(input: StudioInput): Promise<StudioResult> {
   const openRouterKeys = [process.env["OPENROUTER_API_KEY"], process.env["OPENROUTERAPIKEY"]];
   const geminiKey = process.env["GEMINI_API_KEY"]?.trim();
-  if (!geminiKey && !openRouterKeys.some((key) => Boolean(key?.trim()))) return { ok: false, error: "not_configured" };
+  if (!geminiKey && !openRouterKeys.some((key) => Boolean(key?.trim()))) {
+    return { ok: false, error: "not_configured" };
+  }
 
   const schema = {
     type: "object",
