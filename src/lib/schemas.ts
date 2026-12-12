@@ -225,7 +225,11 @@ export const marketplaceOrderSchema = z.object({
 });
 
 export const marketplaceQuoteLookupSchema = z.object({
-  orderNumber: z.string().trim().toUpperCase().regex(/^RAS-REQ-[A-Z0-9]{12}$/),
+  orderNumber: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^RAS-REQ-[A-Z0-9]{12}$/),
   customerEmail: z
     .string()
     .trim()

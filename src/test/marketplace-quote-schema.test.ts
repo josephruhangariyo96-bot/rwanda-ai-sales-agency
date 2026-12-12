@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  marketplaceQuoteLookupSchema,
-  marketplaceQuoteResponseSchema,
-} from "@/lib/schemas";
+import { marketplaceQuoteLookupSchema, marketplaceQuoteResponseSchema } from "@/lib/schemas";
 
 const validLookup = {
   orderNumber: " ras-req-123456789abc ",
