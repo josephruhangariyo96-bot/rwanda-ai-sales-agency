@@ -38,6 +38,7 @@ const commissionDisplayClassName = [
   "px-3 font-semibold",
 ].join(" ");
 
+// prettier-ignore -- temporary until this admin panel is split into smaller components.
 export function AdminMarketplacePayments() {
   const queryClient = useQueryClient();
   const [orderId, setOrderId] = useState("");
