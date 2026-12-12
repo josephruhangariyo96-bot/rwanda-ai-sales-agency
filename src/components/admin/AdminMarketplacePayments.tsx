@@ -185,9 +185,7 @@ export function AdminMarketplacePayments() {
               ))}
           </select>
         </label>
-        <div
-          className="rounded-md border border-input bg-muted px-3 py-2 text-sm"
-        >
+        <div className="rounded-md border border-input bg-muted px-3 py-2 text-sm">
           Customer's chosen payment method:{" "}
           <strong>
             {orders.find((order) => order.id === orderId)
