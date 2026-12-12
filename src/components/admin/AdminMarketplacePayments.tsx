@@ -202,7 +202,9 @@ export function AdminMarketplacePayments() {
           <span>Agency commission</span>
           <div
             aria-label="Fixed agency commission: 20 percent"
-            className="flex h-10 items-center rounded-md border border-input bg-muted px-3 font-semibold"
+            className="
+              flex h-10 items-center rounded-md border border-input bg-muted px-3 font-semibold
+            "
           >
             20% — eligible completed sales only
           </div>
