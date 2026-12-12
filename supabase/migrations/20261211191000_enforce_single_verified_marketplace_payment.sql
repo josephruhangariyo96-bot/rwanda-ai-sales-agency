@@ -209,8 +209,8 @@ as $function$
 declare
   v_order public.orders%rowtype;
   v_payment public.marketplace_order_payments%rowtype;
-  v_platform numeric(14,2);
-  v_settlement numeric(14,2);
+  v_platform numeric(20,6);
+  v_settlement numeric(20,6);
 begin
   if not public.has_role(auth.uid(), 'admin'::public.app_role) then
     raise exception 'Admin access required.' using errcode = '42501';
@@ -261,7 +261,14 @@ begin
 
   -- The buyer pays the agreed gross price. The 20% fee is deducted from
   -- the seller's proceeds; it is not added as a buyer surcharge.
-  v_platform := round(v_payment.amount * 0.20, 2);
+  v_platform := round(
+    v_payment.amount * 0.20,
+    case
+      when v_payment.currency = 'USDT' then 6
+      when v_payment.currency = 'RWF' then 0
+      else 2
+    end
+  );
   v_settlement := v_payment.amount - v_platform;
 
   insert into public.marketplace_platform_revenue (
