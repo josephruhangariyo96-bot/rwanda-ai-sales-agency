@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getAdmin } from "@/lib/public.server";
-import { generateWithGemini, generateWithOpenRouter } from "@/lib/ai-provider";
+import { generateWithConfiguredProviders } from "@/lib/ai-provider";
 
 type CoinMarket = {
   id: string;
@@ -31,27 +31,12 @@ async function generateSummary(coin: Record<string, unknown>) {
     "Write a concise educational crypto asset profile in 2-3 sentences. Use only the supplied data and generally known facts you can state confidently. Do not invent mining, staking, airdrop, reward, exchange, contract, or eligibility claims. Do not give investment advice or predict returns. Explicitly distinguish market listing from proof of mining/reward availability.";
   const userPrompt = JSON.stringify(coin);
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
-  const openRouterKey = (process.env.OPENROUTER_API_KEY ?? process.env.OPENROUTERAPIKEY)?.trim();
-
-  const providerFailures: string[] = [];
-  let generated = geminiKey
-    ? await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt })
-    : { ok: false as const, error: "not_configured" as const };
-
-  if (!generated.ok && geminiKey) {
-    providerFailures.push(`Gemini:${generated.error}`);
-  }
-
-  if (!generated.ok && openRouterKey) {
-    generated = await generateWithOpenRouter({
-      apiKey: openRouterKey,
-      systemPrompt,
-      userPrompt,
-    });
-    if (!generated.ok) {
-      providerFailures.push(`OpenRouter:${generated.error}`);
-    }
-  }
+  const openRouterKeys = [process.env.OPENROUTER_API_KEY, process.env.OPENROUTERAPIKEY];
+  const generated = await generateWithConfiguredProviders(
+    { systemPrompt, userPrompt },
+    { geminiApiKey: geminiKey, openRouterApiKeys: openRouterKeys },
+  );
+  const providerFailures = generated.ok ? [] : [generated.error];
 
   if (!generated.ok) {
     const diagnostic = providerFailures.length
@@ -59,7 +44,7 @@ async function generateSummary(coin: Record<string, unknown>) {
       : "No AI provider key is configured";
     console.error("[Crypto AI] Provider attempts failed", {
       geminiConfigured: Boolean(geminiKey),
-      openRouterConfigured: Boolean(openRouterKey),
+      openRouterConfigured: openRouterKeys.some((key) => Boolean(key?.trim())),
       failures: providerFailures,
     });
     throw new Error(`Configured AI providers failed: ${diagnostic}`);
@@ -149,8 +134,8 @@ async function runScan(request: Request) {
     let summariesGenerated = 0;
     let aiError: string | null = null;
     const geminiKey = process.env.GEMINI_API_KEY?.trim();
-    const openRouterKey = (process.env.OPENROUTER_API_KEY ?? process.env.OPENROUTERAPIKEY)?.trim();
-    if (geminiKey || openRouterKey) {
+    const openRouterKeys = [process.env.OPENROUTER_API_KEY, process.env.OPENROUTERAPIKEY];
+    if (geminiKey || openRouterKeys.some((key) => Boolean(key?.trim()))) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data: storedCoins, error: selectError } = await (admin as any)
         .from("crypto_market_assets")
