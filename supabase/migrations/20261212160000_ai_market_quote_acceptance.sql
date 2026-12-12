@@ -56,6 +56,13 @@ begin
     raise exception 'Order quantity is invalid.' using errcode = '22023';
   end if;
 
+  if exists (
+    select 1 from public.marketplace_order_payments
+    where order_id = p_order_id
+  ) then
+    raise exception 'A quotation cannot be changed after a payment request has been created.' using errcode = '22023';
+  end if;
+
   v_currency := case
     when v_order.preferred_payment_method = 'momo' then 'RWF'
     when v_order.preferred_payment_method = 'crypto' then 'USDT'
