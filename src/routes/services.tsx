@@ -75,7 +75,10 @@ function Services() {
           __html: JSON.stringify(servicesStructuredData),
         }}
       />
-      <PageHeader title={t.services.title} subtitle={t.services.subtitle} />
+      <PageHeader
+        title={t.services.title}
+        subtitle={t.services.subtitle}
+      />
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-14 md:grid-cols-2">
         {SERVICE_KEYS.map((k) => {
           const s = t.services.items[k];
@@ -89,7 +92,9 @@ function Services() {
               <Icon className="size-7 text-primary" />
               <h2 className="mt-4 text-xl font-semibold">{s.t}</h2>
               <p className="mt-2 text-muted-foreground">{s.d}</p>
-              <p className="mt-4 text-sm font-medium">{t.services.included}</p>
+              <p className="mt-4 text-sm font-medium">
+                {t.services.included}
+              </p>
               <ul className="mt-2 space-y-2 text-sm">
                 {s.points.map((p) => (
                   <li key={p} className="flex gap-2">
