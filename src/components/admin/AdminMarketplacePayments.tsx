@@ -177,19 +177,36 @@ export function AdminMarketplacePayments() {
       </div>
       {unpricedOrders.length > 0 && (
         <div className="space-y-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
-          <h3 className="font-semibold">New enquiries requiring a quotation</h3>
+          <h3 className="font-semibold">
+            New enquiries requiring a quotation
+          </h3>
           <p className="text-sm text-muted-foreground">
-            These requests have no approved price yet. Agree the scope and price with the customer before creating any payment request.
+            These requests have no approved price yet. Agree the scope and price
+            with the customer before creating any payment request.
           </p>
           {unpricedOrders.map((order) => (
-            <article key={order.id} className="rounded-lg border bg-card p-3">
+            <article
+              key={order.id}
+              className="rounded-lg border bg-card p-3"
+            >
               <p className="font-mono font-semibold">{order.order_number}</p>
-              <p className="text-sm">{order.customer_name} · {order.customer_email}</p>
-              <p className="text-sm font-medium">{order.service} · Quantity: {order.quantity ?? 1}</p>
+              <p className="text-sm">
+                {order.customer_name} · {order.customer_email}
+              </p>
+              <p className="text-sm font-medium">
+                {order.service} · Quantity: {order.quantity ?? 1}
+              </p>
               {order.description && (
-                <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{order.description}</p>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
+                  {order.description}
+                </p>
               )}
-              <p className="mt-2 text-xs text-muted-foreground">Preferred payment: {order.preferred_payment_method === "crypto" ? "USDT TRC20" : "MTN MoMo"}</p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Preferred payment:{" "}
+                {order.preferred_payment_method === "crypto"
+                  ? "USDT TRC20"
+                  : "MTN MoMo"}
+              </p>
             </article>
           ))}
         </div>
@@ -208,11 +225,11 @@ export function AdminMarketplacePayments() {
           >
             <option value="">Select order…</option>
             {payableOrders.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.order_number} · {o.customer_name} · {o.currency}{" "}
-                  {Number(o.total_amount).toFixed(2)}
-                </option>
-              ))}
+              <option key={o.id} value={o.id}>
+                {o.order_number} · {o.customer_name} · {o.currency}{" "}
+                {Number(o.total_amount).toFixed(2)}
+              </option>
+            ))}
           </select>
         </label>
         <div
