@@ -5,7 +5,10 @@ import { AlertTriangle, LockKeyhole, ShieldCheck, Siren } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { listAdminMiningData, reviewMiningContract } from "@/lib/crypto-mining.functions";
+import {
+  listAdminMiningData,
+  reviewMiningContract,
+} from "@/lib/crypto-mining.functions";
 
 /**
  * Owner-only platform control panel. The emergency action closes every currently
@@ -53,9 +56,13 @@ export function MiningControlSecurityPanel() {
         });
         paused += 1;
       }
-      toast.success(`Emergency pause completed: ${paused} mining offer(s) closed.`);
+      toast.success(
+        `Emergency pause completed: ${paused} mining offer(s) closed.`,
+      );
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining-control"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["admin-crypto-mining-control"],
+        }),
         queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining"] }),
       ]);
     } catch (error) {
@@ -63,7 +70,9 @@ export function MiningControlSecurityPanel() {
         `Emergency pause partially completed (${paused}/${active.length}). ` +
           `${error instanceof Error ? error.message : "Refresh and retry."}`,
       );
-      await queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining-control"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["admin-crypto-mining-control"],
+      });
     } finally {
       setBusy(false);
     }
