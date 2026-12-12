@@ -33,6 +33,10 @@ type MarketPayment = {
   admin_notes: string | null;
 };
 const db = supabase as unknown as SupabaseClient;
+const commissionDisplayClassName = [
+  "flex h-10 items-center rounded-md border border-input bg-muted",
+  "px-3 font-semibold",
+].join(" ");
 
 export function AdminMarketplacePayments() {
   const queryClient = useQueryClient();
@@ -198,10 +202,7 @@ export function AdminMarketplacePayments() {
           <span>Agency commission</span>
           <div
             aria-label="Fixed agency commission: 20 percent"
-            className={[
-              "flex h-10 items-center rounded-md border border-input bg-muted",
-              "px-3 font-semibold",
-            ].join(" ")}
+            className={commissionDisplayClassName}
           >
             20% — eligible completed sales only
           </div>
