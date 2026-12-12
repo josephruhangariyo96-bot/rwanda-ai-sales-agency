@@ -3,6 +3,8 @@ import {
   cryptoProofSchema,
   leadSchema,
   marketplaceOrderSchema,
+  marketplaceQuoteLookupSchema,
+  marketplaceQuoteResponseSchema,
   paymentCreateSchema,
   paymentProofSchema,
 } from "./schemas";
@@ -186,22 +188,7 @@ export const submitCryptoProof = createServerFn({ method: "POST" })
   });
 
 export const lookupMarketplaceQuote = createServerFn({ method: "POST" })
-  .validator((d: unknown) => {
-    const value = d as { orderNumber?: string; customerEmail?: string };
-    if (
-      !value ||
-      typeof value.orderNumber !== "string" ||
-      value.orderNumber.length > 40 ||
-      typeof value.customerEmail !== "string" ||
-      value.customerEmail.length > 254
-    ) {
-      throw new Error("Invalid quotation lookup details.");
-    }
-    return {
-      orderNumber: value.orderNumber.trim(),
-      customerEmail: value.customerEmail.trim().toLowerCase(),
-    };
-  })
+  .validator((d: unknown) => marketplaceQuoteLookupSchema.parse(d))
   .handler(async ({ data }) => {
     const db = publicClient();
     const { data: result, error } = await db.rpc("lookup_marketplace_order_quote", {
@@ -229,24 +216,7 @@ export const lookupMarketplaceQuote = createServerFn({ method: "POST" })
   });
 
 export const respondToMarketplaceQuote = createServerFn({ method: "POST" })
-  .validator((d: unknown) => {
-    const value = d as { orderNumber?: string; customerEmail?: string; decision?: string };
-    if (
-      !value ||
-      typeof value.orderNumber !== "string" ||
-      value.orderNumber.length > 40 ||
-      typeof value.customerEmail !== "string" ||
-      value.customerEmail.length > 254 ||
-      (value.decision !== "accepted" && value.decision !== "rejected")
-    ) {
-      throw new Error("Invalid quotation response.");
-    }
-    return {
-      orderNumber: value.orderNumber.trim(),
-      customerEmail: value.customerEmail.trim().toLowerCase(),
-      decision: value.decision,
-    };
-  })
+  .validator((d: unknown) => marketplaceQuoteResponseSchema.parse(d))
   .handler(async ({ data }) => {
     const db = publicClient();
     const { data: result, error } = await db.rpc("respond_to_marketplace_order_quote", {
