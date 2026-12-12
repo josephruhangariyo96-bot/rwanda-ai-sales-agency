@@ -104,3 +104,82 @@ $function$;
 
 revoke all on function public.submit_marketplace_order_request(text,text,text,text,text,boolean,text,integer) from public;
 grant execute on function public.submit_marketplace_order_request(text,text,text,text,text,boolean,text,integer) to anon, authenticated;
+
+-- Keep the admin payment-request RPC aligned with the customer's selected rail.
+-- USDT is a settlement asset, not USD; enforce the order's saved preference server-side.
+create or replace function public.admin_create_marketplace_payment_request(
+  p_order_id uuid,
+  p_method text,
+  p_platform_fee_bps integer
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path to 'pg_catalog'
+as $function$
+declare
+  v_order public.orders%rowtype;
+  v_ref text;
+  v_payment public.marketplace_order_payments%rowtype;
+begin
+  if not public.has_role(auth.uid(), 'admin'::public.app_role) then
+    raise exception 'Admin access required.' using errcode = '42501';
+  end if;
+
+  if p_method not in ('momo', 'crypto') then
+    raise exception 'Invalid payment method.' using errcode = '22023';
+  end if;
+
+  if p_platform_fee_bps is distinct from 2000 then
+    raise exception 'Only the configured fixed commission is supported.' using errcode = '22023';
+  end if;
+
+  select * into v_order
+  from public.orders
+  where id = p_order_id
+  for update;
+
+  if not found
+     or v_order.total_amount <= 0
+     or v_order.status in ('cancelled', 'completed') then
+    raise exception 'Order is not ready for payment.';
+  end if;
+
+  if p_method is distinct from v_order.preferred_payment_method then
+    raise exception 'Payment method must match the customer preference.' using errcode = '22023';
+  end if;
+
+  if (p_method = 'momo' and v_order.currency <> 'RWF')
+     or (p_method = 'crypto' and v_order.currency <> 'USDT') then
+    raise exception 'MTN MoMo orders must use RWF and USDT TRC20 orders must use USDT.'
+      using errcode = '22023';
+  end if;
+
+  if exists (
+    select 1
+    from public.marketplace_order_payments
+    where order_id = p_order_id
+      and status in ('pending', 'submitted')
+  ) then
+    raise exception 'An open payment request already exists for this order.';
+  end if;
+
+  v_ref := 'RAS-MKT-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12));
+
+  insert into public.marketplace_order_payments (
+    order_id, reference, method, amount, currency, platform_fee_bps
+  )
+  values (
+    p_order_id, v_ref, p_method, v_order.total_amount, v_order.currency, 2000
+  )
+  returning * into v_payment;
+
+  return jsonb_build_object(
+    'ok', true,
+    'reference', v_payment.reference,
+    'amount', v_payment.amount,
+    'currency', v_payment.currency,
+    'platform_fee_percent', 20
+  );
+end;
+$function$;
