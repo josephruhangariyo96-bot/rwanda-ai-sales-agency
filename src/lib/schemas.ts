@@ -223,3 +223,12 @@ export const marketplaceOrderSchema = z.object({
   preferredPaymentMethod: z.enum(["momo", "crypto"]),
   consent: z.literal(true),
 });
+
+export const marketplaceQuoteLookupSchema = z.object({
+  orderNumber: z.string().trim().toUpperCase().regex(/^RAS-REQ-[A-Z0-9]{12}$/),
+  customerEmail: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
+});
+
+export const marketplaceQuoteResponseSchema = marketplaceQuoteLookupSchema.extend({
+  decision: z.enum(["accepted", "rejected"]),
+});
