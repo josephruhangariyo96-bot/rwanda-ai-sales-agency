@@ -149,9 +149,7 @@ export function AdminMarketplacePayments() {
   const orders = dataQuery.data?.orders ?? [];
   const payments = dataQuery.data?.payments ?? [];
   return (
-    <section
-      className="space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-5"
-    >
+    <section className="space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-5">
       <div>
         <h2 className="text-lg font-bold">
           AI Market order payments & platform revenue
@@ -208,13 +206,8 @@ export function AdminMarketplacePayments() {
           </div>
         </label>
         <div className="sm:col-span-2 lg:col-span-4">
-          <Button
-            type="submit"
-            disabled={busy === "create" || dataQuery.isPending}
-          >
-            {busy === "create"
-              ? "Creating…"
-              : "Create customer payment request"}
+          <Button type="submit" disabled={busy === "create" || dataQuery.isPending}>
+            {busy === "create" ? "Creating…" : "Create customer payment request"}
           </Button>
         </div>
       </form>
@@ -237,9 +230,7 @@ export function AdminMarketplacePayments() {
               >
                 <div className="flex flex-wrap justify-between gap-2">
                   <div>
-                    <p className="font-mono font-semibold">
-                      {payment.reference}
-                    </p>
+                    <p className="font-mono font-semibold">{payment.reference}</p>
                     <p className="text-sm text-muted-foreground">
                       {order?.customer_name ?? "Customer"} ·{" "}
                       {order?.service ?? "Order"}
@@ -307,9 +298,7 @@ export function AdminMarketplacePayments() {
             );
           })}
           {!payments.length && (
-            <p
-              className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
-            >
+            <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
               No AI Market payment requests yet.
             </p>
           )}
