@@ -86,8 +86,8 @@ export function MiningControlSecurityPanel() {
           <div>
             <h2 className="text-xl font-bold">Mining Control & Security Center</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Central owner-admin controls for marketplace mining offers and the current security
-              review.
+              Central owner-admin controls for marketplace mining offers and the
+              current security review.
             </p>
           </div>
         </div>
