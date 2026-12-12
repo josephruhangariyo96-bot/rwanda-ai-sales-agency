@@ -4,9 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  MarketplaceOrderCompletion,
-} from "@/components/admin/MarketplaceOrderCompletion";
+import { MarketplaceOrderCompletion } from "@/components/admin/MarketplaceOrderCompletion";
 
 type OrderOption = {
   id: string;
@@ -82,11 +80,14 @@ export function AdminMarketplacePayments() {
     }
     setBusy("create");
     try {
-      const { data, error } = await db.rpc("admin_create_marketplace_payment_request", {
-        p_order_id: orderId,
-        p_method: selectedOrder.preferred_payment_method,
-        p_platform_fee_bps: 2000,
-      } as never);
+      const { data, error } = await db.rpc(
+        "admin_create_marketplace_payment_request",
+        {
+          p_order_id: orderId,
+          p_method: selectedOrder.preferred_payment_method,
+          p_platform_fee_bps: 2000,
+        } as never,
+      );
       if (error) throw error;
       const result = data as unknown as { ok?: boolean; reference?: string };
       if (!result?.ok) throw new Error("Payment request was not created.");
@@ -107,11 +108,14 @@ export function AdminMarketplacePayments() {
   const review = async (payment: MarketPayment, status: "verified" | "rejected") => {
     setBusy(payment.id);
     try {
-      const { data, error } = await db.rpc("admin_update_marketplace_order_payment", {
-        p_payment_id: payment.id,
-        p_status: status,
-        p_admin_notes: notes[payment.id] ?? "",
-      } as never);
+      const { data, error } = await db.rpc(
+        "admin_update_marketplace_order_payment",
+        {
+          p_payment_id: payment.id,
+          p_status: status,
+          p_admin_notes: notes[payment.id] ?? "",
+        } as never,
+      );
       if (error) throw error;
       const result = data as unknown as { ok?: boolean };
       if (!result?.ok) throw new Error("Payment review failed.");
@@ -121,8 +125,8 @@ export function AdminMarketplacePayments() {
           : "Payment rejected.",
       );
       await queryClient.invalidateQueries({
-      queryKey: ["admin-marketplace-payments"],
-    });
+        queryKey: ["admin-marketplace-payments"],
+      });
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not review payment.",
@@ -133,7 +137,9 @@ export function AdminMarketplacePayments() {
   };
 
   const refreshPayments = async () => {
-    await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
+    await queryClient.invalidateQueries({
+      queryKey: ["admin-marketplace-payments"],
+    });
   };
   const orders = dataQuery.data?.orders ?? [];
   const payments = dataQuery.data?.payments ?? [];
@@ -144,9 +150,9 @@ export function AdminMarketplacePayments() {
           AI Market order payments & platform revenue
         </h2>
         <p className="text-sm text-muted-foreground">
-          Create payment requests only after agreeing the quotation. The agency commission is fixed
-          at 20% for eligible completed sales. Verify funds in the receiving account before
-          approving.
+          Create payment requests only after agreeing the quotation. The agency
+          commission is fixed at 20% for eligible completed sales. Verify funds in
+          the receiving account before approving.
         </p>
       </div>
       <form
@@ -227,8 +233,8 @@ export function AdminMarketplacePayments() {
                   <strong>
                     {payment.currency} {Number(payment.amount).toFixed(2)}
                   </strong>{" "}
-                  · {payment.method === "momo" ? "MTN MoMo" : "Crypto"} · platform fee{" "}
-                  {(payment.platform_fee_bps / 100).toFixed(1)}%
+                  · {payment.method === "momo" ? "MTN MoMo" : "Crypto"} · platform
+                  fee {(payment.platform_fee_bps / 100).toFixed(1)}%
                 </p>
                 {payment.transaction_reference && (
                   <p className="mt-1 break-all text-sm">
@@ -285,8 +291,8 @@ export function AdminMarketplacePayments() {
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        Commission is recorded only after delivery is confirmed, and is deducted from the
-        seller's proceeds rather than added to the buyer's price.
+        Commission is recorded only after delivery is confirmed, and is deducted
+        from the seller's proceeds rather than added to the buyer's price.
       </p>
     </section>
   );
