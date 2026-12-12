@@ -75,10 +75,7 @@ function Services() {
           __html: JSON.stringify(servicesStructuredData),
         }}
       />
-      <PageHeader
-        title={t.services.title}
-        subtitle={t.services.subtitle}
-      />
+      <PageHeader title={t.services.title} subtitle={t.services.subtitle} />
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-14 md:grid-cols-2">
         {SERVICE_KEYS.map((k) => {
           const s = t.services.items[k];
