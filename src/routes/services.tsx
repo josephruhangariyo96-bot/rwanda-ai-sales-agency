@@ -31,14 +31,21 @@ function Services() {
         description: t.services.subtitle,
         inLanguage: lang,
         breadcrumb: { "@id": `${siteUrl}/services#breadcrumb` },
-        mainEntity: SERVICE_KEYS.map((key) => ({ "@id": `${siteUrl}/services#${key}` })),
+        mainEntity: SERVICE_KEYS.map((key) => ({
+          "@id": `${siteUrl}/services#${key}`,
+        })),
       },
       {
         "@type": "BreadcrumbList",
         "@id": `${siteUrl}/services#breadcrumb`,
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
-          { "@type": "ListItem", position: 2, name: t.services.title, item: `${siteUrl}/services` },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: t.services.title,
+            item: `${siteUrl}/services`,
+          },
         ],
       },
       ...SERVICE_KEYS.map((key) => {
@@ -62,14 +69,23 @@ function Services() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesStructuredData) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(servicesStructuredData),
+        }}
+      />
       <PageHeader title={t.services.title} subtitle={t.services.subtitle} />
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-14 md:grid-cols-2">
         {SERVICE_KEYS.map((k) => {
           const s = t.services.items[k];
           const Icon = SERVICE_ICONS[k];
           return (
-            <article id={k} key={k} className="scroll-mt-24 rounded-2xl border border-border bg-card p-6">
+            <article
+              id={k}
+              key={k}
+              className="scroll-mt-24 rounded-2xl border border-border bg-card p-6"
+            >
               <Icon className="size-7 text-primary" />
               <h2 className="mt-4 text-xl font-semibold">{s.t}</h2>
               <p className="mt-2 text-muted-foreground">{s.d}</p>
@@ -82,7 +98,11 @@ function Services() {
                   </li>
                 ))}
               </ul>
-              <Button asChild variant="outline" className="mt-6"><Link to="/contact" search={{ service: k }}>{t.cta.enquire}</Link></Button>
+              <Button asChild variant="outline" className="mt-6">
+                <Link to="/contact" search={{ service: k }}>
+                  {t.cta.enquire}
+                </Link>
+              </Button>
             </article>
           );
         })}
