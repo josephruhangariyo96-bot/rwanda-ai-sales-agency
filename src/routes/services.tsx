@@ -76,6 +76,7 @@ function Services() {
             </article>
           );
         })}
+      </div>
       <section className="mx-auto max-w-4xl px-4 pb-16" aria-labelledby="services-faq">
         <h2 id="services-faq" className="text-2xl font-bold">Frequently asked questions about AI services in Rwanda</h2>
         <p className="mt-2 text-muted-foreground">Practical answers about starting an AI app, chatbot or business automation project with a Rwanda-based team.</p>
