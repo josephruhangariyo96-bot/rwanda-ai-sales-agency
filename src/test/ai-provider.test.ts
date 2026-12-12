@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   generateWithGateway,
+  generateWithConfiguredProviders,
   generateWithGemini,
   generateWithGeminiTTS,
   generateWithOpenRouter,
@@ -248,5 +249,61 @@ describe("Gemini text-to-speech generation", () => {
       ok: false,
       error: "empty_response",
     });
+  });
+});
+
+
+describe("configured AI provider fallback", () => {
+  it("tries both distinct OpenRouter keys after Gemini is denied", async () => {
+    const fetcher = vi.fn(async (url: string, init: RequestInit) => {
+      if (url.includes("generativelanguage.googleapis.com")) {
+        return new Response("Gemini denied", { status: 403 });
+      }
+      const auth = new Headers(init.headers).get("Authorization");
+      if (auth === "Bearer rejected-key") {
+        return new Response("OpenRouter denied", { status: 403 });
+      }
+      return new Response(JSON.stringify(successBody), { status: 200 });
+    });
+
+    const result = await generateWithConfiguredProviders(
+      { systemPrompt: INPUT.systemPrompt, userPrompt: INPUT.userPrompt },
+      {
+        geminiApiKey: "gemini-key",
+        openRouterApiKeys: ["rejected-key", "working-key", "working-key", " "],
+      },
+      fetcher,
+    );
+
+    expect(result).toEqual({ ok: true, content: "A polished draft." });
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it("tries the next OpenRouter key when the first key is rate limited", async () => {
+    const fetcher = vi.fn(async (_url: string, init: RequestInit) => {
+      const auth = new Headers(init.headers).get("Authorization");
+      if (auth === "Bearer busy-key") return new Response("rate limited", { status: 429 });
+      return new Response(JSON.stringify(successBody), { status: 200 });
+    });
+
+    const result = await generateWithConfiguredProviders(
+      { systemPrompt: INPUT.systemPrompt, userPrompt: INPUT.userPrompt },
+      { openRouterApiKeys: ["busy-key", "working-key"] },
+      fetcher,
+    );
+
+    expect(result).toEqual({ ok: true, content: "A polished draft." });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not call providers when no keys are configured", async () => {
+    const fetcher = vi.fn(async () => new Response("unexpected", { status: 200 }));
+    const result = await generateWithConfiguredProviders(
+      { systemPrompt: INPUT.systemPrompt, userPrompt: INPUT.userPrompt },
+      { geminiApiKey: " ", openRouterApiKeys: [undefined, " "] },
+      fetcher,
+    );
+    expect(result).toEqual({ ok: false, error: "not_configured" });
+    expect(fetcher).not.toHaveBeenCalled();
   });
 });
