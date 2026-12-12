@@ -35,7 +35,7 @@ export const generateStudioContent = createServerFn({ method: "POST" })
       openRouterConfigured: openRouterKeys.some((key) => Boolean(key?.trim())),
       geminiConfigured: Boolean(geminiKey),
     });
-    if (!geminiKey && !openRouterKeys.some((key) => Boolean(key?.trim()))
+    if (!geminiKey && !openRouterKeys.some((key) => Boolean(key?.trim())))
       return { ok: false as const, error: "not_configured" as const };
 
     const now = Date.now();
