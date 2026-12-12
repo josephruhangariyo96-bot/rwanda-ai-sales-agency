@@ -16,6 +16,8 @@ type OrderOption = {
   currency: string;
   preferred_payment_method: "momo" | "crypto";
   status: string;
+  description?: string;
+  quantity?: number;
 };
 type MarketPayment = {
   id: string;
@@ -47,9 +49,8 @@ export function AdminMarketplacePayments() {
         db
           .from("orders")
           .select(
-            "id,order_number,customer_name,customer_email,service,total_amount,currency,preferred_payment_method,status",
+            "id,order_number,customer_name,customer_email,service,total_amount,currency,preferred_payment_method,status,description,quantity",
           )
-          .gt("total_amount", 0)
           .order("created_at", { ascending: false })
           .limit(200),
         db
@@ -148,6 +149,18 @@ export function AdminMarketplacePayments() {
   };
   const orders = dataQuery.data?.orders ?? [];
   const payments = dataQuery.data?.payments ?? [];
+  const unpricedOrders = orders.filter(
+    (order) =>
+      Number(order.total_amount) <= 0 &&
+      order.status !== "cancelled" &&
+      order.status !== "completed",
+  );
+  const payableOrders = orders.filter(
+    (order) =>
+      Number(order.total_amount) > 0 &&
+      order.status !== "cancelled" &&
+      order.status !== "completed",
+  );
   return (
     <section
       className="space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-5"
@@ -162,6 +175,42 @@ export function AdminMarketplacePayments() {
           in the receiving account before approving.
         </p>
       </div>
+      {unpricedOrders.length > 0 && (
+        <div className="space-y-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+          <h3 className="font-semibold">
+            New enquiries requiring a quotation
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            These requests have no approved price yet. Agree the scope and price
+            with the customer before creating any payment request.
+          </p>
+          {unpricedOrders.map((order) => (
+            <article
+              key={order.id}
+              className="rounded-lg border bg-card p-3"
+            >
+              <p className="font-mono font-semibold">{order.order_number}</p>
+              <p className="text-sm">
+                {order.customer_name} · {order.customer_email}
+              </p>
+              <p className="text-sm font-medium">
+                {order.service} · Quantity: {order.quantity ?? 1}
+              </p>
+              {order.description && (
+                <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
+                  {order.description}
+                </p>
+              )}
+              <p className="mt-2 text-xs text-muted-foreground">
+                Preferred payment:{" "}
+                {order.preferred_payment_method === "crypto"
+                  ? "USDT TRC20"
+                  : "MTN MoMo"}
+              </p>
+            </article>
+          ))}
+        </div>
+      )}
       <form
         onSubmit={createRequest}
         className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
@@ -175,16 +224,12 @@ export function AdminMarketplacePayments() {
             className="h-10 w-full rounded-md border border-input bg-background px-3"
           >
             <option value="">Select order…</option>
-            {orders
-              .filter(
-                (o) => o.status !== "cancelled" && o.status !== "completed",
-              )
-              .map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.order_number} · {o.customer_name} · {o.currency}{" "}
-                  {Number(o.total_amount).toFixed(2)}
-                </option>
-              ))}
+            {payableOrders.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.order_number} · {o.customer_name} · {o.currency}{" "}
+                {Number(o.total_amount).toFixed(2)}
+              </option>
+            ))}
           </select>
         </label>
         <div
