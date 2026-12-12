@@ -9,6 +9,9 @@ create table if not exists public.marketplace_quote_access_attempts (
 create index if not exists marketplace_quote_access_attempts_key_time_idx
   on public.marketplace_quote_access_attempts (attempt_key, created_at);
 
+create index if not exists marketplace_quote_access_attempts_created_at_idx
+  on public.marketplace_quote_access_attempts (created_at);
+
 alter table public.marketplace_quote_access_attempts enable row level security;
 revoke all on public.marketplace_quote_access_attempts from public, anon, authenticated;
 
@@ -35,10 +38,16 @@ begin
     pg_catalog.hashtextextended('marketplace_quote:' || v_key, 0)
   );
 
-  -- Cleanup is scoped to this key, so each request performs bounded work.
+  -- Remove a bounded batch globally; per-key-only cleanup would let unique
+  -- order/email pairs leave stale rows behind indefinitely.
   delete from public.marketplace_quote_access_attempts
-  where attempt_key = v_key
-    and created_at < now() - interval '24 hours';
+  where ctid in (
+    select ctid
+    from public.marketplace_quote_access_attempts
+    where created_at < now() - interval '24 hours'
+    order by created_at
+    limit 250
+  );
 
   select count(*) into v_count
   from public.marketplace_quote_access_attempts
