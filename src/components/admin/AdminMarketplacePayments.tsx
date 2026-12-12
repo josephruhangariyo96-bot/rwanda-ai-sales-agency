@@ -98,14 +98,19 @@ export function AdminMarketplacePayments() {
       });
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Could not create payment request.",
+        error instanceof Error
+          ? error.message
+          : "Could not create payment request.",
       );
     } finally {
       setBusy(null);
     }
   };
 
-  const review = async (payment: MarketPayment, status: "verified" | "rejected") => {
+  const review = async (
+    payment: MarketPayment,
+    status: "verified" | "rejected",
+  ) => {
     setBusy(payment.id);
     try {
       const { data, error } = await db.rpc(
@@ -144,15 +149,17 @@ export function AdminMarketplacePayments() {
   const orders = dataQuery.data?.orders ?? [];
   const payments = dataQuery.data?.payments ?? [];
   return (
-    <section className="space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-5">
+    <section
+      className="space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-5"
+    >
       <div>
         <h2 className="text-lg font-bold">
           AI Market order payments & platform revenue
         </h2>
         <p className="text-sm text-muted-foreground">
           Create payment requests only after agreeing the quotation. The agency
-          commission is fixed at 20% for eligible completed sales. Verify funds in
-          the receiving account before approving.
+          commission is fixed at 20% for eligible completed sales. Verify funds
+          in the receiving account before approving.
         </p>
       </div>
       <form
@@ -169,7 +176,9 @@ export function AdminMarketplacePayments() {
           >
             <option value="">Select order…</option>
             {orders
-              .filter((o) => o.status !== "cancelled" && o.status !== "completed")
+              .filter(
+                (o) => o.status !== "cancelled" && o.status !== "completed",
+              )
               .map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.order_number} · {o.customer_name} · {o.currency}{" "}
@@ -178,7 +187,9 @@ export function AdminMarketplacePayments() {
               ))}
           </select>
         </label>
-        <div className="rounded-md border border-input bg-muted px-3 py-2 text-sm">
+        <div
+          className="rounded-md border border-input bg-muted px-3 py-2 text-sm"
+        >
           Customer's chosen payment method:{" "}
           <strong>
             {orders.find((order) => order.id === orderId)
@@ -197,7 +208,10 @@ export function AdminMarketplacePayments() {
           </div>
         </label>
         <div className="sm:col-span-2 lg:col-span-4">
-          <Button type="submit" disabled={busy === "create" || dataQuery.isPending}>
+          <Button
+            type="submit"
+            disabled={busy === "create" || dataQuery.isPending}
+          >
             {busy === "create" ? "Creating…" : "Create customer payment request"}
           </Button>
         </div>
@@ -206,7 +220,8 @@ export function AdminMarketplacePayments() {
         <p className="text-sm">Loading AI Market payments…</p>
       ) : dataQuery.isError ? (
         <p role="alert" className="text-sm text-destructive">
-          Could not load marketplace payment records. Check admin access and RLS.
+          Could not load marketplace payment records. Check admin access and
+          RLS.
         </p>
       ) : (
         <div className="space-y-3">
@@ -222,7 +237,8 @@ export function AdminMarketplacePayments() {
                   <div>
                     <p className="font-mono font-semibold">{payment.reference}</p>
                     <p className="text-sm text-muted-foreground">
-                      {order?.customer_name ?? "Customer"} · {order?.service ?? "Order"}
+                      {order?.customer_name ?? "Customer"} ·{" "}
+                      {order?.service ?? "Order"}
                     </p>
                   </div>
                   <span className="rounded-full bg-muted px-3 py-1 text-xs">
@@ -254,7 +270,10 @@ export function AdminMarketplacePayments() {
                     <textarea
                       value={notes[payment.id] ?? ""}
                       onChange={(e) =>
-                        setNotes((old) => ({ ...old, [payment.id]: e.target.value }))
+                        setNotes((old) => ({
+                          ...old,
+                          [payment.id]: e.target.value,
+                        }))
                       }
                       maxLength={2000}
                       rows={2}
@@ -284,7 +303,9 @@ export function AdminMarketplacePayments() {
             );
           })}
           {!payments.length && (
-            <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
+            <p
+              className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
+            >
               No AI Market payment requests yet.
             </p>
           )}
