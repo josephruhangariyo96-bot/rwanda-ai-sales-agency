@@ -16,6 +16,8 @@ type OrderOption = {
   currency: string;
   preferred_payment_method: "momo" | "crypto";
   status: string;
+  quote_status: string;
+  quote_expires_at: string | null;
 };
 type MarketPayment = {
   id: string;
@@ -44,6 +46,8 @@ export function AdminMarketplacePayments() {
   const [orderId, setOrderId] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [unitPrices, setUnitPrices] = useState<Record<string, string>>({});
+  const [quoteNotes, setQuoteNotes] = useState<Record<string, string>>({});
 
   const dataQuery = useQuery({
     queryKey: ["admin-marketplace-payments"],
@@ -52,9 +56,8 @@ export function AdminMarketplacePayments() {
         db
           .from("orders")
           .select(
-            "id,order_number,customer_name,customer_email,service,total_amount,currency,preferred_payment_method,status",
+            "id,order_number,customer_name,customer_email,service,total_amount,currency,preferred_payment_method,status,quote_status,quote_expires_at",
           )
-          .gt("total_amount", 0)
           .order("created_at", { ascending: false })
           .limit(200),
         db
@@ -81,6 +84,10 @@ export function AdminMarketplacePayments() {
     const selectedOrder = orders.find((order) => order.id === orderId);
     if (!selectedOrder) {
       toast.error("The selected order could not be found.");
+      return;
+    }
+    if (selectedOrder.quote_status !== "accepted") {
+      toast.error("The customer must accept the quotation before payment.");
       return;
     }
     setBusy("create");
@@ -112,6 +119,20 @@ export function AdminMarketplacePayments() {
     }
   };
 
+  const saveQuote = async (order: OrderOption) => {
+    const unitPrice = Number(unitPrices[order.id] ?? "");
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0) { toast.error("Enter a valid unit price greater than zero."); return; }
+    setBusy("quote:" + order.id);
+    try {
+      const { data, error } = await db.rpc("admin_set_marketplace_order_quote", { p_order_id: order.id, p_unit_price: unitPrice, p_quote_note: quoteNotes[order.id] ?? "" } as never);
+      if (error) throw error;
+      const result = data as unknown as { ok?: boolean; total_amount?: number; currency?: string };
+      if (!result?.ok) throw new Error("Quotation was not saved.");
+      toast.success("Quotation saved: " + result.currency + " " + Number(result.total_amount).toFixed(2));
+      await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Could not save quotation."); }
+    finally { setBusy(null); }
+  };
   const review = async (
     payment: MarketPayment,
     status: "verified" | "rejected",
@@ -180,9 +201,7 @@ export function AdminMarketplacePayments() {
           >
             <option value="">Select order…</option>
             {orders
-              .filter(
-                (o) => o.status !== "cancelled" && o.status !== "completed",
-              )
+              .filter((o) => o.status !== "cancelled" && o.status !== "completed" && o.quote_status === "accepted")
               .map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.order_number} · {o.customer_name} · {o.currency}{" "}
@@ -225,6 +244,36 @@ export function AdminMarketplacePayments() {
       ) : (
         <div className="space-y-3">
           <h3 className="font-semibold">Payment proofs for review</h3>
+          <h3 className="font-semibold">Customer quotations</h3>
+          {orders.filter((order) => order.status !== "cancelled" && order.status !== "completed").map((order) => (
+            <article key={order.id} className="rounded-xl border bg-card p-4">
+              <div className="flex flex-wrap justify-between gap-2">
+                <div>
+                  <p className="font-mono font-semibold">{order.order_number}</p>
+                  <p className="text-sm text-muted-foreground">{order.customer_name} · {order.service}</p>
+                </div>
+                <span className="rounded-full bg-muted px-3 py-1 text-xs">{order.quote_status}</span>
+              </div>
+              {order.quote_status === "accepted" ? (
+                <p className="mt-2 text-sm font-medium">Accepted: {order.currency} {Number(order.total_amount).toFixed(2)}</p>
+              ) : (
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  <label className="space-y-1 text-sm">
+                    <span>Unit price ({order.preferred_payment_method === "crypto" ? "USDT" : "RWF"})</span>
+                    <input type="number" min="0.000001" step="0.000001" value={unitPrices[order.id] ?? ""} onChange={(event) => setUnitPrices((old) => ({ ...old, [order.id]: event.target.value }))} className="h-10 w-full rounded-md border border-input bg-background px-3" />
+                  </label>
+                  <label className="space-y-1 text-sm">
+                    <span>Quotation note (optional)</span>
+                    <input maxLength={1000} value={quoteNotes[order.id] ?? ""} onChange={(event) => setQuoteNotes((old) => ({ ...old, [order.id]: event.target.value }))} className="h-10 w-full rounded-md border border-input bg-background px-3" />
+                  </label>
+                  <div className="sm:col-span-2">
+                    <Button size="sm" disabled={busy === "quote:" + order.id} onClick={() => void saveQuote(order)}>{busy === "quote:" + order.id ? "Saving…" : "Set / update quotation (7 days)"}</Button>
+                  </div>
+                </div>
+              )}
+              {order.quote_expires_at && <p className="mt-2 text-xs text-muted-foreground">Expires: {new Date(order.quote_expires_at).toLocaleString()}</p>}
+            </article>
+          ))}
           {payments.map((payment) => {
             const order = orders.find((item) => item.id === payment.order_id);
             return (

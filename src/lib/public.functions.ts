@@ -185,6 +185,82 @@ export const submitCryptoProof = createServerFn({ method: "POST" })
     return result as Result;
   });
 
+export const lookupMarketplaceQuote = createServerFn({ method: "POST" })
+  .validator((d: unknown) => {
+    const value = d as { orderNumber?: string; customerEmail?: string };
+    if (
+      !value ||
+      typeof value.orderNumber !== "string" ||
+      value.orderNumber.length > 40 ||
+      typeof value.customerEmail !== "string" ||
+      value.customerEmail.length > 254
+    ) {
+      throw new Error("Invalid quotation lookup details.");
+    }
+    return {
+      orderNumber: value.orderNumber.trim(),
+      customerEmail: value.customerEmail.trim().toLowerCase(),
+    };
+  })
+  .handler(async ({ data }) => {
+    const db = publicClient();
+    const { data: result, error } = await db.rpc("lookup_marketplace_order_quote", {
+      p_order_number: data.orderNumber,
+      p_customer_email: data.customerEmail,
+    });
+    if (error) {
+      console.error("marketplace quotation lookup failed", error.message);
+      return { ok: false as const, error: "server" as const };
+    }
+    return result as {
+      ok: boolean;
+      error?: string;
+      order_number?: string;
+      service?: string;
+      quantity?: number;
+      unit_price?: number | null;
+      total_amount?: number | null;
+      currency?: string;
+      quote_status?: string;
+      quoted_at?: string | null;
+      quote_expires_at?: string | null;
+      quote_note?: string | null;
+    };
+  });
+
+export const respondToMarketplaceQuote = createServerFn({ method: "POST" })
+  .validator((d: unknown) => {
+    const value = d as { orderNumber?: string; customerEmail?: string; decision?: string };
+    if (
+      !value ||
+      typeof value.orderNumber !== "string" ||
+      value.orderNumber.length > 40 ||
+      typeof value.customerEmail !== "string" ||
+      value.customerEmail.length > 254 ||
+      (value.decision !== "accepted" && value.decision !== "rejected")
+    ) {
+      throw new Error("Invalid quotation response.");
+    }
+    return {
+      orderNumber: value.orderNumber.trim(),
+      customerEmail: value.customerEmail.trim().toLowerCase(),
+      decision: value.decision,
+    };
+  })
+  .handler(async ({ data }) => {
+    const db = publicClient();
+    const { data: result, error } = await db.rpc("respond_to_marketplace_order_quote", {
+      p_order_number: data.orderNumber,
+      p_customer_email: data.customerEmail,
+      p_decision: data.decision,
+    });
+    if (error) {
+      console.error("marketplace quotation response failed", error.message);
+      return { ok: false as const, error: "server" as const };
+    }
+    return result as { ok: boolean; error?: string; quote_status?: string };
+  });
+
 export const submitMarketplaceOrder = createServerFn({ method: "POST" })
   .validator((d: unknown) => marketplaceOrderSchema.parse(d))
   .handler(async ({ data }): Promise<Result<{ orderNumber: string }>> => {
