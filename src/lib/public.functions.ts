@@ -185,15 +185,22 @@ export const submitCryptoProof = createServerFn({ method: "POST" })
     return result as Result;
   });
 
-
 export const lookupMarketplaceQuote = createServerFn({ method: "POST" })
   .validator((d: unknown) => {
     const value = d as { orderNumber?: string; customerEmail?: string };
-    if (!value || typeof value.orderNumber !== "string" || value.orderNumber.length > 40 ||
-        typeof value.customerEmail !== "string" || value.customerEmail.length > 254) {
+    if (
+      !value ||
+      typeof value.orderNumber !== "string" ||
+      value.orderNumber.length > 40 ||
+      typeof value.customerEmail !== "string" ||
+      value.customerEmail.length > 254
+    ) {
       throw new Error("Invalid quotation lookup details.");
     }
-    return { orderNumber: value.orderNumber.trim(), customerEmail: value.customerEmail.trim().toLowerCase() };
+    return {
+      orderNumber: value.orderNumber.trim(),
+      customerEmail: value.customerEmail.trim().toLowerCase(),
+    };
   })
   .handler(async ({ data }) => {
     const db = publicClient();
@@ -205,21 +212,40 @@ export const lookupMarketplaceQuote = createServerFn({ method: "POST" })
       console.error("marketplace quotation lookup failed", error.message);
       return { ok: false as const, error: "server" as const };
     }
-    return result as { ok: boolean; error?: string; order_number?: string; service?: string;
-      quantity?: number; unit_price?: number | null; total_amount?: number | null;
-      currency?: string; quote_status?: string; quoted_at?: string | null;
-      quote_expires_at?: string | null; quote_note?: string | null };
+    return result as {
+      ok: boolean;
+      error?: string;
+      order_number?: string;
+      service?: string;
+      quantity?: number;
+      unit_price?: number | null;
+      total_amount?: number | null;
+      currency?: string;
+      quote_status?: string;
+      quoted_at?: string | null;
+      quote_expires_at?: string | null;
+      quote_note?: string | null;
+    };
   });
 
 export const respondToMarketplaceQuote = createServerFn({ method: "POST" })
   .validator((d: unknown) => {
     const value = d as { orderNumber?: string; customerEmail?: string; decision?: string };
-    if (!value || typeof value.orderNumber !== "string" || value.orderNumber.length > 40 ||
-        typeof value.customerEmail !== "string" || value.customerEmail.length > 254 ||
-        (value.decision !== "accepted" && value.decision !== "rejected")) {
+    if (
+      !value ||
+      typeof value.orderNumber !== "string" ||
+      value.orderNumber.length > 40 ||
+      typeof value.customerEmail !== "string" ||
+      value.customerEmail.length > 254 ||
+      (value.decision !== "accepted" && value.decision !== "rejected")
+    ) {
       throw new Error("Invalid quotation response.");
     }
-    return { orderNumber: value.orderNumber.trim(), customerEmail: value.customerEmail.trim().toLowerCase(), decision: value.decision };
+    return {
+      orderNumber: value.orderNumber.trim(),
+      customerEmail: value.customerEmail.trim().toLowerCase(),
+      decision: value.decision,
+    };
   })
   .handler(async ({ data }) => {
     const db = publicClient();

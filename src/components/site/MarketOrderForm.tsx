@@ -3,7 +3,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { lookupMarketplaceQuote, respondToMarketplaceQuote, submitMarketplaceOrder } from "@/lib/public.functions";
+import {
+  lookupMarketplaceQuote,
+  respondToMarketplaceQuote,
+  submitMarketplaceOrder,
+} from "@/lib/public.functions";
 import { useI18n } from "@/lib/i18n";
 
 type Props = { options: { value: string; label: string }[] };
@@ -16,7 +20,18 @@ export function MarketOrderForm({ options }: Props) {
   const mutation = useMutation({ mutationFn: send });
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const [submittedEmail, setSubmittedEmail] = useState("");
-  const [quote, setQuote] = useState<{ ok: boolean; error?: string; service?: string; quantity?: number; unit_price?: number | null; total_amount?: number | null; currency?: string; quote_status?: string; quote_expires_at?: string | null; quote_note?: string | null } | null>(null);
+  const [quote, setQuote] = useState<{
+    ok: boolean;
+    error?: string;
+    service?: string;
+    quantity?: number;
+    unit_price?: number | null;
+    total_amount?: number | null;
+    currency?: string;
+    quote_status?: string;
+    quote_expires_at?: string | null;
+    quote_note?: string | null;
+  } | null>(null);
   const [quoteBusy, setQuoteBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
@@ -101,10 +116,13 @@ export function MarketOrderForm({ options }: Props) {
         },
       });
       if (result.ok) {
-        setSubmittedEmail(String(form.get("customerEmail") ?? "").trim().toLowerCase());
+        setSubmittedEmail(
+          String(form.get("customerEmail") ?? "")
+            .trim()
+            .toLowerCase(),
+        );
         setOrderNumber(result.orderNumber);
-      }
-      else setError(labels.failed);
+      } else setError(labels.failed);
     } catch {
       setError(labels.failed);
     }
@@ -113,20 +131,35 @@ export function MarketOrderForm({ options }: Props) {
   const checkQuote = async () => {
     if (!orderNumber || !submittedEmail) return;
     setQuoteBusy(true);
-    try { const result = await lookupQuote({ data: { orderNumber, customerEmail: submittedEmail } }); setQuote(result as typeof quote); }
-    catch { setQuote({ ok: false, error: "server" }); }
-    finally { setQuoteBusy(false); }
+    try {
+      const result = await lookupQuote({ data: { orderNumber, customerEmail: submittedEmail } });
+      setQuote(result as typeof quote);
+    } catch {
+      setQuote({ ok: false, error: "server" });
+    } finally {
+      setQuoteBusy(false);
+    }
   };
 
   const decideQuote = async (decision: "accepted" | "rejected") => {
     if (!orderNumber || !submittedEmail) return;
     setQuoteBusy(true);
     try {
-      const result = await respondQuote({ data: { orderNumber, customerEmail: submittedEmail, decision } });
+      const result = await respondQuote({
+        data: { orderNumber, customerEmail: submittedEmail, decision },
+      });
       if (!result.ok) setQuote({ ok: false, error: "server" });
-      else { const refreshed = await lookupQuote({ data: { orderNumber, customerEmail: submittedEmail } }); setQuote(refreshed as typeof quote); }
-    } catch { setQuote({ ok: false, error: "server" }); }
-    finally { setQuoteBusy(false); }
+      else {
+        const refreshed = await lookupQuote({
+          data: { orderNumber, customerEmail: submittedEmail },
+        });
+        setQuote(refreshed as typeof quote);
+      }
+    } catch {
+      setQuote({ ok: false, error: "server" });
+    } finally {
+      setQuoteBusy(false);
+    }
   };
   if (orderNumber) {
     return (
@@ -140,20 +173,78 @@ export function MarketOrderForm({ options }: Props) {
         <p className="mt-2 rounded-lg bg-background p-3 font-mono font-semibold">{orderNumber}</p>
         <p className="mt-3 text-sm text-muted-foreground">{labels.next}</p>
         <div className="mt-4 space-y-3 rounded-xl border bg-background p-4">
-          <h3 className="font-semibold">{rw ? "Reba igiciro twaguhaye" : fr ? "Consulter votre devis" : "Check your quotation"}</h3>
+          <h3 className="font-semibold">
+            {rw ? "Reba igiciro twaguhaye" : fr ? "Consulter votre devis" : "Check your quotation"}
+          </h3>
           <p className="text-sm text-muted-foreground">{submittedEmail}</p>
-          <Button type="button" variant="outline" disabled={quoteBusy} onClick={() => void checkQuote()}>{quoteBusy ? "Loading…" : rw ? "Reba igiciro" : fr ? "Voir le devis" : "Check quotation"}</Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={quoteBusy}
+            onClick={() => void checkQuote()}
+          >
+            {quoteBusy
+              ? "Loading…"
+              : rw
+                ? "Reba igiciro"
+                : fr
+                  ? "Voir le devis"
+                  : "Check quotation"}
+          </Button>
           {quote && (
             <div className="space-y-2 text-sm">
-              {!quote.ok ? <p role="alert" className="text-destructive">No quotation found yet, or the request could not be loaded.</p> : (
+              {!quote.ok ? (
+                <p role="alert" className="text-destructive">
+                  No quotation found yet, or the request could not be loaded.
+                </p>
+              ) : (
                 <>
-                  <p><strong>Status:</strong> {quote.quote_status}</p>
-                  {quote.total_amount != null && <p><strong>Total:</strong> {quote.currency} {Number(quote.total_amount).toFixed(quote.currency === "USDT" ? 6 : 0)}</p>}
-                  {quote.unit_price != null && <p><strong>Unit price:</strong> {quote.currency} {Number(quote.unit_price).toFixed(quote.currency === "USDT" ? 6 : 0)} × {quote.quantity}</p>}
+                  <p>
+                    <strong>Status:</strong> {quote.quote_status}
+                  </p>
+                  {quote.total_amount != null && (
+                    <p>
+                      <strong>Total:</strong> {quote.currency}{" "}
+                      {Number(quote.total_amount).toFixed(quote.currency === "USDT" ? 6 : 0)}
+                    </p>
+                  )}
+                  {quote.unit_price != null && (
+                    <p>
+                      <strong>Unit price:</strong> {quote.currency}{" "}
+                      {Number(quote.unit_price).toFixed(quote.currency === "USDT" ? 6 : 0)} ×{" "}
+                      {quote.quantity}
+                    </p>
+                  )}
                   {quote.quote_note && <p>{quote.quote_note}</p>}
-                  {quote.quote_expires_at && <p className="text-muted-foreground">Expires: {new Date(quote.quote_expires_at).toLocaleString()}</p>}
-                  {quote.quote_status === "sent" && <div className="flex flex-wrap gap-2 pt-2"><Button type="button" disabled={quoteBusy} onClick={() => void decideQuote("accepted")}>Accept quotation</Button><Button type="button" variant="outline" disabled={quoteBusy} onClick={() => void decideQuote("rejected")}>Reject</Button></div>}
-                  {quote.quote_status === "accepted" && <p className="font-medium text-success">Quotation accepted. We will send payment instructions after confirmation.</p>}
+                  {quote.quote_expires_at && (
+                    <p className="text-muted-foreground">
+                      Expires: {new Date(quote.quote_expires_at).toLocaleString()}
+                    </p>
+                  )}
+                  {quote.quote_status === "sent" && (
+                    <div className="flex flex-wrap gap-2 pt-2">
+                      <Button
+                        type="button"
+                        disabled={quoteBusy}
+                        onClick={() => void decideQuote("accepted")}
+                      >
+                        Accept quotation
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={quoteBusy}
+                        onClick={() => void decideQuote("rejected")}
+                      >
+                        Reject
+                      </Button>
+                    </div>
+                  )}
+                  {quote.quote_status === "accepted" && (
+                    <p className="font-medium text-success">
+                      Quotation accepted. We will send payment instructions after confirmation.
+                    </p>
+                  )}
                 </>
               )}
             </div>
