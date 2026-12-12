@@ -212,7 +212,9 @@ export function AdminMarketplacePayments() {
             type="submit"
             disabled={busy === "create" || dataQuery.isPending}
           >
-            {busy === "create" ? "Creating…" : "Create customer payment request"}
+            {busy === "create"
+              ? "Creating…"
+              : "Create customer payment request"}
           </Button>
         </div>
       </form>
@@ -235,7 +237,9 @@ export function AdminMarketplacePayments() {
               >
                 <div className="flex flex-wrap justify-between gap-2">
                   <div>
-                    <p className="font-mono font-semibold">{payment.reference}</p>
+                    <p className="font-mono font-semibold">
+                      {payment.reference}
+                    </p>
                     <p className="text-sm text-muted-foreground">
                       {order?.customer_name ?? "Customer"} ·{" "}
                       {order?.service ?? "Order"}
@@ -249,8 +253,8 @@ export function AdminMarketplacePayments() {
                   <strong>
                     {payment.currency} {Number(payment.amount).toFixed(2)}
                   </strong>{" "}
-                  · {payment.method === "momo" ? "MTN MoMo" : "Crypto"} · platform
-                  fee {(payment.platform_fee_bps / 100).toFixed(1)}%
+                  · {payment.method === "momo" ? "MTN MoMo" : "Crypto"} ·
+                  platform fee {(payment.platform_fee_bps / 100).toFixed(1)}%
                 </p>
                 {payment.transaction_reference && (
                   <p className="mt-1 break-all text-sm">
