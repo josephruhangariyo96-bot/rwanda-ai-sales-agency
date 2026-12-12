@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { generateWithGemini, generateWithGeminiTTS, generateWithOpenRouter } from "./ai-provider";
+import { generateWithConfiguredProviders, generateWithGeminiTTS } from "./ai-provider";
 
 const inputSchema = z.object({
   kind: z.enum([
@@ -29,15 +29,13 @@ export const generateStudioContent = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     // Providers run server-side only. Prefer configured Gemini; use OpenRouter only as a fallback.
     // This prevents a rejected OpenRouter key from blocking a valid Gemini configuration.
-    const openRouterKey = (
-      process.env["OPENROUTER_API_KEY"] ?? process.env["OPENROUTERAPIKEY"]
-    )?.trim();
     const geminiKey = process.env["GEMINI_API_KEY"]?.trim();
+    const openRouterKeys = [process.env["OPENROUTER_API_KEY"], process.env["OPENROUTERAPIKEY"]];
     console.info("[AI] Provider configuration", {
-      openRouterConfigured: Boolean(openRouterKey),
+      openRouterConfigured: openRouterKeys.some((key) => Boolean(key?.trim())),
       geminiConfigured: Boolean(geminiKey),
     });
-    if (!openRouterKey && !geminiKey)
+    if (!geminiKey && !openRouterKeys.some((key) => Boolean(key?.trim()))
       return { ok: false as const, error: "not_configured" as const };
 
     const now = Date.now();
@@ -95,13 +93,10 @@ ${data.brief}
 
 Create the requested content using the instructions. Make the result coherent and complete. If the brief contains conflicting or missing facts, do not guess; use a clearly marked placeholder.`;
 
-    let generated = geminiKey
-      ? await generateWithGemini({ apiKey: geminiKey, systemPrompt, userPrompt })
-      : { ok: false as const, error: "not_configured" as const };
-
-    if (!generated.ok && openRouterKey) {
-      generated = await generateWithOpenRouter({ apiKey: openRouterKey, systemPrompt, userPrompt });
-    }
+    const generated = await generateWithConfiguredProviders(
+      { systemPrompt, userPrompt },
+      { geminiApiKey: geminiKey, openRouterApiKeys: openRouterKeys },
+    );
 
     if (!generated.ok) {
       console.error("[AI] All configured AI providers failed", generated.error);
