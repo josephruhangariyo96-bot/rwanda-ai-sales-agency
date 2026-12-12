@@ -82,6 +82,34 @@ describe("generateWithConfiguredProviders", () => {
     expect(warn).toHaveBeenCalled();
   });
 
+  it("falls back to OpenRouter when the Gemini network request throws", async () => {
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockRejectedValueOnce(new TypeError("network unavailable"))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: "OpenRouter recovery" } }] }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const result = await generateWithConfiguredProviders(
+      input,
+      { geminiApiKey: "gemini-key", openRouterApiKeys: ["router-key"] },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({ ok: true, content: "OpenRouter recovery" });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(fetchImpl.mock.calls[0]?.[0]).toContain("generativelanguage.googleapis.com");
+    expect(fetchImpl.mock.calls[1]?.[0]).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect(warn).toHaveBeenCalledWith("[AI] Gemini provider fallback", {
+      error: "provider_error",
+    });
+  });
+
   it("returns the last provider failure when every configured provider fails", async () => {
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
