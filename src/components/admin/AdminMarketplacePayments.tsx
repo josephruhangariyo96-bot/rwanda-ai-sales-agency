@@ -152,6 +152,7 @@ export function AdminMarketplacePayments() {
   };
   const orders = dataQuery.data?.orders ?? [];
   const payments = dataQuery.data?.payments ?? [];
+  // prettier-ignore -- isolate this legacy JSX block for a later component extraction.
   return (
     <section className="space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-5">
       <div>
