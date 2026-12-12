@@ -76,7 +76,16 @@ function Services() {
             </article>
           );
         })}
-      </div>
+      <section className="mx-auto max-w-4xl px-4 pb-16" aria-labelledby="services-faq">
+        <h2 id="services-faq" className="text-2xl font-bold">Frequently asked questions about AI services in Rwanda</h2>
+        <p className="mt-2 text-muted-foreground">Practical answers about starting an AI app, chatbot or business automation project with a Rwanda-based team.</p>
+        <div className="mt-6 space-y-4">
+          <article className="rounded-xl border border-border bg-card p-5"><h3 className="font-semibold">Do you serve businesses outside Rwanda?</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">Yes. We are based in Rwanda and accept enquiries from businesses in Rwanda and internationally. Availability, delivery scope and pricing are confirmed for each project.</p></article>
+          <article className="rounded-xl border border-border bg-card p-5"><h3 className="font-semibold">What AI services can I request?</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">You can enquire about AI chatbots, WhatsApp Business workflows, business process automation, marketing content and custom digital solutions. Deliverables are agreed before work begins.</p></article>
+          <article className="rounded-xl border border-border bg-card p-5"><h3 className="font-semibold">How do I request an AI app or chatbot?</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">Send a project brief through our contact page. We review your goals, requirements, scope, timeline and quotation before you commit.</p></article>
+        </div>
+        <div className="mt-8 rounded-2xl border border-border bg-card p-6"><h3 className="text-lg font-semibold">Have an AI or app project in mind?</h3><p className="mt-2 text-muted-foreground">Tell us what you need. We will review the requirements and prepare a clear proposal before work starts.</p><Button asChild className="mt-5"><Link to="/contact">{t.cta.enquire}</Link></Button></div>
+      </section>
     </>
   );
 }
