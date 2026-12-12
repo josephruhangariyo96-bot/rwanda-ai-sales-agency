@@ -252,7 +252,6 @@ describe("Gemini text-to-speech generation", () => {
   });
 });
 
-
 describe("configured AI provider fallback", () => {
   it("tries both distinct OpenRouter keys after Gemini is denied", async () => {
     const fetcher = vi.fn(async (url: string, init: RequestInit) => {
