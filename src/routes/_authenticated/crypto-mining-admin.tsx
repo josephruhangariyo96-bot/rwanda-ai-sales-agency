@@ -67,7 +67,8 @@ function MiningContractsAdminPage() {
 
   const onOwnPurchase = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const values = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const values = new FormData(form);
     setBusy("own-purchase");
     try {
       const result = await createOwnPurchase({ data: {
@@ -76,7 +77,7 @@ function MiningContractsAdminPage() {
         member_note: String(values.get("member_note") ?? ""),
       } });
       toast.success(`Your purchase request ${result.reference} was submitted for independent review.`);
-      event.currentTarget.reset();
+      form.reset();
       await refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Your mining purchase request could not be submitted.");
