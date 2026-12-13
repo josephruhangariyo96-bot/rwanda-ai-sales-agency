@@ -13,15 +13,12 @@ Mbere yo gusaba AI kwandika itangazo, hitamo ikibazo abakiriya bakunze kubaza. U
 Amabwiriza meza agaragaza:
 
 - Umukiriya ugenewe.
-
 - Igicuruzwa cyangwa serivisi isobanurwa.
 
 - Amakuru yemejwe.
-
 - Ururimi n'ahantu ubutumwa buzashyirwa.
 
 - Icyo usaba umusomyi gukora.
-
 - Ibyo AI itemerewe guhimba.
 
 Urugero: “Andika ubutumwa bugufi mu Kinyarwanda bwo kwamamaza iki gicuruzwa kuri Facebook. Koresha amakuru nahawe gusa. Ntuhimbe igabanyirizwa ry'igiciro, garanti, umubare w'ibicuruzwa bihari cyangwa isezerano ryo kugeza ku mukiriya. Soza usaba abantu kubaza niba gihari ubu.”
@@ -43,15 +40,12 @@ Ntushyire muri AI ikoreshwa na bose passwords, private keys, ibyangombwa, gihamy
 Uburyo bworoshye:
 
 1. Andika ikibazo nyacyo umukiriya yabajije.
-
 2. Kusanya amakuru yemejwe n'ubucuruzi.
 
 3. Saba AI gutegura umushinga w'ubutumwa.
-
 4. Suzuma ukuri, imvugo, ururimi n'umutekano w'amakuru.
 
 5. Tangaza nyuma yo kwemezwa n'umuntu.
-
 6. Kurikirana ibibazo nyabyo n'ibicuruzwa byagurishijwe.
 
 ## Pima ibisubizo bifite agaciro
