@@ -86,12 +86,12 @@ begin
   if p_method is distinct from v_order.preferred_payment_method then
     raise exception 'Payment method must match the customer preference.' using errcode = '22023';
   end if;
-  -- The agreed contract is USD-denominated USDT TRC20: currency remains USD,
-  -- while the payment method identifies the USDT asset and TRC20 network.
-  -- Keep this distinct from RWF-denominated MTN MoMo orders and legacy USD rows.
+  -- Match the active customer order-intake and quote contract: USDT TRC20
+  -- orders are denominated in USDT; MTN MoMo orders are denominated in RWF.
+  -- Legacy USD ledger rows remain supported and are never rewritten.
   if (p_method = 'momo' and v_order.currency <> 'RWF')
-     or (p_method = 'crypto' and v_order.currency <> 'USD') then
-    raise exception 'MTN MoMo orders must use RWF and USDT TRC20 orders must be USD-denominated.' using errcode = '22023';
+     or (p_method = 'crypto' and v_order.currency <> 'USDT') then
+    raise exception 'MTN MoMo orders must use RWF and USDT TRC20 orders must use USDT.' using errcode = '22023';
   end if;
 
   if exists (
