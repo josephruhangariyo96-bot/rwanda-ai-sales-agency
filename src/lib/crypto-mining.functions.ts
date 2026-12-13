@@ -384,13 +384,31 @@ export const reviewMiningPayment = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { data: existing, error: existingError } = await context.supabase
       .from("crypto_mining_contract_payments")
-      .select("id,user_id,status")
+      .select("id,user_id,purchase_request_id,status")
       .eq("id", data.id)
       .maybeSingle();
     if (existingError || !existing || existing.status !== "submitted")
       throw new Error("Payment proof review failed or it has already been reviewed.");
     if (existing.user_id === context.userId)
       throw new Error("An administrator cannot verify or reject their own mining payment.");
+
+    // Bind the proof to its parent request before an administrator can verify it.
+    // This prevents a mismatched payment.user_id from being used to approve another
+    // member's purchase request (or a request that is no longer approved).
+    const { data: purchaseRequest, error: purchaseRequestError } = await context.supabase
+      .from("crypto_mining_purchase_requests")
+      .select("id,user_id,status")
+      .eq("id", existing.purchase_request_id)
+      .maybeSingle();
+    if (
+      purchaseRequestError ||
+      !purchaseRequest ||
+      purchaseRequest.user_id !== existing.user_id ||
+      purchaseRequest.status !== "approved"
+    ) {
+      throw new Error("Payment proof does not match an approved purchase request.");
+    }
+
     const { data: updated, error } = await context.supabase
       .from("crypto_mining_contract_payments")
       .update({
@@ -400,6 +418,8 @@ export const reviewMiningPayment = createServerFn({ method: "POST" })
         reviewed_at: new Date().toISOString(),
       })
       .eq("id", data.id)
+      .eq("user_id", existing.user_id)
+      .eq("purchase_request_id", purchaseRequest.id)
       .eq("status", "submitted")
       .select("id")
       .maybeSingle();
