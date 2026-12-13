@@ -60,6 +60,10 @@ begin
   if v_order.quote_status <> 'accepted' then
     raise exception 'Customer must accept the quotation before payment.' using errcode = '22023';
   end if;
+  if v_order.quote_expires_at is not null
+     and v_order.quote_expires_at <= now() then
+    raise exception 'The accepted quotation has expired; issue a new quotation.' using errcode = '22023';
+  end if;
   if p_method is distinct from v_order.preferred_payment_method then
     raise exception 'Payment method must match the customer preference.' using errcode = '22023';
   end if;
@@ -154,6 +158,10 @@ begin
     end if;
     if v_order.quote_status <> 'accepted' then
       raise exception 'The customer must accept the quotation before payment verification.';
+    end if;
+    if v_order.quote_expires_at is not null
+       and v_order.quote_expires_at <= now() then
+      raise exception 'The accepted quotation has expired; issue a new quotation.';
     end if;
     if exists (
       select 1 from public.marketplace_order_payments
