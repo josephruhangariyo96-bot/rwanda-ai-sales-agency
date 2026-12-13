@@ -3,13 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  CheckCircle2,
-  CircleDollarSign,
-  FileCheck2,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, CheckCircle2, CircleDollarSign, FileCheck2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -329,8 +323,8 @@ function MiningContractsAdminPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             Admins can purchase for their own signed-in account using the same verified offers as
             members. The server assigns the requester identity from the session; this form cannot
-            purchase for another user. Your request and payment must be independently reviewed.
-            You cannot approve your own request or verify your own payment.
+            purchase for another user. Your request and payment must be independently reviewed. You
+            cannot approve your own request or verify your own payment.
           </p>
         </div>
         {offersQuery.isPending ? (
@@ -410,8 +404,8 @@ function MiningContractsAdminPage() {
                 {request.status === "approved" ? (
                   <p className="mt-2 text-sm text-muted-foreground">
                     Approved. Submit payment proof using the same account in the member Mining
-                    Contracts marketplace; activation still requires independently verified
-                    payment and provider confirmation.
+                    Contracts marketplace; activation still requires independently verified payment
+                    and provider confirmation.
                   </p>
                 ) : null}
                 {request.admin_note ? (
