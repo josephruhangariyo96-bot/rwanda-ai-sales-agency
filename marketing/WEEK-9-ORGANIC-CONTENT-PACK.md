@@ -1,5 +1,4 @@
 # Week 9 Organic Growth Content Pack
-
 **Campaign window:** 11–17 January 2027  
 **Primary goal:** Earn qualified enquiries for Rwanda AI Sales Agency services and attract trustworthy sellers and buyers to AI Market.  
 **Languages:** Kinyarwanda, English, French  
