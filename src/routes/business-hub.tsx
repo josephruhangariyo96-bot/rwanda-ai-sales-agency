@@ -432,7 +432,7 @@ function BusinessHubPage() {
             {ecosystem.ctaTitle}
           </h2>
           <p className="mt-3 max-w-2xl opacity-90">
-            {ecosystem.ctaIntro}
+            {ecosystem.ctaBody}
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg" variant="secondary">
