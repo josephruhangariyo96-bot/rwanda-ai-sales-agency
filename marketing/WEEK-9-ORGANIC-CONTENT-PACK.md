@@ -117,6 +117,7 @@ Add captions in Kinyarwanda, English and French. Do not show customer informatio
 
 ## Measurement sheet
 Record once per day:
+
 - Post URL and platform
 - Reach / impressions (if platform provides them)
 - Link clicks
