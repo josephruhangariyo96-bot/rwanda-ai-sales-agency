@@ -1,0 +1,37 @@
+name: Format AI Market service test
+
+on:
+  push:
+    branches:
+      - fix/ai-market-stable-service-ids-20261213
+    paths:
+      - .github/workflows/format-ai-market-test.yml
+      - src/test/marketplace-services.test.ts
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/ai-market-stable-service-ids-20261213
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --no-save
+      - run: bunx prettier --write src/test/marketplace-services.test.ts
+      - name: Commit formatting if needed
+        run: |
+          if git diff --quiet -- src/test/marketplace-services.test.ts; then
+            echo "Already formatted."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/test/marketplace-services.test.ts
+          git commit -m "style(ai-market): apply repository Prettier to service tests"
+          git push origin HEAD:fix/ai-market-stable-service-ids-20261213
