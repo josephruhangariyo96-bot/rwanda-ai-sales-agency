@@ -5,6 +5,12 @@
 --   2. The order lock serializes all payment state transitions for that order.
 --   3. A second verified payment is rejected before revenue is inserted.
 --
+-- A partial unique index is the final database-level invariant. The current
+-- production inspection found zero verified payment rows before this proposal.
+CREATE UNIQUE INDEX IF NOT EXISTS marketplace_order_payments_one_verified_per_order_idx
+  ON public.marketplace_order_payments (order_id)
+  WHERE status = 'verified';
+
 -- IMPORTANT: This migration is a reviewed proposal only. Do not apply to
 -- production until issue #106 (production migration-history reconciliation)
 -- is completed and this exact migration is rehearsed on a disposable database.
@@ -28,7 +34,7 @@ BEGIN
     RAISE EXCEPTION 'Admin access required.' USING errcode = '42501';
   END IF;
 
-  IF p_method NOT IN ('momo', 'crypto') THEN
+  IF p_method IS NULL OR p_method NOT IN ('momo', 'crypto') THEN
     RAISE EXCEPTION 'Invalid payment method.' USING errcode = '22023';
   END IF;
 
@@ -112,7 +118,7 @@ BEGIN
     RAISE EXCEPTION 'Admin access required.' USING errcode = '42501';
   END IF;
 
-  IF p_status NOT IN ('verified', 'rejected') THEN
+  IF p_status IS NULL OR p_status NOT IN ('verified', 'rejected') THEN
     RAISE EXCEPTION 'Invalid payment status.';
   END IF;
 
