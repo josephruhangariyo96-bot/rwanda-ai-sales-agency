@@ -346,6 +346,67 @@ function AIMarketPage() {
   const copy = ui[lang];
   const [category, setCategory] = useState<Category>("all");
   const [search, setSearch] = useState("");
+  const marketStructuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://rwanda-ai-sales-agency.vercel.app/ai-market#webpage",
+        url: "https://rwanda-ai-sales-agency.vercel.app/ai-market",
+        name: copy.title,
+        description: copy.subtitle,
+        inLanguage: lang,
+        breadcrumb: {
+          "@id": "https://rwanda-ai-sales-agency.vercel.app/ai-market#breadcrumb",
+        },
+        mainEntity: { "@id": "https://rwanda-ai-sales-agency.vercel.app/ai-market#services" },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://rwanda-ai-sales-agency.vercel.app/ai-market#breadcrumb",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: "https://rwanda-ai-sales-agency.vercel.app/",
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: copy.title,
+            item: "https://rwanda-ai-sales-agency.vercel.app/ai-market",
+          },
+        ],
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://rwanda-ai-sales-agency.vercel.app/ai-market#services",
+        name: copy.title,
+        itemListElement: services.map((service, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "Service",
+            name: service.copy[lang].title,
+            description: service.copy[lang].summary,
+            serviceType: service.category,
+            provider: {
+              "@type": "Organization",
+              name: "Rwanda AI Sales Agency",
+              url: "https://rwanda-ai-sales-agency.vercel.app/",
+            },
+            areaServed: [
+              { "@type": "Country", name: "Rwanda" },
+              { "@type": "Place", name: "Worldwide" },
+            ],
+            availableLanguage: ["English", "French", "Kinyarwanda"],
+          },
+        })),
+      },
+    ],
+  };
+
   const visibleServices = useMemo(() => {
     const term = search.trim().toLocaleLowerCase(lang);
     return services.filter((service) => {
@@ -363,6 +424,10 @@ function AIMarketPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(marketStructuredData) }}
+      />
       <PageHeader title={copy.title} subtitle={copy.subtitle} />
       <section className="mx-auto max-w-6xl px-4 py-10">
         <div className="rounded-3xl border border-primary/25 bg-primary/5 p-6 sm:p-8">
