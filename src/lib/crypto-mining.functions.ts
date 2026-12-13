@@ -343,6 +343,15 @@ export const reviewMiningPurchaseRequest = createServerFn({ method: "POST" })
   )
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
+    const { data: existing, error: existingError } = await context.supabase
+      .from("crypto_mining_purchase_requests")
+      .select("id,user_id,status")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (existingError || !existing || existing.status !== "pending_review")
+      throw new Error("Purchase request review failed or it has already been reviewed.");
+    if (existing.user_id === context.userId)
+      throw new Error("An administrator cannot review their own mining purchase request.");
     const { data: updated, error } = await context.supabase
       .from("crypto_mining_purchase_requests")
       .update({
@@ -373,6 +382,15 @@ export const reviewMiningPayment = createServerFn({ method: "POST" })
   )
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
+    const { data: existing, error: existingError } = await context.supabase
+      .from("crypto_mining_contract_payments")
+      .select("id,user_id,status")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (existingError || !existing || existing.status !== "submitted")
+      throw new Error("Payment proof review failed or it has already been reviewed.");
+    if (existing.user_id === context.userId)
+      throw new Error("An administrator cannot verify or reject their own mining payment.");
     const { data: updated, error } = await context.supabase
       .from("crypto_mining_contract_payments")
       .update({
