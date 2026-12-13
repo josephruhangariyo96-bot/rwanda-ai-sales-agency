@@ -57,11 +57,7 @@ function Index() {
               size="lg"
               className="bg-whatsapp text-whatsapp-foreground hover:bg-whatsapp/90"
             >
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
                 <WhatsAppIcon /> {t.cta.whatsapp}
               </a>
             </Button>
