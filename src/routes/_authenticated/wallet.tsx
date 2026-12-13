@@ -125,6 +125,8 @@ function MemberWalletPage() {
     const numericAmount = Number(amount);
     if (!recipient || !Number.isFinite(numericAmount) || numericAmount <= 0) return;
     if (currency === "RWF" && !Number.isInteger(numericAmount)) return;
+    if (currency === "USDT" && numericAmount !== Number(numericAmount.toFixed(6))) return;
+    if (currency === "USD" && numericAmount !== Number(numericAmount.toFixed(8))) return;
     setBusy(true);
     setMessage("");
     idempotencyKey.current ??= crypto.randomUUID();
@@ -148,8 +150,13 @@ function MemberWalletPage() {
   }
 
   const numericAmount = Number(amount);
-  const validAmount = amount.trim() !== "" && Number.isFinite(numericAmount) &&
-    numericAmount > 0 && (currency !== "RWF" || Number.isInteger(numericAmount));
+  const validAmount =
+    amount.trim() !== "" &&
+    Number.isFinite(numericAmount) &&
+    numericAmount > 0 &&
+    (currency !== "RWF" || Number.isInteger(numericAmount)) &&
+    (currency !== "USDT" || numericAmount === Number(numericAmount.toFixed(6))) &&
+    (currency !== "USD" || numericAmount === Number(numericAmount.toFixed(8)));
 
   return (
     <main className="mx-auto max-w-5xl space-y-8 px-4 py-10">
