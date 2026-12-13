@@ -2,6 +2,25 @@
 -- This migration follows the quote-acceptance and public-RPC rate-limit migrations.
 -- It is review-only until the PR is approved and deployed.
 
+-- Preserve legacy USD payment records while allowing the explicitly selected USDT asset.
+-- Quote acceptance stores USDT for USDT TRC20 orders, while the original payment
+-- lifecycle allowed only USD/RWF. Extend both ledgers without rewriting legacy USD.
+alter table public.marketplace_order_payments
+  drop constraint if exists marketplace_order_payments_currency_check;
+alter table public.marketplace_order_payments
+  add constraint marketplace_order_payments_currency_check
+  check (currency in ('USD', 'RWF', 'USDT')) not valid;
+alter table public.marketplace_order_payments
+  validate constraint marketplace_order_payments_currency_check;
+
+alter table public.marketplace_platform_revenue
+  drop constraint if exists marketplace_platform_revenue_currency_check;
+alter table public.marketplace_platform_revenue
+  add constraint marketplace_platform_revenue_currency_check
+  check (currency in ('USD', 'RWF', 'USDT')) not valid;
+alter table public.marketplace_platform_revenue
+  validate constraint marketplace_platform_revenue_currency_check;
+
 -- Fail safely rather than silently choosing between legacy duplicate payments.
 do $preflight$
 begin
