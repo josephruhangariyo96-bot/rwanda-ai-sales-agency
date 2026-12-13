@@ -48,9 +48,7 @@ function Index() {
           <h1 className="mt-6 max-w-4xl text-4xl font-extrabold leading-tight sm:text-6xl">
             <span className="text-gradient">{h.title}</span>
           </h1>
-          <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
-            {h.subtitle}
-          </p>
+          <p className="mt-6 max-w-2xl text-lg text-muted-foreground">{h.subtitle}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button
               asChild
@@ -86,10 +84,7 @@ function Index() {
         <h2 className="text-2xl font-bold sm:text-3xl">{h.whyTitle}</h2>
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
           {h.why.map((w) => (
-            <div
-              key={w.t}
-              className="rounded-2xl border border-border bg-card p-6"
-            >
+            <div key={w.t} className="rounded-2xl border border-border bg-card p-6">
               <h3 className="font-semibold text-primary">{w.t}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{w.d}</p>
             </div>
@@ -128,9 +123,7 @@ function Index() {
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="rounded-3xl border border-border bg-card p-8 sm:p-12">
           <h2 className="text-2xl font-bold">{h.honestTitle}</h2>
-          <p className="mt-3 max-w-3xl text-muted-foreground">
-            {h.honestBody}
-          </p>
+          <p className="mt-3 max-w-3xl text-muted-foreground">{h.honestBody}</p>
         </div>
       </section>
 
