@@ -18,6 +18,8 @@ export const Route = createFileRoute("/crypto-market")({
 });
 
 type Asset = Awaited<ReturnType<typeof listCryptoMarketAssets>>[number];
+const marketBadgeClassName =
+  "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold text-muted-foreground";
 const money = (value: number | null | undefined) =>
   value == null
     ? "—"
@@ -50,7 +52,7 @@ function CryptoMarketPage() {
   return (
     <main className="mx-auto max-w-7xl space-y-8 px-4 py-10">
       <header className="max-w-3xl space-y-3">
-        <div className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold text-muted-foreground">
+        <div className={marketBadgeClassName}>
           <Sparkles className="size-4" /> AI-assisted market intelligence
         </div>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Global Crypto Market</h1>
