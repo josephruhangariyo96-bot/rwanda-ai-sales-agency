@@ -13,15 +13,12 @@ Before asking an AI tool to write a post, identify one question customers actual
 A useful prompt states:
 
 - Who the customer is.
-
 - What product or service is being described.
 
 - Which facts are confirmed.
-
 - The language and channel required.
 
 - The action the reader should take.
-
 - What the tool must not invent.
 
 For example: “Write a short Kinyarwanda Facebook caption for this product. Use only the details below. Do not invent a discount, warranty, stock level or delivery promise. End by inviting customers to ask for current availability.”
@@ -43,15 +40,12 @@ Do not paste passwords, private keys, identity documents, payment evidence, priv
 A simple workflow is:
 
 1. Record a real customer question.
-
 2. Collect verified facts from the business.
 
 3. Draft with an AI tool.
-
 4. Check accuracy, tone, language and privacy.
 
 5. Publish manually after approval.
-
 6. Track genuine enquiries and completed sales.
 
 ## Measure business outcomes, not just views
