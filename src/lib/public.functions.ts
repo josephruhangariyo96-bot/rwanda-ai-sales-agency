@@ -8,6 +8,7 @@ import {
 } from "./schemas";
 import type { PaymentMethod, PaymentStatus } from "./payments";
 import { getAdmin, ipHash, publicClient } from "./public.server";
+import { getMarketplaceServiceLabel } from "./marketplace-services";
 
 type Result<T = object> =
   | ({ ok: true } & T)
@@ -197,7 +198,7 @@ export const submitMarketplaceOrder = createServerFn({ method: "POST" })
         p_customer_name: data.customerName,
         p_customer_email: data.customerEmail.toLowerCase(),
         p_customer_phone: data.customerPhone ?? null,
-        p_service: data.service,
+        p_service: getMarketplaceServiceLabel(data.service),
         p_description: data.description,
         p_consent: data.consent,
         p_quantity: data.quantity,
