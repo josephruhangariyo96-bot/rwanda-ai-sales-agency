@@ -85,17 +85,24 @@ function CryptoMarketPage() {
       </section>
 
       {query.isPending ? (
-        <div className="rounded-xl border p-8 text-center text-muted-foreground">Loading verified market-source data…</div>
+        <div className="rounded-xl border p-8 text-center text-muted-foreground">
+          Loading verified market-source data…
+        </div>
       ) : query.isError ? (
         <div className="rounded-xl border p-8 text-center">
           <p className="font-semibold">Market data could not be loaded.</p>
           <p className="mt-2 text-sm text-muted-foreground">Please try again shortly.</p>
-          <Button className="mt-4" onClick={() => void query.refetch()}>Try again</Button>
+          <Button className="mt-4" onClick={() => void query.refetch()}>
+            Try again
+          </Button>
         </div>
       ) : assets.length === 0 ? (
         <div className="rounded-xl border p-8 text-center">
           <p className="font-semibold">The first automatic market sync is pending.</p>
-          <p className="mt-2 text-sm text-muted-foreground">The daily scheduled job will populate this page after the updated production deployment is active.</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            The daily scheduled job will populate this page after the updated production
+            deployment is active.
+          </p>
         </div>
       ) : (
         <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -167,13 +174,20 @@ function CryptoMarketPage() {
                 <div className="mb-2 flex items-center gap-2 text-xs font-semibold">
                   <Sparkles className="size-3.5" /> AI educational profile
                 </div>
-                <p className="text-sm leading-6 text-muted-foreground">{asset.ai_summary ?? "AI profile is queued for automatic generation. This asset's market data is sourced separately from any mining or reward programme."}</p>
+                <p className="text-sm leading-6 text-muted-foreground">
+                  {asset.ai_summary ??
+                    "AI profile is queued for automatic generation. This asset's market data is sourced separately from any mining or reward programme."}
+                </p>
               </div>
             </article>
           ))}
         </section>
       )}
-      <p className="text-xs text-muted-foreground">Market metadata source: CoinGecko. AI profiles are generated from the market fields stored by the scheduled scanner and may be incomplete. Always check official project documentation before using any crypto service.</p>
+      <p className="text-xs text-muted-foreground">
+        Market metadata source: CoinGecko. AI profiles are generated from the market fields stored
+        by the scheduled scanner and may be incomplete. Always check official project documentation
+        before using any crypto service.
+      </p>
     </main>
   );
 }
