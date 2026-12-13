@@ -29,9 +29,9 @@ describe("AI Market stable service identifiers", () => {
   it.each(["AI customer-support assistant", "unknown-service", ""])(
     "rejects non-catalogue service values: %s",
     (service) => {
-      expect(
-        marketplaceOrderSchema.safeParse({ ...validOrder, service }).success,
-      ).toBe(false);
+      expect(marketplaceOrderSchema.safeParse({ ...validOrder, service }).success).toBe(
+        false,
+      );
     },
   );
 
