@@ -11,11 +11,17 @@ Avant de demander à un outil d'IA de rédiger une publication, identifiez une q
 ## Donnez des consignes précises et limitées
 
 Une bonne consigne précise :
+
 - Le type de client visé.
+
 - Le produit ou service présenté.
+
 - Les faits confirmés.
+
 - La langue et le canal de publication.
+
 - L'action attendue du lecteur.
+
 - Les éléments que l'outil ne doit pas inventer.
 
 Exemple : « Rédige une courte publication en français pour Facebook au sujet de ce produit. Utilise uniquement les informations ci-dessous. N'invente ni réduction, ni garantie, ni niveau de stock, ni promesse de livraison. Termine en invitant les clients à demander la disponibilité actuelle. »
@@ -35,11 +41,17 @@ Ne collez pas de mots de passe, clés privées, pièces d'identité, preuves de 
 ## Gardez une validation humaine
 
 Processus simple :
+
 1. Notez une vraie question client.
+
 2. Rassemblez les informations vérifiées.
+
 3. Demandez à l'IA de préparer un brouillon.
+
 4. Vérifiez l'exactitude, le ton, la langue et la confidentialité.
+
 5. Publiez manuellement après validation.
+
 6. Suivez les demandes réelles et les ventes finalisées.
 
 ## Mesurez les résultats commerciaux, pas seulement les vues
