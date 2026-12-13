@@ -141,6 +141,11 @@ BEGIN
     RAISE EXCEPTION 'Order not found.';
   END IF;
 
+  IF p_status = 'verified'
+     AND v_order.status IN ('cancelled', 'completed') THEN
+    RAISE EXCEPTION 'A cancelled or completed order cannot receive a verified payment.';
+  END IF;
+
   SELECT * INTO v_payment
   FROM public.marketplace_order_payments
   WHERE id = p_payment_id
