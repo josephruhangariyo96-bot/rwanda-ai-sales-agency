@@ -55,10 +55,12 @@ function CryptoMarketPage() {
         <div className={marketBadgeClassName}>
           <Sparkles className="size-4" /> AI-assisted market intelligence
         </div>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Global Crypto Market</h1>
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+          Global Crypto Market
+        </h1>
         <p className="text-muted-foreground">
-          Real crypto assets matched by their CoinGecko IDs, with market data refreshed
-          automatically and short AI-generated educational profiles.
+          Real crypto assets matched by their CoinGecko IDs, with market data
+          refreshed automatically and short AI-generated educational profiles.
         </p>
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
           <span>Source: CoinGecko</span>
