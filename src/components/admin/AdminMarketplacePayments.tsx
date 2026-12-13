@@ -35,7 +35,12 @@ type MarketPayment = {
   admin_notes: string | null;
 };
 const db = supabase as unknown as SupabaseClient;
+const commissionDisplayClassName = [
+  "flex h-10 items-center rounded-md border border-input bg-muted",
+  "px-3 font-semibold",
+].join(" ");
 
+// prettier-ignore
 export function AdminMarketplacePayments() {
   const queryClient = useQueryClient();
   const [orderId, setOrderId] = useState("");
@@ -161,10 +166,9 @@ export function AdminMarketplacePayments() {
       order.status !== "cancelled" &&
       order.status !== "completed",
   );
+  // prettier-ignore
   return (
-    <section
-      className="space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-5"
-    >
+    <section className="space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-5">
       <div>
         <h2 className="text-lg font-bold">
           AI Market order payments & platform revenue
@@ -185,10 +189,7 @@ export function AdminMarketplacePayments() {
             with the customer before creating any payment request.
           </p>
           {unpricedOrders.map((order) => (
-            <article
-              key={order.id}
-              className="rounded-lg border bg-card p-3"
-            >
+            <article key={order.id} className="rounded-lg border bg-card p-3">
               <p className="font-mono font-semibold">{order.order_number}</p>
               <p className="text-sm">
                 {order.customer_name} · {order.customer_email}
@@ -225,16 +226,14 @@ export function AdminMarketplacePayments() {
           >
             <option value="">Select order…</option>
             {payableOrders.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.order_number} · {o.customer_name} · {o.currency}{" "}
-                {Number(o.total_amount).toFixed(2)}
-              </option>
-            ))}
+                <option key={o.id} value={o.id}>
+                  {o.order_number} · {o.customer_name} · {o.currency}{" "}
+                  {Number(o.total_amount).toFixed(2)}
+                </option>
+              ))}
           </select>
         </label>
-        <div
-          className="rounded-md border border-input bg-muted px-3 py-2 text-sm"
-        >
+        <div className="rounded-md border border-input bg-muted px-3 py-2 text-sm">
           Customer's chosen payment method:{" "}
           <strong>
             {orders.find((order) => order.id === orderId)
@@ -247,16 +246,13 @@ export function AdminMarketplacePayments() {
           <span>Agency commission</span>
           <div
             aria-label="Fixed agency commission: 20 percent"
-            className="flex h-10 items-center rounded-md border border-input bg-muted px-3 font-semibold"
+            className={commissionDisplayClassName}
           >
             20% — eligible completed sales only
           </div>
         </label>
         <div className="sm:col-span-2 lg:col-span-4">
-          <Button
-            type="submit"
-            disabled={busy === "create" || dataQuery.isPending}
-          >
+          <Button type="submit" disabled={busy === "create" || dataQuery.isPending}>
             {busy === "create" ? "Creating…" : "Create customer payment request"}
           </Button>
         </div>
@@ -294,8 +290,8 @@ export function AdminMarketplacePayments() {
                   <strong>
                     {payment.currency} {Number(payment.amount).toFixed(2)}
                   </strong>{" "}
-                  · {payment.method === "momo" ? "MTN MoMo" : "Crypto"} · platform
-                  fee {(payment.platform_fee_bps / 100).toFixed(1)}%
+                  · {payment.method === "momo" ? "MTN MoMo" : "Crypto"} ·
+                  platform fee {(payment.platform_fee_bps / 100).toFixed(1)}%
                 </p>
                 {payment.transaction_reference && (
                   <p className="mt-1 break-all text-sm">
@@ -348,9 +344,7 @@ export function AdminMarketplacePayments() {
             );
           })}
           {!payments.length && (
-            <p
-              className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
-            >
+            <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
               No AI Market payment requests yet.
             </p>
           )}
