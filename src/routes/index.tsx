@@ -35,7 +35,15 @@ function Index() {
             </Button>
             <Button asChild size="lg" className="bg-gradient-brand shadow-glow"><Link to="/contact">{t.cta.enquire} <ArrowRight /></Link></Button>
             <Button asChild size="lg" variant="outline"><Link to="/pricing">{t.cta.pricing}</Link></Button>
-            <Button asChild size="lg" variant="outline"><a href="https://github.com/josephruhangariyo96-bot/rwanda-ai-sales-agency/releases" target="_blank" rel="noopener noreferrer">Android APK</a></Button>
+            <Button asChild size="lg" variant="outline">
+              <a
+                href="https://github.com/josephruhangariyo96-bot/rwanda-ai-sales-agency/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Android APK
+              </a>
+            </Button>
           </div>
         </div>
       </section>
