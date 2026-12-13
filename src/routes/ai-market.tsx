@@ -356,15 +356,27 @@ function AIMarketPage() {
         name: copy.title,
         description: copy.subtitle,
         inLanguage: lang,
-        breadcrumb: { "@id": "https://rwanda-ai-sales-agency.vercel.app/ai-market#breadcrumb" },
+        breadcrumb: {
+          "@id": "https://rwanda-ai-sales-agency.vercel.app/ai-market#breadcrumb",
+        },
         mainEntity: { "@id": "https://rwanda-ai-sales-agency.vercel.app/ai-market#services" },
       },
       {
         "@type": "BreadcrumbList",
         "@id": "https://rwanda-ai-sales-agency.vercel.app/ai-market#breadcrumb",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: "https://rwanda-ai-sales-agency.vercel.app/" },
-          { "@type": "ListItem", position: 2, name: copy.title, item: "https://rwanda-ai-sales-agency.vercel.app/ai-market" },
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: "https://rwanda-ai-sales-agency.vercel.app/",
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: copy.title,
+            item: "https://rwanda-ai-sales-agency.vercel.app/ai-market",
+          },
         ],
       },
       {
