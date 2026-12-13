@@ -37,6 +37,12 @@ begin
   if p_currency = 'RWF' and p_amount <> trunc(p_amount) then
     raise exception 'RWF transfers must use whole-number amounts';
   end if;
+  if p_currency = 'USDT' and p_amount <> round(p_amount, 6) then
+    raise exception 'USDT transfers support at most 6 decimal places';
+  end if;
+  if p_currency = 'USD' and p_amount <> round(p_amount, 8) then
+    raise exception 'USD transfers support at most 8 decimal places';
+  end if;
   if not exists(select 1 from auth.users where id = p_to_user) then
     raise exception 'Recipient not found';
   end if;
