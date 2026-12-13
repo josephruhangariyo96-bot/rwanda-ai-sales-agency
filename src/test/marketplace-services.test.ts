@@ -23,13 +23,14 @@ describe("AI Market stable service identifiers", () => {
     expect(getMarketplaceServiceLabel(id)).toBe(label);
   });
 
-  it.each([
-    "AI customer-support assistant",
-    "unknown-service",
-    "",
-  ])("rejects non-catalogue service values: %s", (service) => {
-    expect(marketplaceOrderSchema.safeParse({ ...validOrder, service }).success).toBe(false);
-  });
+  it.each(["AI customer-support assistant", "unknown-service", ""])(
+    "rejects non-catalogue service values: %s",
+    (service) => {
+      expect(marketplaceOrderSchema.safeParse({ ...validOrder, service }).success).toBe(
+        false,
+      );
+    },
+  );
 
   it("accepts a stable catalogue ID in an otherwise valid order", () => {
     expect(marketplaceOrderSchema.safeParse(validOrder).success).toBe(true);
