@@ -10,8 +10,8 @@ export const Route = createFileRoute("/crypto-market")({
   head: () =>
     pageHead(
       "Global Crypto Market & AI Insights",
-      "Live market metadata for real crypto assets, with concise AI-generated educational summaries. " +
-        "Market listings do not prove mining or reward eligibility.",
+      "Live market metadata for real crypto assets, with concise AI-generated " +
+        "educational summaries. Market listings do not prove mining or reward eligibility.",
       { path: "/crypto-market" },
     ),
   component: CryptoMarketPage,
