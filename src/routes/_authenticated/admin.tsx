@@ -414,7 +414,7 @@ function AdminPage() {
           <p className="mt-1 text-2xl font-bold">
             {leads.filter((lead) => lead.service === "jobs-careers").length}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">Candidate enquiries awaiting review or follow-up.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Total candidate enquiries received.</p>
         </div>
         <div className="rounded-xl border bg-card p-4">
           <p className="text-sm text-muted-foreground">Follow-up due (24h+)</p>
