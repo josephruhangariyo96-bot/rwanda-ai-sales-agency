@@ -55,12 +55,10 @@ function CryptoMarketPage() {
         <div className={marketBadgeClassName}>
           <Sparkles className="size-4" /> AI-assisted market intelligence
         </div>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Global Crypto Market
-        </h1>
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Global Crypto Market</h1>
         <p className="text-muted-foreground">
-          Real crypto assets matched by their CoinGecko IDs, with market data
-          refreshed automatically and short AI-generated educational profiles.
+          Real crypto assets matched by their CoinGecko IDs, with market data refreshed
+          automatically and short AI-generated educational profiles.
         </p>
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
           <span>Source: CoinGecko</span>
@@ -76,9 +74,7 @@ function CryptoMarketPage() {
             onClick={() => void query.refetch()}
             disabled={query.isFetching}
           >
-            <RefreshCw
-              className={`mr-2 size-4 ${query.isFetching ? "animate-spin" : ""}`}
-            />
+            <RefreshCw className={`mr-2 size-4 ${query.isFetching ? "animate-spin" : ""}`} />
             Refresh
           </Button>
         </div>
@@ -86,9 +82,9 @@ function CryptoMarketPage() {
 
       <section className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
         **Important:** A market listing or AI summary does not mean a coin can be mined, staked,
-        claimed for free, or earned on a phone. Mining and reward opportunities will only appear
-        in the separate directory after official-source verification. Prices and market data can
-        change rapidly; this page is educational, not investment advice.
+        claimed for free, or earned on a phone. Mining and reward opportunities will only appear in
+        the separate directory after official-source verification. Prices and market data can change
+        rapidly; this page is educational, not investment advice.
       </section>
 
       {query.isPending ? (
@@ -107,17 +103,14 @@ function CryptoMarketPage() {
         <div className="rounded-xl border p-8 text-center">
           <p className="font-semibold">The first automatic market sync is pending.</p>
           <p className="mt-2 text-sm text-muted-foreground">
-            The daily scheduled job will populate this page after the updated production
-            deployment is active.
+            The daily scheduled job will populate this page after the updated production deployment
+            is active.
           </p>
         </div>
       ) : (
         <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {assets.map((asset) => (
-            <article
-              key={asset.coingecko_id}
-              className="space-y-4 rounded-xl border bg-card p-5"
-            >
+            <article key={asset.coingecko_id} className="space-y-4 rounded-xl border bg-card p-5">
               <div className="flex items-center gap-3">
                 {asset.image_url ? (
                   <img
@@ -149,15 +142,11 @@ function CryptoMarketPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <p className="text-xs text-muted-foreground">Price</p>
-                  <p className="font-semibold tabular-nums">
-                    {money(asset.current_price_usd)}
-                  </p>
+                  <p className="font-semibold tabular-nums">{money(asset.current_price_usd)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Market cap</p>
-                  <p className="font-semibold tabular-nums">
-                    {compactMoney(asset.market_cap_usd)}
-                  </p>
+                  <p className="font-semibold tabular-nums">{compactMoney(asset.market_cap_usd)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">24h change</p>
@@ -175,9 +164,7 @@ function CryptoMarketPage() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Market rank</p>
-                  <p className="font-semibold tabular-nums">
-                    {asset.market_cap_rank ?? "—"}
-                  </p>
+                  <p className="font-semibold tabular-nums">{asset.market_cap_rank ?? "—"}</p>
                 </div>
               </div>
               <div className="border-t pt-3">
