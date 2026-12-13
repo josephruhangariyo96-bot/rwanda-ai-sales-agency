@@ -311,18 +311,26 @@ export const reviewMiningContract = createServerFn({ method: "POST" })
   )
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
-    const { data: updated, error } = await context.supabase
+    let update = context.supabase
       .from("crypto_mining_contracts")
       .update({
         status: data.status,
         is_active: data.status === "verified",
         verification_notes: data.verification_notes,
-        verified_at: data.status === "verified" ? new Date().toISOString() : null,
-        verified_by: data.status === "verified" ? context.userId : null,
+        ...(data.status === "verified"
+          ? { verified_at: new Date().toISOString(), verified_by: context.userId }
+          : {}),
       })
-      .eq("id", data.id)
-      .select("id")
-      .maybeSingle();
+      .eq("id", data.id);
+
+    // Pause only a currently verified offer. Keep its verification provenance so
+    // an emergency pause does not erase who verified it or when.
+    update =
+      data.status === "paused"
+        ? update.eq("status", "verified").eq("is_active", true)
+        : update.eq("status", "pending_review");
+
+    const { data: updated, error } = await update.select("id").maybeSingle();
     if (error || !updated)
       throw new Error(
         "Contract review could not be saved. Check that all verification evidence is present.",
