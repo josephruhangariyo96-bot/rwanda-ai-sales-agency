@@ -50,4 +50,4 @@ describe("AI Market stable service identifiers", () => {
       p_quantity: 1,
     });
   });
-}
+});
