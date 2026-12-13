@@ -9,7 +9,10 @@ import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/wallet")({
   head: () =>
-    pageHead("Member Wallet & P2P | Rwanda AI Sales Agency", "Manage your wallet and send funds to another member.", {
+    pageHead(
+      "Member Wallet & P2P | Rwanda AI Sales Agency",
+      "Manage your wallet and send funds to another member.",
+      {
       noindex: true,
     }),
   component: MemberWalletPage,
@@ -164,7 +167,9 @@ function MemberWalletPage() {
         <div>
           <p className="text-sm font-semibold text-primary">MEMBER FINANCE</p>
           <h1 className="mt-2 text-3xl font-bold">Wallet & Peer-to-Peer</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Send balances to another member using their exact handle.</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Send balances to another member using their exact handle.
+          </p>
         </div>
         <Button variant="outline" onClick={() => void refresh()} disabled={loading || busy}>
           <RefreshCw className="mr-2 size-4" /> Refresh
@@ -178,7 +183,12 @@ function MemberWalletPage() {
               <Wallet className="size-4" /> {code} balance
             </div>
             <p className="mt-3 text-2xl font-bold tabular-nums">
-              {loading ? "Loading…" : formatMoney(balances.find((item) => item.currency === code)?.balance ?? 0, code)}
+              {loading
+                ? "Loading…"
+                : formatMoney(
+                    balances.find((item) => item.currency === code)?.balance ?? 0,
+                    code,
+                  )}
             </p>
           </div>
         ))}
@@ -188,15 +198,30 @@ function MemberWalletPage() {
         <div className="space-y-4 rounded-2xl border bg-card p-5">
           <div>
             <h2 className="text-xl font-semibold">Your P2P handle</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Members can find you only by searching your exact handle.</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Members can find you only by searching your exact handle.
+            </p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="wallet-handle">Handle</Label>
             <div className="flex gap-2">
-              <Input id="wallet-handle" value={handle} onChange={(event) => setHandle(event.target.value.toLowerCase())} placeholder="e.g. member_01" maxLength={24} />
-              <Button onClick={() => void saveHandle()} disabled={busy || handle.trim().length < 3}>Save</Button>
+              <Input
+                id="wallet-handle"
+                value={handle}
+                onChange={(event) => setHandle(event.target.value.toLowerCase())}
+                placeholder="e.g. member_01"
+                maxLength={24}
+              />
+              <Button
+                onClick={() => void saveHandle()}
+                disabled={busy || handle.trim().length < 3}
+              >
+                Save
+              </Button>
             </div>
-            <p className="text-xs text-muted-foreground">3–24 characters: lowercase letters, numbers and underscores.</p>
+            <p className="text-xs text-muted-foreground">
+              3–24 characters: lowercase letters, numbers and underscores.
+            </p>
             {savedHandle && <p className="text-sm text-primary">Your handle: @{savedHandle}</p>}
           </div>
         </div>
@@ -204,13 +229,25 @@ function MemberWalletPage() {
         <div className="space-y-4 rounded-2xl border bg-card p-5">
           <div>
             <h2 className="text-xl font-semibold">Send money to a member</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Search by exact handle, confirm the recipient, then send from your available balance.</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Search by exact handle, confirm the recipient, then send from your available balance.
+            </p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="recipient-handle">Recipient handle</Label>
             <div className="flex gap-2">
-              <Input id="recipient-handle" value={lookup} onChange={(event) => setLookup(event.target.value.toLowerCase())} placeholder="member_handle" maxLength={24} />
-              <Button variant="outline" onClick={() => void findRecipient()} disabled={busy || lookup.trim().length < 3}>
+              <Input
+                id="recipient-handle"
+                value={lookup}
+                onChange={(event) => setLookup(event.target.value.toLowerCase())}
+                placeholder="member_handle"
+                maxLength={24}
+              />
+              <Button
+                variant="outline"
+                onClick={() => void findRecipient()}
+                disabled={busy || lookup.trim().length < 3}
+              >
                 <Search className="mr-2 size-4" /> Find
               </Button>
             </div>
@@ -225,7 +262,12 @@ function MemberWalletPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <Label htmlFor="transfer-currency">Currency</Label>
-                  <select id="transfer-currency" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={currency} onChange={(event) => setCurrency(event.target.value as Currency)}>
+                  <select
+                    id="transfer-currency"
+                    className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+                    value={currency}
+                    onChange={(event) => setCurrency(event.target.value as Currency)}
+                  >
                     <option value="RWF">RWF</option>
                     <option value="USD">USD</option>
                     <option value="USDT">USDT</option>
@@ -233,7 +275,15 @@ function MemberWalletPage() {
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="transfer-amount">Amount</Label>
-                  <Input id="transfer-amount" type="number" min={currency === "RWF" ? "1" : "0.00000001"} step={currency === "RWF" ? "1" : "any"} value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0.00" />
+                  <Input
+                    id="transfer-amount"
+                    type="number"
+                    min={currency === "RWF" ? "1" : "0.00000001"}
+                    step={currency === "RWF" ? "1" : "any"}
+                    value={amount}
+                    onChange={(event) => setAmount(event.target.value)}
+                    placeholder="0.00"
+                  />
                 </div>
               </div>
               {validAmount && (
@@ -246,10 +296,16 @@ function MemberWalletPage() {
                     <span>Recipient receives</span>
                     <strong className="text-primary">{formatMoney(numericAmount, currency)}</strong>
                   </div>
-                  <p className="mt-2 text-xs text-muted-foreground">No platform commission is deducted from internal P2P transfers.</p>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    No platform commission is deducted from internal P2P transfers.
+                  </p>
                 </div>
               )}
-              <Button className="w-full" onClick={() => void sendTransfer()} disabled={busy || !validAmount}>
+              <Button
+                className="w-full"
+                onClick={() => void sendTransfer()}
+                disabled={busy || !validAmount}
+              >
                 <Send className="mr-2 size-4" /> {busy ? "Processing…" : "Send transfer"}
               </Button>
             </div>
@@ -257,25 +313,42 @@ function MemberWalletPage() {
         </div>
       </section>
 
-      {message && <p role="status" className="rounded-xl border bg-muted/40 p-3 text-sm">{message}</p>}
+      {message && (
+        <p role="status" className="rounded-xl border bg-muted/40 p-3 text-sm">
+          {message}
+        </p>
+      )}
 
       <section className="rounded-2xl border bg-card p-5">
         <h2 className="text-xl font-semibold">Recent wallet activity</h2>
         {activity.length === 0 ? (
-          <p className="mt-4 text-sm text-muted-foreground">{loading ? "Loading activity…" : "No wallet transactions yet."}</p>
+          <p className="mt-4 text-sm text-muted-foreground">
+            {loading ? "Loading activity…" : "No wallet transactions yet."}
+          </p>
         ) : (
           <div className="mt-4 divide-y">
             {activity.map((entry) => {
               const incoming = Number(entry.amount) > 0;
               return (
-                <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div
+                  key={entry.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                >
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="rounded-full bg-muted p-2">
-                      {incoming ? <ArrowDownLeft className="size-4 text-primary" /> : <ArrowUpRight className="size-4" />}
+                      {incoming ? (
+                        <ArrowDownLeft className="size-4 text-primary" />
+                      ) : (
+                        <ArrowUpRight className="size-4" />
+                      )}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{entry.description || entry.entry_type.replaceAll("_", " ")}</p>
-                      <p className="text-xs text-muted-foreground">{new Date(entry.created_at).toLocaleString()}</p>
+                      <p className="truncate text-sm font-medium">
+                        {entry.description || entry.entry_type.replaceAll("_", " ")}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(entry.created_at).toLocaleString()}
+                      </p>
                     </div>
                   </div>
                   <p className={`font-semibold tabular-nums ${incoming ? "text-primary" : ""}`}>
@@ -289,7 +362,10 @@ function MemberWalletPage() {
       </section>
 
       <p className="text-xs leading-relaxed text-muted-foreground">
-        P2P transfers are internal wallet transfers, not MTN MoMo or blockchain payments. They require an available verified balance. The recipient receives the exact amount sent. External deposits and withdrawals remain subject to admin verification until official payment integrations are connected.
+        P2P transfers are internal wallet transfers, not MTN MoMo or blockchain payments. They
+        require an available verified balance. The recipient receives the exact amount sent.
+        External deposits and withdrawals remain subject to admin verification until official
+        payment integrations are connected.
       </p>
     </main>
   );
