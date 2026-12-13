@@ -13,8 +13,9 @@ export const Route = createFileRoute("/_authenticated/wallet")({
       "Member Wallet & P2P | Rwanda AI Sales Agency",
       "Manage your wallet and send funds to another member.",
       {
-      noindex: true,
-    }),
+        noindex: true,
+      },
+    ),
   component: MemberWalletPage,
 });
 
@@ -185,10 +186,7 @@ function MemberWalletPage() {
             <p className="mt-3 text-2xl font-bold tabular-nums">
               {loading
                 ? "Loading…"
-                : formatMoney(
-                    balances.find((item) => item.currency === code)?.balance ?? 0,
-                    code,
-                  )}
+                : formatMoney(balances.find((item) => item.currency === code)?.balance ?? 0, code)}
             </p>
           </div>
         ))}
@@ -212,10 +210,7 @@ function MemberWalletPage() {
                 placeholder="e.g. member_01"
                 maxLength={24}
               />
-              <Button
-                onClick={() => void saveHandle()}
-                disabled={busy || handle.trim().length < 3}
-              >
+              <Button onClick={() => void saveHandle()} disabled={busy || handle.trim().length < 3}>
                 Save
               </Button>
             </div>
@@ -352,7 +347,8 @@ function MemberWalletPage() {
                     </div>
                   </div>
                   <p className={`font-semibold tabular-nums ${incoming ? "text-primary" : ""}`}>
-                    {incoming ? "+" : ""}{formatMoney(entry.amount, entry.currency)}
+                    {incoming ? "+" : ""}
+                    {formatMoney(entry.amount, entry.currency)}
                   </p>
                 </div>
               );
