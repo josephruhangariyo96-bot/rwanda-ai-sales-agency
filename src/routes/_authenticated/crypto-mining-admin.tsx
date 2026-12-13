@@ -3,7 +3,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, ArrowLeft, CheckCircle2, CircleDollarSign, FileCheck2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  CircleDollarSign,
+  FileCheck2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -49,8 +55,16 @@ function MiningContractsAdminPage() {
   const fetchActiveOffers = useServerFn(listActiveMiningContracts);
   const fetchOwnRequests = useServerFn(listMyMiningRequests);
   const [busy, setBusy] = useState<string | null>(null);
-  const offersQuery = useQuery({ queryKey: ["admin-own-mining-offers"], queryFn: () => fetchActiveOffers(), retry: false });
-  const ownRequestsQuery = useQuery({ queryKey: ["admin-own-mining-requests"], queryFn: () => fetchOwnRequests(), retry: false });
+  const offersQuery = useQuery({
+    queryKey: ["admin-own-mining-offers"],
+    queryFn: () => fetchActiveOffers(),
+    retry: false,
+  });
+  const ownRequestsQuery = useQuery({
+    queryKey: ["admin-own-mining-requests"],
+    queryFn: () => fetchOwnRequests(),
+    retry: false,
+  });
   const dataQuery = useQuery<AdminData>({
     queryKey: ["admin-crypto-mining"],
     queryFn: () => fetchData(),
@@ -71,16 +85,24 @@ function MiningContractsAdminPage() {
     const values = new FormData(form);
     setBusy("own-purchase");
     try {
-      const result = await createOwnPurchase({ data: {
-        contract_id: String(values.get("contract_id")),
-        requested_units: Number(values.get("requested_units")),
-        member_note: String(values.get("member_note") ?? ""),
-      } });
-      toast.success(`Your purchase request ${result.reference} was submitted for independent review.`);
+      const result = await createOwnPurchase({
+        data: {
+          contract_id: String(values.get("contract_id")),
+          requested_units: Number(values.get("requested_units")),
+          member_note: String(values.get("member_note") ?? ""),
+        },
+      });
+      toast.success(
+        `Your purchase request ${result.reference} was submitted for independent review.`,
+      );
       form.reset();
       await refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Your mining purchase request could not be submitted.");
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Your mining purchase request could not be submitted.",
+      );
     } finally {
       setBusy(null);
     }
@@ -305,52 +327,101 @@ function MiningContractsAdminPage() {
         <div>
           <h2 className="text-xl font-semibold">Admin self-purchase — mining contracts</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Admins can purchase for their own signed-in account using the same verified offers as members.
-            The server assigns the requester identity from the session; this form cannot purchase for another user.
-            Your request and payment must be independently reviewed. You cannot approve your own request or verify your own payment.
+            Admins can purchase for their own signed-in account using the same verified offers as
+            members. The server assigns the requester identity from the session; this form cannot
+            purchase for another user. Your request and payment must be independently reviewed.
+            You cannot approve your own request or verify your own payment.
           </p>
         </div>
-        {offersQuery.isPending ? <p className="text-sm text-muted-foreground">Loading verified offers…</p> :
-          offersQuery.isError ? <p className="text-sm text-destructive">Verified offers could not be loaded. Refresh and try again.</p> :
-          !(offersQuery.data ?? []).length ? <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-            No verified active mining offers are available right now. Register a genuine provider contract above, verify its evidence, and publish it before anyone can purchase.
-          </p> : <form onSubmit={(event) => void onOwnPurchase(event)} className="grid gap-3 sm:grid-cols-2">
+        {offersQuery.isPending ? (
+          <p className="text-sm text-muted-foreground">Loading verified offers…</p>
+        ) : offersQuery.isError ? (
+          <p className="text-sm text-destructive">
+            Verified offers could not be loaded. Refresh and try again.
+          </p>
+        ) : !(offersQuery.data ?? []).length ? (
+          <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+            No verified active mining offers are available right now. Register a genuine provider
+            contract above, verify its evidence, and publish it before anyone can purchase.
+          </p>
+        ) : (
+          <form
+            onSubmit={(event) => void onOwnPurchase(event)}
+            className="grid gap-3 sm:grid-cols-2"
+          >
             <div className="space-y-1 sm:col-span-2">
               <Label htmlFor="admin-own-contract">Verified contract</Label>
               <select id="admin-own-contract" name="contract_id" required className={inputClass}>
-                {(offersQuery.data ?? []).map((offer) => <option key={offer.id} value={offer.id}>
-                  {offer.title} — {offer.provider_name} — {money(offer.price_per_unit_usd)} / {offer.hashrate_unit} — {offer.contract_months} months
-                </option>)}
+                {(offersQuery.data ?? []).map((offer) => (
+                  <option key={offer.id} value={offer.id}>
+                    {offer.title} — {offer.provider_name} — {money(offer.price_per_unit_usd)} /{" "}
+                    {offer.hashrate_unit} — {offer.contract_months} months
+                  </option>
+                ))}
               </select>
             </div>
-            <Field name="requested_units" label="Units to purchase" type="number" min="0.000001" step="0.000001" required />
+            <Field
+              name="requested_units"
+              label="Units to purchase"
+              type="number"
+              min="0.000001"
+              step="0.000001"
+              required
+            />
             <div className="space-y-1">
               <Label>Purchase note (optional)</Label>
               <Input name="member_note" maxLength={1000} placeholder="Questions for the reviewer" />
             </div>
             <p className="text-xs text-muted-foreground sm:col-span-2">
-              The server calculates the quote from the verified contract price and validates its unit limits. Submission does not charge you, activate mining, or guarantee returns.
+              The server calculates the quote from the verified contract price and validates its
+              unit limits. Submission does not charge you, activate mining, or guarantee returns.
             </p>
-            <Button type="submit" disabled={busy === "own-purchase" || !(offersQuery.data ?? []).length}>
+            <Button
+              type="submit"
+              disabled={busy === "own-purchase" || !(offersQuery.data ?? []).length}
+            >
               {busy === "own-purchase" ? "Submitting…" : "Submit my mining purchase request"}
             </Button>
-          </form>}
+          </form>
+        )}
         <div className="space-y-2 border-t pt-4">
           <h3 className="font-semibold">My admin purchase requests</h3>
-          {ownRequestsQuery.isPending ? <p className="text-sm text-muted-foreground">Loading your requests…</p> :
-            ownRequestsQuery.isError ? <p className="text-sm text-destructive">Your requests could not be loaded.</p> :
-            !(ownRequestsQuery.data ?? []).length ? <p className="text-sm text-muted-foreground">You have not submitted a mining contract request.</p> :
-            (ownRequestsQuery.data ?? []).map((request) => <article key={request.id} className="rounded-lg border bg-background p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-medium">{request.reference} · {request.contract_title_snapshot}</p>
-                <Badge variant="secondary">{request.status}</Badge>
-              </div>
-              <p className="text-sm text-muted-foreground">{request.requested_units} {request.hashrate_unit_snapshot} · {money(request.quoted_amount_usd)} · {request.contract_months_snapshot} months</p>
-              {request.status === "approved" ? <p className="mt-2 text-sm text-muted-foreground">
-                Approved. Submit payment proof using the same account in the member Mining Contracts marketplace; activation still requires independently verified payment and provider confirmation.
-              </p> : null}
-              {request.admin_note ? <p className="mt-1 text-xs text-muted-foreground">Reviewer note: {request.admin_note}</p> : null}
-            </article>)}
+          {ownRequestsQuery.isPending ? (
+            <p className="text-sm text-muted-foreground">Loading your requests…</p>
+          ) : ownRequestsQuery.isError ? (
+            <p className="text-sm text-destructive">Your requests could not be loaded.</p>
+          ) : !(ownRequestsQuery.data ?? []).length ? (
+            <p className="text-sm text-muted-foreground">
+              You have not submitted a mining contract request.
+            </p>
+          ) : (
+            (ownRequestsQuery.data ?? []).map((request) => (
+              <article key={request.id} className="rounded-lg border bg-background p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-medium">
+                    {request.reference} · {request.contract_title_snapshot}
+                  </p>
+                  <Badge variant="secondary">{request.status}</Badge>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  {request.requested_units} {request.hashrate_unit_snapshot} ·{" "}
+                  {money(request.quoted_amount_usd)} · {request.contract_months_snapshot} months
+                </p>
+                {request.status === "approved" ? (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Approved. Submit payment proof using the same account in the member Mining
+                    Contracts marketplace; activation still requires independently verified
+                    payment and provider confirmation.
+                  </p>
+                ) : null}
+                {request.admin_note ? (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Reviewer note: {request.admin_note}
+                  </p>
+                ) : null}
+              </article>
+            ))
+          )}
         </div>
       </section>
 
