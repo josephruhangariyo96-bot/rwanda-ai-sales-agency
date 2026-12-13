@@ -6,6 +6,7 @@
 **Status:** Draft for human review and publishing. Nothing in this pack is automatically posted.
 
 ## Campaign rules
+
 - Explain one real customer problem and one practical next step per post.
 - Link to the relevant public page with UTM tracking; do not use misleading claims.
 - Do not invent customer testimonials, traffic figures, seller counts, prices, results, or guaranteed income.
@@ -15,6 +16,7 @@
 
 ## Tracked destinations
 Use these paths and append the campaign parameters shown below:
+
 - Agency services: `/services?utm_source=organic&utm_medium=social&utm_campaign=week9_2027&utm_content=services`
 - AI Market: `/ai-market?utm_source=organic&utm_medium=social&utm_campaign=week9_2027&utm_content=market`
 - Business Hub: `/business-hub?utm_source=organic&utm_medium=social&utm_campaign=week9_2027&utm_content=business_hub`
@@ -105,6 +107,7 @@ Question de la semaine : Quelle est votre plus grande difficulté pour trouver d
 Add captions in Kinyarwanda, English and French. Do not show customer information without permission.
 
 ## Organic distribution checklist
+
 - Publish the daily post on the channels where the business already has an authentic audience.
 - Adapt the opening sentence to each platform; do not paste identical spam into unrelated groups.
 - Answer relevant public questions with a genuinely useful response before sharing a link.
@@ -126,6 +129,7 @@ Record once per day:
 **Weekly review:** Which topic generated the most qualified enquiries? Which page did people visit? Where did enquiries stop? Improve the page or response process before increasing posting volume.
 
 ## Publishing and safety checklist
+
 - [ ] Confirm production URL and test each link on mobile.
 - [ ] Check spelling and local-language clarity.
 - [ ] Verify every factual claim, price and service description.
