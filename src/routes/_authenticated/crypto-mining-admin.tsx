@@ -887,9 +887,7 @@ function MiningContractsAdminPage() {
         </p>
       </section>
 
-      <section
-        className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-sm text-muted-foreground"
-      >
+      <section className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-sm text-muted-foreground">
         <div className="flex items-center gap-2 font-semibold text-amber-700 dark:text-amber-300">
           <AlertTriangle className="size-4" />
           Compliance and settlement control
