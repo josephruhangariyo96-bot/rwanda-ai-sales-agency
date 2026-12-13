@@ -36,7 +36,7 @@ begin
 end;
 $preflight$;
 
-create unique index if not exists marketplace_order_payments_one_verified_per_order
+create unique index if not exists marketplace_order_payments_one_verified_per_order_idx
   on public.marketplace_order_payments (order_id)
   where status = 'verified';
 
@@ -142,7 +142,7 @@ begin
   if not public.has_role(auth.uid(), 'admin'::public.app_role) then
     raise exception 'Admin access required.' using errcode = '42501';
   end if;
-  if p_status not in ('verified', 'rejected') then
+  if p_status is null or p_status not in ('verified', 'rejected') then
     raise exception 'Invalid payment status.' using errcode = '22023';
   end if;
 
