@@ -56,7 +56,47 @@ describe("lead schema service validation", () => {
     };
     expect(leadSchema.safeParse(base).success).toBe(true);
     expect(leadSchema.safeParse({ ...base, seller_website: "javascript:alert(1)" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, seller_website: "https://" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, seller_website: "https://user:pass@example.com" }).success).toBe(false);
     expect(leadSchema.safeParse({ ...base, seller_website: "https://example.com/catalogue" }).success).toBe(true);
+  });
+
+  it("accepts a complete optional sample listing and validates its price, currency and image URL", () => {
+    const base = {
+      ...validLead,
+      seller_application: "true",
+      seller_categories: "Digital services",
+      seller_fulfilment: "Online delivery",
+      seller_listing_title: "Business website package",
+      seller_listing_category: "Digital services",
+      seller_listing_description: "A responsive website for a small business.",
+      seller_listing_price: "125.50",
+      seller_listing_currency: "USD",
+      seller_listing_image: "https://example.com/product.png",
+      seller_listing_availability: "Available on request",
+    };
+    expect(leadSchema.safeParse(base).success).toBe(true);
+    expect(leadSchema.safeParse({
+      ...base,
+      seller_listing_price: "",
+      seller_listing_currency: "",
+    }).success).toBe(true);
+    expect(leadSchema.safeParse({ ...base, seller_listing_price: "1e9" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, seller_listing_price: "12.50", seller_listing_currency: undefined }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, seller_listing_image: "javascript:alert(1)" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, seller_listing_image: "https://" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, seller_listing_image: "https://user:pass@example.com/image.png" }).success).toBe(false);
+  });
+
+  it("allows a seller application without a sample listing but rejects partial sample details", () => {
+    const base = {
+      ...validLead,
+      seller_application: "true",
+      seller_categories: "Clothing",
+      seller_fulfilment: "Local delivery",
+    };
+    expect(leadSchema.safeParse(base).success).toBe(true);
+    expect(leadSchema.safeParse({ ...base, seller_listing_title: "T-shirt" }).success).toBe(false);
   });
 
   it("rejects unknown service values", () => {
@@ -92,6 +132,8 @@ describe("lead schema service validation", () => {
     };
     expect(leadSchema.safeParse(base).success).toBe(true);
     expect(leadSchema.safeParse({ ...base, career_portfolio: "javascript:alert(1)" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, career_portfolio: "https://" }).success).toBe(false);
+    expect(leadSchema.safeParse({ ...base, career_portfolio: "https://user:pass@example.com" }).success).toBe(false);
     expect(leadSchema.safeParse({ ...base, career_portfolio: "https://example.com/profile" }).success).toBe(true);
   });
 
