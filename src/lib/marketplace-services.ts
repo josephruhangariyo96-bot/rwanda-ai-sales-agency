@@ -25,10 +25,12 @@ export function getMarketplaceServiceLabel(service: MarketplaceServiceId): strin
 
 /** Build the exact argument object expected by submit_marketplace_order_request. */
 export function toMarketplaceOrderRpcParams(data: MarketplaceOrderRpcInput) {
+  const customerPhone = data.customerPhone?.trim();
+
   return {
     p_customer_name: data.customerName,
     p_customer_email: data.customerEmail.toLowerCase(),
-    p_customer_phone: data.customerPhone ?? null,
+    p_customer_phone: customerPhone || null,
     p_service: getMarketplaceServiceLabel(data.service),
     p_description: data.description,
     p_consent: data.consent,
