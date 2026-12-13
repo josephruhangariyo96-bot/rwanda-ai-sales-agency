@@ -66,11 +66,16 @@ function CryptoMarketPage() {
               ? `Last market sync: ${new Date(lastSync).toLocaleString()}`
               : "Waiting for the first scheduled sync"}
           </span>
-          <Button size="sm" variant="outline" onClick={() => void query.refetch()} disabled={query.isFetching}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => void query.refetch()}
+            disabled={query.isFetching}
+          >
             <RefreshCw
-            className={`mr-2 size-4 ${query.isFetching ? "animate-spin" : ""}`}
-          />
-          Refresh
+              className={`mr-2 size-4 ${query.isFetching ? "animate-spin" : ""}`}
+            />
+            Refresh
           </Button>
         </div>
       </header>
@@ -108,7 +113,10 @@ function CryptoMarketPage() {
                   <div className="size-10 rounded-full bg-muted" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <h2 className="truncate font-semibold">{asset.market_cap_rank ? `#${asset.market_cap_rank} ` : ""}{asset.name}</h2>
+                  <h2 className="truncate font-semibold">
+                    {asset.market_cap_rank ? `#${asset.market_cap_rank} ` : ""}
+                    {asset.name}
+                  </h2>
                   <p className="text-xs uppercase text-muted-foreground">{asset.symbol}</p>
                 </div>
                 <a
