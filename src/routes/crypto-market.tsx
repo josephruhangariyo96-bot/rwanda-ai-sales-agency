@@ -112,7 +112,10 @@ function CryptoMarketPage() {
       ) : (
         <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {assets.map((asset) => (
-            <article key={asset.coingecko_id} className="space-y-4 rounded-xl border bg-card p-5">
+            <article
+              key={asset.coingecko_id}
+              className="space-y-4 rounded-xl border bg-card p-5"
+            >
               <div className="flex items-center gap-3">
                 {asset.image_url ? (
                   <img
