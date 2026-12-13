@@ -50,6 +50,13 @@ describe("studio advice", () => {
     expect(cleanAdvice({ ...validAdvice, caveats: "Review\u2066 before publishing." })).toBeNull();
   });
 
+  it("rejects additional invisible formatting characters in customer-facing model text", () => {
+    expect(cleanAdvice({ ...validAdvice, summary: "A clear plan\u200B for customer enquiries." })).toBeNull();
+    expect(cleanAdvice({ ...validAdvice, steps: ["Use a safe\u2060 process now."] })).toBeNull();
+    expect(cleanAdvice({ ...validAdvice, caveats: "Review\uFEFF before publishing." })).toBeNull();
+    expect(cleanAdvice({ ...validAdvice, summary: "A clear plan\u00AD for customer enquiries." })).toBeNull();
+  });
+
   it("rejects unexpected fields inside generated service objects", () => {
     expect(cleanAdvice({
       ...validAdvice,
