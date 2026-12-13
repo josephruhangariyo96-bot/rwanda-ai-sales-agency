@@ -1,0 +1,128 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { generateWithConfiguredProviders } from "./ai-provider";
+
+const input = {
+  systemPrompt: "Write clear and factual copy.",
+  userPrompt: "Describe a small business service.",
+};
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("generateWithConfiguredProviders", () => {
+  it("returns not_configured without calling a provider when no keys are supplied", async () => {
+    const fetchImpl = vi.fn(async (_url: string, _init: RequestInit) => new Response());
+
+    const result = await generateWithConfiguredProviders(input, {}, fetchImpl);
+
+    expect(result).toEqual({ ok: false, error: "not_configured" });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("uses Gemini first and returns its content without calling OpenRouter", async () => {
+    const fetchImpl = vi.fn(
+      async (_url: string, _init: RequestInit) =>
+        new Response(
+          JSON.stringify({
+            candidates: [{ content: { parts: [{ text: "  Gemini result  " }] } }],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+    );
+
+    const result = await generateWithConfiguredProviders(
+      input,
+      { geminiApiKey: " gemini-key ", openRouterApiKeys: ["router-key"] },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({ ok: true, content: "Gemini result" });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(fetchImpl.mock.calls[0]?.[0]).toContain("generativelanguage.googleapis.com");
+    expect(new Headers(fetchImpl.mock.calls[0]?.[1].headers).get("x-goog-api-key")).toBe(
+      "gemini-key",
+    );
+  });
+
+  it("falls back from Gemini to each distinct OpenRouter key until one succeeds", async () => {
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(new Response("denied", { status: 403 }))
+      .mockResolvedValueOnce(new Response("invalid key", { status: 401 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: "  OpenRouter result  " } }] }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const result = await generateWithConfiguredProviders(
+      input,
+      {
+        geminiApiKey: "gemini-key",
+        openRouterApiKeys: [" first-router-key ", "first-router-key", "second-router-key"],
+      },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({ ok: true, content: "OpenRouter result" });
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+    expect(fetchImpl.mock.calls[0]?.[0]).toContain("generativelanguage.googleapis.com");
+    expect(fetchImpl.mock.calls[1]?.[0]).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect(fetchImpl.mock.calls[2]?.[0]).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect(new Headers(fetchImpl.mock.calls[1]?.[1].headers).get("authorization")).toBe(
+      "Bearer first-router-key",
+    );
+    expect(new Headers(fetchImpl.mock.calls[2]?.[1].headers).get("authorization")).toBe(
+      "Bearer second-router-key",
+    );
+    expect(warn).toHaveBeenCalled();
+  });
+
+  it("falls back to OpenRouter when the Gemini network request throws", async () => {
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockRejectedValueOnce(new TypeError("network unavailable"))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: "OpenRouter recovery" } }] }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const result = await generateWithConfiguredProviders(
+      input,
+      { geminiApiKey: "gemini-key", openRouterApiKeys: ["router-key"] },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({ ok: true, content: "OpenRouter recovery" });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(fetchImpl.mock.calls[0]?.[0]).toContain("generativelanguage.googleapis.com");
+    expect(fetchImpl.mock.calls[1]?.[0]).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect(warn).toHaveBeenCalledWith("[AI] Gemini provider fallback", {
+      error: "provider_error",
+    });
+  });
+
+  it("returns the last provider failure when every configured provider fails", async () => {
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(new Response("busy", { status: 429 }))
+      .mockResolvedValueOnce(new Response("credits required", { status: 402 }));
+
+    const result = await generateWithConfiguredProviders(
+      input,
+      { geminiApiKey: "gemini-key", openRouterApiKeys: ["router-key"] },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({ ok: false, error: "credits" });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+});
