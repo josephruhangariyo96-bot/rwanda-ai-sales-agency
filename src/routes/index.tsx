@@ -155,7 +155,9 @@ function Index() {
       </section>
 
       <section id="android-app" className="mx-auto max-w-6xl px-4 pb-20">
-        <div className="flex flex-col gap-6 rounded-3xl border border-primary/30 bg-card p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+        <div
+          className="flex flex-col gap-6 rounded-3xl border border-primary/30 bg-card p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10"
+        >
           <div className="max-w-2xl">
             <p className="text-sm font-semibold uppercase tracking-wide text-primary">
               Android app
