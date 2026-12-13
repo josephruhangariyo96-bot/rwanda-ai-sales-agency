@@ -10,7 +10,8 @@ export const Route = createFileRoute("/crypto-market")({
   head: () =>
     pageHead(
       "Global Crypto Market & AI Insights",
-      "Live market metadata for real crypto assets, with concise AI-generated educational summaries. Market listings do not prove mining or reward eligibility.",
+      "Live market metadata for real crypto assets, with concise AI-generated educational summaries. " +
+        "Market listings do not prove mining or reward eligibility.",
       { path: "/crypto-market" },
     ),
   component: CryptoMarketPage,
@@ -56,7 +57,8 @@ function CryptoMarketPage() {
         </div>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Global Crypto Market</h1>
         <p className="text-muted-foreground">
-          Real crypto assets matched by their CoinGecko IDs, with market data refreshed automatically and short AI-generated educational profiles.
+          Real crypto assets matched by their CoinGecko IDs, with market data refreshed
+          automatically and short AI-generated educational profiles.
         </p>
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
           <span>Source: CoinGecko</span>
@@ -81,7 +83,10 @@ function CryptoMarketPage() {
       </header>
 
       <section className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
-        **Important:** A market listing or AI summary does not mean a coin can be mined, staked, claimed for free, or earned on a phone. Mining and reward opportunities will only appear in the separate directory after official-source verification. Prices and market data can change rapidly; this page is educational, not investment advice.
+        **Important:** A market listing or AI summary does not mean a coin can be mined, staked,
+        claimed for free, or earned on a phone. Mining and reward opportunities will only appear
+        in the separate directory after official-source verification. Prices and market data can
+        change rapidly; this page is educational, not investment advice.
       </section>
 
       {query.isPending ? (
@@ -176,7 +181,8 @@ function CryptoMarketPage() {
                 </div>
                 <p className="text-sm leading-6 text-muted-foreground">
                   {asset.ai_summary ??
-                    "AI profile is queued for automatic generation. This asset's market data is sourced separately from any mining or reward programme."}
+                    "AI profile is queued for automatic generation. This asset's market data is " +
+                      "sourced separately from any mining or reward programme."}
                 </p>
               </div>
             </article>
