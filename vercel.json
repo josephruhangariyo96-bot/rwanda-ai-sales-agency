@@ -40,5 +40,18 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/crypto-harvest-hub",
+      "has": [
+        {
+          "type": "host",
+          "value": "crypto-harvest-hub-five.vercel.app"
+        }
+      ],
+      "permanent": false
+    }
   ]
 }
