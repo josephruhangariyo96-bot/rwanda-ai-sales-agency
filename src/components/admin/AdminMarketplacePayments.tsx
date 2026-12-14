@@ -252,7 +252,9 @@ export function AdminMarketplacePayments() {
                         disabled={busy === order.id}
                         onClick={() => void completeOrder(order.id)}
                       >
-                        {busy === order.id ? "Completing…" : "Mark service delivered & complete order"}
+                        {busy === order.id
+                          ? "Completing…"
+                          : "Mark service delivered & complete order"}
                       </Button>
                     </div>
                   )}
