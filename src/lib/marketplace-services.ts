@@ -37,3 +37,21 @@ export function toMarketplaceOrderRpcParams(data: MarketplaceOrderRpcInput) {
     p_quantity: data.quantity,
   };
 }
+
+export type MarketplaceOrderRpcResult = {
+  data: unknown;
+  error: { message: string } | null;
+};
+
+type MarketplaceOrderRpc = (
+  functionName: "submit_marketplace_order_request",
+  params: ReturnType<typeof toMarketplaceOrderRpcParams>,
+) => Promise<MarketplaceOrderRpcResult>;
+
+/** Invoke the public order RPC through an injectable boundary for contract tests. */
+export function callMarketplaceOrderRpc(
+  rpc: MarketplaceOrderRpc,
+  data: MarketplaceOrderRpcInput,
+): Promise<MarketplaceOrderRpcResult> {
+  return rpc("submit_marketplace_order_request", toMarketplaceOrderRpcParams(data));
+}
