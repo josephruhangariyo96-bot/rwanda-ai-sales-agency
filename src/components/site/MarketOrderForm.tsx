@@ -1,9 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { submitMarketplaceOrder } from "@/lib/public.functions";
+import { getPublicConfig, submitMarketplaceOrder } from "@/lib/public.functions";
 import { useI18n } from "@/lib/i18n";
 
 type Props = { options: { value: string; label: string }[] };
@@ -11,6 +11,14 @@ type Props = { options: { value: string; label: string }[] };
 export function MarketOrderForm({ options }: Props) {
   const { lang } = useI18n();
   const send = useServerFn(submitMarketplaceOrder);
+  const loadConfig = useServerFn(getPublicConfig);
+  const configQuery = useQuery({
+    queryKey: ["public-config"],
+    queryFn: loadConfig,
+    staleTime: 60_000,
+  });
+  const cryptoEnabled = configQuery.data?.crypto.enabled === true;
+  const selectedPaymentMethod = cryptoEnabled ? paymentMethod : "momo";
   const mutation = useMutation({ mutationFn: send });
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,11 +48,17 @@ export function MarketOrderForm({ options }: Props) {
         : "Describe what you need",
     quantity: rw ? "Umubare" : fr ? "Quantité" : "Quantity",
     paymentMethod: rw ? "Uburyo bwo kwishyura" : fr ? "Mode de paiement" : "Payment method",
-    paymentNotice: rw
-      ? "Hitamo MTN MoMo (RWF) cyangwa USDT TRC20. PIN cyangwa ijambo ry'ibanga ntibisabwa."
-      : fr
-        ? "Choisissez MTN MoMo (RWF) ou USDT TRC20. Aucun code PIN ni mot de passe n'est demandé."
-        : "Choose MTN MoMo (RWF) or USDT TRC20. Never enter a PIN or password.",
+    paymentNotice: cryptoEnabled
+      ? rw
+        ? "Hitamo MTN MoMo (RWF) cyangwa USDT TRC20. Ntuzigere utanga PIN cyangwa ijambo ry'ibanga."
+        : fr
+          ? "Choisissez MTN MoMo (RWF) ou USDT TRC20. Ne communiquez jamais votre code PIN."
+          : "Choose MTN MoMo (RWF) or USDT TRC20. Never share your PIN or password."
+      : rw
+        ? "MTN MoMo (RWF) ni yo nzira yo kwishyura iboneka ubu."
+        : fr
+          ? "MTN MoMo (RWF) est le seul moyen de paiement actuellement disponible."
+          : "MTN MoMo (RWF) is the only payment method currently available.",
     consent: rw
       ? "Nemeye ko amakuru ntanze akoreshwa mu kunsubiza kuri ubu busabe."
       : fr
@@ -91,7 +105,7 @@ export function MarketOrderForm({ options }: Props) {
           service: String(form.get("service") ?? ""),
           description: String(form.get("description") ?? ""),
           quantity: Number(form.get("quantity") ?? 1),
-          preferredPaymentMethod: paymentMethod as "momo" | "crypto",
+          preferredPaymentMethod: selectedPaymentMethod as "momo" | "crypto",
           consent: true,
         },
       });
@@ -187,12 +201,12 @@ export function MarketOrderForm({ options }: Props) {
           <select
             name="preferredPaymentMethod"
             required
-            value={paymentMethod}
+            value={selectedPaymentMethod}
             onChange={(event) => setPaymentMethod(event.target.value)}
             className="h-10 w-full rounded-lg border border-input bg-background px-3"
           >
             <option value="momo">MTN MoMo (RWF)</option>
-            <option value="crypto">USDT TRC20 (USDT)</option>
+            {cryptoEnabled && <option value="crypto">USDT TRC20 (USDT)</option>}
           </select>
           <p className="text-xs text-muted-foreground">{labels.paymentNotice}</p>
         </label>
