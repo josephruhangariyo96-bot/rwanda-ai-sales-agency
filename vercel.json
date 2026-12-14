@@ -48,6 +48,16 @@
       "permanent": true
     },
     {
+      "source": "/careers",
+      "destination": "/jobs-careers",
+      "permanent": true
+    },
+    {
+      "source": "/jobs",
+      "destination": "/jobs-careers",
+      "permanent": true
+    },
+    {
       "source": "/",
       "destination": "/crypto-harvest-hub",
       "has": [
