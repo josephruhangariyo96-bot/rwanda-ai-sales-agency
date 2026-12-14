@@ -13,7 +13,7 @@ import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { useI18n } from "@/lib/i18n";
 import { SERVICE_KEYS, type ServiceKey } from "@/lib/i18n-dict";
 import { WHATSAPP_URL } from "@/lib/contact";
-import { pageHead, SITE_NAME } from "@/lib/seo";
+import { pageHead } from "@/lib/seo";
 
 // The home route ships no og:image, so serve-time hosting can inject the project's social preview.
 export const Route = createFileRoute("/")({
