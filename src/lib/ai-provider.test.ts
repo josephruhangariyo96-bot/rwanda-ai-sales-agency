@@ -125,7 +125,6 @@ describe("generateWithConfiguredProviders", () => {
     expect(result).toEqual({ ok: false, error: "credits" });
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
-});
 
   it("never logs provider credentials or customer prompt content on failures", async () => {
     const fetchImpl = vi
