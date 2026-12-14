@@ -4,7 +4,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { MarketplaceOrderCompletion } from "@/components/admin/MarketplaceOrderCompletion";
 
 type OrderOption = {
   id: string;
@@ -131,7 +130,7 @@ export function AdminMarketplacePayments() {
       if (!result?.ok) throw new Error("Payment review failed.");
       toast.success(
         status === "verified"
-          ? "Payment verified; order confirmed."
+          ? "Payment verified; platform revenue recorded."
           : "Payment rejected.",
       );
       await queryClient.invalidateQueries({
@@ -146,11 +145,6 @@ export function AdminMarketplacePayments() {
     }
   };
 
-  const refreshPayments = async () => {
-    await queryClient.invalidateQueries({
-      queryKey: ["admin-marketplace-payments"],
-    });
-  };
   const orders = dataQuery.data?.orders ?? [];
   const payments = dataQuery.data?.payments ?? [];
   // prettier-ignore
@@ -259,11 +253,6 @@ export function AdminMarketplacePayments() {
                 {payment.payer_number && (
                   <p className="mt-1 text-sm">Payer: {payment.payer_number}</p>
                 )}
-                <MarketplaceOrderCompletion
-                  payment={payment}
-                  order={order}
-                  onCompleted={refreshPayments}
-                />
                 {payment.status === "submitted" && (
                   <div className="mt-3 space-y-2">
                     <textarea
@@ -309,8 +298,8 @@ export function AdminMarketplacePayments() {
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        Commission is recorded only after delivery is confirmed, and is deducted
-        from the seller's proceeds rather than added to the buyer's price.
+        Platform revenue is recorded only after an administrator manually verifies
+        the received payment. Order fulfillment is tracked separately.
       </p>
     </section>
   );
