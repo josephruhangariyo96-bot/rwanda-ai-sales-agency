@@ -170,7 +170,10 @@ begin
   select * into v_req from public.wallet_withdrawal_requests where id=p_request for update;
   if not found or v_req.status <> 'pending' then raise exception 'Pending withdrawal not found'; end if;
   if p_paid then
-    if length(trim(coalesce(p_provider_reference,''))) < 4 then raise exception 'Provider transaction reference required'; end if;
+    if length(btrim(coalesce(p_provider_reference,''))) < 4
+       or length(btrim(coalesce(p_provider_reference,''))) > 160 then
+      raise exception 'Provider transaction reference must be between 4 and 160 characters';
+    end if;
     update public.wallet_withdrawal_requests set status='paid',provider_reference=trim(p_provider_reference),admin_note=p_note,reviewed_by=auth.uid(),reviewed_at=now() where id=p_request;
   else
     select id into v_account from public.wallet_accounts where user_id=v_req.user_id and currency=v_req.currency for update;
