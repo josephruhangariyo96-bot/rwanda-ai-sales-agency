@@ -10,6 +10,7 @@ export const Route = createFileRoute("/crypto-harvest-hub")({
     pageHead(
       "Crypto Harvest Hub",
       "Discover reviewed crypto learning, testnet, airdrop and mining resources with clear eligibility, fees and payout conditions.",
+      { path: "/crypto-harvest-hub" },
     ),
   component: CryptoHarvestLanding,
 });
