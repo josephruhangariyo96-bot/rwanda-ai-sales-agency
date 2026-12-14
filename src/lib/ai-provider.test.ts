@@ -150,4 +150,44 @@ describe("generateWithConfiguredProviders", () => {
     expect(logged).not.toContain("private Gemini response body");
     expect(logged).not.toContain("private OpenRouter response body");
   });
+
+  it("returns a safe timeout result when Gemini times out and no fallback is configured", async () => {
+    const timeout = Object.assign(new Error("private timeout details"), { name: "AbortError" });
+    const fetchImpl = vi.fn(async (_url: string, _init: RequestInit) => {
+      throw timeout;
+    });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const result = await generateWithConfiguredProviders(
+      input,
+      { geminiApiKey: "gemini-key" },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({ ok: false, error: "provider_timeout" });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("private timeout details");
+  });
+
+  it("returns a safe timeout result when the final OpenRouter key times out", async () => {
+    const timeout = Object.assign(new Error("private timeout details"), { name: "AbortError" });
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(new Response("denied", { status: 403 }))
+      .mockRejectedValueOnce(timeout);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const result = await generateWithConfiguredProviders(
+      input,
+      { geminiApiKey: "gemini-key", openRouterApiKeys: ["router-key"] },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({ ok: false, error: "provider_timeout" });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    const logged = JSON.stringify(warn.mock.calls);
+    expect(logged).not.toContain("private timeout details");
+    expect(logged).not.toContain("router-key");
+  });
+
 });
