@@ -156,8 +156,8 @@ export function AdminMarketplacePayments() {
         </h2>
         <p className="text-sm text-muted-foreground">
           Create payment requests only after agreeing the quotation. The agency
-          commission is fixed at 20% for eligible completed sales. Verify funds
-          in the receiving account before approving.
+          payment flow records a 20% platform fee after an administrator
+          verifies the received funds. Order fulfillment is tracked separately.
         </p>
       </div>
       <form
@@ -200,7 +200,7 @@ export function AdminMarketplacePayments() {
             aria-label="Fixed agency commission: 20 percent"
             className={commissionDisplayClassName}
           >
-            20% — eligible completed sales only
+            20% — recorded after payment verification
           </div>
         </label>
         <div className="sm:col-span-2 lg:col-span-4">
