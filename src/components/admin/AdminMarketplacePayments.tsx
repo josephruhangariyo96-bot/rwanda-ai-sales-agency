@@ -244,7 +244,7 @@ export function AdminMarketplacePayments() {
                   ["confirmed", "in_progress"].includes(order.status) && (
                     <div className="mt-3">
                       <p className="mb-2 text-sm text-muted-foreground">
-                        Confirm that the agreed service has been delivered before completing this order.
+                        Confirm that the agreed service has been delivered before completing this\n                        order.
                       </p>
                       <Button
                         size="sm"
