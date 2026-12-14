@@ -84,7 +84,14 @@ begin
     if not coalesce(v_crypto_enabled, false)
        or v_crypto_asset <> 'USDT'
        or v_crypto_network <> 'TRC20'
-       or v_crypto_wallet !~ '^T[1-9A-HJ-NP-Za-km-z]{33}
+       or length(v_crypto_wallet) <> 34
+       or v_crypto_wallet !~ '^T[1-9A-HJ-NP-Za-km-z]{33}' then
+      raise exception 'USDT TRC20 checkout is not enabled or the receiving wallet is not configured.'
+        using errcode = '22023';
+    end if;
+  end if;
+
+  select * into v_order
   from public.orders
   where id = p_order_id
   for update;
