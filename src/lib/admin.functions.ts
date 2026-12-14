@@ -299,5 +299,9 @@ export const generateLeadFollowUpDraft = createServerFn({ method: "POST" })
       { geminiApiKey: geminiKey, openRouterApiKeys },
     );
     if (!generated.ok) return { ok: false as const, error: generated.error };
-    return { ok: true as const, draft: generated.content, provider: "Configured AI provider" as const };
+    return {
+      ok: true as const,
+      draft: generated.content,
+      provider: "Configured AI provider" as const,
+    };
   });
