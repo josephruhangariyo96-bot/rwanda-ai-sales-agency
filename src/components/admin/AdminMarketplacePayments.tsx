@@ -105,12 +105,40 @@ export function AdminMarketplacePayments() {
       if (!result?.ok) throw new Error("Payment review failed.");
       toast.success(
         status === "verified"
-          ? "Payment verified; platform revenue recorded."
+          ? "Payment verified; order is ready for fulfillment. Commission is recorded after completion."
           : "Payment rejected.",
       );
       await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not review payment.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const completeOrder = async (orderId: string) => {
+    setBusy(orderId);
+    try {
+      const { data, error } = await db.rpc("admin_complete_marketplace_order", {
+        p_order_id: orderId,
+      } as never);
+      if (error) throw error;
+      const result = data as unknown as {
+        ok?: boolean;
+        already_recorded?: boolean;
+        commission_amount?: number;
+        seller_settlement_amount?: number;
+        currency?: string;
+      };
+      if (!result?.ok) throw new Error("Order completion was not recorded.");
+      toast.success(
+        result.already_recorded
+          ? "Order was already completed; commission remains recorded once."
+          : `Order completed. Agency commission: ${result.commission_amount} ${result.currency}.`,
+      );
+      await queryClient.invalidateQueries({ queryKey: ["admin-marketplace-payments"] });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not complete order.");
     } finally {
       setBusy(null);
     }
@@ -211,6 +239,22 @@ export function AdminMarketplacePayments() {
                 {payment.payer_number && (
                   <p className="mt-1 text-sm">Payer: {payment.payer_number}</p>
                 )}
+                {payment.status === "verified" &&
+                  order &&
+                  ["confirmed", "in_progress"].includes(order.status) && (
+                    <div className="mt-3">
+                      <p className="mb-2 text-sm text-muted-foreground">
+                        Confirm that the agreed service has been delivered before completing this order.
+                      </p>
+                      <Button
+                        size="sm"
+                        disabled={busy === order.id}
+                        onClick={() => void completeOrder(order.id)}
+                      >
+                        {busy === order.id ? "Completing…" : "Mark service delivered & complete order"}
+                      </Button>
+                    </div>
+                  )}
                 {payment.status === "submitted" && (
                   <div className="mt-3 space-y-2">
                     <textarea
