@@ -8,7 +8,7 @@ import { calculateMiningProfitability } from "@/lib/crypto-harvest-calculator";
 export const Route = createFileRoute("/crypto-harvest-hub")({
   head: () =>
     pageHead(
-      "Crypto Harvest Hub | Rwanda AI Sales Agency",
+      "Crypto Harvest Hub",
       "Discover reviewed crypto learning, testnet, airdrop and mining resources with clear eligibility, fees and payout conditions.",
     ),
   component: CryptoHarvestLanding,
