@@ -12,6 +12,7 @@ export function MarketOrderForm({ options }: Props) {
   const { lang } = useI18n();
   const send = useServerFn(submitMarketplaceOrder);
   const loadConfig = useServerFn(getPublicConfig);
+  const [paymentMethod, setPaymentMethod] = useState("momo");
   const configQuery = useQuery({
     queryKey: ["public-config"],
     queryFn: loadConfig,
@@ -23,7 +24,6 @@ export function MarketOrderForm({ options }: Props) {
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState("momo");
   const rw = lang === "rw";
   const fr = lang === "fr";
   const labels = {
