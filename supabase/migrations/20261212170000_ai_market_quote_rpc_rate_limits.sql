@@ -26,14 +26,23 @@ set search_path to ''
 as $function$
 declare
   v_key text;
+  v_email_key text;
   v_count integer;
+  v_email_count integer;
 begin
+  v_email_key := md5(
+    'email:' || lower(btrim(coalesce(p_customer_email, ''))) || ':' || coalesce(p_action, '')
+  );
   v_key := md5(
-    lower(btrim(coalesce(p_customer_email, ''))) || ':' ||
-    upper(btrim(coalesce(p_order_number, ''))) || ':' ||
-    coalesce(p_action, '')
+    'pair:' || lower(btrim(coalesce(p_customer_email, ''))) || ':' ||
+    upper(btrim(coalesce(p_order_number, ''))) || ':' || coalesce(p_action, '')
   );
 
+  -- Always acquire the email bucket first, then the pair bucket, to keep
+  -- lock ordering consistent for concurrent requests.
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('marketplace_quote:' || v_email_key, 0)
+  );
   perform pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtextextended('marketplace_quote:' || v_key, 0)
   );
@@ -49,17 +58,24 @@ begin
     limit 250
   );
 
+  select count(*) into v_email_count
+  from public.marketplace_quote_access_attempts
+  where attempt_key = v_email_key
+    and created_at > now() - interval '10 minutes';
+
   select count(*) into v_count
   from public.marketplace_quote_access_attempts
   where attempt_key = v_key
     and created_at > now() - interval '10 minutes';
 
-  if v_count >= 8 then
+  -- Enforce both a per-email/action cap across order-number variations and
+  -- the narrower per-email/order/action cap.
+  if v_email_count >= 8 or v_count >= 8 then
     return false;
   end if;
 
   insert into public.marketplace_quote_access_attempts(attempt_key)
-  values (v_key);
+  values (v_email_key), (v_key);
   return true;
 end;
 $function$;
