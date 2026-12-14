@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
+  callMarketplaceOrderRpc,
   getMarketplaceServiceLabel,
   toMarketplaceOrderRpcParams,
 } from "@/lib/marketplace-services";
@@ -48,4 +49,28 @@ describe("AI Market stable service identifiers", () => {
       p_quantity: 1,
     });
   });
+  it("calls the public order RPC with the canonical service label and exact payload", async () => {
+    const rpc = vi.fn().mockResolvedValue({
+      data: { order_number: "ORD-TEST-001" },
+      error: null,
+    });
+
+    const result = await callMarketplaceOrderRpc(rpc, validOrder);
+
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith("submit_marketplace_order_request", {
+      p_customer_name: "Test Customer",
+      p_customer_email: "customer@example.com",
+      p_customer_phone: null,
+      p_service: "AI customer-support assistant",
+      p_description: "I need an AI customer support assistant.",
+      p_consent: true,
+      p_quantity: 1,
+    });
+    expect(result).toEqual({
+      data: { order_number: "ORD-TEST-001" },
+      error: null,
+    });
+  });
+
 });
