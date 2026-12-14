@@ -40,5 +40,33 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/marketplace",
+      "destination": "/ai-market",
+      "permanent": true
+    },
+    {
+      "source": "/careers",
+      "destination": "/jobs-careers",
+      "permanent": true
+    },
+    {
+      "source": "/jobs",
+      "destination": "/jobs-careers",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "destination": "/crypto-harvest-hub",
+      "has": [
+        {
+          "type": "host",
+          "value": "crypto-harvest-hub-five.vercel.app"
+        }
+      ],
+      "permanent": false
+    }
   ]
 }
