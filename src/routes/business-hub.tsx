@@ -82,6 +82,7 @@ const pageCopy: Record<
     hero: string;
     intro: string;
     brief: string;
+    request: string;
     services: string;
     asideTitle: string;
     aside: string;
@@ -101,6 +102,7 @@ const pageCopy: Record<
     intro:
       "We help small and growing businesses use automation, content and practical software to improve customer experience and sales operations.",
     brief: "Tell us about your project",
+    request: "Request this service",
     services: "Explore existing services",
     asideTitle: "One connected business",
     aside:
@@ -121,6 +123,7 @@ const pageCopy: Record<
     intro:
       "Nous aidons les petites entreprises et les entreprises en croissance à utiliser l'automatisation, le contenu et des logiciels pratiques pour améliorer l'expérience client et les ventes.",
     brief: "Présenter votre projet",
+    request: "Demander ce service",
     services: "Voir les services disponibles",
     asideTitle: "Une seule entreprise connectée",
     aside:
@@ -141,6 +144,7 @@ const pageCopy: Record<
     intro:
       "Dufasha ubucuruzi buto n'uburi gukura gukoresha automation, ibirimo n'ikoranabuhanga mu kunoza serivisi ku bakiriya no kugurisha.",
     brief: "Tumenyeshe umushinga wawe",
+    request: "Saba iyi serivisi",
     services: "Reba serivisi zisanzwe",
     asideTitle: "Ubucuruzi bumwe buhujwe",
     aside:
@@ -229,7 +233,7 @@ function BusinessHubPage() {
                   {offer.requestService && (
                     <Button asChild className="mt-4 w-full" variant="outline">
                       <Link to="/contact" search={{ service: offer.requestService }}>
-                        Request this service <ArrowRight className="ml-2 size-4" />
+                        {t.request} <ArrowRight className="ml-2 size-4" />
                       </Link>
                     </Button>
                   )}
