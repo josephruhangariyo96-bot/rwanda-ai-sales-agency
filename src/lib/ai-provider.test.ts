@@ -189,5 +189,4 @@ describe("generateWithConfiguredProviders", () => {
     expect(logged).not.toContain("private timeout details");
     expect(logged).not.toContain("router-key");
   });
-
 });
