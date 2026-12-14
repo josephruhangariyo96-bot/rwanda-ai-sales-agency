@@ -22,7 +22,6 @@ const inputSchema = z.object({
   language: z.enum(["English", "French", "Kinyarwanda"]),
 });
 
-
 export const generateStudioContent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((value: unknown) => inputSchema.parse(value))
