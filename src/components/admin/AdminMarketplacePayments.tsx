@@ -298,9 +298,9 @@ export function AdminMarketplacePayments() {
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        Revenue is recorded only after manual verification. The 20% agency commission applies only
-        to eligible completed sales; deposits, transfers, withdrawals and provider fees are
-        excluded.
+        {"Payment verification does not record commission. The 20% agency commission is " +
+          "recorded once only after an eligible order is fulfilled and an administrator " +
+          "marks it completed. Deposits, transfers, withdrawals and provider fees are excluded."}
       </p>
     </section>
   );
