@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Android web-wrapper APK
 
 on:
   workflow_dispatch:
@@ -25,16 +25,15 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # This is intentionally a lightweight Capacitor shell. The production
+      # website is loaded from capacitor.config.ts; www is only a build stub.
       - name: Prepare Capacitor web directory
         run: |
           mkdir -p www
-          printf '<!doctype html><html><head><meta charset="utf-8"><title>AI World Studio</title></head><body>Loading AI World Studio…</body></html>' > www/index.html
+          printf '<!doctype html><html><head><meta charset="utf-8"><title>Rwanda AI Sales Agency</title></head><body>Opening Rwanda AI Sales Agency…</body></html>' > www/index.html
 
       - name: Add Android platform
         run: bun run android:init
@@ -42,16 +41,16 @@ jobs:
       - name: Sync Capacitor
         run: bun run android:sync
 
-      - name: Build debug APK
+      - name: Build debug web-wrapper APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload debug web-wrapper APK
         uses: actions/upload-artifact@v4
         with:
-          name: rwanda-ai-sales-agency-android-debug
+          name: rwanda-ai-sales-agency-android-web-wrapper-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
