@@ -66,6 +66,19 @@ begin
   if length(v_service) < 2 or length(v_service) > 120 then
     raise exception 'Please select or enter a valid service.';
   end if;
+  -- Enforce the same canonical catalogue as the customer form at the database
+  -- boundary. Public callers can invoke this SECURITY DEFINER RPC directly,
+  -- so frontend Zod validation alone is not an authorization boundary.
+  if v_service not in (
+    'AI customer-support assistant',
+    'Lead capture and sales automation',
+    'AI-assisted content package',
+    'Business website or landing page',
+    'WhatsApp Business workflow planning'
+  ) then
+    raise exception 'The selected marketplace service is not available.'
+      using errcode = '22023';
+  end if;
   if length(v_description) < 10 or length(v_description) > 2000 then
     raise exception 'Please describe your request (10 to 2000 characters).';
   end if;
