@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { generateWithConfiguredProviders, generateWithGeminiTTS } from "./ai-provider";
+import { createUserWindowLimiter } from "./studio-rate-limit";
 
 const inputSchema = z.object({
   kind: z.enum([
@@ -21,7 +22,8 @@ const inputSchema = z.object({
   language: z.enum(["English", "French", "Kinyarwanda"]),
 });
 
-const recentCalls = new Map<string, number[]>();
+// Temporary per-instance abuse guard only; not a durable account-wide quota.
+const studioRateLimiter = createUserWindowLimiter({ limit: 5, windowMs: 60_000, maxUsers: 10_000 });
 
 export const generateStudioContent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -38,11 +40,9 @@ export const generateStudioContent = createServerFn({ method: "POST" })
     if (!geminiKey && !openRouterKeys.some((key) => Boolean(key?.trim())))
       return { ok: false as const, error: "not_configured" as const };
 
-    const now = Date.now();
-    const calls = (recentCalls.get(context.userId) ?? []).filter((time) => now - time < 60_000);
-    if (calls.length >= 5) return { ok: false as const, error: "rate_limited" as const };
-    calls.push(now);
-    recentCalls.set(context.userId, calls);
+    if (!studioRateLimiter.allow(context.userId)) {
+      return { ok: false as const, error: "rate_limited" as const };
+    }
 
     const languageRules: Record<string, string> = {
       English:
@@ -118,11 +118,9 @@ export const generateStudioAudio = createServerFn({ method: "POST" })
     const apiKey = process.env["GEMINI_API_KEY"]?.trim();
     if (!apiKey) return { ok: false as const, error: "not_configured" as const };
 
-    const now = Date.now();
-    const calls = (recentCalls.get(context.userId) ?? []).filter((time) => now - time < 60_000);
-    if (calls.length >= 5) return { ok: false as const, error: "rate_limited" as const };
-    calls.push(now);
-    recentCalls.set(context.userId, calls);
+    if (!studioRateLimiter.allow(context.userId)) {
+      return { ok: false as const, error: "rate_limited" as const };
+    }
 
     const generated = await generateWithGeminiTTS({
       apiKey,
