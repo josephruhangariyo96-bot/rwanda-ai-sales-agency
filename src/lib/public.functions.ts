@@ -8,6 +8,7 @@ import {
 } from "./schemas";
 import type { PaymentMethod, PaymentStatus } from "./payments";
 import { getAdmin, ipHash, publicClient } from "./public.server";
+import { toMarketplaceOrderRpcParams } from "./marketplace-services";
 
 type Result<T = object> =
   | ({ ok: true } & T)
@@ -193,15 +194,10 @@ export const submitMarketplaceOrder = createServerFn({ method: "POST" })
       // identity, not the service-role key. The SECURITY DEFINER function
       // enforces validation and rate limits inside Postgres.
       const db = publicClient();
-      const { data: result, error } = await db.rpc("submit_marketplace_order_request", {
-        p_customer_name: data.customerName,
-        p_customer_email: data.customerEmail.toLowerCase(),
-        p_customer_phone: data.customerPhone ?? null,
-        p_service: data.service,
-        p_description: data.description,
-        p_consent: data.consent,
-        p_quantity: data.quantity,
-      });
+      const { data: result, error } = await db.rpc(
+        "submit_marketplace_order_request",
+        toMarketplaceOrderRpcParams(data),
+      );
       if (error) {
         console.error("marketplace order request failed", error.message);
         return { ok: false, error: "server" };
