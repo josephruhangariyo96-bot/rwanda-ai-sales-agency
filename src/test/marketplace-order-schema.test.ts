@@ -5,7 +5,7 @@ const validOrder = {
   customerName: "Aline Customer",
   customerEmail: "aline@example.com",
   customerPhone: "+250788123456",
-  service: "Website design",
+  service: "business-website",
   description: "I need a responsive business website with five pages.",
   quantity: 1,
   preferredPaymentMethod: "momo" as const,
