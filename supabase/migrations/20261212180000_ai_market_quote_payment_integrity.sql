@@ -181,10 +181,9 @@ begin
     if v_order.quote_status <> 'accepted' then
       raise exception 'The customer must accept the quotation before payment verification.';
     end if;
-    if v_order.quote_expires_at is not null
-       and v_order.quote_expires_at <= now() then
-      raise exception 'The accepted quotation has expired; issue a new quotation.';
-    end if;
+    -- Quote expiry is enforced at customer acceptance and payment-request creation.
+    -- Once accepted and a payment request exists, later admin review must not
+    -- invalidate that in-flight payment merely because the original quote date passed.
     if exists (
       select 1 from public.marketplace_order_payments
       where order_id = v_order_id and status = 'verified' and id <> v_payment.id
