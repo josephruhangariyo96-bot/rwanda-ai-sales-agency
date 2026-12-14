@@ -18,8 +18,12 @@ export function createUserWindowLimiter(options: {
   const { limit, windowMs, maxUsers, sweepEvery = 100 } = options;
   if (!Number.isInteger(limit) || limit < 1) throw new Error("limit must be a positive integer");
   if (!Number.isFinite(windowMs) || windowMs <= 0) throw new Error("windowMs must be positive");
-  if (!Number.isInteger(maxUsers) || maxUsers < 1) throw new Error("maxUsers must be a positive integer");
-  if (!Number.isInteger(sweepEvery) || sweepEvery < 1) throw new Error("sweepEvery must be a positive integer");
+  if (!Number.isInteger(maxUsers) || maxUsers < 1) {
+    throw new Error("maxUsers must be a positive integer");
+  }
+  if (!Number.isInteger(sweepEvery) || sweepEvery < 1) {
+    throw new Error("sweepEvery must be a positive integer");
+  }
 
   const callsByUser = new Map<string, number[]>();
   let callsSinceSweep = 0;
