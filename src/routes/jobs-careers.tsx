@@ -9,7 +9,7 @@ import { pageHead } from "@/lib/seo";
 export const Route = createFileRoute("/jobs-careers")({
   head: () =>
     pageHead(
-      "Jobs & Careers | Rwanda AI Sales Agency",
+      "Jobs & Careers",
       "Explore career enquiries and submit your skills profile to Rwanda AI Sales Agency. " +
         "Opportunities are reviewed by the agency team; applications do not guarantee employment.",
       { path: "/jobs-careers" },
