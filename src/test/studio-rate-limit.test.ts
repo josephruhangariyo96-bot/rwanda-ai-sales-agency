@@ -11,7 +11,7 @@ describe("AI Studio per-process rate limiter", () => {
   it("expires calls outside the rolling window", () => {
     const limiter = createUserWindowLimiter({ limit: 1, windowMs: 60_000, maxUsers: 10 });
     expect(limiter.allow("user-a", 1_000)).toBe(true);
-    expect(limiter.allow("user-a", 60_001)).toBe(true);
+    expect(limiter.allow("user-a", 61_000)).toBe(true);
   });
 
   it("keeps users isolated", () => {
