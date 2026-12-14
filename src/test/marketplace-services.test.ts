@@ -49,6 +49,7 @@ describe("AI Market stable service identifiers", () => {
       p_quantity: 1,
     });
   });
+
   it("calls the public order RPC with the canonical service label and exact payload", async () => {
     const rpc = vi.fn().mockResolvedValue({
       data: { order_number: "ORD-TEST-001" },
@@ -72,5 +73,4 @@ describe("AI Market stable service identifiers", () => {
       error: null,
     });
   });
-
 });
