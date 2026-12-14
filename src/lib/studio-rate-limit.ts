@@ -65,3 +65,11 @@ export function createUserWindowLimiter(options: {
     },
   };
 }
+
+// Shared best-effort guard across all Studio server functions in one process.
+// This is not a durable/global quota and must not be used as a billing boundary.
+export const studioRequestLimiter = createUserWindowLimiter({
+  limit: 5,
+  windowMs: 60_000,
+  maxUsers: 10_000,
+});
