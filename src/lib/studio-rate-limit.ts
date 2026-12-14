@@ -16,17 +16,27 @@ export function createUserWindowLimiter(options: {
   sweepEvery?: number;
 }): UserWindowLimiter {
   const { limit, windowMs, maxUsers, sweepEvery = 100 } = options;
-  if (!Number.isInteger(limit) || limit < 1) throw new Error("limit must be a positive integer");
-  if (!Number.isFinite(windowMs) || windowMs <= 0) throw new Error("windowMs must be positive");
-  if (!Number.isInteger(maxUsers) || maxUsers < 1) throw new Error("maxUsers must be a positive integer");
-  if (!Number.isInteger(sweepEvery) || sweepEvery < 1) throw new Error("sweepEvery must be a positive integer");
+  if (!Number.isInteger(limit) || limit < 1) {
+    throw new Error("limit must be a positive integer");
+  }
+  if (!Number.isFinite(windowMs) || windowMs <= 0) {
+    throw new Error("windowMs must be positive");
+  }
+  if (!Number.isInteger(maxUsers) || maxUsers < 1) {
+    throw new Error("maxUsers must be a positive integer");
+  }
+  if (!Number.isInteger(sweepEvery) || sweepEvery < 1) {
+    throw new Error("sweepEvery must be a positive integer");
+  }
 
   const callsByUser = new Map<string, number[]>();
   let callsSinceSweep = 0;
 
   const sweep = (now: number) => {
     for (const [key, timestamps] of callsByUser) {
-      const active = timestamps.filter((timestamp) => now - timestamp < windowMs);
+      const active = timestamps.filter(
+        (timestamp) => now - timestamp < windowMs,
+      );
       if (active.length === 0) callsByUser.delete(key);
       else callsByUser.set(key, active);
     }
@@ -48,7 +58,9 @@ export function createUserWindowLimiter(options: {
         if (callsByUser.size >= maxUsers) return false;
         timestamps = [];
       } else {
-        timestamps = timestamps.filter((timestamp) => now - timestamp < windowMs);
+        timestamps = timestamps.filter(
+          (timestamp) => now - timestamp < windowMs,
+        );
       }
 
       if (timestamps.length >= limit) {
