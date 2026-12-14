@@ -19,7 +19,5 @@ jobs:
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
       - name: Check project Prettier formatting
-        run: bunx prettier --check 'src/routes/_authenticated/crypto-mining-admin.tsx'
+        run: bunx --bun prettier@3.7.3 --check 'src/routes/_authenticated/crypto-mining-admin.tsx'
