@@ -40,5 +40,12 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/marketplace",
+      "destination": "/ai-market",
+      "permanent": true
+    }
   ]
 }
