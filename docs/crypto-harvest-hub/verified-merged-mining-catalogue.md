@@ -8,11 +8,11 @@ This catalogue records only combinations explicitly documented by f2pool. It is 
 
 ## Current f2pool merged-mining combinations
 
-| Parent mining network | Additional merged-mining networks | Important qualification |
-| --- | --- | --- |
-| Bitcoin (BTC) | Fractal Bitcoin (FB), Hathor (HTR), Namecoin (NMC), Elastos (ELA), Natcoin (NAT) | Add a valid mainnet payout address for each bonus asset in f2pool payout settings. |
-| Litecoin (LTC) | Dogecoin (DOGE), Bellscoin (BELLS), Pepecoin (PEP), Luckycoin (LKY), Dingocoin (DINGO), Soqucoin (SOQ) | Rewards follow the provider's stated payout scheme and thresholds. |
-| Pearl (PRL) | Nockchain (NOCK) | Provider documentation identifies NOCK as a PRL merged-mining reward. |
+| Parent mining network | Additional merged-mining networks                                                   | Important qualification                                                                     |
+| --------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Bitcoin (BTC)         | Fractal Bitcoin (FB), Hathor (HTR), Namecoin (NMC), Elastos (ELA), Natcoin (NAT)    | Add a valid mainnet payout address for each bonus asset in f2pool payout settings.          |
+| Litecoin (LTC)        | Dogecoin (DOGE), Bellscoin (BELLS), Pepecoin (PEP), Luckycoin (LKY), Dingocoin (DINGO), Soqucoin (SOQ) | Rewards follow the provider's stated payout scheme and thresholds. |
+| Pearl (PRL)           | Nockchain (NOCK)                                                                    | Provider documentation identifies NOCK as a PRL merged-mining reward.                      |
 
 Merged mining reuses compatible proof-of-work work across supported chains. It does not mean unrelated coins or different consensus mechanisms can all be mined together.
 
@@ -21,6 +21,7 @@ Merged mining reuses compatible proof-of-work work across supported chains. It d
 - A working compatible miner or externally supplied hashrate is required to submit valid shares to a pool. A phone-only account or dashboard does not create hashrate.
 - f2pool's documentation says a separate payout address is required for each merged reward. Missing an address can mean the corresponding bonus is forfeited rather than accumulated for later.
 - Payout thresholds, payout schemes, fees, wallet/network compatibility, and country eligibility must be checked on the provider's current pages before displaying an opportunity as available.
+- The provider's December 9, 2026 guide lists NAT with BTC and gives a 5,000,000 NAT payout threshold. The separate wallet-threshold article does not list NAT, so this value must be rechecked with f2pool before being used operationally.
 - This document does not recommend buying hashrate or entering a cloud-mining contract. Expected revenue can be lower than electricity, hosting, hardware, pool, and other costs.
 - Never ask members for seed phrases, private keys, or wallet passwords. The Hub should store public receive addresses only where necessary.
 - Do not credit a member balance from estimated hashrate, session time, screenshots, or an unverified claim. Credit only after independent provider payout evidence or a verifiable on-chain transaction.
