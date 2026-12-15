@@ -59,14 +59,11 @@ requirements before enabling any listing.
   integrated into the dashboard.
 
 Official sources:
-- -
+
 - https://f2pool.io/mining/support/
--
-  https://f2pool.zendesk.com/hc/en-us/articles/22972592277401-Web-Merged-mining-guide
--
-  https://f2pool.zendesk.com/hc/en-us/articles/44614159451033-Merged-mining-coin-wallet-address-info-and-thresholds
--
-  https://f2pool.zendesk.com/hc/en-us/articles/44886920102681-f2pool-adds-CRC-to-LTC-merged-mining
+- https://f2pool.zendesk.com/hc/en-us/articles/22972592277401-Web-Merged-mining-guide
+- https://f2pool.zendesk.com/hc/en-us/articles/44614159451033-Merged-mining-coin-wallet-address-info-and-thresholds
+- https://f2pool.zendesk.com/hc/en-us/articles/44886920102681-f2pool-adds-CRC-to-LTC-merged-mining
 
 ### ViaBTC
 
@@ -77,13 +74,10 @@ Official sources:
   vary with pool scheme and contribution.
 
 Official sources:
-- -
--
-  https://www.viabtc.com/en/blog/Mining-what-coins-can-you-mine-on-viabtc-complete-supported-coins-guide-846
--
-  https://support.viabtc.com/hc/en-us/articles/7207416775951-What-is-Merged-Mining
--
-  https://support.viabtc.com/hc/en-us/articles/11477430615439-LTC-Merged-Mining-Coins-Mining-Tutorial
+
+- https://www.viabtc.com/en/blog/Mining-what-coins-can-you-mine-on-viabtc-complete-supported-coins-guide-846
+- https://support.viabtc.com/hc/en-us/articles/7207416775951-What-is-Merged-Mining
+- https://support.viabtc.com/hc/en-us/articles/11477430615439-LTC-Merged-Mining-Coins-Mining-Tutorial
 
 ### AntPool and other providers
 
@@ -117,9 +111,9 @@ unverified listings clearly and remove them from active recommendations.
 
 - Never ask users for seed phrases, private keys, passwords, recovery codes or
   2FA codes.
-- Never require users to connect a wallet to an unverified domain. - No deposits,
-  purchase requirements or paid upgrades are allowed for a listing in the
-  free-rewards category.
+- Never require users to connect a wallet to an unverified domain.
+- No deposits, purchase requirements or paid upgrades are allowed for a listing
+  in the free-rewards category.
 - Explain gas fees and other costs before a user starts an activity; a “free”
   token claim may still require network fees.
 - Warn users that fake airdrops and faucet sites commonly imitate real projects.
