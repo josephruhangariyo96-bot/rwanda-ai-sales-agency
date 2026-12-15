@@ -216,8 +216,9 @@ function MiningProfitabilityCalculator() {
       <div className="mt-6 rounded-2xl bg-muted/60 p-4 sm:p-5">
         {!valid ? (
           <p className="text-sm font-medium text-destructive">
-            Shyiramo hashrate yemejwe n’igikoresho cyangwa provider nyayo mbere yo kureba estimate.
-            Ntukoreshe imibare y’impimbano. Reba buri murongo: imibare igomba kuba hagati ya 0 na
+            Shyiramo hashrate yemejwe n’igikoresho cyangwa provider nyayo mbere yo kureba
+            estimate. Ntukoreshe imibare y’impimbano. Reba buri murongo: imibare igomba kuba hagati
+            ya 0 na
             1,000,000,000,000; network hashrate, blocks/day na hardware lifespan bigomba kuruta
             zero; uptime na pool fee ntibigomba kurenga 100%.
           </p>
@@ -386,7 +387,8 @@ function CryptoHarvestLanding() {
           <h2 className="mt-2 text-2xl font-bold">Paid Mining / Buy Hashrate</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             Aha hazashyirwa provider offers, contract duration, hashrate, electricity/hosting,
-            pool fees, payout thresholds, country restrictions n'amabwiriza yo gusubizwa amafaranga.
+            pool fees, payout thresholds, country restrictions n'amabwiriza yo gusubizwa
+            amafaranga.
             Mbere yo kwishyura, tuzabara ikiguzi cyose n'ingaruka zishoboka.
           </p>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
