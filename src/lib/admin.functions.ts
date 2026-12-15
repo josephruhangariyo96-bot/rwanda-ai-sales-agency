@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { TRON_ADDRESS } from "./payments";
-import { generateWithGemini, generateWithOpenRouter } from "./ai-provider";
+import { generateWithConfiguredProviders } from "./ai-provider";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
@@ -259,10 +259,8 @@ export const generateLeadFollowUpDraft = createServerFn({ method: "POST" })
     if (error || !lead) return { ok: false as const, error: "lead_not_found" as const };
 
     const geminiKey = process.env["GEMINI_API_KEY"]?.trim();
-    const openRouterKey = (
-      process.env["OPENROUTER_API_KEY"] ?? process.env["OPENROUTERAPIKEY"]
-    )?.trim();
-    if (!geminiKey && !openRouterKey) {
+    const openRouterKeys = [process.env["OPENROUTER_API_KEY"], process.env["OPENROUTERAPIKEY"]];
+    if (!geminiKey && !openRouterKeys.some((key) => Boolean(key?.trim()))) {
       return { ok: false as const, error: "not_configured" as const };
     }
 
@@ -296,15 +294,14 @@ export const generateLeadFollowUpDraft = createServerFn({ method: "POST" })
       },
     )}`;
 
-    const input = { systemPrompt, userPrompt };
-    let generated = geminiKey
-      ? await generateWithGemini({ apiKey: geminiKey, ...input })
-      : { ok: false as const, error: "not_configured" as const };
-    let provider = "Gemini";
-    if (!generated.ok && openRouterKey) {
-      generated = await generateWithOpenRouter({ apiKey: openRouterKey, ...input });
-      provider = "OpenRouter";
-    }
+    const generated = await generateWithConfiguredProviders(
+      { systemPrompt, userPrompt },
+      { geminiApiKey: geminiKey, openRouterApiKeys },
+    );
     if (!generated.ok) return { ok: false as const, error: generated.error };
-    return { ok: true as const, draft: generated.content, provider };
+    return {
+      ok: true as const,
+      draft: generated.content,
+      provider: "Configured AI provider" as const,
+    };
   });
