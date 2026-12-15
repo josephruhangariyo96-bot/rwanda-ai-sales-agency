@@ -34,6 +34,11 @@ begin
      or p_amount is null or p_amount <= 0 or p_amount > 100000000 then
     raise exception 'Invalid transfer';
   end if;
+  if (p_currency = 'RWF' and p_amount <> trunc(p_amount))
+     or (p_currency = 'USDT' and p_amount <> round(p_amount, 6))
+     or (p_currency = 'USD' and p_amount <> round(p_amount, 8)) then
+    raise exception 'Invalid precision for selected currency';
+  end if;
   if length(trim(coalesce(p_reference,''))) < 8 or length(p_reference) > 128 then
     raise exception 'A stable idempotency reference is required';
   end if;
