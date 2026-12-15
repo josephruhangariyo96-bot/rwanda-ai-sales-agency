@@ -31,9 +31,9 @@ describe("admin automation safety policy", () => {
       outcome: "execute_safe",
       reason: "automatic_safe_action",
     });
-    expect(decideAutomation({ mode: "automatic", risk: "reversible_internal" }).outcome).toBe(
-      "execute_safe",
-    );
+    expect(
+      decideAutomation({ mode: "automatic", risk: "reversible_internal" }).outcome,
+    ).toBe("execute_safe");
   });
 
   it("always requires approval for external or financial actions", () => {
@@ -61,12 +61,12 @@ describe("admin automation safety policy", () => {
   });
 
   it("never executes in suggest-only or manual mode", () => {
-    expect(decideAutomation({ mode: "suggest_only", risk: "read_only" }).outcome).toBe(
-      "suggest_only",
-    );
-    expect(decideAutomation({ mode: "manual", risk: "read_only" }).outcome).toBe(
-      "approval_required",
-    );
+    expect(
+      decideAutomation({ mode: "suggest_only", risk: "read_only" }).outcome,
+    ).toBe("suggest_only");
+    expect(
+      decideAutomation({ mode: "manual", risk: "read_only" }).outcome,
+    ).toBe("approval_required");
   });
 });
 
