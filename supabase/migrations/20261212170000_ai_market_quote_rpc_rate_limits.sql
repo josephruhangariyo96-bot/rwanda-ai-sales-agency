@@ -113,7 +113,7 @@ begin
   if p_order_number is null or length(btrim(p_order_number)) < 4
      or length(p_order_number) > 40
      or p_customer_email is null or length(p_customer_email) > 254
-     or p_customer_email !~ '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$' then
+     or p_customer_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' then
     return jsonb_build_object('ok', false, 'error', 'not_found');
   end if;
 
@@ -175,7 +175,7 @@ begin
   if p_order_number is null or length(btrim(p_order_number)) < 4
      or length(p_order_number) > 40
      or p_customer_email is null or length(p_customer_email) > 254
-     or p_customer_email !~ '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$'
+     or p_customer_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
      or lower(btrim(coalesce(p_decision, ''))) not in ('accepted', 'rejected') then
     return jsonb_build_object('ok', false, 'error', 'not_found');
   end if;
