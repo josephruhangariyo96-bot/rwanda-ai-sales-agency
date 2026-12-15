@@ -12,6 +12,8 @@ type OrderOption = {
   customer_name: string;
   customer_email: string;
   service: string;
+  description?: string;
+  quantity?: number;
   total_amount: number;
   currency: string;
   preferred_payment_method: "momo" | "crypto";
@@ -56,7 +58,7 @@ export function AdminMarketplacePayments() {
         db
           .from("orders")
           .select(
-            "id,order_number,customer_name,customer_email,service,total_amount,currency,preferred_payment_method,status,quote_status,quote_expires_at",
+            "id,order_number,customer_name,customer_email,service,description,quantity,total_amount,currency,preferred_payment_method,status,quote_status,quote_expires_at",
           )
           .order("created_at", { ascending: false })
           .limit(200),
@@ -251,6 +253,8 @@ export function AdminMarketplacePayments() {
                 <div>
                   <p className="font-mono font-semibold">{order.order_number}</p>
                   <p className="text-sm text-muted-foreground">{order.customer_name} · {order.service}</p>
+                  <p className="text-xs text-muted-foreground">{order.customer_email} · Quantity: {order.quantity ?? 1} · Preferred payment: {order.preferred_payment_method === "crypto" ? "USDT TRC20" : "MTN MoMo"}</p>
+                  {order.description && <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{order.description}</p>}
                 </div>
                 <span className="rounded-full bg-muted px-3 py-1 text-xs">{order.quote_status}</span>
               </div>
