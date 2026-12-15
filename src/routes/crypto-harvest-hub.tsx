@@ -391,8 +391,12 @@ function CryptoHarvestLanding() {
           </p>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
             <li>Provider agomba kugenzurwa kandi amakuru ye akagira official evidence.</li>
-            <li>Checkout iguma ifunze iyo fees, hashrate cyangwa payout rules bituzuye cyangwa bishaje.</li>
-            <li>Nta contract igurwa, nta MoMo/USDT yoherezwa kandi nta nyungu yizewe isezeranywa.</li>
+            <li>
+              Checkout iguma ifunze iyo fees, hashrate cyangwa payout rules bituzuye cyangwa bishaje.
+            </li>
+            <li>
+              Nta contract igurwa, nta MoMo/USDT yoherezwa kandi nta nyungu yizewe isezeranywa.
+            </li>
           </ul>
           <p className="mt-5 rounded-xl bg-muted p-3 text-xs leading-5 text-muted-foreground">
             Merged mining izagaragazwa gusa ku coins provider yemeje ko zishyigikiwe na parent
