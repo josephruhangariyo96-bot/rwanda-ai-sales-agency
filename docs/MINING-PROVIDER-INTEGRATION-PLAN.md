@@ -62,6 +62,7 @@ Official account entry points and registration guidance:
 - AntPool: https://www.antpool.com/ — use the official site’s account registration flow and enable its available account security. API credentials are created from the account's API area only after sign-in; use read-only permissions where offered.
 
 For each provider, the owner must:
+
 1. Create or confirm their own provider account and enable 2FA.
 2. Confirm that real compatible mining hardware or a legitimate existing hashrate source is present. A phone-only setup, a pool account by itself, or this agency dashboard does not create Proof-of-Work hashrate or mining revenue.
 3. Create a least-privilege read-only API credential or watcher link in the provider's official dashboard.
@@ -87,6 +88,7 @@ If the owner has no provider account or no actual mining activity, show the prov
 F2Pool's v2 API uses HTTPS POST requests with JSON and the `F2P-API-SECRET` request header. Its documentation lists account, asset, hashrate, worker and transaction/payout query endpoints, alongside sensitive account-management and withdrawal operations. The adapter must allowlist only read endpoints and must never call wallet-change, manual-withdrawal, payout-threshold, hashrate-distribution or revenue-distribution operations.
 
 Official references:
+
 - https://api.f2pool.com/v2/doc/en.html
 - https://f2pool.io/mining/support/
 
