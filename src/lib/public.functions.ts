@@ -190,10 +190,11 @@ export const submitCryptoProof = createServerFn({ method: "POST" })
 export const lookupMarketplaceQuote = createServerFn({ method: "POST" })
   .validator((d: unknown) => marketplaceQuoteLookupSchema.parse(d))
   .handler(async ({ data }) => {
-    const db = publicClient();
+    const db = await getAdmin();
     const { data: result, error } = await db.rpc("lookup_marketplace_order_quote", {
       p_order_number: data.orderNumber,
       p_customer_email: data.customerEmail,
+      p_ip_hash: await ipHash(),
     });
     if (error) {
       console.error("marketplace quotation lookup failed", error.message);
@@ -218,11 +219,12 @@ export const lookupMarketplaceQuote = createServerFn({ method: "POST" })
 export const respondToMarketplaceQuote = createServerFn({ method: "POST" })
   .validator((d: unknown) => marketplaceQuoteResponseSchema.parse(d))
   .handler(async ({ data }) => {
-    const db = publicClient();
+    const db = await getAdmin();
     const { data: result, error } = await db.rpc("respond_to_marketplace_order_quote", {
       p_order_number: data.orderNumber,
       p_customer_email: data.customerEmail,
       p_decision: data.decision,
+      p_ip_hash: await ipHash(),
     });
     if (error) {
       console.error("marketplace quotation response failed", error.message);
