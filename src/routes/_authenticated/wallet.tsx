@@ -131,29 +131,32 @@ function MemberWalletPage() {
     setBusy(false);
   }
 
-  async function sendTransfer() {
-    async function submitDeposit() {
+  async function submitDeposit() {
     const value = Number(depositAmount);
     if (!Number.isFinite(value) || value <= 0 || !depositReference.trim()) return;
     if (depositCurrency === "RWF" && !Number.isInteger(value)) return;
     if (depositCurrency === "USDT" && value !== Number(value.toFixed(6))) return;
-    if (depositCurrency === "USD" && value !== Number(value.toFixed(8))) return;
     setBusy(true);
     setMessage("");
-    const result = await callRpc("wallet_submit_deposit", {
-      p_currency: depositCurrency,
-      p_amount: value,
-      p_method: depositCurrency === "RWF" ? "momo" : depositCurrency === "USDT" ? "usdt_trc20" : "momo",
-      p_payer_reference: depositReference.trim(),
-    });
-    if (result.error) {
-      setMessage(result.error.message);
-    } else {
-      setDepositAmount("");
-      setDepositReference("");
-      setMessage("Deposit request submitted. Your balance will change only after an administrator verifies the payment.");
+    try {
+      const result = await callRpc("wallet_submit_deposit", {
+        p_currency: depositCurrency,
+        p_amount: value,
+        p_method: depositCurrency === "RWF" ? "momo" : "usdt_trc20",
+        p_payer_reference: depositReference.trim(),
+      });
+      if (result.error) {
+        setMessage(result.error.message);
+      } else {
+        setDepositAmount("");
+        setDepositReference("");
+        setMessage("Deposit request submitted. Your balance will change only after an administrator verifies the payment.");
+      }
+    } catch {
+      setMessage("Deposit request could not be submitted. Please try again.");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   async function submitWithdrawal() {
@@ -161,26 +164,31 @@ function MemberWalletPage() {
     if (!Number.isFinite(value) || value <= 0 || !withdrawDestination.trim()) return;
     if (withdrawCurrency === "RWF" && !Number.isInteger(value)) return;
     if (withdrawCurrency === "USDT" && value !== Number(value.toFixed(6))) return;
-    if (withdrawCurrency === "USD" && value !== Number(value.toFixed(8))) return;
     setBusy(true);
     setMessage("");
-    const result = await callRpc("wallet_submit_withdrawal", {
-      p_currency: withdrawCurrency,
-      p_amount: value,
-      p_method: withdrawCurrency === "RWF" ? "momo" : withdrawCurrency === "USDT" ? "usdt_trc20" : "usdt_trc20",
-      p_destination: withdrawDestination.trim(),
-    });
-    if (result.error) {
-      setMessage(result.error.message);
-    } else {
-      setWithdrawAmount("");
-      setWithdrawDestination("");
-      setMessage("Withdrawal request submitted. The amount is reserved while an administrator reviews and processes the payout.");
-      await refresh();
+    try {
+      const result = await callRpc("wallet_submit_withdrawal", {
+        p_currency: withdrawCurrency,
+        p_amount: value,
+        p_method: withdrawCurrency === "RWF" ? "momo" : "usdt_trc20",
+        p_destination: withdrawDestination.trim(),
+      });
+      if (result.error) {
+        setMessage(result.error.message);
+      } else {
+        setWithdrawAmount("");
+        setWithdrawDestination("");
+        setMessage("Withdrawal request submitted. The amount is reserved while an administrator reviews and processes the payout.");
+        await refresh();
+      }
+    } catch {
+      setMessage("Withdrawal request could not be submitted. Please try again.");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
+  async function sendTransfer() {
   const numericAmount = Number(amount);
     if (!recipient || !Number.isFinite(numericAmount) || numericAmount <= 0) return;
     if (currency === "RWF" && !Number.isInteger(numericAmount)) return;
