@@ -69,11 +69,11 @@ function Index() {
             </Button>
             <Button asChild size="lg" variant="outline">
               <a
-                href="https://github.com/josephruhangariyo96-bot/rwanda-ai-sales-agency/releases"
+                href="https://github.com/josephruhangariyo96-bot/rwanda-ai-sales-agency/actions/runs/49565244575"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Android APK
+                Download Android APK
               </a>
             </Button>
           </div>
