@@ -216,7 +216,8 @@ function MiningProfitabilityCalculator() {
       <div className="mt-6 rounded-2xl bg-muted/60 p-4 sm:p-5">
         {!valid ? (
           <p className="text-sm font-medium text-destructive">
-            Shyiramo hashrate yemejwe n’igikoresho cyangwa provider nyayo mbere yo kureba estimate. Ntukoreshe imibare y’impimbano. Reba buri murongo: imibare igomba kuba hagati ya 0 na
+            Shyiramo hashrate yemejwe n’igikoresho cyangwa provider nyayo mbere yo kureba estimate.
+            Ntukoreshe imibare y’impimbano. Reba buri murongo: imibare igomba kuba hagati ya 0 na
             1,000,000,000,000; network hashrate, blocks/day na hardware lifespan bigomba kuruta
             zero; uptime na pool fee ntibigomba kurenga 100%.
           </p>
@@ -350,8 +351,13 @@ function CryptoHarvestLanding() {
       </section>
 
       <section className="mt-14 grid gap-5 md:grid-cols-2" aria-label="Mining options">
-        <article id="free-mining" className="scroll-mt-24 rounded-3xl border border-emerald-500/30 bg-card p-6 shadow-sm sm:p-8">
-          <p className="text-xs font-bold uppercase tracking-[.18em] text-emerald-600">No-purchase participation</p>
+        <article
+          id="free-mining"
+          className="scroll-mt-24 rounded-3xl border border-emerald-500/30 bg-card p-6 shadow-sm sm:p-8"
+        >
+          <p className="text-xs font-bold uppercase tracking-[.18em] text-emerald-600">
+            No-purchase participation
+          </p>
           <h2 className="mt-2 text-2xl font-bold">Free Mining &amp; Free Rewards</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             Shakisha imiyoboro ya Proof-of-Work ifite uburyo bwo kwinjira nta kwishyura mbere,
@@ -370,8 +376,13 @@ function CryptoHarvestLanding() {
             tuzerekana gusa networks zifite mining ishoboka n'amakuru yemejwe.
           </p>
         </article>
-        <article id="paid-mining" className="scroll-mt-24 rounded-3xl border border-amber-500/30 bg-card p-6 shadow-sm sm:p-8">
-          <p className="text-xs font-bold uppercase tracking-[.18em] text-amber-600">Purchase disabled until verified</p>
+        <article
+          id="paid-mining"
+          className="scroll-mt-24 rounded-3xl border border-amber-500/30 bg-card p-6 shadow-sm sm:p-8"
+        >
+          <p className="text-xs font-bold uppercase tracking-[.18em] text-amber-600">
+            Purchase disabled until verified
+          </p>
           <h2 className="mt-2 text-2xl font-bold">Paid Mining / Buy Hashrate</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             Aha hazashyirwa provider offers, contract duration, hashrate, electricity/hosting,
