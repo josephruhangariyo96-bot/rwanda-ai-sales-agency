@@ -392,7 +392,8 @@ function CryptoHarvestLanding() {
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
             <li>Provider agomba kugenzurwa kandi amakuru ye akagira official evidence.</li>
             <li>
-              Checkout iguma ifunze iyo fees, hashrate cyangwa payout rules bituzuye cyangwa bishaje.
+              Checkout iguma ifunze iyo fees, hashrate cyangwa payout rules bituzuye cyangwa
+              bishaje.
             </li>
             <li>
               Nta contract igurwa, nta MoMo/USDT yoherezwa kandi nta nyungu yizewe isezeranywa.
