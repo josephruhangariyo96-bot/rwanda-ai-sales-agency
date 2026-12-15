@@ -126,3 +126,13 @@ AntPool merged-mining coin support is not confirmed in this catalog. Keep its me
 
 The UI must display provider, parent coin, merged asset, algorithm, source URL, last-verified date, payout threshold (only when sourced), and a clear requirement for active hashrate. Never label an unsupported coin as available, and never imply that account creation or a free dashboard creates hashrate.
 
+## Owner-friendly watcher alternative
+
+For an owner who has no mining hardware yet but wants to prepare provider monitoring, prefer a provider-generated read-only watcher/viewer link where supported instead of asking for a full API key as the first step.
+
+- F2Pool documents read-only page links (watcher links) for sharing selected mining data. The owner should create the link inside the official account, select the minimum visibility, and be able to revoke it. Do not treat a watcher link as proof of active mining; it only displays existing pool data. Official help center: https://f2pool.zendesk.com/hc/en-us
+- ViaBTC documents Watcher URLs that let a recipient view owner-selected mining information without permission to modify the account. The owner can create and revoke the watcher from the official dashboard. Official guide: https://www.viabtc.com/en/blog/Features-viabtc-watcher-url-explained-data-access-and-account-permissions-963
+- ViaBTC API keys are a separate integration method. Its official setup guide says keys are created in Account Management → API Management and supports an IP whitelist. Never request the owner to paste an API secret or watcher URL into chat; use the approved private server-secret/configuration workflow only. Official guide: https://support.viabtc.com/hc/en-us/articles/7207443487887-What-is-API-and-How-to-Set-Up
+
+A watcher link is still a credential: store it server-side, restrict access, mask it in admin UI, provide revoke/rotate instructions, and never expose it in client-side JavaScript, logs, analytics, or database rows readable by members. If the platform cannot securely ingest a provider watcher, keep it as a manual owner-only monitoring link and do not claim an automated integration. No hardware/hashrate means the dashboard remains `NOT_CONFIGURED` or `NO_ACTIVE_WORKERS`, not a fabricated mining state.
+
