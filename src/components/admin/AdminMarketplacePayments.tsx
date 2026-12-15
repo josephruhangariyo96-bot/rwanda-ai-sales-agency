@@ -130,7 +130,7 @@ export function AdminMarketplacePayments() {
       if (!result?.ok) throw new Error("Payment review failed.");
       toast.success(
         status === "verified"
-          ? "Payment verified; platform revenue recorded."
+          ? "Payment verified; order is ready for fulfillment. Commission is recorded after completion."
           : "Payment rejected.",
       );
       await queryClient.invalidateQueries({
