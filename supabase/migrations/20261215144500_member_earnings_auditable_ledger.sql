@@ -3,7 +3,6 @@
 create table if not exists public.member_commission_rules (
   service_key text primary key,
   commission_rate numeric(7,4) not null check (commission_rate >= 0 and commission_rate <= 100),
-  currency text not null check (currency in ('USD','RWF','USDT')),
   enabled boolean not null default false,
   disclosure text not null,
   updated_at timestamptz not null default now()
@@ -19,8 +18,8 @@ revoke insert, update, delete, truncate, references, trigger on public.member_co
 
 -- Preserve the established AI Market owner allocation. Other projects stay unconfigured
 -- until their existing approved allocations are explicitly confirmed.
-insert into public.member_commission_rules(service_key, commission_rate, currency, enabled, disclosure)
-values ('ai_market', 20.0000, 'USD', true,
+insert into public.member_commission_rules(service_key, commission_rate, enabled, disclosure)
+values ('ai_market', 20.0000, true,
   'AI Market owner/platform commission: 20% of eligible gross collected revenue, recorded once after verified payment and fulfillment.')
 on conflict (service_key) do nothing;
 
@@ -98,11 +97,11 @@ begin
   end if;
   if p_member_user_id is null
      or p_service_key is null or length(btrim(p_service_key)) not between 2 and 80
-     or p_source_type not in ('ai_market_order','service_order','fulfilled_service','verified_referral')
+     or p_source_type is null or p_source_type not in ('ai_market_order','service_order','fulfilled_service','verified_referral')
      or p_source_ref is null or length(btrim(p_source_ref)) not between 1 and 160
      or p_source_event_key is null or length(btrim(p_source_event_key)) not between 8 and 180
      or p_gross_amount is null or p_gross_amount <= 0
-     or p_currency not in ('USD','RWF','USDT') then
+     or p_currency is null or p_currency not in ('USD','RWF','USDT') then
     raise exception 'Invalid earning event';
   end if;
 
@@ -111,8 +110,6 @@ begin
    where service_key = p_service_key and enabled = true
    for share;
   if not found then raise exception 'No approved commission rule for this service'; end if;
-  if v_rule.currency <> p_currency then raise exception 'Earning currency does not match the approved service rule'; end if;
-
   v_rate := v_rule.commission_rate;
   v_commission := round(p_gross_amount * v_rate / 100, 8);
   v_member_amount := p_gross_amount - v_commission;
