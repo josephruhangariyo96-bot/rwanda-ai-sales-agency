@@ -103,7 +103,7 @@ function MiningProfitabilityCalculator() {
   const fieldClass = "mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm";
   const fields = [
     {
-      label: "Verified miner hashrate (TH/s) — enter only a real provider/device value",
+      label: "Verified miner hashrate (TH/s)",
       value: hashrate,
       set: setHashrate,
       step: "any",
@@ -216,10 +216,8 @@ function MiningProfitabilityCalculator() {
       <div className="mt-6 rounded-2xl bg-muted/60 p-4 sm:p-5">
         {!valid ? (
           <p className="text-sm font-medium text-destructive">
-            Shyiramo hashrate yemejwe n’igikoresho cyangwa provider nyayo mbere yo kureba
-            estimate. Ntukoreshe imibare y’impimbano. Reba buri murongo: imibare igomba kuba hagati
-            ya 0 na 1,000,000,000,000; network hashrate, blocks/day na hardware lifespan bigomba
-            kuruta zero; uptime na pool fee ntibigomba kurenga 100%.
+            Shyiramo hashrate yemejwe n’igikoresho cyangwa provider nyayo. Ntukoreshe imibare
+            y’impimbano. Network hashrate na hardware lifespan bigomba kuruta zero.
           </p>
         ) : !calculationsValid ? (
           <p className="text-sm font-medium text-destructive">
@@ -307,12 +305,6 @@ function CryptoHarvestLanding() {
             <Button asChild variant="outline">
               <Link to="/auth">Fungura konti</Link>
             </Button>
-            <Button asChild>
-              <a href="#free-mining">Free Mining &amp; Free Rewards</a>
-            </Button>
-            <Button asChild variant="outline">
-              <a href="#paid-mining">Paid Mining / Buy Hashrate</a>
-            </Button>
           </div>
           <p className="mt-4 max-w-xl text-xs leading-6 text-muted-foreground">
             Icyitonderwa: Amafaranga ntasezeranywa. Airdrops na testnets bishobora kutagira payout.
@@ -348,63 +340,6 @@ function CryptoHarvestLanding() {
             <li>• Dashboard ntiyohereza crypto kandi ntiyinjira muri wallet yawe.</li>
           </ul>
         </div>
-      </section>
-
-      <section className="mt-14 grid gap-5 md:grid-cols-2" aria-label="Mining options">
-        <article
-          id="free-mining"
-          className="scroll-mt-24 rounded-3xl border border-emerald-500/30 bg-card p-6 shadow-sm sm:p-8"
-        >
-          <p className="text-xs font-bold uppercase tracking-[.18em] text-emerald-600">
-            No-purchase participation
-          </p>
-          <h2 className="mt-2 text-2xl font-bold">Free Mining &amp; Free Rewards</h2>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Shakisha imiyoboro ya Proof-of-Work ifite uburyo bwo kwinjira nta kwishyura mbere,
-            hamwe na airdrops, faucets, testnets na learn-and-earn. Ibi bizashyirwa mu byiciro
-            bitandukanye kugira ngo points, test tokens n'ibihembo bitaremezwa bititiranywa na
-            mining cyangwa amafaranga ushobora kubikuza.
-          </p>
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
-            <li>Official source, eligibility n'ibihugu byemerewe bigomba kugenzurwa.</li>
-            <li>Nta deposit cyangwa purchase isabwa ngo ubone urutonde rw'amahirwe ya free.</li>
-            <li>Reward ijya muri withdrawable balance ari uko yemejwe n'isoko yigenga.</li>
-          </ul>
-          <p className="mt-5 rounded-xl bg-muted p-3 text-xs leading-5 text-muted-foreground">
-            Telefoni ishobora gukurikirana tasks cyangwa rewards, ariko ntabwo buri app yitwa
-            “mining” ikora Proof-of-Work nyayo. Nta coin zose zo ku isi zishobora gucukurwa;
-            tuzerekana gusa networks zifite mining ishoboka n'amakuru yemejwe.
-          </p>
-        </article>
-        <article
-          id="paid-mining"
-          className="scroll-mt-24 rounded-3xl border border-amber-500/30 bg-card p-6 shadow-sm sm:p-8"
-        >
-          <p className="text-xs font-bold uppercase tracking-[.18em] text-amber-600">
-            Purchase disabled until verified
-          </p>
-          <h2 className="mt-2 text-2xl font-bold">Paid Mining / Buy Hashrate</h2>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Aha hazashyirwa provider offers, contract duration, hashrate, electricity/hosting,
-            pool fees, payout thresholds, country restrictions n'amabwiriza yo gusubizwa
-            amafaranga.
-            Mbere yo kwishyura, tuzabara ikiguzi cyose n'ingaruka zishoboka.
-          </p>
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
-            <li>Provider agomba kugenzurwa kandi amakuru ye akagira official evidence.</li>
-            <li>
-              Checkout iguma ifunze iyo fees, hashrate cyangwa payout rules bituzuye cyangwa
-              bishaje.
-            </li>
-            <li>
-              Nta contract igurwa, nta MoMo/USDT yoherezwa kandi nta nyungu yizewe isezeranywa.
-            </li>
-          </ul>
-          <p className="mt-5 rounded-xl bg-muted p-3 text-xs leading-5 text-muted-foreground">
-            Merged mining izagaragazwa gusa ku coins provider yemeje ko zishyigikiwe na parent
-            hashrate imwe; ntabwo bivuze ko coin zose zishobora gucukurwa hamwe.
-          </p>
-        </article>
       </section>
 
       <MiningProfitabilityCalculator />
