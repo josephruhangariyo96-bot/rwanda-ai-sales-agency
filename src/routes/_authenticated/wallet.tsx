@@ -63,6 +63,12 @@ function MemberWalletPage() {
   const [recipient, setRecipient] = useState<Member | null>(null);
   const [currency, setCurrency] = useState<Currency>("RWF");
   const [amount, setAmount] = useState("");
+  const [depositCurrency, setDepositCurrency] = useState<Currency>("RWF");
+  const [depositAmount, setDepositAmount] = useState("");
+  const [depositReference, setDepositReference] = useState("");
+  const [withdrawCurrency, setWithdrawCurrency] = useState<Currency>("RWF");
+  const [withdrawAmount, setWithdrawAmount] = useState("");
+  const [withdrawDestination, setWithdrawDestination] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -126,7 +132,56 @@ function MemberWalletPage() {
   }
 
   async function sendTransfer() {
-    const numericAmount = Number(amount);
+    async function submitDeposit() {
+    const value = Number(depositAmount);
+    if (!Number.isFinite(value) || value <= 0 || !depositReference.trim()) return;
+    if (depositCurrency === "RWF" && !Number.isInteger(value)) return;
+    if (depositCurrency === "USDT" && value !== Number(value.toFixed(6))) return;
+    if (depositCurrency === "USD" && value !== Number(value.toFixed(8))) return;
+    setBusy(true);
+    setMessage("");
+    const result = await callRpc("wallet_submit_deposit", {
+      p_currency: depositCurrency,
+      p_amount: value,
+      p_method: depositCurrency === "RWF" ? "momo" : depositCurrency === "USDT" ? "usdt_trc20" : "momo",
+      p_payer_reference: depositReference.trim(),
+    });
+    if (result.error) {
+      setMessage(result.error.message);
+    } else {
+      setDepositAmount("");
+      setDepositReference("");
+      setMessage("Deposit request submitted. Your balance will change only after an administrator verifies the payment.");
+    }
+    setBusy(false);
+  }
+
+  async function submitWithdrawal() {
+    const value = Number(withdrawAmount);
+    if (!Number.isFinite(value) || value <= 0 || !withdrawDestination.trim()) return;
+    if (withdrawCurrency === "RWF" && !Number.isInteger(value)) return;
+    if (withdrawCurrency === "USDT" && value !== Number(value.toFixed(6))) return;
+    if (withdrawCurrency === "USD" && value !== Number(value.toFixed(8))) return;
+    setBusy(true);
+    setMessage("");
+    const result = await callRpc("wallet_submit_withdrawal", {
+      p_currency: withdrawCurrency,
+      p_amount: value,
+      p_method: withdrawCurrency === "RWF" ? "momo" : withdrawCurrency === "USDT" ? "usdt_trc20" : "usdt_trc20",
+      p_destination: withdrawDestination.trim(),
+    });
+    if (result.error) {
+      setMessage(result.error.message);
+    } else {
+      setWithdrawAmount("");
+      setWithdrawDestination("");
+      setMessage("Withdrawal request submitted. The amount is reserved while an administrator reviews and processes the payout.");
+      await refresh();
+    }
+    setBusy(false);
+  }
+
+  const numericAmount = Number(amount);
     if (!recipient || !Number.isFinite(numericAmount) || numericAmount <= 0) return;
     if (currency === "RWF" && !Number.isInteger(numericAmount)) return;
     if (currency === "USDT" && numericAmount !== Number(numericAmount.toFixed(6))) return;
@@ -306,6 +361,68 @@ function MemberWalletPage() {
             </div>
           )}
         </div>
+      </section>
+
+      <section className="grid gap-6 lg:grid-cols-2" aria-label="External wallet deposits and withdrawals">
+        <form
+          className="space-y-4 rounded-2xl border bg-card p-5"
+          onSubmit={(event) => { event.preventDefault(); void submitDeposit(); }}
+        >
+          <div>
+            <h2 className="text-xl font-semibold">Add funds</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Submit MTN MoMo (RWF) or USDT TRC20 payment details. Funds are not credited until an administrator verifies receipt.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="wallet-deposit-currency">Currency and payment rail</Label>
+            <select id="wallet-deposit-currency" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={depositCurrency} onChange={(event) => setDepositCurrency(event.target.value as Currency)}>
+              <option value="RWF">RWF — MTN MoMo</option>
+              <option value="USDT">USDT — TRC20</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="wallet-deposit-amount">Amount</Label>
+            <Input id="wallet-deposit-amount" type="number" min="0.000001" step="any" value={depositAmount} onChange={(event) => setDepositAmount(event.target.value)} required />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="wallet-deposit-reference">Payment transaction reference</Label>
+            <Input id="wallet-deposit-reference" value={depositReference} onChange={(event) => setDepositReference(event.target.value)} maxLength={160} minLength={4} placeholder="Enter the real payment reference" required />
+          </div>
+          <Button type="submit" className="w-full" disabled={busy || !depositAmount || !depositReference.trim()}>
+            {busy ? "Submitting…" : "Submit deposit request"}
+          </Button>
+        </form>
+
+        <form
+          className="space-y-4 rounded-2xl border bg-card p-5"
+          onSubmit={(event) => { event.preventDefault(); void submitWithdrawal(); }}
+        >
+          <div>
+            <h2 className="text-xl font-semibold">Withdraw funds</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Choose MTN MoMo (RWF) or USDT TRC20. Available funds are reserved until an administrator confirms payout or rejects the request.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="wallet-withdraw-currency">Currency and payout rail</Label>
+            <select id="wallet-withdraw-currency" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={withdrawCurrency} onChange={(event) => setWithdrawCurrency(event.target.value as Currency)}>
+              <option value="RWF">RWF — MTN MoMo</option>
+              <option value="USDT">USDT — TRC20</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="wallet-withdraw-amount">Amount</Label>
+            <Input id="wallet-withdraw-amount" type="number" min="0.000001" step="any" value={withdrawAmount} onChange={(event) => setWithdrawAmount(event.target.value)} required />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="wallet-withdraw-destination">{withdrawCurrency === "RWF" ? "MTN MoMo number" : "USDT TRC20 address"}</Label>
+            <Input id="wallet-withdraw-destination" value={withdrawDestination} onChange={(event) => setWithdrawDestination(event.target.value)} maxLength={200} minLength={6} placeholder={withdrawCurrency === "RWF" ? "07…" : "T…"} required />
+          </div>
+          <Button type="submit" className="w-full" disabled={busy || !withdrawAmount || !withdrawDestination.trim()}>
+            {busy ? "Submitting…" : "Submit withdrawal request"}
+          </Button>
+        </form>
       </section>
 
       {message && (
