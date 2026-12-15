@@ -3,11 +3,9 @@ import { AUTOMATION_WORKFLOWS, decideAutomation } from "@/lib/automation-policy"
 describe("admin automation safety policy", () => {
   it("defaults every registered workflow to suggest-only", () => {
     expect(AUTOMATION_WORKFLOWS.length).toBeGreaterThan(0);
-    expect(
-      AUTOMATION_WORKFLOWS.every(
-        (workflow) => workflow.defaultMode === "suggest_only",
-      ),
-    ).toBe(true);
+    expect(AUTOMATION_WORKFLOWS.every((workflow) => workflow.defaultMode === "suggest_only")).toBe(
+      true,
+    );
   });
 
   it("covers each requested business module with a safe workflow candidate", () => {
@@ -44,15 +42,11 @@ describe("admin automation safety policy", () => {
   });
 
   it("honours global and module pauses before any other decision", () => {
-    expect(
-      decideAutomation({ mode: "automatic", risk: "read_only", globalPaused: true }),
-    ).toEqual({
+    expect(decideAutomation({ mode: "automatic", risk: "read_only", globalPaused: true })).toEqual({
       outcome: "paused",
       reason: "global_pause",
     });
-    expect(
-      decideAutomation({ mode: "automatic", risk: "read_only", modulePaused: true }),
-    ).toEqual({
+    expect(decideAutomation({ mode: "automatic", risk: "read_only", modulePaused: true })).toEqual({
       outcome: "paused",
       reason: "module_pause",
     });
@@ -92,9 +86,9 @@ describe("automation approval lifecycle policy", () => {
   it("prevents changing a decision after the request leaves pending", async () => {
     const { decideApprovalTransition } = await import("@/lib/automation-approval-policy");
     for (const status of ["approved", "rejected", "cancelled"] as const) {
-      expect(
-        decideApprovalTransition({ status, decision: "approve", actorIsAdmin: true }),
-      ).toEqual({ allowed: false, reason: "not_pending" });
+      expect(decideApprovalTransition({ status, decision: "approve", actorIsAdmin: true })).toEqual(
+        { allowed: false, reason: "not_pending" },
+      );
     }
   });
 });
