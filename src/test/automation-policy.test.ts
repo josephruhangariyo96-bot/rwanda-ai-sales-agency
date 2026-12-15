@@ -75,8 +75,7 @@ describe("automation safety policy", () => {
       decideAutomation({ mode: "automatic", risk: "read_only" }).outcome,
     ).toBe("execute_safe");
     expect(
-      decideAutomation({ mode: "automatic", risk: "reversible_internal" })
-        .outcome,
+      decideAutomation({ mode: "automatic", risk: "reversible_internal" }).outcome,
     ).toBe("execute_safe");
   });
 });
