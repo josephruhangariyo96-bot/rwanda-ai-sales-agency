@@ -1,9 +1,6 @@
 export type AutomationMode = "automatic" | "suggest_only" | "manual";
 
-export type AutomationActionRisk =
-  | "read_only"
-  | "reversible_internal"
-  | "external_or_financial";
+export type AutomationActionRisk = "read_only" | "reversible_internal" | "external_or_financial";
 
 export type AutomationModule =
   | "core"
