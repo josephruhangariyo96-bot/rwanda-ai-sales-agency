@@ -1,0 +1,48 @@
+name: Build Windows desktop installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "desktop-v*"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-installers:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Set up Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          target: x86_64-pc-windows-msvc
+
+      - name: Install frontend dependencies
+        run: bun install --no-save
+
+      - name: Build frontend assets
+        run: bun run build
+
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Build MSI and NSIS installers
+        run: cargo tauri build --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc --bundles msi,nsis
+
+      - name: Upload unsigned Windows installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: crypto-harvest-hub-windows-installers-unsigned
+          path: |
+            src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi
+            src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 30
