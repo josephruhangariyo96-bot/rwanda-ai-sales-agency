@@ -55,13 +55,19 @@ Initial providers: F2Pool, ViaBTC and AntPool. Each adapter must be independentl
 
 ## Owner onboarding — required before live connection
 
+Official account entry points and registration guidance:
+
+- F2Pool: https://www.f2pool.com/ — [official registration instructions](https://f2pool.zendesk.com/hc/en-us/articles/360058272972-Web-registration-and-login). Registration requires an email activation step. Some coins support anonymous wallet-address mining, but that does not create an account or permit account management.
+- ViaBTC: https://www.viabtc.com/ — [official registration instructions](https://support.viabtc.com/hc/en-us/articles/7207417288591-How-to-Register-and-Log-in-to-Your-ViaBTC-Account). Registration uses email verification; enable Google Authenticator/2FA.
+- AntPool: https://www.antpool.com/ — use the official site’s account registration flow and enable its available account security. API credentials are created from the account's API area only after sign-in; use read-only permissions where offered.
+
 For each provider, the owner must:
 1. Create or confirm their own provider account and enable 2FA.
-2. Confirm that real mining workers/hardware or an existing mining account is present.
+2. Confirm that real compatible mining hardware or a legitimate existing hashrate source is present. A phone-only setup, a pool account by itself, or this agency dashboard does not create Proof-of-Work hashrate or mining revenue.
 3. Create a least-privilege read-only API credential or watcher link in the provider's official dashboard.
 4. Add the credential only through the approved private server-secret workflow; never paste it into this PR, source code, a browser field, or chat.
 5. Confirm the account label and supported currency, then run a read-only health check.
-6. Review a sample account/worker/payout response before enabling scheduled synchronization.
+6. Review a sample account/worker/payout response before enabling scheduled synchronization. Start with one provider and one account; add the others only after the first read-only integration passes.
 
 If the owner has no provider account or no actual mining activity, show the provider as `NOT_CONFIGURED`; do not fabricate workers, hashrate, balances or earnings.
 
