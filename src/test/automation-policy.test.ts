@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decideApprovalTransition } from "@/lib/automation-approval-policy";
-import {
-  AUTOMATION_WORKFLOWS,
-  decideAutomation,
-} from "@/lib/automation-policy";
+import { AUTOMATION_WORKFLOWS, decideAutomation } from "@/lib/automation-policy";
 
 describe("automation safety policy", () => {
   it("defaults every registered workflow to suggestion-only", () => {
