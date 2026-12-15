@@ -24,18 +24,18 @@ alter table public.orders
     currency is null
     or (
       currency = 'RWF'
-      and unit_price = round(unit_price, 0)
-      and total_amount = round(total_amount, 0)
+      and coalesce(unit_price, 0) = round(coalesce(unit_price, 0), 0)
+      and coalesce(total_amount, 0) = round(coalesce(total_amount, 0), 0)
     )
     or (
       currency = 'USDT'
-      and unit_price = round(unit_price, 6)
-      and total_amount = round(total_amount, 6)
+      and coalesce(unit_price, 0) = round(coalesce(unit_price, 0), 6)
+      and coalesce(total_amount, 0) = round(coalesce(total_amount, 0), 6)
     )
     or (
       currency = 'USD'
-      and unit_price = round(unit_price, 2)
-      and total_amount = round(total_amount, 2)
+      and coalesce(unit_price, 0) = round(coalesce(unit_price, 0), 2)
+      and coalesce(total_amount, 0) = round(coalesce(total_amount, 0), 2)
     )
   ) not valid;
 alter table public.orders validate constraint orders_currency_precision_check;
