@@ -87,6 +87,31 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'New payment-choice overload did not create the expected MoMo order.';
   END IF;
+
+  -- New USDT path: configure a syntactically valid test wallet inside this
+  -- transaction; the settings change and created order are rolled back below.
+  UPDATE public.site_settings
+  SET crypto_enabled = true,
+      crypto_wallet_address = 'T' || repeat('A', 33),
+      crypto_asset = 'USDT',
+      crypto_network = 'TRC20'
+  WHERE id = 1;
+
+  v_email := 'new-crypto-' || gen_random_uuid()::text || '@example.invalid';
+  SELECT order_number INTO v_order_number
+  FROM public.submit_marketplace_order_request(
+    'Regression Customer', v_email, NULL,
+    'WhatsApp Business workflow planning',
+    'Please plan an automated WhatsApp workflow.', true, 'crypto'::text
+  );
+
+  IF v_order_number IS NULL OR NOT EXISTS (
+    SELECT 1 FROM public.orders
+    WHERE order_number = v_order_number AND quantity = 1
+      AND preferred_payment_method = 'crypto' AND currency = 'USDT'
+  ) THEN
+    RAISE EXCEPTION 'New payment-choice overload did not create the expected USDT order.';
+  END IF;
 END;
 $test$;
 
