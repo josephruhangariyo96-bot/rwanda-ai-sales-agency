@@ -93,3 +93,5 @@ describe("automation approval lifecycle policy", () => {
   });
 });
 
+
+// formatter diagnostic trigger
