@@ -78,7 +78,7 @@ create policy "wallet_ledger_admin_read" on public.wallet_ledger for select to a
 grant select on public.wallet_accounts, public.wallet_ledger, public.wallet_deposit_requests, public.wallet_withdrawal_requests to authenticated;
 
 create or replace function public.wallet_block_ledger_mutation()
-returns trigger language plpgsql set search_path = public as $$
+returns trigger language plpgsql set search_path = pg_catalog, public as $$
 begin
   raise exception 'Wallet ledger is append-only';
 end;
@@ -88,7 +88,7 @@ create trigger wallet_ledger_immutable before update or delete on public.wallet_
 for each row execute function public.wallet_block_ledger_mutation();
 
 create or replace function public.wallet_submit_deposit(p_currency text, p_amount numeric, p_method text, p_payer_reference text)
-returns uuid language plpgsql security definer set search_path = public as $$
+returns uuid language plpgsql security definer set search_path = pg_catalog, public as $$
 declare v_id uuid;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
@@ -102,7 +102,7 @@ end;
 $$;
 
 create or replace function public.wallet_submit_withdrawal(p_currency text, p_amount numeric, p_method text, p_destination text)
-returns uuid language plpgsql security definer set search_path = public as $$
+returns uuid language plpgsql security definer set search_path = pg_catalog, public as $$
 declare v_account uuid; v_balance numeric; v_request uuid; v_entry uuid;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
@@ -124,7 +124,7 @@ end;
 $$;
 
 create or replace function public.wallet_transfer(p_to_user uuid, p_currency text, p_amount numeric, p_reference text default null)
-returns uuid language plpgsql security definer set search_path = public as $$
+returns uuid language plpgsql security definer set search_path = pg_catalog, public as $$
 declare v_from uuid; v_to uuid; v_ref uuid := gen_random_uuid(); v_balance numeric;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
@@ -144,12 +144,13 @@ end;
 $$;
 
 create or replace function public.wallet_admin_review_deposit(p_request uuid, p_approve boolean, p_note text default null)
-returns void language plpgsql security definer set search_path = public as $$
+returns void language plpgsql security definer set search_path = pg_catalog, public as $$
 declare v_req public.wallet_deposit_requests%rowtype; v_account uuid;
 begin
   if auth.uid() is null or not exists(select 1 from public.user_roles r where r.user_id=auth.uid() and r.role::text='admin') then raise exception 'Admin access required'; end if;
   select * into v_req from public.wallet_deposit_requests where id=p_request for update;
   if not found or v_req.status <> 'pending' then raise exception 'Pending deposit not found'; end if;
+  if v_req.user_id = auth.uid() then raise exception 'Admins cannot review their own deposit requests'; end if;
   if p_approve then
     insert into public.wallet_accounts(user_id,currency) values(v_req.user_id,v_req.currency) on conflict(user_id,currency) do nothing;
     select id into v_account from public.wallet_accounts where user_id=v_req.user_id and currency=v_req.currency for update;
@@ -163,12 +164,13 @@ end;
 $$;
 
 create or replace function public.wallet_admin_review_withdrawal(p_request uuid, p_paid boolean, p_provider_reference text default null, p_note text default null)
-returns void language plpgsql security definer set search_path = public as $$
+returns void language plpgsql security definer set search_path = pg_catalog, public as $$
 declare v_req public.wallet_withdrawal_requests%rowtype; v_account uuid;
 begin
   if auth.uid() is null or not exists(select 1 from public.user_roles r where r.user_id=auth.uid() and r.role::text='admin') then raise exception 'Admin access required'; end if;
   select * into v_req from public.wallet_withdrawal_requests where id=p_request for update;
   if not found or v_req.status <> 'pending' then raise exception 'Pending withdrawal not found'; end if;
+  if v_req.user_id = auth.uid() then raise exception 'Admins cannot review their own withdrawal requests'; end if;
   if p_paid then
     if length(btrim(coalesce(p_provider_reference,''))) < 4
        or length(btrim(coalesce(p_provider_reference,''))) > 160 then
