@@ -218,9 +218,8 @@ function MiningProfitabilityCalculator() {
           <p className="text-sm font-medium text-destructive">
             Shyiramo hashrate yemejwe n’igikoresho cyangwa provider nyayo mbere yo kureba
             estimate. Ntukoreshe imibare y’impimbano. Reba buri murongo: imibare igomba kuba hagati
-            ya 0 na
-            1,000,000,000,000; network hashrate, blocks/day na hardware lifespan bigomba kuruta
-            zero; uptime na pool fee ntibigomba kurenga 100%.
+            ya 0 na 1,000,000,000,000; network hashrate, blocks/day na hardware lifespan bigomba
+            kuruta zero; uptime na pool fee ntibigomba kurenga 100%.
           </p>
         ) : !calculationsValid ? (
           <p className="text-sm font-medium text-destructive">
