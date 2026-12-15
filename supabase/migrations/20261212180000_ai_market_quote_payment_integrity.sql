@@ -2,6 +2,81 @@
 -- This migration follows the quote-acceptance and public-RPC rate-limit migrations.
 -- It is review-only until the PR is approved and deployed.
 
+-- Preserve six-decimal USDT amounts end-to-end. The original columns used
+-- scale 2, which silently rounded USDT quotes, payment proofs and commissions.
+-- RWF is still constrained to whole units; legacy USD remains two decimals.
+alter table public.orders
+  alter column unit_price type numeric(20,6) using unit_price::numeric(20,6),
+  alter column total_amount type numeric(20,6) using total_amount::numeric(20,6);
+
+alter table public.marketplace_order_payments
+  alter column amount type numeric(20,6) using amount::numeric(20,6);
+
+alter table public.marketplace_platform_revenue
+  alter column gross_received type numeric(20,6) using gross_received::numeric(20,6),
+  alter column platform_revenue type numeric(20,6) using platform_revenue::numeric(20,6),
+  alter column provider_settlement type numeric(20,6) using provider_settlement::numeric(20,6);
+
+alter table public.orders
+  drop constraint if exists orders_currency_precision_check;
+alter table public.orders
+  add constraint orders_currency_precision_check check (
+    currency is null
+    or (
+      currency = 'RWF'
+      and unit_price = round(unit_price, 0)
+      and total_amount = round(total_amount, 0)
+    )
+    or (
+      currency = 'USDT'
+      and unit_price = round(unit_price, 6)
+      and total_amount = round(total_amount, 6)
+    )
+    or (
+      currency = 'USD'
+      and unit_price = round(unit_price, 2)
+      and total_amount = round(total_amount, 2)
+    )
+  ) not valid;
+alter table public.orders validate constraint orders_currency_precision_check;
+
+alter table public.marketplace_order_payments
+  drop constraint if exists marketplace_order_payments_amount_precision_check;
+alter table public.marketplace_order_payments
+  add constraint marketplace_order_payments_amount_precision_check check (
+    (currency = 'RWF' and amount = round(amount, 0))
+    or (currency = 'USDT' and amount = round(amount, 6))
+    or (currency = 'USD' and amount = round(amount, 2))
+  ) not valid;
+alter table public.marketplace_order_payments
+  validate constraint marketplace_order_payments_amount_precision_check;
+
+alter table public.marketplace_platform_revenue
+  drop constraint if exists marketplace_platform_revenue_amount_precision_check;
+alter table public.marketplace_platform_revenue
+  add constraint marketplace_platform_revenue_amount_precision_check check (
+    (
+      currency = 'RWF'
+      and gross_received = round(gross_received, 0)
+      and platform_revenue = round(platform_revenue, 0)
+      and provider_settlement = round(provider_settlement, 0)
+    )
+    or (
+      currency = 'USDT'
+      and gross_received = round(gross_received, 6)
+      and platform_revenue = round(platform_revenue, 6)
+      and provider_settlement = round(provider_settlement, 6)
+    )
+    or (
+      currency = 'USD'
+      and gross_received = round(gross_received, 2)
+      and platform_revenue = round(platform_revenue, 2)
+      and provider_settlement = round(provider_settlement, 2)
+    )
+  ) not valid;
+alter table public.marketplace_platform_revenue
+  validate constraint marketplace_platform_revenue_amount_precision_check;
+
 -- Preserve legacy USD payment records while allowing the explicitly selected USDT asset.
 -- Quote acceptance stores USDT for USDT TRC20 orders, while the original payment
 -- lifecycle allowed only USD/RWF. Extend both ledgers without rewriting legacy USD.
