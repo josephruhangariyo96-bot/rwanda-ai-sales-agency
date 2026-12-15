@@ -1,5 +1,6 @@
 -- AI Market public quote RPC abuse controls.
 -- Review-only migration: test on an isolated database before production rollout.
+-- Quote endpoints are callable only by the server, which supplies a trusted HMAC IP digest.
 
 create table if not exists public.marketplace_quote_access_attempts (
   attempt_key text not null,
@@ -8,7 +9,6 @@ create table if not exists public.marketplace_quote_access_attempts (
 
 create index if not exists marketplace_quote_access_attempts_key_time_idx
   on public.marketplace_quote_access_attempts (attempt_key, created_at);
-
 create index if not exists marketplace_quote_access_attempts_created_at_idx
   on public.marketplace_quote_access_attempts (created_at);
 
@@ -18,7 +18,8 @@ revoke all on public.marketplace_quote_access_attempts from public, anon, authen
 create or replace function public.allow_marketplace_quote_access_attempt(
   p_order_number text,
   p_customer_email text,
-  p_action text
+  p_action text,
+  p_ip_hash text
 ) returns boolean
 language plpgsql
 security definer
@@ -26,14 +27,32 @@ set search_path to ''
 as $function$
 declare
   v_key text;
+  v_email_key text;
+  v_ip_key text;
   v_count integer;
+  v_email_count integer;
+  v_ip_count integer;
 begin
+  if p_ip_hash is null or p_ip_hash !~ '^[0-9a-f]{64}$' then
+    raise exception 'Trusted request identity is required.' using errcode = '22023';
+  end if;
+
+  v_ip_key := md5('ip:' || p_ip_hash || ':' || coalesce(p_action, ''));
+  v_email_key := md5(
+    'email:' || lower(btrim(coalesce(p_customer_email, ''))) || ':' || coalesce(p_action, '')
+  );
   v_key := md5(
-    lower(btrim(coalesce(p_customer_email, ''))) || ':' ||
-    upper(btrim(coalesce(p_order_number, ''))) || ':' ||
-    coalesce(p_action, '')
+    'pair:' || lower(btrim(coalesce(p_customer_email, ''))) || ':' ||
+    upper(btrim(coalesce(p_order_number, ''))) || ':' || coalesce(p_action, '')
   );
 
+  -- Acquire locks in a consistent email, IP, pair order to avoid deadlocks.
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('marketplace_quote:' || v_email_key, 0)
+  );
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('marketplace_quote:' || v_ip_key, 0)
+  );
   perform pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtextextended('marketplace_quote:' || v_key, 0)
   );
@@ -49,27 +68,39 @@ begin
     limit 250
   );
 
+  select count(*) into v_email_count
+  from public.marketplace_quote_access_attempts
+  where attempt_key = v_email_key
+    and created_at > now() - interval '10 minutes';
+
+  select count(*) into v_ip_count
+  from public.marketplace_quote_access_attempts
+  where attempt_key = v_ip_key
+    and created_at > now() - interval '10 minutes';
+
   select count(*) into v_count
   from public.marketplace_quote_access_attempts
   where attempt_key = v_key
     and created_at > now() - interval '10 minutes';
 
-  if v_count >= 8 then
+  -- Eight per email/action and per email/order/action; thirty per IP/action.
+  if v_email_count >= 8 or v_count >= 8 or v_ip_count >= 30 then
     return false;
   end if;
 
   insert into public.marketplace_quote_access_attempts(attempt_key)
-  values (v_key);
+  values (v_email_key), (v_ip_key), (v_key);
   return true;
 end;
 $function$;
 
-revoke all on function public.allow_marketplace_quote_access_attempt(text,text,text)
+revoke all on function public.allow_marketplace_quote_access_attempt(text,text,text,text)
   from public, anon, authenticated;
 
 create or replace function public.lookup_marketplace_order_quote(
   p_order_number text,
-  p_customer_email text
+  p_customer_email text,
+  p_ip_hash text
 )
 returns jsonb
 language plpgsql
@@ -87,9 +118,8 @@ begin
   end if;
 
   if not public.allow_marketplace_quote_access_attempt(
-    p_order_number, p_customer_email, 'lookup'
+    p_order_number, p_customer_email, 'lookup', p_ip_hash
   ) then
-    -- Keep the public response indistinguishable from an unknown order.
     return jsonb_build_object('ok', false, 'error', 'not_found');
   end if;
 
@@ -130,7 +160,8 @@ $function$;
 create or replace function public.respond_to_marketplace_order_quote(
   p_order_number text,
   p_customer_email text,
-  p_decision text
+  p_decision text,
+  p_ip_hash text
 )
 returns jsonb
 language plpgsql
@@ -150,7 +181,7 @@ begin
   end if;
 
   if not public.allow_marketplace_quote_access_attempt(
-    p_order_number, p_customer_email, 'respond'
+    p_order_number, p_customer_email, 'respond', p_ip_hash
   ) then
     return jsonb_build_object('ok', false, 'error', 'not_found');
   end if;
@@ -161,10 +192,7 @@ begin
     and lower(customer_email) = lower(btrim(p_customer_email))
   for update;
 
-  if not found then
-    return jsonb_build_object('ok', false, 'error', 'not_found');
-  end if;
-  if v_order.quote_status <> 'sent' then
+  if not found or v_order.quote_status <> 'sent' then
     return jsonb_build_object('ok', false, 'error', 'not_found');
   end if;
   if v_order.quote_expires_at is null or v_order.quote_expires_at <= now() then
@@ -173,15 +201,14 @@ begin
   end if;
 
   v_next_status := lower(btrim(p_decision));
-  update public.orders
-  set quote_status = v_next_status
-  where id = v_order.id;
+  update public.orders set quote_status = v_next_status where id = v_order.id;
 
   return jsonb_build_object('ok', true, 'quote_status', v_next_status);
 end;
 $function$;
 
-revoke all on function public.lookup_marketplace_order_quote(text,text) from public;
-grant execute on function public.lookup_marketplace_order_quote(text,text) to anon, authenticated;
-revoke all on function public.respond_to_marketplace_order_quote(text,text,text) from public;
-grant execute on function public.respond_to_marketplace_order_quote(text,text,text) to anon, authenticated;
+-- Only trusted server functions may invoke these RPCs; callers cannot choose an IP digest.
+revoke all on function public.lookup_marketplace_order_quote(text,text,text) from public, anon, authenticated;
+grant execute on function public.lookup_marketplace_order_quote(text,text,text) to service_role;
+revoke all on function public.respond_to_marketplace_order_quote(text,text,text,text) from public, anon, authenticated;
+grant execute on function public.respond_to_marketplace_order_quote(text,text,text,text) to service_role;
