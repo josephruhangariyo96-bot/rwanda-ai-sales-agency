@@ -43,8 +43,7 @@ Source review date: 2026-12-15. This is a provider capability catalogue, not a p
 Official sources:
 - https://f2pool.io/mining/support/
 - https://f2pool.zendesk.com/hc/en-us/articles/22972592277401-Web-Merged-mining-guide
--
-  https://f2pool.zendesk.com/hc/en-us/articles/44614159451033-Merged-mining-coin-wallet-address-info-and-thresholds
+- https://f2pool.zendesk.com/hc/en-us/articles/44614159451033-Merged-mining-coin-wallet-address-info-and-thresholds
 
 ### ViaBTC
 
@@ -55,11 +54,9 @@ Official sources:
   scheme and contribution.
 
 Official sources:
--
-  https://www.viabtc.com/en/blog/Mining-what-coins-can-you-mine-on-viabtc-complete-supported-coins-guide-846
+- https://www.viabtc.com/en/blog/Mining-what-coins-can-you-mine-on-viabtc-complete-supported-coins-guide-846
 - https://support.viabtc.com/hc/en-us/articles/7207416775951-What-is-Merged-Mining
--
-  https://support.viabtc.com/hc/en-us/articles/11477430615439-LTC-Merged-Mining-Coins-Mining-Tutorial
+- https://support.viabtc.com/hc/en-us/articles/11477430615439-LTC-Merged-Mining-Coins-Mining-Tutorial
 
 ### AntPool and other providers
 
