@@ -104,31 +104,41 @@ function MemberWalletPage() {
   async function saveHandle() {
     setBusy(true);
     setMessage("");
-    const result = await callRpc("wallet_set_handle", { p_handle: handle });
-    if (result.error) {
-      setMessage(result.error.message);
-    } else {
-      const nextHandle = String(result.data ?? handle.toLowerCase().trim());
-      setSavedHandle(nextHandle);
-      setHandle(nextHandle);
-      setMessage("Your member handle is ready.");
+    try {
+      const result = await callRpc("wallet_set_handle", { p_handle: handle });
+      if (result.error) {
+        setMessage(result.error.message);
+      } else {
+        const nextHandle = String(result.data ?? handle.toLowerCase().trim());
+        setSavedHandle(nextHandle);
+        setHandle(nextHandle);
+        setMessage("Your member handle is ready.");
+      }
+    } catch {
+      setMessage("Your member handle could not be saved. Please try again.");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   async function findRecipient() {
     setBusy(true);
     setMessage("");
     setRecipient(null);
-    const result = await callRpc("wallet_find_member", { p_handle: lookup });
-    if (result.error) {
-      setMessage(result.error.message);
-    } else {
-      const found = (result.data as Member[] | null)?.[0] ?? null;
-      setRecipient(found);
-      if (!found) setMessage("No member found with that exact handle.");
+    try {
+      const result = await callRpc("wallet_find_member", { p_handle: lookup });
+      if (result.error) {
+        setMessage(result.error.message);
+      } else {
+        const found = (result.data as Member[] | null)?.[0] ?? null;
+        setRecipient(found);
+        if (!found) setMessage("No member found with that exact handle.");
+      }
+    } catch {
+      setMessage("Member lookup failed. Please check your connection and try again.");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   async function submitDeposit() {
@@ -189,7 +199,7 @@ function MemberWalletPage() {
   }
 
   async function sendTransfer() {
-  const numericAmount = Number(amount);
+    const numericAmount = Number(amount);
     if (!recipient || !Number.isFinite(numericAmount) || numericAmount <= 0) return;
     if (currency === "RWF" && !Number.isInteger(numericAmount)) return;
     if (currency === "USDT" && numericAmount !== Number(numericAmount.toFixed(6))) return;
@@ -197,23 +207,28 @@ function MemberWalletPage() {
     setBusy(true);
     setMessage("");
     idempotencyKey.current ??= crypto.randomUUID();
-    const result = await callRpc("wallet_transfer", {
-      p_to_user: recipient.user_id,
-      p_currency: currency,
-      p_amount: numericAmount,
-      p_reference: idempotencyKey.current,
-    });
-    if (result.error) {
-      setMessage(result.error.message);
-    } else {
-      idempotencyKey.current = null;
-      setAmount("");
-      setRecipient(null);
-      setLookup("");
-      setMessage("Transfer completed. Wallet activity has been refreshed.");
-      await refresh();
+    try {
+      const result = await callRpc("wallet_transfer", {
+        p_to_user: recipient.user_id,
+        p_currency: currency,
+        p_amount: numericAmount,
+        p_reference: idempotencyKey.current,
+      });
+      if (result.error) {
+        setMessage(result.error.message);
+      } else {
+        idempotencyKey.current = null;
+        setAmount("");
+        setRecipient(null);
+        setLookup("");
+        setMessage("Transfer completed. Wallet activity has been refreshed.");
+        await refresh();
+      }
+    } catch {
+      setMessage("Transfer status could not be confirmed. Refresh wallet activity before retrying.");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   const numericAmount = Number(amount);
