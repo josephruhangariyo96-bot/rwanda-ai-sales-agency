@@ -14,6 +14,7 @@ The two routes have separate eligibility, disclosures, provider records, payment
 This screen must explain that a pool account alone does not create hashrate. True Proof-of-Work mining is enabled only when a compatible device or a verifiable, genuinely free hashrate source is connected and reports accepted shares. If neither exists, show `NOT_CONFIGURED` and do not show a Start Mining control that implies mining is active.
 
 Provide separate catalogue filters:
+
 - Verified no-purchase PoW mining opportunities (hardware/source requirements must be explicit).
 - Airdrops.
 - Faucets.
