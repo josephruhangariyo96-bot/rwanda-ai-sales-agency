@@ -54,7 +54,7 @@ const features = [
 ];
 
 function MiningProfitabilityCalculator() {
-  const [hashrate, setHashrate] = useState("100");
+  const [hashrate, setHashrate] = useState("");
   const [networkHashrate, setNetworkHashrate] = useState("500000000");
   const [blockReward, setBlockReward] = useState("3.125");
   const [blocksPerDay, setBlocksPerDay] = useState("144");
@@ -103,7 +103,7 @@ function MiningProfitabilityCalculator() {
   const fieldClass = "mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm";
   const fields = [
     {
-      label: "Hashrate ya miner (TH/s)",
+      label: "Verified miner hashrate (TH/s) — enter only a real provider/device value",
       value: hashrate,
       set: setHashrate,
       step: "any",
@@ -216,7 +216,7 @@ function MiningProfitabilityCalculator() {
       <div className="mt-6 rounded-2xl bg-muted/60 p-4 sm:p-5">
         {!valid ? (
           <p className="text-sm font-medium text-destructive">
-            Reba imibare winjije: uzuza buri murongo ukoresheje imibare iri hagati ya 0 na
+            Shyiramo hashrate yemejwe n’igikoresho cyangwa provider nyayo mbere yo kureba estimate. Ntukoreshe imibare y’impimbano. Reba buri murongo: imibare igomba kuba hagati ya 0 na
             1,000,000,000,000; network hashrate, blocks/day na hardware lifespan bigomba kuruta
             zero; uptime na pool fee ntibigomba kurenga 100%.
           </p>
