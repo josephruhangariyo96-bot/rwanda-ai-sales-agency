@@ -11,7 +11,9 @@ describe("admin automation safety policy", () => {
   });
 
   it("covers each requested business module with a safe workflow candidate", () => {
-    const coveredModules = new Set(AUTOMATION_WORKFLOWS.map((workflow) => workflow.module));
+    const coveredModules = new Set(
+      AUTOMATION_WORKFLOWS.map((workflow) => workflow.module),
+    );
     expect(coveredModules).toEqual(
       new Set([
         "core",
