@@ -93,3 +93,36 @@ Official references:
 ## Current release gate
 
 This document is an implementation contract, not evidence that any provider is connected. Do not mark F2Pool, ViaBTC or AntPool connected until the owner has supplied credentials through secure hosting settings and a real read-only staging health check succeeds. Do not merge or deploy provider code until the acceptance tests above pass and the relevant database migration has been reconciled against the current production schema.
+
+## Verified merged-mining catalog (checked 2026-12-15)
+
+This catalog is provider-specific and must be rechecked against official documentation before each release. Merged rewards are not independent free mining: they require active compatible hashrate, enabled merged-mining settings, and valid payout addresses.
+
+### F2Pool
+
+The current F2Pool merged-mining guide lists:
+
+- BTC merged rewards: HTR, NMC, ELA, FB and NAT.
+- LTC merged rewards: DOGE, BELLS, PEP, LKY, DINGO and SOQ.
+- PRL merged reward: NOCK.
+
+Wallet addresses must be configured for each supported merged asset. Payout schemes and thresholds differ by asset; do not show estimated pool rewards as withdrawable funds. Official sources:
+
+- https://f2pool.zendesk.com/hc/en-us/articles/22972592277401-Web-Merged-mining-guide
+- https://f2pool.zendesk.com/hc/en-us/articles/44614159451033-Merged-mining-coin-wallet-address-info-and-thresholds
+
+### ViaBTC
+
+ViaBTC's current merged-mining help page lists BTC mining rewards NMC and FB, and LTC mining rewards DOGE, BELLS, PEP and DINGO. Its mining-connection page also lists active pool connections for BTC, BCH, LTC, ZEC, DASH and KAS. Do not infer merged rewards for BCH, ZEC, DASH or KAS from pool availability alone. Official sources:
+
+- https://support.viabtc.com/hc/en-us/articles/7207416775951-What-is-Merged-Mining
+- https://support.viabtc.com/hc/en-us/articles/14367481714191-Mining-Connection-Address-Information
+
+### AntPool
+
+AntPool merged-mining coin support is not confirmed in this catalog. Keep its merged-mining list marked `UNVERIFIED` until current official AntPool documentation confirms each parent algorithm, auxiliary asset, payout conditions and required wallet configuration.
+
+### Product behavior
+
+The UI must display provider, parent coin, merged asset, algorithm, source URL, last-verified date, payout threshold (only when sourced), and a clear requirement for active hashrate. Never label an unsupported coin as available, and never imply that account creation or a free dashboard creates hashrate.
+
