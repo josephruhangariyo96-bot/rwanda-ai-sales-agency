@@ -18,7 +18,7 @@ create or replace function public.wallet_transfer(
 returns uuid
 language plpgsql
 security definer
-set search_path = public
+set search_path = pg_catalog, public
 as $$
 declare
   v_from uuid;
@@ -102,7 +102,7 @@ returns table(currency text, balance numeric)
 language sql
 stable
 security invoker
-set search_path = public
+set search_path = pg_catalog, public
 as $$
   select a.currency, coalesce(sum(l.amount),0)::numeric as balance
     from public.wallet_accounts a
