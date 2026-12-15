@@ -93,6 +93,11 @@ declare v_id uuid;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
   if p_currency not in ('USD','RWF','USDT') or p_amount is null or p_amount <= 0 or p_amount > 100000000 then raise exception 'Invalid currency or amount'; end if;
+  if (p_currency = 'RWF' and p_amount <> trunc(p_amount))
+     or (p_currency = 'USDT' and p_amount <> round(p_amount, 6))
+     or (p_currency = 'USD' and p_amount <> round(p_amount, 8)) then
+    raise exception 'Invalid precision for selected currency';
+  end if;
   if p_method not in ('momo','usdt_trc20') or length(trim(coalesce(p_payer_reference,''))) < 4 or length(p_payer_reference) > 160 then raise exception 'Invalid payment details'; end if;
   if (p_method = 'momo' and p_currency <> 'RWF') or (p_method = 'usdt_trc20' and p_currency <> 'USDT') then raise exception 'MTN MoMo deposits must use RWF and USDT TRC20 deposits must use USDT'; end if;
   insert into public.wallet_deposit_requests(user_id,currency,amount,method,payer_reference)
