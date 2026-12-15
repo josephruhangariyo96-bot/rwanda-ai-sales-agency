@@ -8,11 +8,20 @@ This catalogue records only combinations explicitly documented by f2pool. It is 
 
 ## Current f2pool merged-mining combinations
 
-| Parent mining network | Additional merged-mining networks                                                   | Important qualification                                                                     |
-| --------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Bitcoin (BTC)         | Fractal Bitcoin (FB), Hathor (HTR), Namecoin (NMC), Elastos (ELA), Natcoin (NAT)    | Add a valid mainnet payout address for each bonus asset in f2pool payout settings.          |
-| Litecoin (LTC)        | Dogecoin (DOGE), Bellscoin (BELLS), Pepecoin (PEP), Luckycoin (LKY), Dingocoin (DINGO), Soqucoin (SOQ) | Rewards follow the provider's stated payout scheme and thresholds. |
-| Pearl (PRL)           | Nockchain (NOCK)                                                                    | Provider documentation identifies NOCK as a PRL merged-mining reward.                      |
+### Bitcoin (BTC)
+
+- Additional merged-mining networks: Fractal Bitcoin (FB), Hathor (HTR), Namecoin (NMC), Elastos (ELA), and Natcoin (NAT).
+- Add a valid mainnet payout address for each bonus asset in f2pool payout settings.
+
+### Litecoin (LTC)
+
+- Additional merged-mining networks: Dogecoin (DOGE), Bellscoin (BELLS), Pepecoin (PEP), Luckycoin (LKY), Dingocoin (DINGO), and Soqucoin (SOQ).
+- Rewards follow the provider's stated payout scheme and thresholds.
+
+### Pearl (PRL)
+
+- Additional merged-mining network: Nockchain (NOCK).
+- Provider documentation identifies NOCK as a PRL merged-mining reward.
 
 Merged mining reuses compatible proof-of-work work across supported chains. It does not mean unrelated coins or different consensus mechanisms can all be mined together.
 
