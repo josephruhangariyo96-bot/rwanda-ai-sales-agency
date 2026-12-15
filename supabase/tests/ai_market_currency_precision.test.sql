@@ -9,21 +9,21 @@ begin
   select numeric_scale into v_scale
   from information_schema.columns
   where table_schema = 'public' and table_name = 'orders' and column_name = 'unit_price';
-  if v_scale <> 6 then
+  if v_scale is distinct from 6 then
     raise exception 'orders.unit_price must preserve six decimals; got scale %', v_scale;
   end if;
 
   select numeric_scale into v_scale
   from information_schema.columns
   where table_schema = 'public' and table_name = 'orders' and column_name = 'total_amount';
-  if v_scale <> 6 then
+  if v_scale is distinct from 6 then
     raise exception 'orders.total_amount must preserve six decimals; got scale %', v_scale;
   end if;
 
   select numeric_scale into v_scale
   from information_schema.columns
   where table_schema = 'public' and table_name = 'marketplace_order_payments' and column_name = 'amount';
-  if v_scale <> 6 then
+  if v_scale is distinct from 6 then
     raise exception 'marketplace_order_payments.amount must preserve six decimals; got scale %', v_scale;
   end if;
 
