@@ -33,6 +33,7 @@ Source review date: 2026-12-15. This is a provider capability catalogue, not a p
   list.
 - BTC merged rewards documented by F2Pool: HTR, NMC, ELA, FB and NAT.
 - LTC merged rewards documented by F2Pool: DOGE, BELLS, PEP, LKY, DINGO and SOQ.
+- F2Pool's mining-updates page also announces CRC (CraftCoin) as an LTC merged reward, with a 1 CRC payout threshold. Because the general merged-mining guide and wallet-threshold page do not yet show CRC consistently, label CRC `SOURCE_VERIFIED_PENDING_CATALOGUE_RECONCILIATION` and re-check the live LTC pool and payout settings before presenting it as enabled.
 - PRL merged reward documented by F2Pool: NOCK.
 - Each merged reward requires its own supported payout address to be configured and activated.
   Thresholds and payout schemes differ by asset.
@@ -44,6 +45,7 @@ Official sources:
 - https://f2pool.io/mining/support/
 - https://f2pool.zendesk.com/hc/en-us/articles/22972592277401-Web-Merged-mining-guide
 - https://f2pool.zendesk.com/hc/en-us/articles/44614159451033-Merged-mining-coin-wallet-address-info-and-thresholds
+- https://f2pool.io/mining/updates/
 
 ### ViaBTC
 
