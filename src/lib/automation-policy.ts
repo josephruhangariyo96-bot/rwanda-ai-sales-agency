@@ -3,12 +3,7 @@ export type AutomationMode = "automatic" | "suggest_only" | "manual";
 export type AutomationActionRisk = "read_only" | "reversible_internal" | "external_or_financial";
 
 export type AutomationModule =
-  | "core"
-  | "ai_africa"
-  | "ai_market"
-  | "ai_world_studio"
-  | "jobs_careers"
-  | "crypto_harvest";
+  "core" | "ai_africa" | "ai_market" | "ai_world_studio" | "jobs_careers" | "crypto_harvest";
 
 export type AutomationWorkflowKey =
   | "lead_triage"
@@ -95,10 +90,7 @@ export const AUTOMATION_WORKFLOWS: readonly AutomationWorkflowDefinition[] = [
 
 export type AutomationDecision =
   | { outcome: "paused"; reason: "global_pause" | "module_pause" }
-  | {
-      outcome: "approval_required";
-      reason: "high_impact_action" | "manual_mode";
-    }
+  | { outcome: "approval_required"; reason: "high_impact_action" | "manual_mode" }
   | { outcome: "suggest_only"; reason: "suggest_only_mode" }
   | { outcome: "execute_safe"; reason: "automatic_safe_action" };
 
@@ -109,12 +101,9 @@ export function decideAutomation(input: {
   globalPaused?: boolean;
   modulePaused?: boolean;
 }): AutomationDecision {
-  if (input.globalPaused) {
-    return { outcome: "paused", reason: "global_pause" };
-  }
-  if (input.modulePaused) {
-    return { outcome: "paused", reason: "module_pause" };
-  }
+  if (input.globalPaused) return { outcome: "paused", reason: "global_pause" };
+  if (input.modulePaused) return { outcome: "paused", reason: "module_pause" };
+
   if (input.risk === "external_or_financial") {
     return { outcome: "approval_required", reason: "high_impact_action" };
   }
