@@ -63,11 +63,11 @@ Official account entry points and registration guidance:
 
 For each provider, the owner must:
 1. Create or confirm their own provider account and enable 2FA.
-2. Confirm that real compatible mining hardware or a legitimate existing hashrate source is present. A phone-only setup, a pool account by itself, or this agency dashboard does not create Proof-of-Work hashrate or mining revenue.
-3. Create a least-privilege read-only API credential or watcher link in the provider's official dashboard.
-4. Add the credential only through the approved private server-secret workflow; never paste it into this PR, source code, a browser field, or chat.
-5. Confirm the account label and supported currency, then run a read-only health check.
-6. Review a sample account/worker/payout response before enabling scheduled synchronization. Start with one provider and one account; add the others only after the first read-only integration passes.
+1. Confirm that real compatible mining hardware or a legitimate existing hashrate source is present. A phone-only setup, a pool account by itself, or this agency dashboard does not create Proof-of-Work hashrate or mining revenue.
+1. Create a least-privilege read-only API credential or watcher link in the provider's official dashboard.
+1. Add the credential only through the approved private server-secret workflow; never paste it into this PR, source code, a browser field, or chat.
+1. Confirm the account label and supported currency, then run a read-only health check.
+1. Review a sample account/worker/payout response before enabling scheduled synchronization. Start with one provider and one account; add the others only after the first read-only integration passes.
 
 If the owner has no provider account or no actual mining activity, show the provider as `NOT_CONFIGURED`; do not fabricate workers, hashrate, balances or earnings.
 
