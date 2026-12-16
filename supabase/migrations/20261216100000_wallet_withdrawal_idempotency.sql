@@ -45,11 +45,13 @@ begin
    for update;
 
   if found then
-    if v_existing.user_id <> auth.uid()
-       or v_existing.currency <> p_currency
-       or v_existing.amount <> p_amount
-       or v_existing.method <> p_method
-       or v_existing.destination <> v_destination then
+    -- IS DISTINCT FROM treats NULL as a mismatch; ordinary <> can yield NULL,
+    -- which PL/pgSQL IF would treat as false and accidentally accept a malformed retry.
+    if v_existing.user_id is distinct from auth.uid()
+       or v_existing.currency is distinct from p_currency
+       or v_existing.amount is distinct from p_amount
+       or v_existing.method is distinct from p_method
+       or v_existing.destination is distinct from v_destination then
       raise exception 'Withdrawal reference already used for different request details'
         using errcode = '22023';
     end if;
