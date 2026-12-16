@@ -32,7 +32,11 @@ export function MarketOrderForm({ options }: Props) {
     email: "Email",
     phone: rw ? "Telefone (si ngombwa)" : fr ? "Téléphone (facultatif)" : "Phone (optional)",
     service: rw ? "Serivisi ushaka" : fr ? "Service souhaité" : "Service requested",
-    paymentMethod: rw ? "Uburyo bwo kwishyura" : fr ? "Mode de paiement" : "Preferred payment method",
+    paymentMethod: rw
+      ? "Uburyo bwo kwishyura"
+      : fr
+        ? "Mode de paiement"
+        : "Preferred payment method",
     details: rw
       ? "Sobanura ibyo ukeneye"
       : fr
@@ -86,7 +90,8 @@ export function MarketOrderForm({ options }: Props) {
           description: String(form.get("description") ?? ""),
           quantity: Number(form.get("quantity") ?? 1),
           consent: true,
-          preferredPaymentMethod: String(form.get("preferredPaymentMethod") ?? "momo") as "momo" | "crypto",
+          preferredPaymentMethod: String(form.get("preferredPaymentMethod") ?? "momo") as
+            "momo" | "crypto",
         },
       });
       if (result.ok) setOrderNumber(result.orderNumber);
