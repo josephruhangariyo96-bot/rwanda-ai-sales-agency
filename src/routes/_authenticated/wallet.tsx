@@ -196,19 +196,14 @@ function MemberWalletPage() {
                 placeholder="e.g. joseph_01"
                 maxLength={24}
               />
-              <Button
-                onClick={() => void saveHandle()}
-                disabled={busy || handle.trim().length < 3}
-              >
+              <Button onClick={() => void saveHandle()} disabled={busy || handle.trim().length < 3}>
                 Save
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
               3–24 characters: lowercase letters, numbers and underscores.
             </p>
-            {savedHandle && (
-              <p className="text-sm text-primary">Your handle: @{savedHandle}</p>
-            )}
+            {savedHandle && <p className="text-sm text-primary">Your handle: @{savedHandle}</p>}
           </div>
         </div>
 
@@ -286,9 +281,7 @@ function MemberWalletPage() {
               <Button
                 className="mt-4 w-full"
                 onClick={() => void sendTransfer()}
-                disabled={
-                  busy || !amount || Number(amount) <= 0 || estimatedRecipientAmount <= 0
-                }
+                disabled={busy || !amount || Number(amount) <= 0 || estimatedRecipientAmount <= 0}
               >
                 <Send className="mr-2 size-4" /> {busy ? "Processing…" : "Send transfer"}
               </Button>
@@ -335,9 +328,7 @@ function MemberWalletPage() {
                       </p>
                     </div>
                   </div>
-                  <p
-                    className={`font-semibold tabular-nums ${incoming ? "text-primary" : ""}`}
-                  >
+                  <p className={`font-semibold tabular-nums ${incoming ? "text-primary" : ""}`}>
                     {incoming ? "+" : ""}
                     {money(entry.amount, entry.currency)}
                   </p>
