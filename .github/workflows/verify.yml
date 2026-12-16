@@ -46,6 +46,17 @@ jobs:
           git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' | xargs -r bunx eslint
       - run: bun run test
       - run: bun run build
+      - name: Verify generated route registrations
+        shell: bash
+        run: |
+          route_tree="src/routeTree.gen.ts"
+          for route in "'/_authenticated/wallet'" "'/wallet'" "'/campaign-centre'"; do
+            if ! grep -Fq "$route" "$route_tree"; then
+              echo "::error::Generated route tree is missing $route"
+              exit 1
+            fi
+          done
+          echo "Verified Wallet and Campaign Centre are registered in the generated route tree."
       - name: Verify wallet and campaign SSR bundles
         shell: bash
         run: |
