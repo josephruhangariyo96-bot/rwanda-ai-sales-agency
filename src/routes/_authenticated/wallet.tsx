@@ -73,6 +73,7 @@ function MemberWalletPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const idempotencyKey = useRef<string | null>(null);
+  const withdrawalIdempotencyKey = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -178,16 +179,19 @@ function MemberWalletPage() {
     if (withdrawCurrency === "USDT" && value !== Number(value.toFixed(6))) return;
     setBusy(true);
     setMessage("");
+    withdrawalIdempotencyKey.current ??= crypto.randomUUID();
     try {
       const result = await callRpc("wallet_submit_withdrawal", {
         p_currency: withdrawCurrency,
         p_amount: value,
         p_method: withdrawCurrency === "RWF" ? "momo" : "usdt_trc20",
         p_destination: withdrawDestination.trim(),
+        p_reference: withdrawalIdempotencyKey.current,
       });
       if (result.error) {
         setMessage(result.error.message);
       } else {
+        withdrawalIdempotencyKey.current = null;
         setWithdrawAmount("");
         setWithdrawDestination("");
         setMessage(
@@ -475,7 +479,10 @@ function MemberWalletPage() {
               id="wallet-withdraw-currency"
               className="h-10 w-full rounded-md border bg-background px-3 text-sm"
               value={withdrawCurrency}
-              onChange={(event) => setWithdrawCurrency(event.target.value as Currency)}
+              onChange={(event) => {
+                withdrawalIdempotencyKey.current = null;
+                setWithdrawCurrency(event.target.value as Currency);
+              }}
             >
               <option value="RWF">RWF — MTN MoMo</option>
               <option value="USDT">USDT — TRC20</option>
@@ -489,7 +496,10 @@ function MemberWalletPage() {
               min="0.000001"
               step="any"
               value={withdrawAmount}
-              onChange={(event) => setWithdrawAmount(event.target.value)}
+              onChange={(event) => {
+                withdrawalIdempotencyKey.current = null;
+                setWithdrawAmount(event.target.value);
+              }}
               required
             />
           </div>
@@ -500,7 +510,10 @@ function MemberWalletPage() {
             <Input
               id="wallet-withdraw-destination"
               value={withdrawDestination}
-              onChange={(event) => setWithdrawDestination(event.target.value)}
+              onChange={(event) => {
+                withdrawalIdempotencyKey.current = null;
+                setWithdrawDestination(event.target.value);
+              }}
               maxLength={200}
               minLength={6}
               placeholder={withdrawCurrency === "RWF" ? "07…" : "T…"}
