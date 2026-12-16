@@ -46,3 +46,18 @@ jobs:
           git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' | xargs -r bunx eslint
       - run: bun run test
       - run: bun run build
+      - name: Verify wallet and campaign routes in built manifest
+        shell: bash
+        run: |
+          manifest="$(find .output/server -maxdepth 1 -type f -name '_tanstack-start-manifest_*.mjs' -print -quit)"
+          if [[ -z "$manifest" ]]; then
+            echo "::error::TanStack Start build manifest was not produced."
+            exit 1
+          fi
+          for route in '"/wallet"' '"/campaign-centre"'; do
+            if ! grep -Fq "$route" "$manifest"; then
+              echo "::error::Built route manifest is missing $route"
+              exit 1
+            fi
+          done
+          echo "Verified /wallet and /campaign-centre in the built TanStack Start manifest."
