@@ -58,7 +58,9 @@ begin
     return v_existing.id;
   end if;
 
-  if p_currency not in ('USD','RWF','USDT')
+  -- SQL NOT IN returns NULL for a NULL input; reject NULL explicitly before
+  -- currency/method comparisons so malformed RPC calls fail closed.
+  if p_currency is null or p_currency not in ('USD','RWF','USDT')
      or p_amount is null or p_amount <= 0 or p_amount > 100000000 then
     raise exception 'Invalid currency or amount' using errcode = '22023';
   end if;
@@ -67,7 +69,7 @@ begin
      or (p_currency = 'USD' and p_amount <> round(p_amount, 8)) then
     raise exception 'Invalid precision for selected currency' using errcode = '22023';
   end if;
-  if p_method not in ('momo','usdt_trc20')
+  if p_method is null or p_method not in ('momo','usdt_trc20')
      or length(v_destination) < 6 or length(v_destination) > 200 then
     raise exception 'Invalid withdrawal destination' using errcode = '22023';
   end if;
