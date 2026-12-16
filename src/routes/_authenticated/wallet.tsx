@@ -160,7 +160,9 @@ function MemberWalletPage() {
       } else {
         setDepositAmount("");
         setDepositReference("");
-        setMessage("Deposit request submitted. Your balance will change only after an administrator verifies the payment.");
+        setMessage(
+          "Deposit request submitted. Your balance will change only after an administrator verifies the payment.",
+        );
       }
     } catch {
       setMessage("Deposit request could not be submitted. Please try again.");
@@ -188,7 +190,9 @@ function MemberWalletPage() {
       } else {
         setWithdrawAmount("");
         setWithdrawDestination("");
-        setMessage("Withdrawal request submitted. The amount is reserved while an administrator reviews and processes the payout.");
+        setMessage(
+          "Withdrawal request submitted. The amount is reserved while an administrator reviews and processes the payout.",
+        );
         await refresh();
       }
     } catch {
@@ -225,7 +229,9 @@ function MemberWalletPage() {
         await refresh();
       }
     } catch {
-      setMessage("Transfer status could not be confirmed. Refresh wallet activity before retrying.");
+      setMessage(
+        "Transfer status could not be confirmed. Refresh wallet activity before retrying.",
+      );
     } finally {
       setBusy(false);
     }
@@ -386,63 +392,126 @@ function MemberWalletPage() {
         </div>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-2" aria-label="External wallet deposits and withdrawals">
+      <section
+        className="grid gap-6 lg:grid-cols-2"
+        aria-label="External wallet deposits and withdrawals"
+      >
         <form
           className="space-y-4 rounded-2xl border bg-card p-5"
-          onSubmit={(event) => { event.preventDefault(); void submitDeposit(); }}
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submitDeposit();
+          }}
         >
           <div>
             <h2 className="text-xl font-semibold">Add funds</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Submit MTN MoMo (RWF) or USDT TRC20 payment details. Funds are not credited until an administrator verifies receipt.
+              Submit MTN MoMo (RWF) or USDT TRC20 payment details. Funds are not credited until an
+              administrator verifies receipt.
             </p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="wallet-deposit-currency">Currency and payment rail</Label>
-            <select id="wallet-deposit-currency" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={depositCurrency} onChange={(event) => setDepositCurrency(event.target.value as Currency)}>
+            <select
+              id="wallet-deposit-currency"
+              className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+              value={depositCurrency}
+              onChange={(event) => setDepositCurrency(event.target.value as Currency)}
+            >
               <option value="RWF">RWF — MTN MoMo</option>
               <option value="USDT">USDT — TRC20</option>
             </select>
           </div>
           <div className="space-y-2">
             <Label htmlFor="wallet-deposit-amount">Amount</Label>
-            <Input id="wallet-deposit-amount" type="number" min="0.000001" step="any" value={depositAmount} onChange={(event) => setDepositAmount(event.target.value)} required />
+            <Input
+              id="wallet-deposit-amount"
+              type="number"
+              min="0.000001"
+              step="any"
+              value={depositAmount}
+              onChange={(event) => setDepositAmount(event.target.value)}
+              required
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="wallet-deposit-reference">Payment transaction reference</Label>
-            <Input id="wallet-deposit-reference" value={depositReference} onChange={(event) => setDepositReference(event.target.value)} maxLength={160} minLength={4} placeholder="Enter the real payment reference" required />
+            <Input
+              id="wallet-deposit-reference"
+              value={depositReference}
+              onChange={(event) => setDepositReference(event.target.value)}
+              maxLength={160}
+              minLength={4}
+              placeholder="Enter the real payment reference"
+              required
+            />
           </div>
-          <Button type="submit" className="w-full" disabled={busy || !depositAmount || !depositReference.trim()}>
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={busy || !depositAmount || !depositReference.trim()}
+          >
             {busy ? "Submitting…" : "Submit deposit request"}
           </Button>
         </form>
 
         <form
           className="space-y-4 rounded-2xl border bg-card p-5"
-          onSubmit={(event) => { event.preventDefault(); void submitWithdrawal(); }}
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submitWithdrawal();
+          }}
         >
           <div>
             <h2 className="text-xl font-semibold">Withdraw funds</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Choose MTN MoMo (RWF) or USDT TRC20. Available funds are reserved until an administrator confirms payout or rejects the request.
+              Choose MTN MoMo (RWF) or USDT TRC20. Available funds are reserved until an
+              administrator confirms payout or rejects the request.
             </p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="wallet-withdraw-currency">Currency and payout rail</Label>
-            <select id="wallet-withdraw-currency" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={withdrawCurrency} onChange={(event) => setWithdrawCurrency(event.target.value as Currency)}>
+            <select
+              id="wallet-withdraw-currency"
+              className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+              value={withdrawCurrency}
+              onChange={(event) => setWithdrawCurrency(event.target.value as Currency)}
+            >
               <option value="RWF">RWF — MTN MoMo</option>
               <option value="USDT">USDT — TRC20</option>
             </select>
           </div>
           <div className="space-y-2">
             <Label htmlFor="wallet-withdraw-amount">Amount</Label>
-            <Input id="wallet-withdraw-amount" type="number" min="0.000001" step="any" value={withdrawAmount} onChange={(event) => setWithdrawAmount(event.target.value)} required />
+            <Input
+              id="wallet-withdraw-amount"
+              type="number"
+              min="0.000001"
+              step="any"
+              value={withdrawAmount}
+              onChange={(event) => setWithdrawAmount(event.target.value)}
+              required
+            />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="wallet-withdraw-destination">{withdrawCurrency === "RWF" ? "MTN MoMo number" : "USDT TRC20 address"}</Label>
-            <Input id="wallet-withdraw-destination" value={withdrawDestination} onChange={(event) => setWithdrawDestination(event.target.value)} maxLength={200} minLength={6} placeholder={withdrawCurrency === "RWF" ? "07…" : "T…"} required />
+            <Label htmlFor="wallet-withdraw-destination">
+              {withdrawCurrency === "RWF" ? "MTN MoMo number" : "USDT TRC20 address"}
+            </Label>
+            <Input
+              id="wallet-withdraw-destination"
+              value={withdrawDestination}
+              onChange={(event) => setWithdrawDestination(event.target.value)}
+              maxLength={200}
+              minLength={6}
+              placeholder={withdrawCurrency === "RWF" ? "07…" : "T…"}
+              required
+            />
           </div>
-          <Button type="submit" className="w-full" disabled={busy || !withdrawAmount || !withdrawDestination.trim()}>
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={busy || !withdrawAmount || !withdrawDestination.trim()}
+          >
             {busy ? "Submitting…" : "Submit withdrawal request"}
           </Button>
         </form>
