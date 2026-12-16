@@ -45,6 +45,13 @@ begin
       v_constraint_count;
   end if;
 
+  if has_function_privilege('anon', 'public.admin_complete_marketplace_order(uuid)', 'EXECUTE') then
+    raise exception 'Anonymous users must not execute the admin order-completion RPC.';
+  end if;
+  if not has_function_privilege('authenticated', 'public.admin_complete_marketplace_order(uuid)', 'EXECUTE') then
+    raise exception 'Authenticated admins must be able to execute the guarded order-completion RPC.';
+  end if;
+
   if round(0.123456::numeric * 0.20, 6) <> 0.024691 then
     raise exception 'USDT six-decimal commission calculation lost precision.';
   end if;
