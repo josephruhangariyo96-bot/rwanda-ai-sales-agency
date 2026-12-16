@@ -21,7 +21,8 @@ const CATEGORY_RULES: Array<{ id: string; label: string; test: RegExp }> = [
   {
     id: "ai",
     label: "AI & Technology",
-    test: /artificial intelligence|\bai\b|technology|tech|software|digital|cyber|internet|robot|chip/i,
+    test:
+      /artificial intelligence|\bai\b|technology|tech|software|digital|cyber|internet|robot|chip/i,
   },
   {
     id: "crypto",
