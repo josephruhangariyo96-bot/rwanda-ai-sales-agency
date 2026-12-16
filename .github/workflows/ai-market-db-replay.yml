@@ -1,0 +1,40 @@
+name: AI Market database migration replay
+on:
+  push:
+    branches:
+      - fix/ai-market-forward-stack-main-v2-20261216
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/tests/ai_market_currency_precision.test.sql"
+      - ".github/workflows/ai-market-db-replay.yml"
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.53.0
+      - name: Start disposable local Supabase
+        id: start
+        run: supabase start -x studio,mailpit,edge-runtime,logflare,vector,supavisor
+      - name: Replay every migration from an empty database
+        env:
+          SUPABASE_DB_PASSWORD: this-is-a-disposable-ci-password
+        run: supabase db reset --local
+      - name: Run AI Market currency and fulfillment regression SQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          db_container="$(docker ps --filter "name=supabase_db_" --format "{{.Names}}" | head -n 1)"
+          if [[ -z "$db_container" ]]; then
+            echo "::error::Could not find the disposable Supabase database container."
+            exit 1
+          fi
+          cat supabase/tests/ai_market_currency_precision.test.sql | docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1
+      - name: Stop disposable Supabase
+        if: always() && steps.start.outcome == 'success'
+        run: supabase stop --no-backup
