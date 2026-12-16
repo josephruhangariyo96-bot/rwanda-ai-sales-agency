@@ -72,14 +72,21 @@ select ok(
 );
 
 select ok(
-  (
-    length(lower(regexp_replace(pg_get_functiondef(
-      'public.wallet_submit_withdrawal(text,numeric,text,text,uuid)'::regprocedure
-    ), '--[^' || chr(10) || ']*', '', 'g')))
-    - length(replace(lower(regexp_replace(pg_get_functiondef(
-      'public.wallet_submit_withdrawal(text,numeric,text,text,uuid)'::regprocedure
-    ), '--[^' || chr(10) || ']*', '', 'g')), 'is distinct from', ''))
-  ) / length('is distinct from') = 5,
+  position('v_existing.user_id is distinct from' in lower(pg_get_functiondef(
+    'public.wallet_submit_withdrawal(text,numeric,text,text,uuid)'::regprocedure
+  ))) > 0
+  and position('v_existing.currency is distinct from' in lower(pg_get_functiondef(
+    'public.wallet_submit_withdrawal(text,numeric,text,text,uuid)'::regprocedure
+  ))) > 0
+  and position('v_existing.amount is distinct from' in lower(pg_get_functiondef(
+    'public.wallet_submit_withdrawal(text,numeric,text,text,uuid)'::regprocedure
+  ))) > 0
+  and position('v_existing.method is distinct from' in lower(pg_get_functiondef(
+    'public.wallet_submit_withdrawal(text,numeric,text,text,uuid)'::regprocedure
+  ))) > 0
+  and position('v_existing.destination is distinct from' in lower(pg_get_functiondef(
+    'public.wallet_submit_withdrawal(text,numeric,text,text,uuid)'::regprocedure
+  ))) > 0,
   'all five retry identity fields use NULL-safe comparisons'
 );
 
