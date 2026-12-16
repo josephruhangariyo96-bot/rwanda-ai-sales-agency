@@ -240,6 +240,7 @@ export const listAdminMiningData = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
+    // Admin receives read-only operational data; mutations use audited workflows.
     const [
       contracts,
       requests,
