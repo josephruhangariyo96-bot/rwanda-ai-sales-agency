@@ -32,6 +32,7 @@ type Activity = {
   created_at: string;
 };
 type RpcResult<T> = { data: T | null; error: { message: string } | null };
+type PendingWithdrawal = { fingerprint?: string; reference?: string };
 
 async function callRpc(name: string, args?: Record<string, unknown>) {
   const invoke = supabase.rpc as unknown as (
@@ -178,11 +179,7 @@ function MemberWalletPage() {
     if (!Number.isFinite(value) || value <= 0 || !withdrawDestination.trim()) return;
     if (withdrawCurrency === "RWF" && !Number.isInteger(value)) return;
     if (withdrawCurrency === "USDT" && value !== Number(value.toFixed(6))) return;
-    const fingerprint = JSON.stringify([
-      withdrawCurrency,
-      value,
-      withdrawDestination.trim(),
-    ]);
+    const fingerprint = JSON.stringify([withdrawCurrency, value, withdrawDestination.trim()]);
     if (withdrawalFingerprint.current !== fingerprint) {
       withdrawalFingerprint.current = fingerprint;
       withdrawalIdempotencyKey.current = null;
@@ -190,12 +187,7 @@ function MemberWalletPage() {
     if (!withdrawalIdempotencyKey.current) {
       try {
         const saved = sessionStorage.getItem("ras-wallet-pending-withdrawal");
-        const pending = saved
-          ? (JSON.parse(saved) as {
-              fingerprint?: string;
-              reference?: string;
-            })
-          : null;
+        const pending = saved ? (JSON.parse(saved) as PendingWithdrawal) : null;
         if (
           pending?.fingerprint === fingerprint &&
           typeof pending.reference === "string" &&
