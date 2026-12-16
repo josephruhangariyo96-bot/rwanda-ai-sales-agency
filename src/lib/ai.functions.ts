@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertModuleAccess } from "@/lib/module-access";
 import { generateWithConfiguredProviders, generateWithGeminiTTS } from "./ai-provider";
 import { studioRequestLimiter } from "./studio-rate-limit";
 
@@ -26,6 +27,7 @@ export const generateStudioContent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((value: unknown) => inputSchema.parse(value))
   .handler(async ({ context, data }) => {
+    await assertModuleAccess(context.supabase, "ai_world_studio");
     // Providers run server-side only. Prefer configured Gemini; use OpenRouter only as a fallback.
     // This prevents a rejected OpenRouter key from blocking a valid Gemini configuration.
     const geminiKey = process.env["GEMINI_API_KEY"]?.trim();
@@ -112,6 +114,7 @@ export const generateStudioAudio = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((value: unknown) => audioInputSchema.parse(value))
   .handler(async ({ context, data }) => {
+    await assertModuleAccess(context.supabase, "ai_world_studio");
     const apiKey = process.env["GEMINI_API_KEY"]?.trim();
     if (!apiKey) return { ok: false as const, error: "not_configured" as const };
 
