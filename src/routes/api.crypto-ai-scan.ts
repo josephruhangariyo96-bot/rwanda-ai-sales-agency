@@ -61,7 +61,9 @@ async function runScan(request: Request) {
     return json({ error: "Unauthorized" }, 401);
   }
 
-  // Load server-only helpers only inside the server route handler.\n  const { getAdmin } = await import("@/lib/public.server");\n  const admin = await getAdmin();
+  // Load server-only helpers only inside the server route handler.
+  const { getAdmin } = await import("@/lib/public.server");
+  const admin = await getAdmin();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: lockRows, error: lockError } = await (admin as any).rpc(
     "start_crypto_ai_generation_run",
