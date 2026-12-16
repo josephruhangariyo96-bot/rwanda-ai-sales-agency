@@ -1,4 +1,4 @@
-// @lovable.dev/vite-tanstack-config already includes the required plugins.
+// @lovable.dev/vite-tanstack-config already includes the required framework plugins.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 const pwaHead = {
@@ -18,8 +18,13 @@ const pwaHead = {
 };
 
 export default defineConfig({
-  plugins: [pwaHead],
+  // Keep custom Vite hooks in the wrapper-documented Vite options object.
+  vite: { plugins: [pwaHead] },
   tanstackStart: {
+    router: {
+      routesDirectory: "routes",
+      generatedRouteTree: "routeTree.gen.ts",
+    },
     server: { entry: "server" },
   },
 });
