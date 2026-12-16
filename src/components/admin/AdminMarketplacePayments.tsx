@@ -38,6 +38,7 @@ export function AdminMarketplacePayments() {
   const [method, setMethod] = useState("momo");
   const [busy, setBusy] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [completionEvidence, setCompletionEvidence] = useState<Record<string, string>>({});
 
   const dataQuery = useQuery({
     queryKey: ["admin-marketplace-payments"],
@@ -117,10 +118,16 @@ export function AdminMarketplacePayments() {
   };
 
   const completeOrder = async (orderId: string) => {
+    const evidence = (completionEvidence[orderId] ?? "").trim();
+    if (evidence.length < 12 || evidence.length > 2000) {
+      toast.error("Add a completion note or evidence reference (12–2000 characters).");
+      return;
+    }
     setBusy(orderId);
     try {
       const { data, error } = await db.rpc("admin_complete_marketplace_order", {
         p_order_id: orderId,
+        p_completion_evidence: evidence,
       } as never);
       if (error) throw error;
       const result = data as unknown as {
@@ -243,9 +250,23 @@ export function AdminMarketplacePayments() {
                   order &&
                   ["confirmed", "in_progress"].includes(order.status) && (
                     <div className="mt-3">
+                      <label className="mb-2 block space-y-1 text-sm">
+                        <span className="font-medium">Fulfillment evidence / completion note (required)</span>
+                        <textarea
+                          value={completionEvidence[order.id] ?? ""}
+                          onChange={(e) =>
+                            setCompletionEvidence((old) => ({ ...old, [order.id]: e.target.value }))
+                          }
+                          minLength={12}
+                          maxLength={2000}
+                          rows={3}
+                          required
+                          placeholder="Describe what was delivered, when, and add a verifiable evidence reference if available."
+                          className="w-full rounded-md border border-input bg-background p-2 text-sm"
+                        />
+                      </label>
                       <p className="mb-2 text-sm text-muted-foreground">
-                        {"Confirm that the agreed service has been delivered " +
-                          "before completing this order."}
+                        Verify the delivered service and keep the note factual. Commission is recorded only after this step.
                       </p>
                       <Button
                         size="sm"
