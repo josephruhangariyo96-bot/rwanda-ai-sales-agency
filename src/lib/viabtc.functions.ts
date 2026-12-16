@@ -29,10 +29,7 @@ async function viaBtcGet(path: string, params: Record<string, string>, apiKey: s
   if (Number(payload.code) !== 0) throw new Error("ViaBTC rejected the read-only request. Check API key, IP whitelist and coin.");
   return payload;
 }
-async function requireAdmin(supabase: { rpc: (name: string, args: JsonRecord) => Promise<{data: unknown; error: unknown}> }, userId: string) {
-  const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-  if (error || data !== true) throw new Error("Admin access required.");
-}
+
 export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
   .validator((data: { coin: string }) => {
     if (!COINS.includes(data.coin as Coin)) throw new Error("Unsupported ViaBTC coin.");
@@ -40,7 +37,11 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    await requireAdmin(context.supabase, context.userId);
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (roleError || isAdmin !== true) throw new Error("Admin access required.");
     const apiKey = process.env.VIABTC_API_KEY;
     const secret = process.env.VIABTC_API_SECRET;
     if (!apiKey || !secret) return { configured: false as const, message: "Add VIABTC_API_KEY and VIABTC_API_SECRET as server-only Vercel environment variables. Configure the provider IP whitelist to match the hosting egress IP." };
