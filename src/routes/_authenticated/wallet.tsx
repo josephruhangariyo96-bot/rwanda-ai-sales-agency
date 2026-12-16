@@ -276,10 +276,6 @@ function MemberWalletPage() {
                     <strong>{money(grossAmount, currency)}</strong>
                   </div>
                   <div className="mt-1 flex justify-between gap-3">
-                    <span>Platform commission</span>
-                    <strong>{money(estimatedFee, currency)}</strong>
-                  </div>
-                  <div className="mt-1 flex justify-between gap-3">
                     <span>Recipient receives</span>
                     <strong className="text-primary">
                       {money(estimatedRecipientAmount, currency)}
