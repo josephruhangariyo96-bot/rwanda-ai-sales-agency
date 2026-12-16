@@ -52,6 +52,7 @@ import { RevenuePricingCalculator } from "@/components/admin/RevenuePricingCalcu
 import { BusinessProfitAndAdCalculator } from "@/components/admin/BusinessProfitAndAdCalculator";
 import { AutomationCentrePanel } from "@/components/admin/AutomationCentrePanel";
 import { AdminPlatformModules } from "@/components/admin/AdminPlatformModules";
+import { AdminMemberModuleAccess } from "@/components/admin/AdminMemberModuleAccess";
 import { AdminRevenueDashboard } from "@/components/admin/AdminRevenueDashboard";
 import { AdminNotificationsPanel } from "@/components/admin/AdminNotificationsPanel";
 import { AdminMarketplacePayments } from "@/components/admin/AdminMarketplacePayments";
@@ -404,6 +405,7 @@ function AdminPage() {
       <SetupChecklist />
       <AdminNotificationsPanel leads={leads} payments={payments} />
       <AdminPlatformModules />
+      <AdminMemberModuleAccess />
       <div className="mb-6 flex flex-wrap gap-3">
         <Button asChild variant="outline">
           <Link to="/crypto-admin">
