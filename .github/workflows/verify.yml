@@ -14,6 +14,9 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --no-save
+      - name: Print canonical Daily Morning formatter output
+        if: github.event_name == 'pull_request'
+        run: bunx prettier src/routes/api.daily-morning.ts
       - name: Check formatting of changed files
         shell: bash
         run: |
