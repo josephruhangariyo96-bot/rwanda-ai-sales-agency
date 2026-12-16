@@ -101,6 +101,10 @@ async function getHeadlines() {
       signal: AbortSignal.timeout(12_000),
     });
     if (!response.ok) {
+      console.warn("[daily-morning] upstream_http_error", {
+        status: response.status,
+        contentType: response.headers.get("content-type") ?? "unknown",
+      });
       return Response.json(
         {
           ok: false,
@@ -116,6 +120,10 @@ async function getHeadlines() {
     }
     const contentType = response.headers.get("content-type") ?? "";
     if (!contentType.includes("json")) {
+      console.warn("[daily-morning] upstream_content_type_error", {
+        status: response.status,
+        contentType: contentType || "missing",
+      });
       return Response.json(
         {
           ok: false,
@@ -143,7 +151,13 @@ async function getHeadlines() {
         headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" },
       },
     );
-  } catch {
+  } catch (error) {
+    // Log only a bounded error classification; never log URLs, headers, payloads, or secrets.
+    const errorName = error instanceof Error ? error.name : "UnknownError";
+    console.warn("[daily-morning] upstream_request_error", {
+      kind: errorName === "TimeoutError" || errorName === "AbortError" ? "timeout" : "request_or_parse",
+      errorName,
+    });
     return Response.json(
       {
         ok: false,
