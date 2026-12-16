@@ -1,5 +1,4 @@
 import { createClient } from "@supabase/supabase-js";
-import { getRequestIP } from "@tanstack/react-start/server";
 import type { Database } from "@/integrations/supabase/types";
 
 export function publicClient() {
@@ -25,8 +24,12 @@ export function publicClient() {
  * The service-role secret is used only as an HMAC key and is never returned.
  * Fail closed if request context, trusted IP, or server secret is unavailable.
  */
-export async function ipHash(): Promise<string> {
-  const ip = getRequestIP({ xForwardedFor: true });
+export async function ipHash(request?: Request): Promise<string> {
+  // The caller must pass the current server request. Avoid importing the
+  // request-context server package into route modules that are also analyzed
+  // for the browser bundle.
+  const forwarded = request?.headers.get("x-forwarded-for");
+  const ip = forwarded?.split(",")[0]?.trim() || request?.headers.get("x-real-ip")?.trim();
   const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? process.env["SUPABASESERVICEROLEKEY"];
   if (!ip || !secret) {
     throw new Error("Cannot derive a trusted rate-limit identity.");
