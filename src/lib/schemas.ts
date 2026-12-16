@@ -227,4 +227,23 @@ export const marketplaceOrderSchema = z.object({
   description: z.string().trim().min(10).max(2000),
   quantity: z.number().int().min(1).max(20),
   consent: z.literal(true),
+  preferredPaymentMethod: z.enum(["momo", "crypto"]),
+});
+
+export const marketplaceQuoteLookupSchema = z.object({
+  orderNumber: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^RAS-REQ-[A-Z0-9]{12}$/),
+  customerEmail: z
+    .string()
+    .trim()
+    .email()
+    .max(254)
+    .transform((value) => value.toLowerCase()),
+});
+
+export const marketplaceQuoteResponseSchema = marketplaceQuoteLookupSchema.extend({
+  decision: z.enum(["accepted", "rejected"]),
 });
