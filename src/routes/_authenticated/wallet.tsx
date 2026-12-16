@@ -341,10 +341,10 @@ function MemberWalletPage() {
 
       <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
         P2P transfers are internal wallet transfers and do not use MTN MoMo or the blockchain. They
-        require an available, verified wallet balance. A 20% platform commission is deducted from
-        the sender's gross amount and recorded in the platform revenue ledger; the recipient
-        receives the remaining 80%. External deposits and withdrawals remain subject to admin
-        verification until official payment and payout integrations are connected.
+        require an available, verified wallet balance. The current transfer sends the full amount
+        to the recipient and does not charge a platform commission. External deposits and
+        withdrawals remain subject to admin verification until official payment and payout
+        integrations are connected.
       </p>
     </main>
   );
