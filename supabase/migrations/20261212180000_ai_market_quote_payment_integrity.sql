@@ -188,7 +188,8 @@ begin
   -- Match the active customer order-intake and quote contract: USDT TRC20
   -- orders are denominated in USDT; MTN MoMo orders are denominated in RWF.
   -- Legacy USD ledger rows remain supported and are never rewritten.
-  if (p_method = 'momo' and v_order.currency <> 'RWF')
+  if v_order.currency is null
+     or (p_method = 'momo' and v_order.currency <> 'RWF')
      or (p_method = 'crypto' and v_order.currency <> 'USDT') then
     raise exception 'MTN MoMo orders must use RWF and USDT TRC20 orders must use USDT.' using errcode = '22023';
   end if;
