@@ -5,7 +5,7 @@ create table if not exists public.owner_commission_settings (
   singleton boolean primary key default true check (singleton),
   owner_user_id uuid not null references auth.users(id) on delete restrict,
   commission_rate_bps integer not null default 2000
-    check (commission_rate_bps > 0 and commission_rate_bps <= 10000),
+    check (commission_rate_bps = 2000),
   commission_basis text not null default 'net_agency_revenue'
     check (commission_basis = 'net_agency_revenue'),
   active boolean not null default true,
@@ -84,13 +84,6 @@ create policy owner_commission_settings_admin_select
   for select to authenticated
   using (public.has_role(auth.uid(), 'admin'));
 
-drop policy if exists owner_commission_settings_admin_update on public.owner_commission_settings;
-create policy owner_commission_settings_admin_update
-  on public.owner_commission_settings
-  for update to authenticated
-  using (public.has_role(auth.uid(), 'admin'))
-  with check (public.has_role(auth.uid(), 'admin'));
-
 drop policy if exists owner_commission_ledger_owner_admin_select on public.owner_commission_ledger;
 create policy owner_commission_ledger_owner_admin_select
   on public.owner_commission_ledger
@@ -101,7 +94,7 @@ create policy owner_commission_ledger_owner_admin_select
   );
 
 revoke all on public.owner_commission_settings from anon, authenticated;
-grant select, update on public.owner_commission_settings to authenticated;
+grant select on public.owner_commission_settings to authenticated;
 grant all on public.owner_commission_settings to service_role;
 revoke all on public.owner_commission_ledger from anon, authenticated;
 grant select on public.owner_commission_ledger to authenticated;
