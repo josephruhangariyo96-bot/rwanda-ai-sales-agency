@@ -251,7 +251,9 @@ export function AdminMarketplacePayments() {
                   ["confirmed", "in_progress"].includes(order.status) && (
                     <div className="mt-3">
                       <label className="mb-2 block space-y-1 text-sm">
-                        <span className="font-medium">Fulfillment evidence / completion note (required)</span>
+                        <span className="font-medium">
+                          Fulfillment evidence / completion note (required)
+                        </span>
                         <textarea
                           value={completionEvidence[order.id] ?? ""}
                           onChange={(e) =>
@@ -266,7 +268,8 @@ export function AdminMarketplacePayments() {
                         />
                       </label>
                       <p className="mb-2 text-sm text-muted-foreground">
-                        Verify the delivered service and keep the note factual. Commission is recorded only after this step.
+                        Verify the delivered service and keep the note factual. Commission is
+                        recorded only after this step.
                       </p>
                       <Button
                         size="sm"
