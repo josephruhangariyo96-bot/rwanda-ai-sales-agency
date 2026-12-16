@@ -4,7 +4,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { MarketplaceOrderCompletion } from "@/components/admin/MarketplaceOrderCompletion";
 
 type OrderOption = {
   id: string;
@@ -48,6 +47,7 @@ export function AdminMarketplacePayments() {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [unitPrices, setUnitPrices] = useState<Record<string, string>>({});
   const [quoteNotes, setQuoteNotes] = useState<Record<string, string>>({});
+  const [completionEvidence, setCompletionEvidence] = useState<Record<string, string>>({});
 
   const dataQuery = useQuery({
     queryKey: ["admin-marketplace-payments"],
@@ -162,6 +162,31 @@ export function AdminMarketplacePayments() {
       toast.error(
         error instanceof Error ? error.message : "Could not review payment.",
       );
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const completeOrder = async (orderId: string) => {
+    const evidence = (completionEvidence[orderId] ?? "").trim();
+    if (evidence.length < 12 || evidence.length > 2000) {
+      toast.error("Add a factual fulfillment note or evidence reference (12–2000 characters).");
+      return;
+    }
+    setBusy("complete:" + orderId);
+    try {
+      const { data, error } = await db.rpc("admin_complete_marketplace_order", {
+        p_order_id: orderId,
+        p_completion_evidence: evidence,
+      } as never);
+      if (error) throw error;
+      const result = data as unknown as { ok?: boolean; already_recorded?: boolean; commission_amount?: number; currency?: string };
+      if (!result?.ok) throw new Error("Order completion was not recorded.");
+      setCompletionEvidence((old) => { const next = { ...old }; delete next[orderId]; return next; });
+      toast.success(result.already_recorded ? "Order was already completed; commission remains recorded once." : "Order completed and commission recorded once.");
+      await refreshPayments();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not complete order.");
     } finally {
       setBusy(null);
     }
@@ -308,11 +333,26 @@ export function AdminMarketplacePayments() {
                 {payment.payer_number && (
                   <p className="mt-1 text-sm">Payer: {payment.payer_number}</p>
                 )}
-                <MarketplaceOrderCompletion
-                  payment={payment}
-                  order={order}
-                  onCompleted={refreshPayments}
-                />
+                {payment.status === "verified" && order && ["confirmed", "in_progress"].includes(order.status) && (
+                  <div className="mt-3 space-y-2">
+                    <label className="block space-y-1 text-sm">
+                      <span className="font-medium">Fulfillment evidence / completion note (required)</span>
+                      <textarea
+                        value={completionEvidence[order.id] ?? ""}
+                        onChange={(e) => setCompletionEvidence((old) => ({ ...old, [order.id]: e.target.value }))}
+                        minLength={12}
+                        maxLength={2000}
+                        rows={3}
+                        required
+                        placeholder="Describe what was delivered and when; include a verifiable evidence reference where available."
+                        className="w-full rounded-md border border-input bg-background p-2 text-sm"
+                      />
+                    </label>
+                    <Button size="sm" disabled={busy === "complete:" + order.id} onClick={() => void completeOrder(order.id)}>
+                      {busy === "complete:" + order.id ? "Completing…" : "Confirm fulfillment & complete order"}
+                    </Button>
+                  </div>
+                )}
                 {payment.status === "submitted" && (
                   <div className="mt-3 space-y-2">
                     <textarea
