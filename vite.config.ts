@@ -22,8 +22,8 @@ export default defineConfig({
   vite: { plugins: [pwaHead] },
   tanstackStart: {
     router: {
-      routesDirectory: "routes",
-      generatedRouteTree: "routeTree.gen.ts",
+      routesDirectory: "./src/routes",
+      generatedRouteTree: "./src/routeTree.gen.ts",
     },
     server: { entry: "server" },
   },
