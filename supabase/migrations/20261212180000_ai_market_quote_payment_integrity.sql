@@ -188,8 +188,7 @@ begin
   -- Match the active customer order-intake and quote contract: USDT TRC20
   -- orders are denominated in USDT; MTN MoMo orders are denominated in RWF.
   -- Legacy USD ledger rows remain supported and are never rewritten.
-  if v_order.currency is null
-     or (p_method = 'momo' and v_order.currency <> 'RWF')
+  if (p_method = 'momo' and v_order.currency <> 'RWF')
      or (p_method = 'crypto' and v_order.currency <> 'USDT') then
     raise exception 'MTN MoMo orders must use RWF and USDT TRC20 orders must use USDT.' using errcode = '22023';
   end if;
@@ -318,9 +317,17 @@ begin
 end;
 $function$;
 
--- Record the 20% platform commission only after fulfillment, exactly once.
-create or replace function public.admin_complete_marketplace_order(
-  p_order_id uuid
+-- Require durable fulfillment evidence before marking a paid order complete.
+-- The note is stored on the order for auditability; empty/whitespace notes are rejected.
+alter table public.orders
+  add column if not exists fulfillment_evidence text;
+
+-- Replace the earlier one-argument RPC so callers cannot bypass the evidence requirement.
+drop function if exists public.admin_complete_marketplace_order(uuid);
+
+create function public.admin_complete_marketplace_order(
+  p_order_id uuid,
+  p_completion_evidence text
 )
 returns jsonb
 language plpgsql
@@ -330,11 +337,15 @@ as $function$
 declare
   v_order public.orders%rowtype;
   v_payment public.marketplace_order_payments%rowtype;
+  v_evidence text := nullif(btrim(p_completion_evidence), '');
   v_platform numeric(20,6);
   v_settlement numeric(20,6);
 begin
   if not public.has_role(auth.uid(), 'admin'::public.app_role) then
     raise exception 'Admin access required.' using errcode = '42501';
+  end if;
+  if v_evidence is null or length(v_evidence) < 12 or length(v_evidence) > 2000 then
+    raise exception 'Add fulfillment evidence or a detailed completion note (12–2000 characters).' using errcode = '22023';
   end if;
 
   select * into v_order from public.orders where id = p_order_id for update;
@@ -356,8 +367,11 @@ begin
   if exists (
     select 1 from public.marketplace_platform_revenue where payment_id = v_payment.id
   ) then
-    update public.orders set status = 'completed', updated_at = now()
-    where id = p_order_id and status <> 'completed';
+    update public.orders
+    set status = 'completed',
+        fulfillment_evidence = coalesce(fulfillment_evidence, v_evidence),
+        updated_at = now()
+    where id = p_order_id;
     return jsonb_build_object('ok', true, 'already_recorded', true, 'commission_percent', 20);
   end if;
 
@@ -379,7 +393,10 @@ begin
     v_platform, v_settlement, v_payment.currency, auth.uid()
   );
 
-  update public.orders set status = 'completed', updated_at = now()
+  update public.orders
+  set status = 'completed',
+      fulfillment_evidence = v_evidence,
+      updated_at = now()
   where id = p_order_id;
 
   return jsonb_build_object(
@@ -393,9 +410,10 @@ begin
 end;
 $function$;
 
+revoke all on function public.admin_complete_marketplace_order(uuid, text) from public, anon;
+grant execute on function public.admin_complete_marketplace_order(uuid, text) to authenticated;
+
 revoke all on function public.admin_create_marketplace_payment_request(uuid, text, integer) from public, anon;
 grant execute on function public.admin_create_marketplace_payment_request(uuid, text, integer) to authenticated;
 revoke all on function public.admin_update_marketplace_order_payment(uuid, text, text) from public, anon;
 grant execute on function public.admin_update_marketplace_order_payment(uuid, text, text) to authenticated;
-revoke all on function public.admin_complete_marketplace_order(uuid) from public, anon;
-grant execute on function public.admin_complete_marketplace_order(uuid) to authenticated;
