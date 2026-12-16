@@ -43,7 +43,11 @@ begin
   select proconfig into v_config
   from pg_proc
   where oid='public.wallet_submit_withdrawal(text,numeric,text,text,uuid)'::regprocedure;
-  if v_config is null or not ('search_path=' = any(v_config)) then
+  if v_config is null or not exists (
+    select 1 from unnest(v_config) as setting
+    where setting like 'search_path=%'
+      and replace(setting, '"', '') = 'search_path='
+  ) then
     raise exception 'Withdrawal RPC must use an empty pinned search_path';
   end if;
 
