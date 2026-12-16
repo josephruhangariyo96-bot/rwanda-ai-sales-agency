@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getAdmin } from "@/lib/public.server";
 import { generateWithConfiguredProviders } from "@/lib/ai-provider";
 
 type CoinMarket = {
@@ -62,7 +61,7 @@ async function runScan(request: Request) {
     return json({ error: "Unauthorized" }, 401);
   }
 
-  const admin = await getAdmin();
+  // Load server-only helpers only inside the server route handler.\n  const { getAdmin } = await import("@/lib/public.server");\n  const admin = await getAdmin();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: lockRows, error: lockError } = await (admin as any).rpc(
     "start_crypto_ai_generation_run",
