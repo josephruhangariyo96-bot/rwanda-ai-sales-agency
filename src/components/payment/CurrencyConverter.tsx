@@ -125,7 +125,11 @@ export function CurrencyConverter() {
             value={from}
             onChange={(event) => setFrom(event.target.value as Currency)}
           >
-            {CURRENCIES.map((code) => <option key={code} value={code}>{code}</option>)}
+            {CURRENCIES.map((code) => (
+              <option key={code} value={code}>
+                {code}
+              </option>
+            ))}
           </select>
         </div>
         <div className="space-y-1.5">
@@ -136,7 +140,11 @@ export function CurrencyConverter() {
             value={to}
             onChange={(event) => setTo(event.target.value as Currency)}
           >
-            {CURRENCIES.map((code) => <option key={code} value={code}>{code}</option>)}
+            {CURRENCIES.map((code) => (
+              <option key={code} value={code}>
+                {code}
+              </option>
+            ))}
           </select>
         </div>
       </div>
@@ -155,10 +163,9 @@ export function CurrencyConverter() {
       </div>
 
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-        Estimates only; payment and wallet balances are not converted or changed. USDT is treated
-        as 1 USD for display and may trade away from that value. Final RWF payment amounts continue
-        to use the agency's configured payment rate; network, provider and settlement fees may
-        apply.
+        Estimates only; payment and wallet balances are not converted or changed. USDT is treated as
+        1 USD for display and may trade away from that value. Final RWF payment amounts continue to
+        use the agency's configured payment rate; network, provider and settlement fees may apply.
       </p>
     </section>
   );
