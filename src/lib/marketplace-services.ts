@@ -16,6 +16,7 @@ type MarketplaceOrderRpcInput = {
   description: string;
   consent: true;
   quantity: number;
+  preferredPaymentMethod: "momo" | "crypto";
 };
 
 /** Convert stable, language-independent catalogue IDs into readable order labels. */
@@ -34,6 +35,7 @@ export function toMarketplaceOrderRpcParams(data: MarketplaceOrderRpcInput) {
     p_service: getMarketplaceServiceLabel(data.service),
     p_description: data.description,
     p_consent: data.consent,
+    p_payment_method: data.preferredPaymentMethod,
     p_quantity: data.quantity,
   };
 }
