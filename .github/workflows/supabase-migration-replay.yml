@@ -30,6 +30,8 @@ jobs:
         env:
           SUPABASE_DB_PASSWORD: this-is-a-disposable-ci-password
         run: supabase db reset --local
+      - name: Run wallet SQL regression tests
+        run: supabase test db --local
       - name: Stop disposable Supabase
         if: always() && steps.start.outcome == 'success'
         run: supabase stop --no-backup
