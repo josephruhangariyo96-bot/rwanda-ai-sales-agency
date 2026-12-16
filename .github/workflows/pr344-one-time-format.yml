@@ -1,0 +1,32 @@
+name: One-time PR 344 formatter
+on:
+  push:
+    branches:
+      - fix/restore-tanstack-route-discovery
+permissions:
+  contents: write
+jobs:
+  format:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+      - name: Format the two CI-blocking files
+        run: |
+          bun install --no-save
+          bunx prettier --write src/lib/crypto-admin.functions.ts src/lib/f2pool.functions.ts
+      - name: Commit formatting and remove this temporary workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/crypto-admin.functions.ts src/lib/f2pool.functions.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "style: format crypto admin and F2Pool functions"
+            git push
+          fi
+          git rm .github/workflows/pr344-one-time-format.yml
+          git commit -m "chore: remove temporary PR 344 formatter"
+          git push
