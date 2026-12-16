@@ -158,6 +158,7 @@ returns void language plpgsql security definer set search_path = pg_catalog, pub
 declare v_req public.wallet_deposit_requests%rowtype; v_account uuid;
 begin
   if auth.uid() is null or not exists(select 1 from public.user_roles r where r.user_id=auth.uid() and r.role::text='admin') then raise exception 'Admin access required'; end if;
+  if p_approve is null then raise exception 'Approval decision is required'; end if;
   select * into v_req from public.wallet_deposit_requests where id=p_request for update;
   if not found or v_req.status <> 'pending' then raise exception 'Pending deposit not found'; end if;
   if v_req.user_id = auth.uid() then raise exception 'Admins cannot review their own deposit requests'; end if;
@@ -178,6 +179,7 @@ returns void language plpgsql security definer set search_path = pg_catalog, pub
 declare v_req public.wallet_withdrawal_requests%rowtype; v_account uuid;
 begin
   if auth.uid() is null or not exists(select 1 from public.user_roles r where r.user_id=auth.uid() and r.role::text='admin') then raise exception 'Admin access required'; end if;
+  if p_paid is null then raise exception 'Payout decision is required'; end if;
   select * into v_req from public.wallet_withdrawal_requests where id=p_request for update;
   if not found or v_req.status <> 'pending' then raise exception 'Pending withdrawal not found'; end if;
   if v_req.user_id = auth.uid() then raise exception 'Admins cannot review their own withdrawal requests'; end if;
