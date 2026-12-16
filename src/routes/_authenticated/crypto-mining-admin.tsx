@@ -18,6 +18,7 @@ import {
   updateMiningContractLifecycle,
 } from "@/lib/crypto-mining.functions";
 import { pageHead } from "@/lib/seo";
+import { MiningControlSecurityPanel } from "@/components/admin/MiningControlSecurityPanel";
 
 export const Route = createFileRoute("/_authenticated/crypto-mining-admin")({
   head: () =>
@@ -246,6 +247,8 @@ function MiningContractsAdminPage() {
           </Link>
         </Button>
       </header>
+
+      <MiningControlSecurityPanel />
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border bg-card p-4">
