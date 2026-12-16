@@ -350,11 +350,13 @@ export const listMemberModuleAccess = createServerFn({ method: "GET" })
 export const setMemberModuleAccess = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((value: unknown) =>
-    z.object({
-      userId: z.string().uuid(),
-      moduleKey: moduleAccessKeySchema,
-      active: z.boolean(),
-    }).parse(value),
+    z
+      .object({
+        userId: z.string().uuid(),
+        moduleKey: moduleAccessKeySchema,
+        active: z.boolean(),
+      })
+      .parse(value),
   )
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
