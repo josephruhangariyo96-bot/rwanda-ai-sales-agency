@@ -6,33 +6,56 @@ const COINS = ["BTC", "BCH", "LTC", "ZEC", "DASH", "KAS"] as const;
 type Coin = (typeof COINS)[number];
 
 function record(value: unknown): JsonRecord {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as JsonRecord) : {};
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as JsonRecord)
+    : {};
 }
+
 function numberOrNull(value: unknown): number | null {
-  const parsed = typeof value === "number" ? value : typeof value === "string" && value.trim() ? Number(value) : NaN;
+  const parsed =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim()
+        ? Number(value)
+        : NaN;
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
+
 function maskAddress(value: unknown): string | null {
   if (typeof value !== "string" || !value) return null;
   return value.length < 12 ? "••••" : value.slice(0, 5) + "…" + value.slice(-5);
 }
-async function viaBtcGet(path: string, params: Record<string, string>, apiKey: string): Promise<JsonRecord> {
+
+async function viaBtcGet(
+  path: string,
+  params: Record<string, string>,
+  apiKey: string,
+): Promise<JsonRecord> {
   const query = new URLSearchParams(params);
-  const response = await fetch(`https://www.viabtc.net/res/openapi/v1/${path}?${query.toString()}`, {
-    method: "GET",
-    headers: { "X-API-KEY": apiKey, Accept: "application/json" },
-    signal: AbortSignal.timeout(10_000),
-    cache: "no-store",
-  });
-  if (!response.ok) throw new Error(`ViaBTC request failed (HTTP ${response.status}).`);
+  const response = await fetch(
+    `https://www.viabtc.net/res/openapi/v1/${path}?${query.toString()}`,
+    {
+      method: "GET",
+      headers: { "X-API-KEY": apiKey, Accept: "application/json" },
+      signal: AbortSignal.timeout(10_000),
+      cache: "no-store",
+    },
+  );
+  if (!response.ok) {
+    throw new Error(`ViaBTC request failed (HTTP ${response.status}).`);
+  }
   const payload = record(await response.json());
-  if (Number(payload.code) !== 0) throw new Error("ViaBTC rejected the read-only request. Check API key, IP whitelist and coin.");
+  if (Number(payload.code) !== 0) {
+    throw new Error("ViaBTC rejected the read-only request. Check API key, IP whitelist and coin.");
+  }
   return payload;
 }
 
 export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
   .validator((data: { coin: string }) => {
-    if (!COINS.includes(data.coin as Coin)) throw new Error("Unsupported ViaBTC coin.");
+    if (!COINS.includes(data.coin as Coin)) {
+      throw new Error("Unsupported ViaBTC coin.");
+    }
     return { coin: data.coin as Coin };
   })
   .middleware([requireSupabaseAuth])
@@ -42,9 +65,17 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
       _role: "admin",
     });
     if (roleError || isAdmin !== true) throw new Error("Admin access required.");
+
     const apiKey = process.env.VIABTC_API_KEY;
     const secret = process.env.VIABTC_API_SECRET;
-    if (!apiKey || !secret) return { configured: false as const, message: "Add VIABTC_API_KEY and VIABTC_API_SECRET as server-only Vercel environment variables. Configure the provider IP whitelist to match the hosting egress IP." };
+    if (!apiKey || !secret) {
+      return {
+        configured: false as const,
+        message:
+          "Add VIABTC_API_KEY and VIABTC_API_SECRET as server-only Vercel environment variables. Configure the provider IP whitelist to match the hosting egress IP.",
+      };
+    }
+
     const params = { coin: data.coin };
     const [hashPayload, profitPayload, paymentPayload] = await Promise.all([
       viaBtcGet("hashrate", params, apiKey),
@@ -57,13 +88,15 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
     const payouts = paymentRows.slice(0, 10).map((item) => {
       const row = record(item);
       return {
-        id: typeof row.id === "number" || typeof row.id === "string" ? String(row.id) : null,
+        id:
+          typeof row.id === "number" || typeof row.id === "string" ? String(row.id) : null,
         amount: numberOrNull(row.amount),
         transactionId: typeof row.tx === "string" ? row.tx : null,
         destination: maskAddress(row.address),
         createdAt: numberOrNull(row.create_time),
       };
     });
+
     return {
       configured: true as const,
       coin: data.coin,
