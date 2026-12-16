@@ -97,7 +97,10 @@ async function getHeadlines() {
 
   try {
     const response = await fetch(url, {
-      headers: { Accept: "application/json", "User-Agent": "RwandaDailyMorning/1.0" },
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "RwandaDailyMorning/1.0",
+      },
       signal: AbortSignal.timeout(12_000),
     });
     if (!response.ok) {
@@ -114,7 +117,9 @@ async function getHeadlines() {
         },
         {
           status: 502,
-          headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300" },
+          headers: {
+            "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300",
+          },
         },
       );
     }
@@ -148,7 +153,9 @@ async function getHeadlines() {
         articles,
       },
       {
-        headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" },
+        headers: {
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+        },
       },
     );
   } catch (error) {
@@ -170,7 +177,9 @@ async function getHeadlines() {
       },
       {
         status: 502,
-        headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120" },
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+        },
       },
     );
   }
