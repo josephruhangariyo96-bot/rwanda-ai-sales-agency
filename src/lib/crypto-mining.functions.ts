@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertModuleAccess } from "@/lib/module-access";
 import { publicClient } from "@/lib/public.server";
 
 type Ctx = { supabase: SupabaseClient<Database>; userId: string };
@@ -101,6 +102,7 @@ export const getMiningPaymentConfig = createServerFn({ method: "GET" }).handler(
 export const listMyMiningRequests = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
     const { data, error } = await context.supabase
       .from("crypto_mining_purchase_requests")
       .select(
@@ -140,6 +142,7 @@ export const createMiningPurchaseRequest = createServerFn({ method: "POST" })
       .parse(value),
   )
   .handler(async ({ context, data }) => {
+    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
     const { data: contract, error: contractError } = await context.supabase
       .from("crypto_mining_contracts")
       .select(
@@ -207,6 +210,7 @@ export const submitMiningPaymentProof = createServerFn({ method: "POST" })
       .parse(value),
   )
   .handler(async ({ context, data }) => {
+    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
     const { data: request, error: requestError } = await context.supabase
       .from("crypto_mining_purchase_requests")
       .select("id,user_id,status,quoted_amount_usd")
@@ -239,6 +243,7 @@ export const submitMiningPaymentProof = createServerFn({ method: "POST" })
 export const listAdminMiningData = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
     await assertAdmin(context);
     // Admin receives read-only operational data; mutations use audited workflows.
     const [
@@ -351,6 +356,7 @@ export const createMiningContract = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((value: unknown) => contractInput.parse(value))
   .handler(async ({ context, data }) => {
+    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
     await assertAdmin(context);
     const { error } = await context.supabase.from("crypto_mining_contracts").insert({
       ...data,
@@ -374,6 +380,7 @@ export const reviewMiningContract = createServerFn({ method: "POST" })
       .parse(value),
   )
   .handler(async ({ context, data }) => {
+    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
     await assertAdmin(context);
     let update = context.supabase
       .from("crypto_mining_contracts")
@@ -415,6 +422,7 @@ export const reviewMiningPurchaseRequest = createServerFn({ method: "POST" })
       .parse(value),
   )
   .handler(async ({ context, data }) => {
+    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
     await assertAdmin(context);
     const { data: updated, error } = await context.supabase
       .from("crypto_mining_purchase_requests")
@@ -445,6 +453,7 @@ export const reviewMiningPayment = createServerFn({ method: "POST" })
       .parse(value),
   )
   .handler(async ({ context, data }) => {
+    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
     await assertAdmin(context);
     const { data: updated, error } = await context.supabase
       .from("crypto_mining_contract_payments")
@@ -476,6 +485,7 @@ export const updateMiningContractLifecycle = createServerFn({ method: "POST" })
       .parse(value),
   )
   .handler(async ({ context, data }) => {
+    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
     await assertAdmin(context);
     const { data: request, error: requestError } = await context.supabase
       .from("crypto_mining_purchase_requests")
