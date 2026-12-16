@@ -13,6 +13,7 @@ const validOrder = {
   description: "I need an AI customer support assistant.",
   quantity: 1,
   consent: true,
+  preferredPaymentMethod: "momo" as const,
 };
 
 describe("AI Market stable service identifiers", () => {
@@ -45,6 +46,7 @@ describe("AI Market stable service identifiers", () => {
       p_service: "AI customer-support assistant",
       p_description: "I need an AI customer support assistant.",
       p_consent: true,
+      p_payment_method: "momo",
       p_quantity: 1,
     });
   });
