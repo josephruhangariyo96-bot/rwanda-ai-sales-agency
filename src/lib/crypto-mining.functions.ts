@@ -240,7 +240,18 @@ export const listAdminMiningData = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
-    const [contracts, requests, payments, revenue] = await Promise.all([
+    // Admin receives read-only operational data; mutations use audited workflows.
+    const [
+      contracts,
+      requests,
+      payments,
+      revenue,
+      devices,
+      referralAttributions,
+      referralCodes,
+      claims,
+      participations,
+    ] = await Promise.all([
       context.supabase
         .from("crypto_mining_contracts")
         .select("*")
@@ -261,9 +272,53 @@ export const listAdminMiningData = createServerFn({ method: "GET" })
         .select("*")
         .order("confirmed_at", { ascending: false })
         .limit(500),
+      context.supabase
+        .from("crypto_devices")
+        .select(
+          "id,user_id,device_name,operating_system,app_version,status,created_at,last_seen_at,revoked_at",
+        )
+        .order("created_at", { ascending: false })
+        .limit(500),
+      context.supabase
+        .from("crypto_referral_attributions")
+        .select("referred_user_id,referrer_user_id,referral_code,created_at")
+        .order("created_at", { ascending: false })
+        .limit(500),
+      context.supabase
+        .from("crypto_referral_codes")
+        .select("user_id,referral_code,created_at")
+        .order("created_at", { ascending: false })
+        .limit(500),
+      context.supabase
+        .from("crypto_opportunity_claims")
+        .select(
+          "id,participation_id,user_id,opportunity_id,claimed_amount,asset_symbol,asset_network,provider_event_id,transaction_hash,evidence_url,member_note,status,verified_amount,verified_asset_symbol,admin_note,reviewed_by,reviewed_at,created_at",
+        )
+        .order("created_at", { ascending: false })
+        .limit(500),
+      context.supabase
+        .from("crypto_opportunity_participations")
+        .select("id,user_id,opportunity_id,activity_date,activity_type,member_note,created_at")
+        .order("created_at", { ascending: false })
+        .limit(500),
     ]);
-    for (const result of [contracts, requests, payments, revenue])
-      if (result.error) throw new Error("Mining admin data could not be loaded.");
+
+    for (const result of [
+      contracts,
+      requests,
+      payments,
+      revenue,
+      devices,
+      referralAttributions,
+      referralCodes,
+      claims,
+      participations,
+    ]) {
+      if (result.error) {
+        throw new Error("Mining admin data could not be loaded.");
+      }
+    }
+
     return {
       contracts: contracts.data ?? [],
       requests: (requests.data ?? []).map((row) => ({
@@ -280,6 +335,15 @@ export const listAdminMiningData = createServerFn({ method: "GET" })
         platform_revenue_usd: Number(row.platform_revenue_usd),
         provider_settlement_usd: Number(row.provider_settlement_usd),
       })),
+      devices: devices.data ?? [],
+      referralAttributions: referralAttributions.data ?? [],
+      referralCodes: referralCodes.data ?? [],
+      claims: (claims.data ?? []).map((row) => ({
+        ...row,
+        claimed_amount: Number(row.claimed_amount),
+        verified_amount: row.verified_amount === null ? null : Number(row.verified_amount),
+      })),
+      participations: participations.data ?? [],
     };
   });
 
