@@ -46,21 +46,34 @@ jobs:
           git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' | xargs -r bunx eslint
       - run: bun run test
       - run: bun run build
-      - name: Verify generated route registrations
+      - name: Verify generated authenticated routes
         shell: bash
         run: |
           route_tree="src/routeTree.gen.ts"
-          for route in "'/_authenticated/wallet'" "'/wallet'" "'/campaign-centre'"; do
+          test -f src/routes/_authenticated/wallet.tsx
+          test -f src/routes/_authenticated/crypto-mining-admin.tsx
+          for route in "'/_authenticated/wallet'" "'/_authenticated/crypto-mining-admin'"; do
             if ! grep -Fq "$route" "$route_tree"; then
               echo "::error::Generated route tree is missing $route"
               exit 1
             fi
           done
-          echo "Verified Wallet and Campaign Centre are registered in the generated route tree."
-      - name: Verify wallet and campaign SSR bundles
+          echo "Verified authenticated Wallet and Mining Admin route registrations."
+      - name: Verify every navigation destination is registered
         shell: bash
         run: |
-          for route in wallet campaign-centre; do
+          route_tree="src/routeTree.gen.ts"
+          for route in "/business-hub" "/ai-world-studio" "/ai-market" "/crypto-harvest-hub" "/services" "/pricing" "/how-it-works" "/crypto-market" "/crypto-contracts" "/jobs-careers" "/daily-morning" "/studio" "/about" "/contact" "/brief" "/pay"; do
+            if ! grep -Fq "'$route'" "$route_tree"; then
+              echo "::error::Header navigation destination $route is missing from the generated route tree."
+              exit 1
+            fi
+          done
+          echo "Verified all public Header destinations are registered."
+      - name: Verify authenticated route server and client bundles
+        shell: bash
+        run: |
+          for route in wallet crypto-mining-admin; do
             if ! find .output/server/_ssr -maxdepth 1 -type f -name "$route-*.mjs" -print -quit | grep -q .; then
               echo "::error::SSR bundle for $route was not produced by the TanStack Start build."
               exit 1
@@ -70,4 +83,4 @@ jobs:
               exit 1
             fi
           done
-          echo "Verified wallet and campaign-centre server-rendered bundles and client assets."
+          echo "Verified Wallet and Mining Admin server-rendered bundles and client assets."

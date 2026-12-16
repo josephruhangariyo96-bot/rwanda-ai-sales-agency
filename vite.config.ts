@@ -18,10 +18,12 @@ const pwaHead = {
 };
 
 export default defineConfig({
-  // Keep custom Vite hooks in the wrapper-documented Vite options object.
   vite: { plugins: [pwaHead] },
   tanstackStart: {
     router: {
+      // The route files and generated tree both live under src/.
+      // Using "routes" here made the generator scan the wrong directory
+      // and silently left the committed route tree stale.
       routesDirectory: "routes",
       generatedRouteTree: "routeTree.gen.ts",
     },

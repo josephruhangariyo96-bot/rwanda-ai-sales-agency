@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import {
   cryptoProofSchema,
   leadSchema,
@@ -89,7 +90,7 @@ export const submitLead = createServerFn({ method: "POST" })
       const db = await getAdmin();
       const { data: result, error } = await db.rpc("submit_lead", {
         p_payload: payload,
-        p_ip_hash: await ipHash(),
+        p_ip_hash: await ipHash(getRequest()),
       });
       if (error) {
         console.error("lead submission failed", error.message);
@@ -113,7 +114,7 @@ export const createPaymentRequest = createServerFn({ method: "POST" })
       const db = await getAdmin();
       const { data: result, error } = await db.rpc("create_payment_request", {
         p_payload: payload,
-        p_ip_hash: await ipHash(),
+        p_ip_hash: await ipHash(getRequest()),
       });
       if (error) {
         console.error("payment request creation failed", error.message);
