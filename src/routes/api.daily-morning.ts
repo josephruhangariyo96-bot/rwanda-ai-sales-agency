@@ -87,8 +87,8 @@ function safeArticle(article: GdeltArticle) {
 function decodeXml(value: string) {
   return value
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&#(\\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([\\da-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([\da-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
     .replace(/&amp;/g, "&")
@@ -97,12 +97,12 @@ function decodeXml(value: string) {
 }
 
 function readXmlTag(item: string, tag: string) {
-  const match = item.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "i"));
+  const match = item.match(new RegExp(\`<\${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</\${tag}>\`, "i"));
   return match?.[1] ? decodeXml(match[1].trim()) : "";
 }
 
 function parseGoogleNewsRss(xml: string) {
-  return [...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)]
+  return [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)]
     .map((match) => {
       const item = match[1];
       const title = readXmlTag(item, "title");
