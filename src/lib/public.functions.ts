@@ -4,6 +4,8 @@ import {
   cryptoProofSchema,
   leadSchema,
   marketplaceOrderSchema,
+  marketplaceQuoteLookupSchema,
+  marketplaceQuoteResponseSchema,
   paymentCreateSchema,
   paymentProofSchema,
 } from "./schemas";
@@ -185,6 +187,52 @@ export const submitCryptoProof = createServerFn({ method: "POST" })
     });
     if (error) return { ok: false, error: "server" };
     return result as Result;
+  });
+
+export const lookupMarketplaceQuote = createServerFn({ method: "POST" })
+  .validator((d: unknown) => marketplaceQuoteLookupSchema.parse(d))
+  .handler(async ({ data }) => {
+    const db = await getAdmin();
+    const { data: result, error } = await db.rpc("lookup_marketplace_order_quote", {
+      p_order_number: data.orderNumber,
+      p_customer_email: data.customerEmail,
+      p_ip_hash: await ipHash(getRequest()),
+    });
+    if (error) {
+      console.error("marketplace quotation lookup failed", error.message);
+      return { ok: false as const, error: "server" as const };
+    }
+    return result as {
+      ok: boolean;
+      error?: string;
+      order_number?: string;
+      service?: string;
+      quantity?: number;
+      unit_price?: number | null;
+      total_amount?: number | null;
+      currency?: string;
+      quote_status?: string;
+      quoted_at?: string | null;
+      quote_expires_at?: string | null;
+      quote_note?: string | null;
+    };
+  });
+
+export const respondToMarketplaceQuote = createServerFn({ method: "POST" })
+  .validator((d: unknown) => marketplaceQuoteResponseSchema.parse(d))
+  .handler(async ({ data }) => {
+    const db = await getAdmin();
+    const { data: result, error } = await db.rpc("respond_to_marketplace_order_quote", {
+      p_order_number: data.orderNumber,
+      p_customer_email: data.customerEmail,
+      p_decision: data.decision,
+      p_ip_hash: await ipHash(getRequest()),
+    });
+    if (error) {
+      console.error("marketplace quotation response failed", error.message);
+      return { ok: false as const, error: "server" as const };
+    }
+    return result as { ok: boolean; error?: string; quote_status?: string };
   });
 
 export const submitMarketplaceOrder = createServerFn({ method: "POST" })
