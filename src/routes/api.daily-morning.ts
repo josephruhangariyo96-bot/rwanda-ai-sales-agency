@@ -10,7 +10,7 @@ type GdeltArticle = {
 };
 
 const SEARCH_QUERY =
-  '(Rwanda OR Kigali OR "East Africa" OR "African economy" OR "artificial intelligence" OR technology OR cryptocurrency OR business)';
+  '(Rwanda OR Kigali OR "East Africa" OR "African economy" OR "Africa business" OR "Africa technology")';
 const CATEGORY_RULES: Array<{ id: string; label: string; test: RegExp }> = [
   { id: "rwanda", label: "Rwanda", test: /rwanda|kigali|rubavu|musanze|huye|nyagatare|rwandan/i },
   {
@@ -110,7 +110,10 @@ function parseGoogleNewsRss(xml: string) {
       const source = readXmlTag(item, "source");
       const published = Date.parse(readXmlTag(item, "pubDate"));
       const seendate = Number.isFinite(published)
-        ? new Date(published).toISOString().replace(/[-:TZ.]/g, "").slice(0, 14)
+        ? new Date(published)
+            .toISOString()
+            .replace(/[-:TZ.]/g, "")
+            .slice(0, 14)
         : undefined;
       return safeArticle({
         title,
@@ -175,9 +178,7 @@ async function getHeadlines() {
     const errorName = error instanceof Error ? error.name : "UnknownError";
     console.warn("[daily-morning] gdelt_request_error", {
       kind:
-        errorName === "TimeoutError" || errorName === "AbortError"
-          ? "timeout"
-          : "request_or_parse",
+        errorName === "TimeoutError" || errorName === "AbortError" ? "timeout" : "request_or_parse",
       errorName,
     });
   }
@@ -185,7 +186,7 @@ async function getHeadlines() {
   try {
     const rssUrl = new URL("https://news.google.com/rss/search");
     rssUrl.search = new URLSearchParams({
-      q: "Rwanda OR Kigali OR \"East Africa\" OR \"African economy\" OR technology OR business",
+      q: 'Rwanda OR Kigali OR "East Africa" OR "African economy" OR technology OR business',
       hl: "en",
       gl: "RW",
       ceid: "RW:en",
@@ -218,9 +219,7 @@ async function getHeadlines() {
     const errorName = error instanceof Error ? error.name : "UnknownError";
     console.warn("[daily-morning] rss_request_error", {
       kind:
-        errorName === "TimeoutError" || errorName === "AbortError"
-          ? "timeout"
-          : "request_or_parse",
+        errorName === "TimeoutError" || errorName === "AbortError" ? "timeout" : "request_or_parse",
       errorName,
     });
     return Response.json(
