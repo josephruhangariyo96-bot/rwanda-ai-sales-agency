@@ -186,7 +186,7 @@ async function getHeadlines() {
   try {
     const rssUrl = new URL("https://news.google.com/rss/search");
     rssUrl.search = new URLSearchParams({
-      q: 'Rwanda OR Kigali OR "East Africa" OR "African economy" OR technology OR business',
+      q: 'Rwanda OR Kigali OR "East Africa" OR "African economy" OR "Africa business" OR "Africa technology"',
       hl: "en",
       gl: "RW",
       ceid: "RW:en",
