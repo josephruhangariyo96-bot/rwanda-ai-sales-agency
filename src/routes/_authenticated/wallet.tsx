@@ -339,11 +339,11 @@ function MemberWalletPage() {
       </section>
 
       <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-        P2P transfers are internal wallet transfers and do not use MTN MoMo or the
-        blockchain. They require an available, verified wallet balance. The current
-        transfer sends the full amount to the recipient and does not charge a platform
-        commission. External deposits and withdrawals remain subject to admin
-        verification until official payment and payout integrations are connected.
+        P2P transfers are internal wallet transfers and do not use MTN MoMo or the blockchain. They
+        require an available, verified wallet balance. The current transfer sends the full amount to
+        the recipient and does not charge a platform commission. External deposits and withdrawals
+        remain subject to admin verification until official payment and payout integrations are
+        connected.
       </p>
     </main>
   );
