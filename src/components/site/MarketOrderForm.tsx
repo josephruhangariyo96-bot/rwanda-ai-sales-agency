@@ -32,6 +32,7 @@ export function MarketOrderForm({ options }: Props) {
     email: "Email",
     phone: rw ? "Telefone (si ngombwa)" : fr ? "Téléphone (facultatif)" : "Phone (optional)",
     service: rw ? "Serivisi ushaka" : fr ? "Service souhaité" : "Service requested",
+    paymentMethod: rw ? "Uburyo bwo kwishyura" : fr ? "Mode de paiement" : "Preferred payment method",
     details: rw
       ? "Sobanura ibyo ukeneye"
       : fr
@@ -85,6 +86,7 @@ export function MarketOrderForm({ options }: Props) {
           description: String(form.get("description") ?? ""),
           quantity: Number(form.get("quantity") ?? 1),
           consent: true,
+          preferredPaymentMethod: String(form.get("preferredPaymentMethod") ?? "momo") as "momo" | "crypto",
         },
       });
       if (result.ok) setOrderNumber(result.orderNumber);
@@ -172,6 +174,18 @@ export function MarketOrderForm({ options }: Props) {
                 {option.label}
               </option>
             ))}
+          </select>
+        </label>
+        <label className="space-y-1.5 text-sm">
+          <span>{labels.paymentMethod} *</span>
+          <select
+            name="preferredPaymentMethod"
+            required
+            defaultValue="momo"
+            className="h-10 w-full rounded-lg border border-input bg-background px-3"
+          >
+            <option value="momo">MTN MoMo (RWF)</option>
+            <option value="crypto">USDT TRC20 (USDT)</option>
           </select>
         </label>
         <label className="space-y-1.5 text-sm">
