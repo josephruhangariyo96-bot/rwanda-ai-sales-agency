@@ -146,7 +146,6 @@ function MemberWalletPage() {
   const grossAmount = Number(amount);
   // The current wallet_transfer RPC sends the full amount and does not book a fee.
   // Do not display a commission until a matching audited ledger entry is implemented.
-  const estimatedFee = 0;
   const estimatedRecipientAmount = grossAmount;
 
   return (
