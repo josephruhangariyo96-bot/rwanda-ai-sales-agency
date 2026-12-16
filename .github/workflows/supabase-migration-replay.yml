@@ -5,6 +5,8 @@ on:
     paths:
       - "supabase/migrations/**"
       - "supabase/config.toml"
+      - "src/lib/crypto-mining.functions.ts"
+      - "src/routes/_authenticated/crypto-mining-admin.tsx"
       - ".github/workflows/supabase-migration-replay.yml"
   workflow_dispatch:
 
