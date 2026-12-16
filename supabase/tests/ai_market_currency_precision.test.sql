@@ -52,6 +52,28 @@ begin
     raise exception 'Authenticated admins must be able to execute the guarded order-completion RPC.';
   end if;
 
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'orders'
+      and column_name = 'fulfillment_evidence'
+      and data_type = 'text'
+  ) then
+    raise exception 'Orders must persist fulfillment evidence.';
+  end if;
+  if to_regprocedure('public.admin_complete_marketplace_order(uuid, text)') is null then
+    raise exception 'Evidence-required completion RPC must exist.';
+  end if;
+  if to_regprocedure('public.admin_complete_marketplace_order(uuid)') is not null then
+    raise exception 'Legacy completion RPC without evidence must be removed.';
+  end if;
+  if has_function_privilege('anon', 'public.admin_complete_marketplace_order(uuid, text)', 'EXECUTE') then
+    raise exception 'Anonymous users must not execute evidence-required completion RPC.';
+  end if;
+  if not has_function_privilege('authenticated', 'public.admin_complete_marketplace_order(uuid, text)', 'EXECUTE') then
+    raise exception 'Authenticated admins must be able to execute the guarded evidence-required RPC.';
+  end if;
+
   if round(0.123456::numeric * 0.20, 6) <> 0.024691 then
     raise exception 'USDT six-decimal commission calculation lost precision.';
   end if;
