@@ -25,7 +25,7 @@ select ok(
   exists (
     select 1
     from pg_proc
-    where oid = 'public.submit_marketplace_order_request(text,text,text,text,text,boolean,integer)'::regprocedure
+    where oid = 'public.submit_marketplace_order_request(text,text,text,text,text,boolean,text,integer)'::regprocedure
       and 'search_path=pg_catalog' = any(coalesce(proconfig, array[]::text[]))
   ),
   'public order intake RPC pins its search_path'
@@ -34,7 +34,7 @@ select ok(
 select ok(
   has_function_privilege(
     'anon',
-    'public.submit_marketplace_order_request(text,text,text,text,text,boolean,integer)',
+    'public.submit_marketplace_order_request(text,text,text,text,text,boolean,text,integer)',
     'EXECUTE'
   ),
   'anonymous checkout execution remains available'
