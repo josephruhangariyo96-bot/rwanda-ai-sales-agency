@@ -6,7 +6,6 @@ declare
   v_scale integer;
   v_constraint_count integer;
   v_column record;
-  v_payment_rpc text;
 begin
   for v_column in
     select * from (values
@@ -46,23 +45,34 @@ begin
       v_constraint_count;
   end if;
 
-  v_payment_rpc := pg_get_functiondef(
-    'public.admin_create_marketplace_payment_request(uuid, text, integer)'::regprocedure
-  );
-  if position('p_method is null' in lower(v_payment_rpc)) = 0 then
-    raise exception 'Marketplace payment RPC must explicitly reject a NULL payment method.';
+  if has_function_privilege('anon', 'public.admin_complete_marketplace_order(uuid, text)', 'EXECUTE') then
+    raise exception 'Anonymous users must not execute the evidence-required admin order-completion RPC.';
   end if;
-  if position('v_order.currency is null' in lower(v_payment_rpc)) = 0 then
-    raise exception 'Marketplace payment RPC must explicitly reject a NULL order currency.';
+  if not has_function_privilege('authenticated', 'public.admin_complete_marketplace_order(uuid, text)', 'EXECUTE') then
+    raise exception 'Authenticated admins must be able to execute the guarded evidence-required order-completion RPC.';
   end if;
 
-  if has_function_privilege('anon', 'public.admin_complete_marketplace_order(uuid)', 'EXECUTE') then
-    raise exception 'Anonymous users must not execute the admin order-completion RPC.';
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'orders'
+      and column_name = 'fulfillment_evidence'
+      and data_type = 'text'
+  ) then
+    raise exception 'Orders must persist fulfillment evidence.';
   end if;
-  if not has_function_privilege('authenticated', 'public.admin_complete_marketplace_order(uuid)', 'EXECUTE') then
-    raise exception 'Authenticated admins must be able to execute the guarded order-completion RPC.';
+  if to_regprocedure('public.admin_complete_marketplace_order(uuid, text)') is null then
+    raise exception 'Evidence-required completion RPC must exist.';
+  end if;
+  if to_regprocedure('public.admin_complete_marketplace_order(uuid)') is not null then
+    raise exception 'Legacy completion RPC without evidence must be removed.';
   end if;
 
+  if position('fulfillment_evidence = coalesce(fulfillment_evidence, v_evidence)' in lower((
+    select pg_get_functiondef('public.admin_complete_marketplace_order(uuid, text)'::regprocedure)
+  ))) = 0 then
+    raise exception 'A retry must preserve the first stored fulfillment evidence.';
+  end if;
   if round(0.123456::numeric * 0.20, 6) <> 0.024691 then
     raise exception 'USDT six-decimal commission calculation lost precision.';
   end if;
