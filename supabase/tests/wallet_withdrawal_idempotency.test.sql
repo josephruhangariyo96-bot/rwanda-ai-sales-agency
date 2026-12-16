@@ -73,12 +73,12 @@ select ok(
 
 select ok(
   (
-    length(lower(pg_get_functiondef(
+    length(lower(regexp_replace(pg_get_functiondef(
       'public.wallet_submit_withdrawal(text,numeric,text,text,uuid)'::regprocedure
-    )))
-    - length(replace(lower(pg_get_functiondef(
+    ), '--[^' || chr(10) || ']*', '', 'g')))
+    - length(replace(lower(regexp_replace(pg_get_functiondef(
       'public.wallet_submit_withdrawal(text,numeric,text,text,uuid)'::regprocedure
-    )), 'is distinct from', ''))
+    ), '--[^' || chr(10) || ']*', '', 'g')), 'is distinct from', ''))
   ) / length('is distinct from') = 5,
   'all five retry identity fields use NULL-safe comparisons'
 );
