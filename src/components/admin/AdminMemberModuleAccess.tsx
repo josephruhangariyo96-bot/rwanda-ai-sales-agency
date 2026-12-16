@@ -29,9 +29,15 @@ export function AdminMemberModuleAccess() {
   });
   const assignments = query.data?.assignments ?? [];
   const enabled = (userId: string, moduleKey: string) =>
-    assignments.some((item) => item.user_id === userId && item.module_key === moduleKey && item.active);
+    assignments.some(
+      (item) => item.user_id === userId && item.module_key === moduleKey && item.active,
+    );
 
-  const toggle = async (userId: string, moduleKey: (typeof modules)[number]["key"], active: boolean) => {
+  const toggle = async (
+    userId: string,
+    moduleKey: (typeof modules)[number]["key"],
+    active: boolean,
+  ) => {
     const key = userId + ":" + moduleKey;
     setBusy(key);
     try {
@@ -50,26 +56,33 @@ export function AdminMemberModuleAccess() {
       <header>
         <h2 className="text-xl font-semibold">Member module access</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Grant or revoke each module separately. Changes are checked again by protected server actions.
-          New members appear after their account profile is created.
+          Grant or revoke each module separately. Changes are checked again by protected server
+          actions. New members appear after their account profile is created.
         </p>
       </header>
       {query.isPending ? (
         <p className="text-sm text-muted-foreground">Loading member accounts…</p>
       ) : query.isError ? (
-        <p role="alert" className="text-sm text-destructive">Member access could not be loaded. Confirm admin sign-in and Supabase policies.</p>
+        <p role="alert" className="text-sm text-destructive">
+          Member access could not be loaded. Confirm admin sign-in and Supabase policies.
+        </p>
       ) : !query.data?.profiles.length ? (
-        <p className="text-sm text-muted-foreground">No member profiles yet. Ask members to register through the website first.</p>
+        <p className="text-sm text-muted-foreground">
+          No member profiles yet. Ask members to register through the website first.
+        </p>
       ) : (
         <div className="space-y-3">
           {query.data.profiles.map((profile) => {
-            const displayName = profile.full_name || profile.handle || profile.phone || "Member account";
+            const displayName =
+              profile.full_name || profile.handle || profile.phone || "Member account";
             return (
               <article key={profile.id} className="space-y-3 rounded-lg border p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <h3 className="font-medium">{displayName}</h3>
-                    <p className="break-all text-xs text-muted-foreground">{profile.phone || profile.id}</p>
+                    <p className="break-all text-xs text-muted-foreground">
+                      {profile.phone || profile.id}
+                    </p>
                   </div>
                   <Badge variant="outline">{profile.country || "Account"}</Badge>
                 </div>
@@ -78,7 +91,10 @@ export function AdminMemberModuleAccess() {
                     const active = enabled(profile.id, module.key);
                     const key = profile.id + ":" + module.key;
                     return (
-                      <div key={module.key} className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-3 py-2">
+                      <div
+                        key={module.key}
+                        className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-3 py-2"
+                      >
                         <span className="text-sm">{module.label}</span>
                         <Button
                           type="button"
