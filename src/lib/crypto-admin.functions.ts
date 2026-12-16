@@ -75,7 +75,7 @@ export const listCryptoAdminData = createServerFn({ method: "GET" })
 
 export const saveCryptoOpportunity = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => opportunitySchema.parse(d))
+  .validator((d: unknown) => opportunitySchema.parse(d))
   .handler(async ({ context, data }) => {
     await assertCryptoAdmin(context);
     const now = new Date().toISOString();
@@ -119,7 +119,7 @@ export const saveCryptoOpportunity = createServerFn({ method: "POST" })
 
 export const updateCryptoWithdrawal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({
+  .validator((d: unknown) => z.object({
     id: z.string().uuid(),
     status: z.enum(["reviewing", "rejected", "paid"]),
     tx_hash: z.string().trim().max(200).optional(),
@@ -150,7 +150,7 @@ const verifiedCommissionSchema = z.object({
 
 export const createVerifiedReferralCommission = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => verifiedCommissionSchema.parse(d))
+  .validator((d: unknown) => verifiedCommissionSchema.parse(d))
   .handler(async ({ context, data }) => {
     await assertCryptoAdmin(context);
     const { data: id, error } = await context.supabase.rpc("create_verified_referral_commission", {
@@ -168,7 +168,7 @@ export const createVerifiedReferralCommission = createServerFn({ method: "POST" 
 
 export const updateReferralCommission = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({
+  .validator((d: unknown) => z.object({
     id: z.string().uuid(),
     status: z.enum(["approved", "reversed", "paid"]),
     payout_reference: z.string().trim().max(200).optional(),
@@ -197,7 +197,7 @@ const rewardClaimReviewSchema = z.object({
 
 export const reviewCryptoRewardClaim = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => rewardClaimReviewSchema.parse(d))
+  .validator((d: unknown) => rewardClaimReviewSchema.parse(d))
   .handler(async ({ context, data }) => {
     await assertCryptoAdmin(context);
     const admin = await getAdmin();
