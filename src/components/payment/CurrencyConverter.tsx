@@ -157,7 +157,8 @@ export function CurrencyConverter() {
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
         Estimates only; payment and wallet balances are not converted or changed. USDT is treated
         as 1 USD for display and may trade away from that value. Final RWF payment amounts continue
-        to use the agency's configured payment rate; network, provider and settlement fees may apply.
+        to use the agency's configured payment rate; network, provider and settlement fees may
+        apply.
       </p>
     </section>
   );
