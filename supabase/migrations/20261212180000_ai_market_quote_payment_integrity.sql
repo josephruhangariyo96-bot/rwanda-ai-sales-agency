@@ -323,7 +323,6 @@ alter table public.orders
   add column if not exists fulfillment_evidence text;
 
 -- Replace the earlier one-argument RPC so callers cannot bypass the evidence requirement.
-revoke all on function public.admin_complete_marketplace_order(uuid) from public, anon, authenticated;
 drop function if exists public.admin_complete_marketplace_order(uuid);
 
 create function public.admin_complete_marketplace_order(
