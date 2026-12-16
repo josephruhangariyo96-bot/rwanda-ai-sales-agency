@@ -130,7 +130,7 @@ export const listMyMiningRequests = createServerFn({ method: "GET" })
 
 export const createMiningPurchaseRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((value: unknown) =>
+  .validator((value: unknown) =>
     z
       .object({
         contract_id: z.string().uuid(),
@@ -179,7 +179,7 @@ export const createMiningPurchaseRequest = createServerFn({ method: "POST" })
 
 export const submitMiningPaymentProof = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((value: unknown) =>
+  .validator((value: unknown) =>
     z
       .object({
         purchase_request_id: z.string().uuid(),
@@ -285,7 +285,7 @@ export const listAdminMiningData = createServerFn({ method: "GET" })
 
 export const createMiningContract = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((value: unknown) => contractInput.parse(value))
+  .validator((value: unknown) => contractInput.parse(value))
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
     const { error } = await context.supabase.from("crypto_mining_contracts").insert({
@@ -300,7 +300,7 @@ export const createMiningContract = createServerFn({ method: "POST" })
 
 export const reviewMiningContract = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((value: unknown) =>
+  .validator((value: unknown) =>
     z
       .object({
         id: z.string().uuid(),
@@ -332,7 +332,7 @@ export const reviewMiningContract = createServerFn({ method: "POST" })
 
 export const reviewMiningPurchaseRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((value: unknown) =>
+  .validator((value: unknown) =>
     z
       .object({
         id: z.string().uuid(),
@@ -362,7 +362,7 @@ export const reviewMiningPurchaseRequest = createServerFn({ method: "POST" })
 
 export const reviewMiningPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((value: unknown) =>
+  .validator((value: unknown) =>
     z
       .object({
         id: z.string().uuid(),
@@ -392,7 +392,7 @@ export const reviewMiningPayment = createServerFn({ method: "POST" })
 
 export const updateMiningContractLifecycle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((value: unknown) =>
+  .validator((value: unknown) =>
     z
       .object({
         id: z.string().uuid(),
