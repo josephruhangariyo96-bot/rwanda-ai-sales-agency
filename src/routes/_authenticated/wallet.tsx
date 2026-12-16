@@ -190,7 +190,12 @@ function MemberWalletPage() {
     if (!withdrawalIdempotencyKey.current) {
       try {
         const saved = sessionStorage.getItem("ras-wallet-pending-withdrawal");
-        const pending = saved ? (JSON.parse(saved) as { fingerprint?: string; reference?: string }) : null;
+        const pending = saved
+          ? (JSON.parse(saved) as {
+              fingerprint?: string;
+              reference?: string;
+            })
+          : null;
         if (
           pending?.fingerprint === fingerprint &&
           typeof pending.reference === "string" &&
