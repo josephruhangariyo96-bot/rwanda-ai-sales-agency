@@ -84,100 +84,155 @@ function safeArticle(article: GdeltArticle) {
   };
 }
 
+function decodeXml(value: string) {
+  return value
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&#(\\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([\\da-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
+function readXmlTag(item: string, tag: string) {
+  const match = item.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "i"));
+  return match?.[1] ? decodeXml(match[1].trim()) : "";
+}
+
+function parseGoogleNewsRss(xml: string) {
+  return [...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)]
+    .map((match) => {
+      const item = match[1];
+      const title = readXmlTag(item, "title");
+      const url = readXmlTag(item, "link");
+      const source = readXmlTag(item, "source");
+      const published = Date.parse(readXmlTag(item, "pubDate"));
+      const seendate = Number.isFinite(published)
+        ? new Date(published).toISOString().replace(/[-:TZ.]/g, "").slice(0, 14)
+        : undefined;
+      return safeArticle({
+        title,
+        url,
+        domain: source || undefined,
+        seendate,
+        language: "en",
+      });
+    })
+    .filter((article): article is NonNullable<typeof article> => article !== null)
+    .slice(0, 60);
+}
+
 async function getHeadlines() {
-  const url = new URL("https://api.gdeltproject.org/api/v2/doc/doc");
-  url.search = new URLSearchParams({
+  const cacheHeaders = {
+    "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+  };
+  const gdeltUrl = new URL("https://api.gdeltproject.org/api/v2/doc/doc");
+  gdeltUrl.search = new URLSearchParams({
     query: SEARCH_QUERY,
     mode: "ArtList",
     format: "json",
-    maxrecords: "75",
+    maxrecords: "50",
     timespan: "24h",
     sort: "DateDesc",
   }).toString();
 
   try {
-    const response = await fetch(url, {
+    const gdeltResponse = await fetch(gdeltUrl, {
       headers: {
         Accept: "application/json",
         "User-Agent": "RwandaDailyMorning/1.0",
       },
-      signal: AbortSignal.timeout(12_000),
+      signal: AbortSignal.timeout(4_500),
     });
-    if (!response.ok) {
-      console.warn("[daily-morning] upstream_http_error", {
-        status: response.status,
-        contentType: response.headers.get("content-type") ?? "unknown",
-      });
-      return Response.json(
-        {
-          ok: false,
-          error: "News source is temporarily unavailable.",
-          articles: [],
-          updatedAt: null,
-        },
-        {
-          status: 502,
-          headers: {
-            "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300",
+    if (gdeltResponse.ok && (gdeltResponse.headers.get("content-type") ?? "").includes("json")) {
+      const payload = (await gdeltResponse.json()) as { articles?: GdeltArticle[] };
+      const articles = (Array.isArray(payload.articles) ? payload.articles : [])
+        .map(safeArticle)
+        .filter((article): article is NonNullable<typeof article> => article !== null)
+        .slice(0, 60);
+      if (articles.length > 0) {
+        return Response.json(
+          {
+            ok: true,
+            provider: "GDELT Project DOC 2.0",
+            updatedAt: new Date().toISOString(),
+            window: "24h",
+            articles,
           },
-        },
-      );
-    }
-    const contentType = response.headers.get("content-type") ?? "";
-    if (!contentType.includes("json")) {
-      console.warn("[daily-morning] upstream_content_type_error", {
-        status: response.status,
-        contentType: contentType || "missing",
+          { headers: cacheHeaders },
+        );
+      }
+      console.warn("[daily-morning] gdelt_empty_result");
+    } else {
+      console.warn("[daily-morning] gdelt_unavailable", {
+        status: gdeltResponse.status,
+        contentType: gdeltResponse.headers.get("content-type") ?? "unknown",
       });
-      return Response.json(
-        {
-          ok: false,
-          error: "News source returned an unexpected response.",
-          articles: [],
-          updatedAt: null,
-        },
-        { status: 502 },
-      );
     }
-    const payload = (await response.json()) as { articles?: GdeltArticle[] };
-    const articles = (Array.isArray(payload.articles) ? payload.articles : [])
-      .map(safeArticle)
-      .filter((article): article is NonNullable<typeof article> => article !== null)
-      .slice(0, 60);
+  } catch (error) {
+    const errorName = error instanceof Error ? error.name : "UnknownError";
+    console.warn("[daily-morning] gdelt_request_error", {
+      kind:
+        errorName === "TimeoutError" || errorName === "AbortError"
+          ? "timeout"
+          : "request_or_parse",
+      errorName,
+    });
+  }
+
+  try {
+    const rssUrl = new URL("https://news.google.com/rss/search");
+    rssUrl.search = new URLSearchParams({
+      q: "Rwanda OR Kigali OR \"East Africa\" OR \"African economy\" OR technology OR business",
+      hl: "en",
+      gl: "RW",
+      ceid: "RW:en",
+    }).toString();
+    const rssResponse = await fetch(rssUrl, {
+      headers: {
+        Accept: "application/rss+xml, application/xml, text/xml",
+        "User-Agent": "RwandaDailyMorning/1.0",
+      },
+      signal: AbortSignal.timeout(4_500),
+    });
+    if (!rssResponse.ok) {
+      console.warn("[daily-morning] rss_http_error", { status: rssResponse.status });
+      throw new Error("RSS provider unavailable");
+    }
+    const xml = await rssResponse.text();
+    const articles = parseGoogleNewsRss(xml);
+    if (articles.length === 0) throw new Error("RSS provider returned no valid articles");
     return Response.json(
       {
         ok: true,
-        provider: "GDELT Project DOC 2.0",
+        provider: "Google News RSS",
         updatedAt: new Date().toISOString(),
         window: "24h",
         articles,
       },
-      {
-        headers: {
-          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
-        },
-      },
+      { headers: cacheHeaders },
     );
   } catch (error) {
-    // Log only a bounded error classification; never log URLs, headers, payloads, or secrets.
     const errorName = error instanceof Error ? error.name : "UnknownError";
-    console.warn("[daily-morning] upstream_request_error", {
+    console.warn("[daily-morning] rss_request_error", {
       kind:
-        errorName === "TimeoutError" || errorName === "AbortError" ? "timeout" : "request_or_parse",
+        errorName === "TimeoutError" || errorName === "AbortError"
+          ? "timeout"
+          : "request_or_parse",
       errorName,
     });
     return Response.json(
       {
         ok: false,
-        error: "Could not reach the news provider. Please retry shortly.",
+        error: "News sources are temporarily unavailable. Please retry shortly.",
         articles: [],
         updatedAt: null,
       },
       {
         status: 502,
-        headers: {
-          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
-        },
+        headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120" },
       },
     );
   }
