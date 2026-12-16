@@ -23,9 +23,6 @@ jobs:
     name: Replay all migrations on disposable local Supabase
     runs-on: ubuntu-latest
     timeout-minutes: 35
-    env:
-      # Avoid the preoccupied 54322/tcp listener on some hosted runners.
-      SUPABASE_DB_PORT: "55432"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,6 +33,12 @@ jobs:
         uses: supabase/setup-cli@v1
         with:
           version: latest
+
+      - name: Configure isolated database port
+        run: |
+          # The Supabase CLI reads this from config.toml; SUPABASE_DB_PORT
+          # is not a supported override for the local database port.
+          printf '\n[db]\nport = 55432\n' >> supabase/config.toml
 
       - name: Start disposable local Supabase stack
         run: supabase start -x studio,mailpit,edge-runtime,logflare,vector,supavisor
