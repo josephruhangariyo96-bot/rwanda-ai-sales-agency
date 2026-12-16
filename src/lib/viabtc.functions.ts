@@ -1,0 +1,83 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+type JsonRecord = Record<string, unknown>;
+const COINS = ["BTC", "BCH", "LTC", "ZEC", "DASH", "KAS"] as const;
+type Coin = (typeof COINS)[number];
+
+function record(value: unknown): JsonRecord {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as JsonRecord) : {};
+}
+function numberOrNull(value: unknown): number | null {
+  const parsed = typeof value === "number" ? value : typeof value === "string" && value.trim() ? Number(value) : NaN;
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+function maskAddress(value: unknown): string | null {
+  if (typeof value !== "string" || !value) return null;
+  return value.length < 12 ? "••••" : value.slice(0, 5) + "…" + value.slice(-5);
+}
+async function viaBtcGet(path: string, params: Record<string, string>, apiKey: string): Promise<JsonRecord> {
+  const query = new URLSearchParams(params);
+  const response = await fetch(`https://www.viabtc.net/res/openapi/v1/${path}?${query.toString()}`, {
+    method: "GET",
+    headers: { "X-API-KEY": apiKey, Accept: "application/json" },
+    signal: AbortSignal.timeout(10_000),
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error(`ViaBTC request failed (HTTP ${response.status}).`);
+  const payload = record(await response.json());
+  if (Number(payload.code) !== 0) throw new Error("ViaBTC rejected the read-only request. Check API key, IP whitelist and coin.");
+  return payload;
+}
+async function requireAdmin(supabase: { rpc: (name: string, args: JsonRecord) => Promise<{data: unknown; error: unknown}> }, userId: string) {
+  const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+  if (error || data !== true) throw new Error("Admin access required.");
+}
+export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
+  .validator((data: { coin: string }) => {
+    if (!COINS.includes(data.coin as Coin)) throw new Error("Unsupported ViaBTC coin.");
+    return { coin: data.coin as Coin };
+  })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data, context }) => {
+    await requireAdmin(context.supabase, context.userId);
+    const apiKey = process.env.VIABTC_API_KEY;
+    const secret = process.env.VIABTC_API_SECRET;
+    if (!apiKey || !secret) return { configured: false as const, message: "Add VIABTC_API_KEY and VIABTC_API_SECRET as server-only Vercel environment variables. Configure the provider IP whitelist to match the hosting egress IP." };
+    const params = { coin: data.coin };
+    const [hashPayload, profitPayload, paymentPayload] = await Promise.all([
+      viaBtcGet("hashrate", params, apiKey),
+      viaBtcGet("profit", params, apiKey),
+      viaBtcGet("wallet/payment/history", { ...params, limit: "10" }, apiKey),
+    ]);
+    const hash = record(hashPayload.data);
+    const profit = record(profitPayload.data);
+    const paymentRows = Array.isArray(paymentPayload.data) ? paymentPayload.data : [];
+    const payouts = paymentRows.slice(0, 10).map((item) => {
+      const row = record(item);
+      return {
+        id: typeof row.id === "number" || typeof row.id === "string" ? String(row.id) : null,
+        amount: numberOrNull(row.amount),
+        transactionId: typeof row.tx === "string" ? row.tx : null,
+        destination: maskAddress(row.address),
+        createdAt: numberOrNull(row.create_time),
+      };
+    });
+    return {
+      configured: true as const,
+      coin: data.coin,
+      checkedAt: new Date().toISOString(),
+      hashrate10m: numberOrNull(hash.hashrate_10min),
+      hashrate1h: numberOrNull(hash.hashrate_1hour),
+      hashrate24h: numberOrNull(hash.hashrate_24hour),
+      activeWorkers: numberOrNull(hash.active_workers),
+      inactiveWorkers: numberOrNull(hash.unactive_workers),
+      totalProfit: numberOrNull(profit.total_profit),
+      ppsProfit: numberOrNull(profit.pps_profit),
+      pplnsProfit: numberOrNull(profit.pplns_profit),
+      recentPayouts: payouts,
+      payoutCount: numberOrNull(paymentPayload.total),
+      source: "ViaBTC official Pool API",
+      note: "Read-only provider telemetry. Pool profit and payout history are not proof of receipt and never credit the member wallet or commission ledger.",
+    };
+  });
