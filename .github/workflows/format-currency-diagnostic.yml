@@ -1,0 +1,16 @@
+name: Temporary currency converter formatting diagnostic
+on:
+  push:
+    branches:
+      - feat/wallet-full-stack-main-20261216
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --no-save
+      - name: Print canonical Prettier output
+        run: bunx prettier src/components/payment/CurrencyConverter.tsx
