@@ -418,5 +418,3 @@ revoke all on function public.admin_create_marketplace_payment_request(uuid, tex
 grant execute on function public.admin_create_marketplace_payment_request(uuid, text, integer) to authenticated;
 revoke all on function public.admin_update_marketplace_order_payment(uuid, text, text) from public, anon;
 grant execute on function public.admin_update_marketplace_order_payment(uuid, text, text) to authenticated;
-revoke all on function public.admin_complete_marketplace_order(uuid) from public, anon;
-grant execute on function public.admin_complete_marketplace_order(uuid) to authenticated;
