@@ -6,6 +6,7 @@ declare
   v_scale integer;
   v_constraint_count integer;
   v_column record;
+  v_payment_rpc text;
 begin
   for v_column in
     select * from (values
@@ -43,6 +44,16 @@ begin
   if v_constraint_count <> 3 then
     raise exception 'Expected all three currency precision constraints on their intended tables; found %',
       v_constraint_count;
+  end if;
+
+  v_payment_rpc := pg_get_functiondef(
+    'public.admin_create_marketplace_payment_request(uuid, text, integer)'::regprocedure
+  );
+  if position('p_method is null' in lower(v_payment_rpc)) = 0 then
+    raise exception 'Marketplace payment RPC must explicitly reject a NULL payment method.';
+  end if;
+  if position('v_order.currency is null' in lower(v_payment_rpc)) = 0 then
+    raise exception 'Marketplace payment RPC must explicitly reject a NULL order currency.';
   end if;
 
   if has_function_privilege('anon', 'public.admin_complete_marketplace_order(uuid)', 'EXECUTE') then
