@@ -138,6 +138,11 @@ export function AdminMarketplacePayments() {
         currency?: string;
       };
       if (!result?.ok) throw new Error("Order completion was not recorded.");
+      setCompletionEvidence((old) => {
+        const next = { ...old };
+        delete next[orderId];
+        return next;
+      });
       toast.success(
         result.already_recorded
           ? "Order was already completed; commission remains recorded once."
