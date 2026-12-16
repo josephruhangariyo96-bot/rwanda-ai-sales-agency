@@ -25,11 +25,9 @@ export function publicClient() {
  * Fail closed if request context, trusted IP, or server secret is unavailable.
  */
 export async function ipHash(request?: Request): Promise<string> {
-  // The caller must pass the current server request. Avoid importing the
-  // request-context server package into route modules that are also analyzed
-  // for the browser bundle.
-  const forwarded = request?.headers.get("x-forwarded-for");
-  const ip = forwarded?.split(",")[0]?.trim() || request?.headers.get("x-real-ip")?.trim();
+  // Vercel overwrites x-real-ip at its edge; do not trust a client-supplied
+  // leftmost x-forwarded-for value for rate-limit identity.
+  const ip = request?.headers.get("x-real-ip")?.trim();
   const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? process.env["SUPABASESERVICEROLEKEY"];
   if (!ip || !secret) {
     throw new Error("Cannot derive a trusted rate-limit identity.");
