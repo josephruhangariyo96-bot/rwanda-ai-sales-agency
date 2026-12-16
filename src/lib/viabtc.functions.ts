@@ -6,9 +6,7 @@ const COINS = ["BTC", "BCH", "LTC", "ZEC", "DASH", "KAS"] as const;
 type Coin = (typeof COINS)[number];
 
 function record(value: unknown): JsonRecord {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? (value as JsonRecord)
-    : {};
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as JsonRecord) : {};
 }
 
 function numberOrNull(value: unknown): number | null {
@@ -88,8 +86,7 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
     const payouts = paymentRows.slice(0, 10).map((item) => {
       const row = record(item);
       return {
-        id:
-          typeof row.id === "number" || typeof row.id === "string" ? String(row.id) : null,
+        id: typeof row.id === "number" || typeof row.id === "string" ? String(row.id) : null,
         amount: numberOrNull(row.amount),
         transactionId: typeof row.tx === "string" ? row.tx : null,
         destination: maskAddress(row.address),
