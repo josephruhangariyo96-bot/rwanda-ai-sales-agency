@@ -74,6 +74,7 @@ function MemberWalletPage() {
   const [message, setMessage] = useState("");
   const idempotencyKey = useRef<string | null>(null);
   const withdrawalIdempotencyKey = useRef<string | null>(null);
+  const withdrawalFingerprint = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -177,9 +178,44 @@ function MemberWalletPage() {
     if (!Number.isFinite(value) || value <= 0 || !withdrawDestination.trim()) return;
     if (withdrawCurrency === "RWF" && !Number.isInteger(value)) return;
     if (withdrawCurrency === "USDT" && value !== Number(value.toFixed(6))) return;
+    const fingerprint = JSON.stringify([
+      withdrawCurrency,
+      value,
+      withdrawDestination.trim(),
+    ]);
+    if (withdrawalFingerprint.current !== fingerprint) {
+      withdrawalFingerprint.current = fingerprint;
+      withdrawalIdempotencyKey.current = null;
+    }
+    if (!withdrawalIdempotencyKey.current) {
+      try {
+        const saved = sessionStorage.getItem("ras-wallet-pending-withdrawal");
+        const pending = saved ? (JSON.parse(saved) as { fingerprint?: string; reference?: string }) : null;
+        if (
+          pending?.fingerprint === fingerprint &&
+          typeof pending.reference === "string" &&
+          pending.reference.length > 0
+        ) {
+          withdrawalIdempotencyKey.current = pending.reference;
+        }
+      } catch {
+        // sessionStorage may be unavailable; the in-memory key still protects retries.
+      }
+    }
+    withdrawalIdempotencyKey.current ??= crypto.randomUUID();
+    try {
+      sessionStorage.setItem(
+        "ras-wallet-pending-withdrawal",
+        JSON.stringify({
+          fingerprint,
+          reference: withdrawalIdempotencyKey.current,
+        }),
+      );
+    } catch {
+      // Keep the in-memory idempotency key if browser storage is unavailable.
+    }
     setBusy(true);
     setMessage("");
-    withdrawalIdempotencyKey.current ??= crypto.randomUUID();
     try {
       const result = await callRpc("wallet_submit_withdrawal", {
         p_currency: withdrawCurrency,
@@ -192,6 +228,12 @@ function MemberWalletPage() {
         setMessage(result.error.message);
       } else {
         withdrawalIdempotencyKey.current = null;
+        withdrawalFingerprint.current = null;
+        try {
+          sessionStorage.removeItem("ras-wallet-pending-withdrawal");
+        } catch {
+          // The request succeeded; an inaccessible browser cache must not block the UI.
+        }
         setWithdrawAmount("");
         setWithdrawDestination("");
         setMessage(
@@ -481,6 +523,7 @@ function MemberWalletPage() {
               value={withdrawCurrency}
               onChange={(event) => {
                 withdrawalIdempotencyKey.current = null;
+                withdrawalFingerprint.current = null;
                 setWithdrawCurrency(event.target.value as Currency);
               }}
             >
@@ -498,6 +541,7 @@ function MemberWalletPage() {
               value={withdrawAmount}
               onChange={(event) => {
                 withdrawalIdempotencyKey.current = null;
+                withdrawalFingerprint.current = null;
                 setWithdrawAmount(event.target.value);
               }}
               required
@@ -512,6 +556,7 @@ function MemberWalletPage() {
               value={withdrawDestination}
               onChange={(event) => {
                 withdrawalIdempotencyKey.current = null;
+                withdrawalFingerprint.current = null;
                 setWithdrawDestination(event.target.value);
               }}
               maxLength={200}
