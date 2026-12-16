@@ -1,5 +1,5 @@
 -- AI Market: explicit quotation, customer acceptance, and expiry.
--- This migration is review-only until merged and deliberately NOT applied to production.
+-- Forward-only migration: add explicit customer quotation review and acceptance.
 
 alter table public.orders
   add column if not exists quote_status text not null default 'not_quoted',
