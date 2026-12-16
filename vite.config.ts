@@ -24,8 +24,8 @@ export default defineConfig({
       // The route files and generated tree both live under src/.
       // Using "routes" here made the generator scan the wrong directory
       // and silently left the committed route tree stale.
-      routesDirectory: "src/routes",
-      generatedRouteTree: "src/routeTree.gen.ts",
+      routesDirectory: "routes",
+      generatedRouteTree: "routeTree.gen.ts",
     },
     server: { entry: "server" },
   },
