@@ -383,63 +383,162 @@ function MiningContractsAdminPage() {
 
       <section className="space-y-4">
         <h2 className="text-2xl font-bold">Mining operations oversight</h2>
-        <p className="text-sm text-muted-foreground">Read-only operational visibility. Device credentials are never returned to this dashboard; financial approvals remain in their separately audited workflows.</p>
+        <p className="text-sm text-muted-foreground">
+          Read-only operational visibility. Device credentials are never
+          returned to this dashboard; financial approvals remain in their
+          separately audited workflows.
+        </p>
         <div className="grid gap-4 lg:grid-cols-2">
           <article className="rounded-xl border bg-card p-4">
-            <h3 className="font-semibold">Registered devices ({data.devices.length})</h3>
+            <h3 className="font-semibold">
+              Registered devices ({data.devices.length})
+            </h3>
             <div className="mt-3 space-y-3">
-              {data.devices.map((item) => <div key={item.id} className="border-t pt-2 text-sm">
-                <p className="font-medium">{item.device_name} · {item.status}</p>
-                <p className="text-muted-foreground">{item.operating_system} · {item.app_version || "version unknown"}</p>
-                <p className="break-all text-xs text-muted-foreground">Owner: {item.user_id}</p>
-                <p className="text-xs text-muted-foreground">Last seen: {item.last_seen_at ? new Date(item.last_seen_at).toLocaleString() : "Never"}{item.revoked_at ? " · Revoked" : ""}</p>
-              </div>)}
-              {!data.devices.length ? <p className="text-sm text-muted-foreground">No registered devices.</p> : null}
+              {data.devices.map((item) => (
+                <div key={item.id} className="border-t pt-2 text-sm">
+                  <p className="font-medium">
+                    {item.device_name} · {item.status}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {item.operating_system} ·{" "}
+                    {item.app_version || "version unknown"}
+                  </p>
+                  <p className="break-all text-xs text-muted-foreground">
+                    Owner: {item.user_id}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Last seen:{" "}
+                    {item.last_seen_at
+                      ? new Date(item.last_seen_at).toLocaleString()
+                      : "Never"}
+                    {item.revoked_at ? " · Revoked" : ""}
+                  </p>
+                </div>
+              ))}
+              {!data.devices.length ? (
+                <p className="text-sm text-muted-foreground">
+                  No registered devices.
+                </p>
+              ) : null}
             </div>
           </article>
           <article className="rounded-xl border bg-card p-4">
-            <h3 className="font-semibold">Referral attributions ({data.referralAttributions.length})</h3>
+            <h3 className="font-semibold">
+              Referral attributions ({data.referralAttributions.length})
+            </h3>
             <div className="mt-3 space-y-3">
-              {data.referralAttributions.map((item) => <div key={item.referred_user_id} className="border-t pt-2 text-sm">
-                <p>Referrer: <span className="break-all">{item.referrer_user_id}</span></p>
-                <p>Referred: <span className="break-all">{item.referred_user_id}</span></p>
-                <p className="text-muted-foreground">Code: {item.referral_code} · {new Date(item.created_at).toLocaleString()}</p>
-              </div>)}
-              {!data.referralAttributions.length ? <p className="text-sm text-muted-foreground">No referral attributions.</p> : null}
+              {data.referralAttributions.map((item) => (
+                <div
+                  key={item.referred_user_id}
+                  className="border-t pt-2 text-sm"
+                >
+                  <p>
+                    Referrer:{" "}
+                    <span className="break-all">{item.referrer_user_id}</span>
+                  </p>
+                  <p>
+                    Referred:{" "}
+                    <span className="break-all">{item.referred_user_id}</span>
+                  </p>
+                  <p className="text-muted-foreground">
+                    Code: {item.referral_code} ·{" "}
+                    {new Date(item.created_at).toLocaleString()}
+                  </p>
+                </div>
+              ))}
+              {!data.referralAttributions.length ? (
+                <p className="text-sm text-muted-foreground">
+                  No referral attributions.
+                </p>
+              ) : null}
             </div>
           </article>
           <article className="rounded-xl border bg-card p-4">
-            <h3 className="font-semibold">Referral codes ({data.referralCodes.length})</h3>
+            <h3 className="font-semibold">
+              Referral codes ({data.referralCodes.length})
+            </h3>
             <div className="mt-3 space-y-2">
-              {data.referralCodes.map((item) => <div key={item.user_id} className="border-t pt-2 text-sm">
-                <p className="font-medium">{item.referral_code}</p>
-                <p className="break-all text-xs text-muted-foreground">Owner: {item.user_id}</p>
-              </div>)}
-              {!data.referralCodes.length ? <p className="text-sm text-muted-foreground">No referral codes.</p> : null}
+              {data.referralCodes.map((item) => (
+                <div key={item.user_id} className="border-t pt-2 text-sm">
+                  <p className="font-medium">{item.referral_code}</p>
+                  <p className="break-all text-xs text-muted-foreground">
+                    Owner: {item.user_id}
+                  </p>
+                </div>
+              ))}
+              {!data.referralCodes.length ? (
+                <p className="text-sm text-muted-foreground">
+                  No referral codes.
+                </p>
+              ) : null}
             </div>
           </article>
           <article className="rounded-xl border bg-card p-4">
-            <h3 className="font-semibold">Opportunity claims ({data.claims.length})</h3>
+            <h3 className="font-semibold">
+              Opportunity claims ({data.claims.length})
+            </h3>
             <div className="mt-3 space-y-3">
-              {data.claims.map((item) => <div key={item.id} className="border-t pt-2 text-sm">
-                <p className="font-medium">{item.claimed_amount} {item.asset_symbol} · {item.status}</p>
-                <p className="break-all text-xs text-muted-foreground">Member: {item.user_id} · Opportunity: {item.opportunity_id}</p>
-                <p className="text-xs text-muted-foreground">Verified: {item.verified_amount ?? "Not verified"} {item.verified_asset_symbol ?? ""}</p>
-                {item.transaction_hash ? <p className="break-all text-xs">Transaction: {item.transaction_hash}</p> : null}
-                {item.evidence_url ? <a className="text-xs text-primary underline" href={item.evidence_url} target="_blank" rel="noreferrer">Evidence</a> : null}
-              </div>)}
-              {!data.claims.length ? <p className="text-sm text-muted-foreground">No opportunity claims.</p> : null}
+              {data.claims.map((item) => (
+                <div key={item.id} className="border-t pt-2 text-sm">
+                  <p className="font-medium">
+                    {item.claimed_amount} {item.asset_symbol} · {item.status}
+                  </p>
+                  <p className="break-all text-xs text-muted-foreground">
+                    Member: {item.user_id} · Opportunity: {item.opportunity_id}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Verified: {item.verified_amount ?? "Not verified"}{" "}
+                    {item.verified_asset_symbol ?? ""}
+                  </p>
+                  {item.transaction_hash ? (
+                    <p className="break-all text-xs">
+                      Transaction: {item.transaction_hash}
+                    </p>
+                  ) : null}
+                  {item.evidence_url ? (
+                    <a
+                      className="text-xs text-primary underline"
+                      href={item.evidence_url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Evidence
+                    </a>
+                  ) : null}
+                </div>
+              ))}
+              {!data.claims.length ? (
+                <p className="text-sm text-muted-foreground">
+                  No opportunity claims.
+                </p>
+              ) : null}
             </div>
           </article>
           <article className="rounded-xl border bg-card p-4 lg:col-span-2">
-            <h3 className="font-semibold">Opportunity participations ({data.participations.length})</h3>
+            <h3 className="font-semibold">
+              Opportunity participations ({data.participations.length})
+            </h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              {data.participations.map((item) => <div key={item.id} className="border-t pt-2 text-sm">
-                <p className="font-medium">{item.activity_type} · {item.activity_date}</p>
-                <p className="break-all text-xs text-muted-foreground">Member: {item.user_id} · Opportunity: {item.opportunity_id}</p>
-                {item.member_note ? <p className="text-xs text-muted-foreground">{item.member_note}</p> : null}
-              </div>)}
-              {!data.participations.length ? <p className="text-sm text-muted-foreground">No opportunity participations.</p> : null}
+              {data.participations.map((item) => (
+                <div key={item.id} className="border-t pt-2 text-sm">
+                  <p className="font-medium">
+                    {item.activity_type} · {item.activity_date}
+                  </p>
+                  <p className="break-all text-xs text-muted-foreground">
+                    Member: {item.user_id} · Opportunity: {item.opportunity_id}
+                  </p>
+                  {item.member_note ? (
+                    <p className="text-xs text-muted-foreground">
+                      {item.member_note}
+                    </p>
+                  ) : null}
+                </div>
+              ))}
+              {!data.participations.length ? (
+                <p className="text-sm text-muted-foreground">
+                  No opportunity participations.
+                </p>
+              ) : null}
             </div>
           </article>
         </div>
