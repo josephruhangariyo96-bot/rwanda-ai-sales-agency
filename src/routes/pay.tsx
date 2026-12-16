@@ -8,7 +8,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/site/PageHeader";
-import { CurrencyConverter } from "@/components/payment/CurrencyConverter";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { useI18n } from "@/lib/i18n";
 import { PLAN_KEYS, type PlanKey } from "@/lib/i18n-dict";
@@ -135,7 +134,6 @@ function PayPage() {
           <p>{t.pay.notLive}</p>
         </div>
         {error && <p role="alert" className="mb-6 rounded-lg bg-destructive/15 p-3 text-sm text-destructive">{error}</p>}
-        <div className="mb-6"><CurrencyConverter /></div>
 
         {!view ? (
           <div className="grid gap-6 lg:grid-cols-2">
