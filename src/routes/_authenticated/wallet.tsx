@@ -4,6 +4,7 @@ import { ArrowDownLeft, ArrowUpRight, RefreshCw, Search, Send, Wallet } from "lu
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { CurrencyConverter } from "@/components/payment/CurrencyConverter";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/seo";
 
@@ -318,6 +319,8 @@ function MemberWalletPage() {
           </div>
         ))}
       </section>
+
+      <CurrencyConverter />
 
       <section className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-4 rounded-2xl border bg-card p-5">
