@@ -2,10 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  lookupMarketplaceQuote,
-  respondToMarketplaceQuote,
-} from "@/lib/public.functions";
+import { lookupMarketplaceQuote, respondToMarketplaceQuote } from "@/lib/public.functions";
 import { useI18n } from "@/lib/i18n";
 
 type Quote = {
@@ -53,7 +50,11 @@ export function MarketQuotePortal() {
         ? "Devis accepté. L'administrateur peut maintenant préparer la demande de paiement."
         : "Quotation accepted. An administrator can now prepare your payment request.",
     rejected: rw ? "Wanze quotation." : fr ? "Devis refusé." : "Quotation rejected.",
-    pending: rw ? "Itegereje igisubizo cyawe" : fr ? "En attente de votre réponse" : "Awaiting your response",
+    pending: rw
+      ? "Itegereje igisubizo cyawe"
+      : fr
+        ? "En attente de votre réponse"
+        : "Awaiting your response",
     notFound: rw
       ? "Nta quotation ibonetse. Ongera urebe nimero na email."
       : fr
@@ -160,7 +161,11 @@ export function MarketQuotePortal() {
           </Button>
         </div>
       </form>
-      {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-3 text-sm text-destructive">
+          {error}
+        </p>
+      )}
       {quote?.ok && (
         <div className="mt-5 rounded-xl border bg-background p-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -179,11 +184,15 @@ export function MarketQuotePortal() {
             </div>
             <div>
               <dt className="text-muted-foreground">Unit price</dt>
-              <dd className="font-semibold">{quote.currency} {amount(quote.unit_price)}</dd>
+              <dd className="font-semibold">
+                {quote.currency} {amount(quote.unit_price)}
+              </dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Total</dt>
-              <dd className="text-lg font-bold">{quote.currency} {amount(quote.total_amount)}</dd>
+              <dd className="text-lg font-bold">
+                {quote.currency} {amount(quote.total_amount)}
+              </dd>
             </div>
           </dl>
           {quote.quote_note && <p className="mt-3 text-sm">{quote.quote_note}</p>}
@@ -197,7 +206,12 @@ export function MarketQuotePortal() {
               <Button type="button" disabled={busy} onClick={() => void decide("accepted")}>
                 <CheckCircle2 className="mr-2 size-4" /> {labels.accept}
               </Button>
-              <Button type="button" variant="outline" disabled={busy} onClick={() => void decide("rejected")}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() => void decide("rejected")}
+              >
                 {labels.reject}
               </Button>
             </div>
@@ -210,7 +224,11 @@ export function MarketQuotePortal() {
           )}
         </div>
       )}
-      {message && <p role="status" className="mt-3 text-sm text-primary">{message}</p>}
+      {message && (
+        <p role="status" className="mt-3 text-sm text-primary">
+          {message}
+        </p>
+      )}
     </section>
   );
 }
