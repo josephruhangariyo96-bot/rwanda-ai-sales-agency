@@ -97,7 +97,7 @@ function decodeXml(value: string) {
 }
 
 function readXmlTag(item: string, tag: string) {
-  const match = item.match(new RegExp(\`<\${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</\${tag}>\`, "i"));
+  const match = item.match(new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i"));
   return match?.[1] ? decodeXml(match[1].trim()) : "";
 }
 
