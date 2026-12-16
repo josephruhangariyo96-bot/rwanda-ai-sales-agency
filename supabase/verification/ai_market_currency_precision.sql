@@ -45,6 +45,21 @@ begin
       v_constraint_count;
   end if;
 
+  if to_regprocedure('public.lookup_marketplace_order_quote(text, text)') is not null then
+    raise exception 'Legacy public quote lookup RPC without trusted rate-limit identity must be removed.';
+  end if;
+  if to_regprocedure('public.respond_to_marketplace_order_quote(text, text, text)') is not null then
+    raise exception 'Legacy public quote response RPC without trusted rate-limit identity must be removed.';
+  end if;
+  if has_function_privilege('anon', 'public.lookup_marketplace_order_quote(text, text, text)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.lookup_marketplace_order_quote(text, text, text)', 'EXECUTE') then
+    raise exception 'Trusted quote lookup RPC must be server-only.';
+  end if;
+  if has_function_privilege('anon', 'public.respond_to_marketplace_order_quote(text, text, text, text)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.respond_to_marketplace_order_quote(text, text, text, text)', 'EXECUTE') then
+    raise exception 'Trusted quote response RPC must be server-only.';
+  end if;
+
   if has_function_privilege('anon', 'public.admin_complete_marketplace_order(uuid, text)', 'EXECUTE') then
     raise exception 'Anonymous users must not execute the evidence-required admin order-completion RPC.';
   end if;
