@@ -65,12 +65,11 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
     if (roleError || isAdmin !== true) throw new Error("Admin access required.");
 
     const apiKey = process.env.VIABTC_API_KEY;
-    const secret = process.env.VIABTC_API_SECRET;
-    if (!apiKey || !secret) {
+    if (!apiKey) {
       return {
         configured: false as const,
         message:
-          "Add VIABTC_API_KEY and VIABTC_API_SECRET as server-only Vercel environment variables. Configure the provider IP whitelist to match the hosting egress IP.",
+          "Add VIABTC_API_KEY as a server-only Vercel environment variable. These read-only endpoints use API-key authentication; configure the provider IP whitelist to match the hosting egress IP.",
       };
     }
 
