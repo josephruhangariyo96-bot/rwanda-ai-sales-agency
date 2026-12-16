@@ -51,6 +51,7 @@ import { AdminPlatformModules } from "@/components/admin/AdminPlatformModules";
 import { AdminRevenueDashboard } from "@/components/admin/AdminRevenueDashboard";
 import { AdminNotificationsPanel } from "@/components/admin/AdminNotificationsPanel";
 import { AdminMarketplacePayments } from "@/components/admin/AdminMarketplacePayments";
+import { AdminWalletReview } from "@/components/admin/AdminWalletReview";
 import {
   getApplicationFieldLabel,
   parseApplicationMessage,
@@ -458,10 +459,11 @@ function AdminPage() {
         </div>
       </div>
       <Tabs defaultValue="leads">
-        <TabsList className="grid h-auto w-full grid-cols-3 md:grid-cols-11">
+        <TabsList className="grid h-auto w-full grid-cols-3 md:grid-cols-12">
           <TabsTrigger value="leads">Leads</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
+          <TabsTrigger value="wallet">Wallet</TabsTrigger>
           <TabsTrigger value="crypto">Crypto providers</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
           <TabsTrigger value="daily-morning">Daily Morning</TabsTrigger>
@@ -471,6 +473,9 @@ function AdminPage() {
           <TabsTrigger value="revenue">Revenue</TabsTrigger>
           <TabsTrigger value="business-calculators">Profit & Ads</TabsTrigger>
         </TabsList>
+        <TabsContent value="wallet" className="mt-6">
+          <AdminWalletReview />
+        </TabsContent>
         <TabsContent value="automation" className="mt-6">
           <AutomationCentrePanel />
         </TabsContent>

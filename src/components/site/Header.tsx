@@ -50,6 +50,7 @@ export function Header() {
     { to: "/business-hub", label: "AI Africa Business Hub" },
     { to: "/ai-world-studio", label: "AI World Studio" },
     { to: "/ai-market", label: "AI Market" },
+    { to: "/wallet", label: "Member Wallet / P2P" },
     { to: "/crypto-harvest-hub", label: "Crypto Harvest Hub" },
   ] as const;
 
