@@ -121,7 +121,12 @@ export function AdminMarketplacePayments() {
 
   const saveQuote = async (order: OrderOption) => {
     const unitPrice = Number(unitPrices[order.id] ?? "");
-    if (!Number.isFinite(unitPrice) || unitPrice <= 0) { toast.error("Enter a valid unit price greater than zero."); return; }
+    const maxDecimals = order.preferred_payment_method === "momo" ? 0 : 6;
+    const decimalPlaces = unitPrice.toString().split(".")[1]?.length ?? 0;
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0 || decimalPlaces > maxDecimals) {
+      toast.error(maxDecimals === 0 ? "RWF unit prices must be whole numbers." : "USDT unit prices support up to six decimal places.");
+      return;
+    }
     setBusy("quote:" + order.id);
     try {
       const { data, error } = await db.rpc("admin_set_marketplace_order_quote", { p_order_id: order.id, p_unit_price: unitPrice, p_quote_note: quoteNotes[order.id] ?? "" } as never);
@@ -285,7 +290,7 @@ export function AdminMarketplacePayments() {
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   <label className="space-y-1 text-sm">
                     <span>Unit price ({order.preferred_payment_method === "crypto" ? "USDT" : "RWF"})</span>
-                    <input type="number" min="0.000001" step="0.000001" value={unitPrices[order.id] ?? ""} onChange={(event) => setUnitPrices((old) => ({ ...old, [order.id]: event.target.value }))} className="h-10 w-full rounded-md border border-input bg-background px-3" />
+                    <input type="number" min={order.preferred_payment_method === "momo" ? 1 : 0.000001} step={order.preferred_payment_method === "momo" ? 1 : 0.000001} value={unitPrices[order.id] ?? ""} onChange={(event) => setUnitPrices((old) => ({ ...old, [order.id]: event.target.value }))} className="h-10 w-full rounded-md border border-input bg-background px-3" />
                   </label>
                   <label className="space-y-1 text-sm">
                     <span>Quotation note (optional)</span>
