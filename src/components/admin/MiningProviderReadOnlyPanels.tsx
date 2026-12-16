@@ -42,7 +42,8 @@ export function ViaBTCReadOnlyPanel() {
         <div>
           <h2 className="text-xl font-semibold">ViaBTC · Read-only API</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Hashrate, pool profit summary and recent payout records. API key and IP whitelist required.
+            Hashrate, pool profit summary and recent payout records. API key and IP whitelist
+            required.
           </p>
           <label className="mt-3 block text-sm font-medium" htmlFor="viabtc-coin">
             Coin
@@ -67,9 +68,7 @@ export function ViaBTCReadOnlyPanel() {
           Not checked yet. Configure server-only API credentials to connect.
         </p>
       )}
-      {data && !data.configured && (
-        <p className="rounded-lg border p-3 text-sm">{data.message}</p>
-      )}
+      {data && !data.configured && <p className="rounded-lg border p-3 text-sm">{data.message}</p>}
       {query.isError && (
         <p role="alert" className="text-sm text-destructive">
           {query.error instanceof Error ? query.error.message : "ViaBTC check failed."}
@@ -112,7 +111,8 @@ export function ViaBTCReadOnlyPanel() {
                   className="flex flex-wrap justify-between gap-2 rounded-lg border p-3 text-sm"
                 >
                   <span>
-                    {amount(payout.amount, data.coin)} · {payout.destination ?? "Address unavailable"}
+                    {amount(payout.amount, data.coin)} ·{" "}
+                    {payout.destination ?? "Address unavailable"}
                   </span>
                   <span className="text-muted-foreground">
                     {payout.transactionId ? payout.transactionId.slice(0, 10) + "…" : "No tx hash"}
@@ -145,8 +145,8 @@ export function AntPoolReadOnlyPanel() {
         <div>
           <h2 className="text-xl font-semibold">AntPool · Read-only API</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Account balance, hashrate, worker status and payout history. Uses the provider's documented
-            HMAC-SHA256 signature.
+            Account balance, hashrate, worker status and payout history. Uses the provider's
+            documented HMAC-SHA256 signature.
           </p>
           <label className="mt-3 block text-sm font-medium" htmlFor="antpool-coin">
             Coin
@@ -171,9 +171,7 @@ export function AntPoolReadOnlyPanel() {
           Not checked yet. Configure server-only API credentials to connect.
         </p>
       )}
-      {data && !data.configured && (
-        <p className="rounded-lg border p-3 text-sm">{data.message}</p>
-      )}
+      {data && !data.configured && <p className="rounded-lg border p-3 text-sm">{data.message}</p>}
       {query.isError && (
         <p role="alert" className="text-sm text-destructive">
           {query.error instanceof Error ? query.error.message : "AntPool check failed."}
@@ -205,7 +203,8 @@ export function AntPoolReadOnlyPanel() {
             />
           </div>
           <p className="text-sm font-medium">
-            Recent worker records: {data.workers.length} · Payout records: {data.recentPayouts.length}
+            Recent worker records: {data.workers.length} · Payout records:{" "}
+            {data.recentPayouts.length}
           </p>
           <p className="text-xs text-muted-foreground">{data.note}</p>
         </div>
