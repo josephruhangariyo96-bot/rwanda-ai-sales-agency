@@ -74,6 +74,23 @@ begin
     raise exception 'Authenticated admins must be able to execute the guarded evidence-required RPC.';
   end if;
 
+  -- Guard SQL NULL semantics: NULL comparisons must not bypass PL/pgSQL IF checks.
+  if position('p_method is null' in lower(pg_get_functiondef(
+    'public.admin_create_marketplace_payment_request(uuid, text, integer)'::regprocedure
+  ))) = 0 then
+    raise exception 'Marketplace payment RPC must explicitly reject a NULL payment method.';
+  end if;
+  if position('v_order.currency is null' in lower(pg_get_functiondef(
+    'public.admin_create_marketplace_payment_request(uuid, text, integer)'::regprocedure
+  ))) = 0 then
+    raise exception 'Marketplace payment RPC must explicitly reject a NULL order currency.';
+  end if;
+  if position('fulfillment_evidence = coalesce(fulfillment_evidence, v_evidence)' in lower(pg_get_functiondef(
+    'public.admin_complete_marketplace_order(uuid, text)'::regprocedure
+  ))) = 0 then
+    raise exception 'A completion retry must preserve the first fulfillment evidence.';
+  end if;
+
   if round(0.123456::numeric * 0.20, 6) <> 0.024691 then
     raise exception 'USDT six-decimal commission calculation lost precision.';
   end if;
