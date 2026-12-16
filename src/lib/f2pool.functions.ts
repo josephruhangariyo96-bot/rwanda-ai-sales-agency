@@ -34,7 +34,7 @@ function numeric(source: unknown, key: string): number | null {
 }
 
 export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
-  .inputValidator((data: { currency: string }) => {
+  .validator((data: { currency: string }) => {
     const supportedCurrencies = ["bitcoin", "bitcoin-cash", "litecoin", "dogecoin", "ethereum-classic", "zcash", "dash", "conflux", "decred", "handshake", "kadena", "nervos"];
     if (!supportedCurrencies.includes(data.currency)) {
       throw new Error("This currency is not enabled in the F2Pool dashboard integration.");
