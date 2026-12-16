@@ -42,6 +42,7 @@ import { downloadCsv } from "@/lib/csv";
 import { pageHead } from "@/lib/seo";
 import { getLeadServiceLabel, getLeadServiceOptions } from "@/lib/admin-lead-services";
 import { F2PoolReadOnlyPanel } from "@/components/admin/F2PoolReadOnlyPanel";
+import { AntPoolReadOnlyPanel, ViaBTCReadOnlyPanel } from "@/components/admin/MiningProviderReadOnlyPanels";
 import { DailyMorningAdminPanel } from "@/components/admin/DailyMorningAdminPanel";
 import { AdminAICopilotPanel } from "@/components/admin/AdminAICopilotPanel";
 import { RevenuePricingCalculator } from "@/components/admin/RevenuePricingCalculator";
@@ -602,6 +603,8 @@ function AdminPage() {
         </TabsContent>
         <TabsContent value="crypto" className="mt-6 space-y-6">
           <F2PoolReadOnlyPanel />
+          <ViaBTCReadOnlyPanel />
+          <AntPoolReadOnlyPanel />
           <CryptoProvidersPanel />
         </TabsContent>
         <TabsContent value="daily-morning" className="mt-6">
