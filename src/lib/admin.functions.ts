@@ -305,3 +305,66 @@ export const generateLeadFollowUpDraft = createServerFn({ method: "POST" })
       provider: "Configured AI provider" as const,
     };
   });
+
+const moduleAccessKeySchema = z.enum([
+  "ai_market",
+  "business_hub",
+  "ai_world_studio",
+  "jobs_careers",
+  "automation_studio",
+  "crypto_harvest_hub",
+  "agency_services",
+  "subscriptions",
+]);
+
+export const listMemberModuleAccess = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data: profiles, error: profileError } = await context.supabase
+      .from("profiles")
+      .select("id, full_name, handle, phone, country, created_at")
+      .order("created_at", { ascending: false })
+      .limit(500);
+    if (profileError) throw new Error(profileError.message);
+    // The member-module table was added after the last generated client type snapshot.
+    // Keep this access server-side and validate its returned shape below.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = context.supabase as any;
+    const { data: assignments, error: accessError } = await db
+      .from("member_module_access")
+      .select("user_id, module_key, active, updated_at")
+      .limit(5000);
+    if (accessError) throw new Error(accessError.message);
+    return {
+      profiles: profiles ?? [],
+      assignments: (assignments ?? []) as Array<{
+        user_id: string;
+        module_key: string;
+        active: boolean;
+        updated_at: string;
+      }>,
+    };
+  });
+
+export const setMemberModuleAccess = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((value: unknown) =>
+    z.object({
+      userId: z.string().uuid(),
+      moduleKey: moduleAccessKeySchema,
+      active: z.boolean(),
+    }).parse(value),
+  )
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = context.supabase as any;
+    const { error } = await db.rpc("admin_set_member_module_access", {
+      p_user_id: data.userId,
+      p_module_key: data.moduleKey,
+      p_active: data.active,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
