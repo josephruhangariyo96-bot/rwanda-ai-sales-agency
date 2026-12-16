@@ -297,9 +297,7 @@ export const listAdminMiningData = createServerFn({ method: "GET" })
         .limit(500),
       context.supabase
         .from("crypto_opportunity_participations")
-        .select(
-          "id,user_id,opportunity_id,activity_date,activity_type,member_note,created_at",
-        )
+        .select("id,user_id,opportunity_id,activity_date,activity_type,member_note,created_at")
         .order("created_at", { ascending: false })
         .limit(500),
     ]);
@@ -342,8 +340,7 @@ export const listAdminMiningData = createServerFn({ method: "GET" })
       claims: (claims.data ?? []).map((row) => ({
         ...row,
         claimed_amount: Number(row.claimed_amount),
-        verified_amount:
-          row.verified_amount === null ? null : Number(row.verified_amount),
+        verified_amount: row.verified_amount === null ? null : Number(row.verified_amount),
       })),
       participations: participations.data ?? [],
     };

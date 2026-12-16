@@ -384,15 +384,12 @@ function MiningContractsAdminPage() {
       <section className="space-y-4">
         <h2 className="text-2xl font-bold">Mining operations oversight</h2>
         <p className="text-sm text-muted-foreground">
-          Read-only operational visibility. Device credentials are never
-          returned to this dashboard; financial approvals remain in their
-          separately audited workflows.
+          Read-only operational visibility. Device credentials are never returned to this dashboard;
+          financial approvals remain in their separately audited workflows.
         </p>
         <div className="grid gap-4 lg:grid-cols-2">
           <article className="rounded-xl border bg-card p-4">
-            <h3 className="font-semibold">
-              Registered devices ({data.devices.length})
-            </h3>
+            <h3 className="font-semibold">Registered devices ({data.devices.length})</h3>
             <div className="mt-3 space-y-3">
               {data.devices.map((item) => (
                 <div key={item.id} className="border-t pt-2 text-sm">
@@ -400,25 +397,18 @@ function MiningContractsAdminPage() {
                     {item.device_name} · {item.status}
                   </p>
                   <p className="text-muted-foreground">
-                    {item.operating_system} ·{" "}
-                    {item.app_version || "version unknown"}
+                    {item.operating_system} · {item.app_version || "version unknown"}
                   </p>
-                  <p className="break-all text-xs text-muted-foreground">
-                    Owner: {item.user_id}
-                  </p>
+                  <p className="break-all text-xs text-muted-foreground">Owner: {item.user_id}</p>
                   <p className="text-xs text-muted-foreground">
                     Last seen:{" "}
-                    {item.last_seen_at
-                      ? new Date(item.last_seen_at).toLocaleString()
-                      : "Never"}
+                    {item.last_seen_at ? new Date(item.last_seen_at).toLocaleString() : "Never"}
                     {item.revoked_at ? " · Revoked" : ""}
                   </p>
                 </div>
               ))}
               {!data.devices.length ? (
-                <p className="text-sm text-muted-foreground">
-                  No registered devices.
-                </p>
+                <p className="text-sm text-muted-foreground">No registered devices.</p>
               ) : null}
             </div>
           </article>
@@ -428,55 +418,39 @@ function MiningContractsAdminPage() {
             </h3>
             <div className="mt-3 space-y-3">
               {data.referralAttributions.map((item) => (
-                <div
-                  key={item.referred_user_id}
-                  className="border-t pt-2 text-sm"
-                >
+                <div key={item.referred_user_id} className="border-t pt-2 text-sm">
                   <p>
-                    Referrer:{" "}
-                    <span className="break-all">{item.referrer_user_id}</span>
+                    Referrer: <span className="break-all">{item.referrer_user_id}</span>
                   </p>
                   <p>
-                    Referred:{" "}
-                    <span className="break-all">{item.referred_user_id}</span>
+                    Referred: <span className="break-all">{item.referred_user_id}</span>
                   </p>
                   <p className="text-muted-foreground">
-                    Code: {item.referral_code} ·{" "}
-                    {new Date(item.created_at).toLocaleString()}
+                    Code: {item.referral_code} · {new Date(item.created_at).toLocaleString()}
                   </p>
                 </div>
               ))}
               {!data.referralAttributions.length ? (
-                <p className="text-sm text-muted-foreground">
-                  No referral attributions.
-                </p>
+                <p className="text-sm text-muted-foreground">No referral attributions.</p>
               ) : null}
             </div>
           </article>
           <article className="rounded-xl border bg-card p-4">
-            <h3 className="font-semibold">
-              Referral codes ({data.referralCodes.length})
-            </h3>
+            <h3 className="font-semibold">Referral codes ({data.referralCodes.length})</h3>
             <div className="mt-3 space-y-2">
               {data.referralCodes.map((item) => (
                 <div key={item.user_id} className="border-t pt-2 text-sm">
                   <p className="font-medium">{item.referral_code}</p>
-                  <p className="break-all text-xs text-muted-foreground">
-                    Owner: {item.user_id}
-                  </p>
+                  <p className="break-all text-xs text-muted-foreground">Owner: {item.user_id}</p>
                 </div>
               ))}
               {!data.referralCodes.length ? (
-                <p className="text-sm text-muted-foreground">
-                  No referral codes.
-                </p>
+                <p className="text-sm text-muted-foreground">No referral codes.</p>
               ) : null}
             </div>
           </article>
           <article className="rounded-xl border bg-card p-4">
-            <h3 className="font-semibold">
-              Opportunity claims ({data.claims.length})
-            </h3>
+            <h3 className="font-semibold">Opportunity claims ({data.claims.length})</h3>
             <div className="mt-3 space-y-3">
               {data.claims.map((item) => (
                 <div key={item.id} className="border-t pt-2 text-sm">
@@ -491,9 +465,7 @@ function MiningContractsAdminPage() {
                     {item.verified_asset_symbol ?? ""}
                   </p>
                   {item.transaction_hash ? (
-                    <p className="break-all text-xs">
-                      Transaction: {item.transaction_hash}
-                    </p>
+                    <p className="break-all text-xs">Transaction: {item.transaction_hash}</p>
                   ) : null}
                   {item.evidence_url ? (
                     <a
@@ -508,9 +480,7 @@ function MiningContractsAdminPage() {
                 </div>
               ))}
               {!data.claims.length ? (
-                <p className="text-sm text-muted-foreground">
-                  No opportunity claims.
-                </p>
+                <p className="text-sm text-muted-foreground">No opportunity claims.</p>
               ) : null}
             </div>
           </article>
@@ -528,16 +498,12 @@ function MiningContractsAdminPage() {
                     Member: {item.user_id} · Opportunity: {item.opportunity_id}
                   </p>
                   {item.member_note ? (
-                    <p className="text-xs text-muted-foreground">
-                      {item.member_note}
-                    </p>
+                    <p className="text-xs text-muted-foreground">{item.member_note}</p>
                   ) : null}
                 </div>
               ))}
               {!data.participations.length ? (
-                <p className="text-sm text-muted-foreground">
-                  No opportunity participations.
-                </p>
+                <p className="text-sm text-muted-foreground">No opportunity participations.</p>
               ) : null}
             </div>
           </article>
