@@ -21,8 +21,7 @@ const CATEGORY_RULES: Array<{ id: string; label: string; test: RegExp }> = [
   {
     id: "ai",
     label: "AI & Technology",
-    test:
-      /artificial intelligence|\bai\b|technology|tech|software|digital|cyber|internet|robot|chip/i,
+    test: /artificial intelligence|\bai\b|technology|tech|software|digital|cyber|internet|robot|chip/i,
   },
   {
     id: "crypto",
@@ -164,9 +163,7 @@ async function getHeadlines() {
     const errorName = error instanceof Error ? error.name : "UnknownError";
     console.warn("[daily-morning] upstream_request_error", {
       kind:
-        errorName === "TimeoutError" || errorName === "AbortError"
-          ? "timeout"
-          : "request_or_parse",
+        errorName === "TimeoutError" || errorName === "AbortError" ? "timeout" : "request_or_parse",
       errorName,
     });
     return Response.json(
