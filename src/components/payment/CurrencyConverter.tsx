@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,7 +35,7 @@ export function CurrencyConverter() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadRates = async () => {
+  const loadRates = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -58,11 +58,11 @@ export function CurrencyConverter() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     void loadRates();
-  }, []);
+  }, [loadRates]);
 
   const converted = useMemo(() => {
     const numeric = Number(amount);
