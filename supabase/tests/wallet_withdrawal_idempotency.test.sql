@@ -60,6 +60,14 @@ begin
     raise exception 'Withdrawal RPC must lock the idempotency key and reserve funds exactly through the ledger';
   end if;
 
+  -- All five request-identity fields must be NULL-safe on a retry.
+  if (
+    length(lower(v_definition))
+    - length(replace(lower(v_definition), 'is distinct from', ''))
+  ) / length('is distinct from') <> 5 then
+    raise exception 'Withdrawal retry comparison must use IS DISTINCT FROM for user, currency, amount, method, and destination';
+  end if;
+
   if has_function_privilege('anon',
     'public.wallet_submit_withdrawal(text,numeric,text,text,uuid)','EXECUTE') then
     raise exception 'Anonymous users must not execute withdrawal submission';
