@@ -1,8 +1,5 @@
 name: AI Market database migration replay
 on:
-  push:
-    branches:
-      - fix/ai-market-forward-stack-main-v2-20261216
   pull_request:
     paths:
       - "supabase/migrations/**"
