@@ -21,7 +21,9 @@ async function f2poolRead(endpoint: string, body: JsonRecord, token: string): Pr
   }
   const data = payload as JsonRecord;
   if (data.code !== undefined && data.code !== 0 && data.code !== "0") {
-    throw new Error("F2Pool rejected the read-only request. Check token permissions and account name.");
+    throw new Error(
+      "F2Pool rejected the read-only request. Check token permissions and account name.",
+    );
   }
   return data;
 }
@@ -29,13 +31,31 @@ async function f2poolRead(endpoint: string, body: JsonRecord, token: string): Pr
 function numeric(source: unknown, key: string): number | null {
   if (!source || typeof source !== "object") return null;
   const value = (source as JsonRecord)[key];
-  const parsed = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : NaN;
+  const parsed =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
+        : NaN;
   return Number.isFinite(parsed) ? parsed : null;
 }
 
 export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
   .validator((data: { currency: string }) => {
-    const supportedCurrencies = ["bitcoin", "bitcoin-cash", "litecoin", "dogecoin", "ethereum-classic", "zcash", "dash", "conflux", "decred", "handshake", "kadena", "nervos"];
+    const supportedCurrencies = [
+      "bitcoin",
+      "bitcoin-cash",
+      "litecoin",
+      "dogecoin",
+      "ethereum-classic",
+      "zcash",
+      "dash",
+      "conflux",
+      "decred",
+      "handshake",
+      "kadena",
+      "nervos",
+    ];
     if (!supportedCurrencies.includes(data.currency)) {
       throw new Error("This currency is not enabled in the F2Pool dashboard integration.");
     }
@@ -54,43 +74,80 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
     if (!token || !username) {
       return {
         configured: false as const,
-        message: "Add F2POOL_API_TOKEN and F2POOL_MINING_USERNAME as server-only environment variables in Vercel.",
+        message:
+          "Add F2POOL_API_TOKEN and F2POOL_MINING_USERNAME as server-only environment variables in Vercel.",
       };
     }
 
     const request = { currency: data.currency, mining_user_name: username };
     const supportsHashrate = ["bitcoin", "bitcoin-cash", "litecoin"].includes(data.currency);
     const [balanceResult, hashrateResult, workersResult] = await Promise.allSettled([
-      f2poolRead("assets/balance", {
-        ...request,
-        calculate_estimated_income: false,
-        historical_total_income_outcome: false,
-      }, token),
+      f2poolRead(
+        "assets/balance",
+        {
+          ...request,
+          calculate_estimated_income: false,
+          historical_total_income_outcome: false,
+        },
+        token,
+      ),
       supportsHashrate ? f2poolRead("hash_rate/info", request, token) : Promise.resolve(null),
-      supportsHashrate ? f2poolRead("hash_rate/worker/list", request, token) : Promise.resolve(null),
+      supportsHashrate
+        ? f2poolRead("hash_rate/worker/list", request, token)
+        : Promise.resolve(null),
     ]);
 
-    const balanceData = balanceResult.status === "fulfilled" ? balanceResult.value.balance_info : null;
-    const hashData = hashrateResult.status === "fulfilled" && hashrateResult.value ? hashrateResult.value.info : null;
-    const workersData = workersResult.status === "fulfilled" && workersResult.value ? workersResult.value.workers : null;
+    const balanceData =
+      balanceResult.status === "fulfilled" ? balanceResult.value.balance_info : null;
+    const hashData =
+      hashrateResult.status === "fulfilled" && hashrateResult.value
+        ? hashrateResult.value.info
+        : null;
+    const workersData =
+      workersResult.status === "fulfilled" && workersResult.value
+        ? workersResult.value.workers
+        : null;
     const workers = Array.isArray(workersData) ? workersData : [];
-    const onlineWorkers = workers.filter((worker) =>
-      !!worker && typeof worker === "object" &&
-      ((worker as JsonRecord).status === 0 || (worker as JsonRecord).status === "0")
+    const onlineWorkers = workers.filter(
+      (worker) =>
+        !!worker &&
+        typeof worker === "object" &&
+        ((worker as JsonRecord).status === 0 || (worker as JsonRecord).status === "0"),
     ).length;
     const connectionStatus = {
       balance: balanceResult.status === "fulfilled",
       hashrate: supportsHashrate ? hashrateResult.status === "fulfilled" : null,
       workers: supportsHashrate ? workersResult.status === "fulfilled" : null,
     };
-    if (!connectionStatus.balance && connectionStatus.hashrate !== true && connectionStatus.workers !== true) {
-      throw new Error("F2Pool did not return any account data. Check API access, token permissions and mining account name.");
+    if (
+      !connectionStatus.balance &&
+      connectionStatus.hashrate !== true &&
+      connectionStatus.workers !== true
+    ) {
+      throw new Error(
+        "F2Pool did not return any account data. Check API access, token permissions and mining account name.",
+      );
     }
 
     return {
       configured: true as const,
       account: username,
-      currency: ({ bitcoin: "BTC", "bitcoin-cash": "BCH", litecoin: "LTC", dogecoin: "DOGE", "ethereum-classic": "ETC", zcash: "ZEC", dash: "DASH", conflux: "CFX", decred: "DCR", handshake: "HNS", kadena: "KDA", nervos: "CKB" } as Record<string, string>)[data.currency],
+      currency: (
+        {
+          bitcoin: "BTC",
+          "bitcoin-cash": "BCH",
+          litecoin: "LTC",
+          dogecoin: "DOGE",
+          "ethereum-classic": "ETC",
+          zcash: "ZEC",
+          dash: "DASH",
+          conflux: "CFX",
+          decred: "DCR",
+          handshake: "HNS",
+          kadena: "KDA",
+          nervos: "CKB",
+        } as Record<string, string>
+      )[data.currency],
       supportsHashrate,
       checkedAt: new Date().toISOString(),
       connectionStatus,
