@@ -59,3 +59,17 @@ jobs:
             fi
           done
           echo "Verified authenticated Wallet and Mining Admin route registrations."
+      - name: Verify authenticated route server and client bundles
+        shell: bash
+        run: |
+          for route in wallet crypto-mining-admin; do
+            if ! find .output/server/_ssr -maxdepth 1 -type f -name "$route-*.mjs" -print -quit | grep -q .; then
+              echo "::error::SSR bundle for $route was not produced by the TanStack Start build."
+              exit 1
+            fi
+            if ! find .output/public/assets -maxdepth 1 -type f -name "$route-*.js" -print -quit | grep -q .; then
+              echo "::error::Client asset for $route was not produced by the Vite build."
+              exit 1
+            fi
+          done
+          echo "Verified Wallet and Mining Admin server-rendered bundles and client assets."
