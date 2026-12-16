@@ -144,11 +144,10 @@ function MemberWalletPage() {
   };
 
   const grossAmount = Number(amount);
-  const estimatedFee =
-    currency === "RWF"
-      ? Math.round(grossAmount * 0.2)
-      : Math.round(grossAmount * 0.2 * 100000000) / 100000000;
-  const estimatedRecipientAmount = Math.max(0, grossAmount - estimatedFee);
+  // The current wallet_transfer RPC sends the full amount and does not book a fee.
+  // Do not display a commission until a matching audited ledger entry is implemented.
+  const estimatedFee = 0;
+  const estimatedRecipientAmount = grossAmount;
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
@@ -277,7 +276,7 @@ function MemberWalletPage() {
                     <strong>{money(grossAmount, currency)}</strong>
                   </div>
                   <div className="mt-1 flex justify-between gap-3">
-                    <span>Platform commission (20%)</span>
+                    <span>Platform commission</span>
                     <strong>{money(estimatedFee, currency)}</strong>
                   </div>
                   <div className="mt-1 flex justify-between gap-3">
