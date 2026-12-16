@@ -16,12 +16,14 @@ using (
   )
 );
 
+drop policy if exists "Crypto admins insert proof of work networks" on public.crypto_pow_networks;
 create policy "Crypto admins insert proof of work networks"
 on public.crypto_pow_networks
 for insert
 to authenticated
 with check (public.has_role((select auth.uid()), 'admin'::public.app_role));
 
+drop policy if exists "Crypto admins update proof of work networks" on public.crypto_pow_networks;
 create policy "Crypto admins update proof of work networks"
 on public.crypto_pow_networks
 for update
@@ -29,6 +31,7 @@ to authenticated
 using (public.has_role((select auth.uid()), 'admin'::public.app_role))
 with check (public.has_role((select auth.uid()), 'admin'::public.app_role));
 
+drop policy if exists "Crypto admins delete proof of work networks" on public.crypto_pow_networks;
 create policy "Crypto admins delete proof of work networks"
 on public.crypto_pow_networks
 for delete

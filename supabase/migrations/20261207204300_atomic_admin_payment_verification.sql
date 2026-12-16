@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS public.payment_request_audit_events (
 ALTER TABLE public.payment_request_audit_events ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.payment_request_audit_events FROM anon, authenticated;
 GRANT SELECT ON TABLE public.payment_request_audit_events TO authenticated;
+DROP POLICY IF EXISTS "Admins read payment request audit events"
+  ON public.payment_request_audit_events;
 CREATE POLICY "Admins read payment request audit events"
   ON public.payment_request_audit_events
   FOR SELECT TO authenticated
