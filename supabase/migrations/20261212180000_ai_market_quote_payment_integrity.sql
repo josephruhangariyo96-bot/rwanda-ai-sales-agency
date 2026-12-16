@@ -138,7 +138,7 @@ begin
   if not public.has_role(auth.uid(), 'admin'::public.app_role) then
     raise exception 'Admin access required.' using errcode = '42501';
   end if;
-  if p_method not in ('momo', 'crypto') then
+  if p_method is null or p_method not in ('momo', 'crypto') then
     raise exception 'Invalid payment method.' using errcode = '22023';
   end if;
   if p_platform_fee_bps is distinct from 2000 then
@@ -188,7 +188,8 @@ begin
   -- Match the active customer order-intake and quote contract: USDT TRC20
   -- orders are denominated in USDT; MTN MoMo orders are denominated in RWF.
   -- Legacy USD ledger rows remain supported and are never rewritten.
-  if (p_method = 'momo' and v_order.currency <> 'RWF')
+  if v_order.currency is null
+     or (p_method = 'momo' and v_order.currency <> 'RWF')
      or (p_method = 'crypto' and v_order.currency <> 'USDT') then
     raise exception 'MTN MoMo orders must use RWF and USDT TRC20 orders must use USDT.' using errcode = '22023';
   end if;
@@ -369,7 +370,7 @@ begin
   ) then
     update public.orders
     set status = 'completed',
-        fulfillment_evidence = v_evidence,
+        fulfillment_evidence = coalesce(fulfillment_evidence, v_evidence),
         updated_at = now()
     where id = p_order_id;
     return jsonb_build_object('ok', true, 'already_recorded', true, 'commission_percent', 20);
