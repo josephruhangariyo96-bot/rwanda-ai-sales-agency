@@ -33,13 +33,13 @@ export function Assistant() {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-full bg-gradient-brand px-4 py-3 text-sm font-semibold text-primary-foreground shadow-glow" aria-label={t.assistant.open}>
+      <button type="button" onClick={() => setOpen(true)} className="fixed bottom-4 right-4 z-30 flex items-center gap-2 rounded-full bg-gradient-brand px-4 py-3 text-sm font-semibold text-primary-foreground shadow-glow" aria-label={t.assistant.open}>
         <MessageCircleQuestion className="size-5" /> <span className="hidden sm:inline">{t.assistant.title}</span>
       </button>
     );
   }
   return (
-    <div role="dialog" aria-label={t.assistant.title} className="fixed inset-x-2 bottom-2 z-50 flex max-h-[80vh] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-glow sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-96">
+    <div role="dialog" aria-label={t.assistant.title} className="fixed inset-x-2 bottom-2 z-30 flex max-h-[80vh] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-glow sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-96">
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <p className="font-semibold">{t.assistant.title}</p>
         <Button variant="ghost" size="icon" aria-label={t.assistant.close} onClick={() => setOpen(false)}><X /></Button>
