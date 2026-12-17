@@ -38,7 +38,11 @@ export function AdminVerifiedModuleRevenue() {
       toast.error("Enter the member's account UUID.");
       return;
     }
-    if (paymentReference.length < 6 || fulfillmentReference.length < 6 || evidenceNote.length < 12) {
+    if (
+      paymentReference.length < 6 ||
+      fulfillmentReference.length < 6 ||
+      evidenceNote.length < 12
+    ) {
       toast.error("Add valid payment, fulfillment and verification evidence references.");
       return;
     }
@@ -76,24 +80,65 @@ export function AdminVerifiedModuleRevenue() {
         does not send a payout.
       </p>
       <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-        <select name="module_key" aria-label="Module" className="rounded-md border bg-background p-2">
+        <select
+          name="module_key"
+          aria-label="Module"
+          className="rounded-md border bg-background p-2"
+        >
           {modules.map(([value, label]) => (
             <option key={value} value={value}>{label}</option>
           ))}
         </select>
         <Input name="member_user_id" placeholder="Member account UUID" required />
-        <Input name="gross_amount" type="number" min="0.00000001" step="any" placeholder="Gross received" required />
-        <Input name="eligible_net_amount" type="number" min="0.00000001" step="any" placeholder="Eligible net revenue" required />
+        <Input
+          name="gross_amount"
+          type="number"
+          min="0.00000001"
+          step="any"
+          placeholder="Gross received"
+          required
+        />
+        <Input
+          name="eligible_net_amount"
+          type="number"
+          min="0.00000001"
+          step="any"
+          placeholder="Eligible net revenue"
+          required
+        />
         <Input name="currency" defaultValue="USD" maxLength={12} placeholder="Currency" required />
-        <select name="payment_method" aria-label="Payment method" className="rounded-md border bg-background p-2">
+        <select
+          name="payment_method"
+          aria-label="Payment method"
+          className="rounded-md border bg-background p-2"
+        >
           <option value="mtn_momo">MTN Mobile Money</option>
           <option value="usdt_trc20">USDT TRC20</option>
           <option value="bank_transfer">Bank transfer</option>
           <option value="other">Other</option>
         </select>
-        <Input name="payment_reference" minLength={6} maxLength={160} placeholder="Payment transaction reference" required />
-        <Input name="fulfillment_reference" minLength={6} maxLength={2000} placeholder="Order / fulfillment reference" required />
-        <Textarea name="evidence_note" minLength={12} maxLength={2000} placeholder="Evidence note: how payment and fulfillment were verified" required className="sm:col-span-2" />
+        <Input
+          name="payment_reference"
+          minLength={6}
+          maxLength={160}
+          placeholder="Payment transaction reference"
+          required
+        />
+        <Input
+          name="fulfillment_reference"
+          minLength={6}
+          maxLength={2000}
+          placeholder="Order / fulfillment reference"
+          required
+        />
+        <Textarea
+          name="evidence_note"
+          minLength={12}
+          maxLength={2000}
+          placeholder="Evidence note: how payment and fulfillment were verified"
+          required
+          className="sm:col-span-2"
+        />
         <div className="sm:col-span-2">
           <Button type="submit" disabled={busy}>
             {busy ? "Recording…" : "Record verified revenue and 20% commission"}
