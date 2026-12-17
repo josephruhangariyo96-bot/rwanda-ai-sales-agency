@@ -1,7 +1,7 @@
 -- pgTAP regression checks for the legacy seven-argument AI Market order RPC.
 -- Run after the full migration chain in a disposable Supabase database.
 begin;
-select plan(7);
+select plan(8);
 
 select ok(
   to_regprocedure('public.submit_marketplace_order_request(text,text,text,text,text,boolean,integer)') is not null,
@@ -77,6 +77,30 @@ select ok(
         and o.currency = 'RWF'
    )),
   'legacy default-quantity call creates a MoMo/RWF order'
+);
+
+select ok(
+  (with created as materialized (
+     select order_number
+       from public.submit_marketplace_order_request(
+         'Regression Customer',
+         'new-crypto-' || gen_random_uuid()::text || '@example.invalid',
+         null,
+         'WhatsApp Business workflow planning',
+         'Please plan an automated WhatsApp workflow.',
+         true,
+         'crypto'::text
+       )
+   )
+   select exists (
+     select 1
+       from public.orders o
+       join created c on c.order_number = o.order_number
+      where o.quantity = 1
+        and o.preferred_payment_method = 'crypto'
+        and o.currency = 'USDT'
+   )),
+  'new payment-choice overload preserves the USDT settlement currency'
 );
 
 select * from finish();
