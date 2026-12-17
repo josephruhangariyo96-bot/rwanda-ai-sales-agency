@@ -39,7 +39,6 @@ export async function persistMiningProviderSnapshot(
   }
 }
 
-
 /** Persist a failed provider check without exposing credentials or response bodies. */
 export async function persistMiningProviderFailure(
   supabase: unknown,
