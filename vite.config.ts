@@ -20,12 +20,12 @@ const pwaHead = {
 export default defineConfig({
   vite: { plugins: [pwaHead] },
   tanstackStart: {
-    // Pin the source root explicitly so the wrapper and Start plugin resolve
-    // route paths consistently from the repository root.
-    srcDirectory: ".",
+    // Make Start's source root explicit. Router entry, routes and generated
+    // tree are all relative to this directory.
+    srcDirectory: "src",
     router: {
-      routesDirectory: "src/routes",
-      generatedRouteTree: "src/routeTree.gen.ts",
+      routesDirectory: "routes",
+      generatedRouteTree: "routeTree.gen.ts",
     },
     server: { entry: "server" },
   },
