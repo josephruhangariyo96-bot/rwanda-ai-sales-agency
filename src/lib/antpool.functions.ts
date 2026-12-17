@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { persistMiningProviderSnapshot } from "@/lib/mining-telemetry.server";
 
 type JsonRecord = Record<string, unknown>;
 const COINS = ["BTC", "LTC", "ETH", "ZEC"] as const;
@@ -81,7 +82,9 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
       _user_id: context.userId,
       _role: "admin",
     });
-    if (roleError || isAdmin !== true) throw new Error("Admin access required.");
+    if (roleError || isAdmin !== true) {
+      throw new Error("Admin access required.");
+    }
 
     const apiKey = process.env.ANTPOOL_API_KEY ?? process.env.ANTPOOL_API_JOSEMIKE;
     const apiSecret = process.env.ANTPOOL_API_SECRET ?? process.env.ANTPOOL_AI_SECRET;
@@ -90,7 +93,9 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
       return {
         configured: false as const,
         message:
-          "Add ANTPOOL_API_KEY, ANTPOOL_API_SECRET and ANTPOOL_USER_ID as server-only Vercel environment variables. Use API permissions limited to read-only endpoints.",
+          "Add ANTPOOL_API_KEY, ANTPOOL_API_SECRET and ANTPOOL_USER_ID as " +
+          "server-only Vercel environment variables. Use API permissions " +
+          "limited to read-only endpoints.",
       };
     }
 
@@ -149,7 +154,7 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
       };
     });
 
-    return {
+    const snapshot = {
       configured: true as const,
       coin: data.coin,
       checkedAt: new Date().toISOString(),
@@ -172,6 +177,16 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
       }),
       recentPayouts: payouts,
       source: "AntPool official User API",
-      note: "Read-only pool telemetry. Pool balance and payment history are not proof of receipt and never credit the member wallet or commission ledger.",
+      note:
+        "Read-only pool telemetry. Pool balance and payment history are not " +
+        "proof of receipt and never credit the member wallet or commission ledger.",
     };
+    await persistMiningProviderSnapshot(
+      context.supabase,
+      context.userId,
+      "antpool",
+      data.coin,
+      snapshot,
+    );
+    return snapshot;
   });

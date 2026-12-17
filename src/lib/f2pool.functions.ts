@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { persistMiningProviderSnapshot } from "@/lib/mining-telemetry.server";
 
 type JsonRecord = Record<string, unknown>;
 
@@ -14,7 +15,9 @@ async function f2poolRead(endpoint: string, body: JsonRecord, token: string): Pr
     signal: AbortSignal.timeout(10_000),
     cache: "no-store",
   });
-  if (!response.ok) throw new Error(`F2Pool request failed (HTTP ${response.status}).`);
+  if (!response.ok) {
+    throw new Error(`F2Pool request failed (HTTP ${response.status}).`);
+  }
   const payload: unknown = await response.json();
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     throw new Error("F2Pool returned an unexpected response.");
@@ -75,7 +78,8 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       return {
         configured: false as const,
         message:
-          "Add F2POOL_API_TOKEN and F2POOL_MINING_USERNAME as server-only environment variables in Vercel.",
+          "Add F2POOL_API_TOKEN and F2POOL_MINING_USERNAME as server-only " +
+          "environment variables in Vercel.",
       };
     }
 
@@ -110,9 +114,8 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
     const workers = Array.isArray(workersData) ? workersData : [];
     const onlineWorkers = workers.filter(
       (worker) =>
-        !!worker &&
-        typeof worker === "object" &&
-        ((worker as JsonRecord).status === 0 || (worker as JsonRecord).status === "0"),
+        (!!worker && typeof worker === "object" && (worker as JsonRecord).status === 0) ||
+        (worker as JsonRecord).status === "0",
     ).length;
     const connectionStatus = {
       balance: balanceResult.status === "fulfilled",
@@ -125,11 +128,12 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       connectionStatus.workers !== true
     ) {
       throw new Error(
-        "F2Pool did not return any account data. Check API access, token permissions and mining account name.",
+        "F2Pool did not return any account data. Check API access, token " +
+          "permissions and mining account name.",
       );
     }
 
-    return {
+    const snapshot = {
       configured: true as const,
       account: username,
       currency: (
@@ -164,7 +168,17 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       onlineWorkers: connectionStatus.workers ? onlineWorkers : null,
       source: "F2Pool API v2",
       note: supportsHashrate
-        ? "Read-only pool data. Estimates are not guaranteed payouts; actual mining requires connected compatible hardware."
-        : "Balance endpoint only for this coin in the current integration. Hashrate and worker metrics are not available through this F2Pool API module.",
+        ? "Read-only pool data. Estimates are not guaranteed payouts; actual " +
+          "mining requires connected compatible hardware."
+        : "Balance endpoint only for this coin in the current integration. " +
+          "Hashrate and worker metrics are not available through this F2Pool API module.",
     };
+    await persistMiningProviderSnapshot(
+      context.supabase,
+      context.userId,
+      "f2pool",
+      String(snapshot.currency ?? data.currency).toUpperCase(),
+      snapshot,
+    );
+    return snapshot;
   });

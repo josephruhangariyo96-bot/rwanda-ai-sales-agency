@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { persistMiningProviderSnapshot } from "@/lib/mining-telemetry.server";
 
 type JsonRecord = Record<string, unknown>;
 const COINS = ["BTC", "BCH", "LTC", "ZEC", "DASH", "KAS"] as const;
@@ -62,14 +63,18 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
       _user_id: context.userId,
       _role: "admin",
     });
-    if (roleError || isAdmin !== true) throw new Error("Admin access required.");
+    if (roleError || isAdmin !== true) {
+      throw new Error("Admin access required.");
+    }
 
     const apiKey = process.env.VIABTC_API_KEY ?? process.env.VIABTC_API_JOSEMIKE1;
     if (!apiKey) {
       return {
         configured: false as const,
         message:
-          "Add VIABTC_API_KEY as a server-only Vercel environment variable. These read-only endpoints use API-key authentication; configure the provider IP whitelist to match the hosting egress IP.",
+          "Add VIABTC_API_KEY as a server-only Vercel environment variable. " +
+          "These read-only endpoints use API-key authentication; configure " +
+          "the provider IP whitelist to match the hosting egress IP.",
       };
     }
 
@@ -93,7 +98,7 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
       };
     });
 
-    return {
+    const snapshot = {
       configured: true as const,
       coin: data.coin,
       checkedAt: new Date().toISOString(),
@@ -108,6 +113,16 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
       recentPayouts: payouts,
       payoutCount: numberOrNull(paymentPayload.total),
       source: "ViaBTC official Pool API",
-      note: "Read-only provider telemetry. Pool profit and payout history are not proof of receipt and never credit the member wallet or commission ledger.",
+      note:
+        "Read-only provider telemetry. Pool profit and payout history are not " +
+        "proof of receipt and never credit the member wallet or commission ledger.",
     };
+    await persistMiningProviderSnapshot(
+      context.supabase,
+      context.userId,
+      "viabtc",
+      data.coin,
+      snapshot,
+    );
+    return snapshot;
   });
