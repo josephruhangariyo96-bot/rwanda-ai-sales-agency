@@ -69,10 +69,13 @@ async function runDiscovery(request: Request) {
           category: "pow_mining",
           network: "Bitcoin",
           official_url: candidate.official_url,
-          eligibility: "Requires ASIC hardware and provider account; check current terms and Rwanda access.",
+          eligibility:
+            "Requires ASIC hardware and provider account; check current terms and Rwanda access.",
           geography: "Rwanda eligibility is not confirmed; admin review is required.",
-          fees_note: "Check current provider fees, payout threshold, hardware and electricity costs.",
-          payout_conditions: "Pool payouts depend on accepted hashrate and current provider rules.",
+          fees_note:
+            "Check current provider fees, payout threshold, hardware and electricity costs.",
+          payout_conditions:
+            "Pool payouts depend on accepted hashrate and current provider rules.",
           risk_level: "unverified",
           verification_status: "pending",
           access_model: "hardware",
