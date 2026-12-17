@@ -49,14 +49,13 @@ export function MiningProviderReadOnlyStatus() {
     <section className="space-y-4 rounded-2xl border p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold">Mining provider API checks</h2>
+          <h2 className="text-xl font-bold">Mining provider sync</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Admin-only read-only checks. Provider balances and estimates never
-            credit member wallets or the 20% commission ledger.
+            Provider observations are saved as timestamped mining telemetry in the database. Pool estimates and balances never credit member wallets or the 20% commission ledger.
           </p>
         </div>
         <Button type="button" variant="outline" onClick={() => void refresh()}>
-          Refresh providers
+          Sync providers
         </Button>
       </div>
       <div className="grid gap-3 lg:grid-cols-3">
@@ -119,9 +118,7 @@ export function MiningProviderReadOnlyStatus() {
         </article>
       </div>
       <p className="text-xs text-muted-foreground">
-        A successful response confirms read-only account access only. It does
-        not prove that mining hardware is running, a payout reached a wallet, or
-        the platform earned revenue.
+        Provider API sync records pool-reported hashrate, workers, balances and payout history. It does not remotely start mining hardware or prove a payout reached a member wallet; verified receipts remain a separate financial step.
       </p>
     </section>
   );
