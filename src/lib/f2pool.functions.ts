@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { persistMiningProviderSnapshot } from "@/lib/mining-telemetry.server";
 
 type JsonRecord = Record<string, unknown>;
 
@@ -129,7 +130,7 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       );
     }
 
-    return {
+    const snapshot = {
       configured: true as const,
       account: username,
       currency: (
@@ -167,4 +168,6 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
         ? "Read-only pool data. Estimates are not guaranteed payouts; actual mining requires connected compatible hardware."
         : "Balance endpoint only for this coin in the current integration. Hashrate and worker metrics are not available through this F2Pool API module.",
     };
+    await persistMiningProviderSnapshot(context.supabase, context.userId, "f2pool", String(snapshot.currency ?? data.currency).toUpperCase(), snapshot);
+    return snapshot;
   });
