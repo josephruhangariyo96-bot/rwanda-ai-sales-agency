@@ -22,7 +22,7 @@
       position: "fixed",
       right: "16px",
       bottom: "18px",
-      zIndex: "2147483000",
+      zIndex: "30",
       border: "0",
       borderRadius: "999px",
       padding: "12px 18px",
