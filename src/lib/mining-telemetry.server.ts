@@ -38,3 +38,29 @@ export async function persistMiningProviderSnapshot(
     throw new Error("Provider data was received but could not be saved to the mining database.");
   }
 }
+
+/** Persist a failed provider check without exposing credentials or response bodies. */
+export async function persistMiningProviderFailure(
+  supabase: unknown,
+  userId: string,
+  provider: "viabtc" | "f2pool" | "antpool",
+  asset: string,
+) {
+  const db = supabase as TelemetryDb;
+  const { error } = await db.from("crypto_provider_telemetry").insert({
+    provider_name: provider,
+    asset_symbol: asset.toUpperCase(),
+    account_label: null,
+    request_status: "failed",
+    observed_at: new Date().toISOString(),
+    payload: {
+      configured: true,
+      error: "Provider check failed. Review the server runtime log and provider API permissions.",
+      source: "server-side provider health check",
+    },
+    created_by: userId,
+  });
+  if (error) {
+    throw new Error("Provider failure was detected but could not be saved to the mining database.");
+  }
+}
