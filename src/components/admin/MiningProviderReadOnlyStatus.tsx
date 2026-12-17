@@ -5,10 +5,11 @@ import { getAntPoolReadOnlyStatus } from "@/lib/antpool.functions";
 import { getF2PoolReadOnlyStatus } from "@/lib/f2pool.functions";
 import { getViaBTCReadOnlyStatus } from "@/lib/viabtc.functions";
 
-function statusText(pending: boolean, failed: boolean, configured?: boolean) {
+function statusText(pending: boolean, failed: boolean, configured?: boolean, partial = false) {
   if (pending) return "Checking connection…";
   if (failed) return "Request failed";
-  return configured ? "Connected" : "Credentials not detected";
+  if (!configured) return "Credentials not detected";
+  return partial ? "Partially connected" : "Connected";
 }
 
 // prettier-ignore
@@ -81,7 +82,15 @@ export function MiningProviderReadOnlyStatus() {
         <article className="rounded-xl border bg-card p-4">
           <h3 className="font-semibold">F2Pool · Bitcoin</h3>
           <p className="mt-2 text-sm">
-            {statusText(f2.isPending, f2.isError, f2.data?.configured)}
+            {statusText(
+              f2.isPending,
+              f2.isError,
+              f2.data?.configured,
+              Boolean(
+                f2.data?.connectionStatus &&
+                  Object.values(f2.data.connectionStatus).some((value) => value === false),
+              ),
+            )}
           </p>
           {f2.data?.configured ? (
             <dl className="mt-3 space-y-1 text-sm">
