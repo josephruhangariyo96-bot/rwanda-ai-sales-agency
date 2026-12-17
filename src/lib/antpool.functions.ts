@@ -85,7 +85,7 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
 
     const apiKey = process.env.ANTPOOL_API_KEY;
     const apiSecret = process.env.ANTPOOL_API_SECRET;
-    const userId = process.env.ANTPOOL_USER_ID;
+    const userId = process.env.ANTPOOL_USER_ID ?? process.env.ANTPOOL_USER_JOSEMIKE;
     if (!apiKey || !apiSecret || !userId) {
       return {
         configured: false as const,
