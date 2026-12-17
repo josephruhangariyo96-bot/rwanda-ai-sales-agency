@@ -87,15 +87,23 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc(
+      "has_role",
+      {
       _user_id: context.userId,
-      _role: "admin",
+        _role: "admin",
+      },
     });
-    if (roleError || isAdmin !== true) throw new Error("Admin access required.");
+    if (roleError || isAdmin !== true) {
+      throw new Error("Admin access required.");
+    }
 
-    const apiKey = process.env.ANTPOOL_API_KEY ?? process.env.ANTPOOL_API_JOSEMIKE;
-    const apiSecret = process.env.ANTPOOL_API_SECRET ?? process.env.ANTPOOL_AI_SECRET;
-    const userId = process.env.ANTPOOL_USER_ID ?? process.env.ANTPOOL_USER_JOSEMIKE;
+    const apiKey =
+      process.env.ANTPOOL_API_KEY ?? process.env.ANTPOOL_API_JOSEMIKE;
+    const apiSecret =
+      process.env.ANTPOOL_API_SECRET ?? process.env.ANTPOOL_AI_SECRET;
+    const userId =
+      process.env.ANTPOOL_USER_ID ?? process.env.ANTPOOL_USER_JOSEMIKE;
     if (!apiKey || !apiSecret || !userId) {
       return {
         configured: false as const,
@@ -144,15 +152,23 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
       String(baseNonce + 3),
     );
 
-    const workerRows = Array.isArray(workersResponse.rows) ? workersResponse.rows : [];
-    const payoutRows = Array.isArray(payoutsResponse.rows) ? payoutsResponse.rows : [];
+    const workerRows = Array.isArray(workersResponse.rows)
+      ? workersResponse.rows
+      : [];
+    const payoutRows = Array.isArray(payoutsResponse.rows)
+      ? payoutsResponse.rows
+      : [];
     const payouts = payoutRows.slice(0, 10).map((item) => {
       const row = record(item);
       return {
         id:
-          typeof row.id === "number" || typeof row.id === "string" ? String(row.id) : null,
+          typeof row.id === "number" || typeof row.id === "string"
+            ? String(row.id)
+            : null,
         amount: numberOrNull(
-          typeof row.amount === "string" ? row.amount.replace(/^-/, "") : row.amount,
+          typeof row.amount === "string"
+            ? row.amount.replace(/^-/, "")
+            : row.amount,
         ),
         transactionId: typeof row.txId === "string" ? row.txId : null,
         destination: maskAddress(row.walletAddress),
