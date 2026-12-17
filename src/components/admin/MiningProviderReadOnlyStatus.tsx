@@ -5,9 +5,10 @@ import { getAntPoolReadOnlyStatus } from "@/lib/antpool.functions";
 import { getF2PoolReadOnlyStatus } from "@/lib/f2pool.functions";
 import { getViaBTCReadOnlyStatus } from "@/lib/viabtc.functions";
 
-function statusText(pending: boolean, failed: boolean, configured?: boolean, partial = false) {
+function statusText(pending: boolean, failed: boolean, checked: boolean, configured?: boolean, partial = false) {
   if (pending) return "Checking connection…";
   if (failed) return "Request failed";
+  if (!checked) return "Not checked yet";
   if (!configured) return "Credentials not detected";
   return partial ? "Partially connected" : "Connected";
 }
@@ -22,6 +23,7 @@ export function MiningProviderReadOnlyStatus() {
   const via = useQuery({
     queryKey: ["provider-readonly-status", "viabtc", "BTC"],
     queryFn: () => viaBTC({ data: { coin: "BTC" } }),
+    enabled: false,
     retry: false,
     staleTime: 60_000,
     refetchOnWindowFocus: false,
@@ -41,10 +43,9 @@ export function MiningProviderReadOnlyStatus() {
     refetchOnWindowFocus: false,
   });
 
-  const refresh = () =>
-    queryClient.invalidateQueries({
-      queryKey: ["provider-readonly-status"],
-    });
+  const refresh = async () => {
+    await Promise.all([via.refetch(), f2.refetch(), ant.refetch()]);
+  };
 
   return (
     <section className="space-y-4 rounded-2xl border p-5">
@@ -63,7 +64,7 @@ export function MiningProviderReadOnlyStatus() {
         <article className="rounded-xl border bg-card p-4">
           <h3 className="font-semibold">ViaBTC · BTC</h3>
           <p className="mt-2 text-sm">
-            {statusText(via.isPending, via.isError, via.data?.configured)}
+            {statusText(via.isFetching, via.isError, via.isFetched, via.data?.configured)}
           </p>
           {via.data?.configured ? (
             <dl className="mt-3 space-y-1 text-sm">
@@ -73,6 +74,8 @@ export function MiningProviderReadOnlyStatus() {
               <div>Recent payouts: {via.data.payoutCount ?? "—"}</div>
             </dl>
           ) : null}
+          {via.isError ? <p role="alert" className="mt-2 text-xs text-destructive">{via.error instanceof Error ? via.error.message : "ViaBTC check failed."}</p> : null}
+          {via.data?.message ? <p className="mt-2 text-xs text-muted-foreground">{via.data.message}</p> : null}
           {via.data?.checkedAt ? (
             <p className="mt-3 text-xs text-muted-foreground">
               Checked: {new Date(via.data.checkedAt).toLocaleString()}
@@ -83,8 +86,9 @@ export function MiningProviderReadOnlyStatus() {
           <h3 className="font-semibold">F2Pool · Bitcoin</h3>
           <p className="mt-2 text-sm">
             {statusText(
-              f2.isPending,
+              f2.isFetching,
               f2.isError,
+              f2.isFetched,
               f2.data?.configured,
               Boolean(
                 f2.data?.connectionStatus &&
@@ -100,6 +104,8 @@ export function MiningProviderReadOnlyStatus() {
               <div>Paid: {f2.data.paid ?? "—"}</div>
             </dl>
           ) : null}
+          {f2.isError ? <p role="alert" className="mt-2 text-xs text-destructive">{f2.error instanceof Error ? f2.error.message : "F2Pool check failed."}</p> : null}
+          {f2.data?.message ? <p className="mt-2 text-xs text-muted-foreground">{f2.data.message}</p> : null}
           {f2.data?.checkedAt ? (
             <p className="mt-3 text-xs text-muted-foreground">
               Checked: {new Date(f2.data.checkedAt).toLocaleString()}
@@ -109,7 +115,7 @@ export function MiningProviderReadOnlyStatus() {
         <article className="rounded-xl border bg-card p-4">
           <h3 className="font-semibold">AntPool · BTC</h3>
           <p className="mt-2 text-sm">
-            {statusText(ant.isPending, ant.isError, ant.data?.configured)}
+            {statusText(ant.isFetching, ant.isError, ant.isFetched, ant.data?.configured)}
           </p>
           {ant.data?.configured ? (
             <dl className="mt-3 space-y-1 text-sm">
@@ -119,6 +125,8 @@ export function MiningProviderReadOnlyStatus() {
               <div>Paid out: {ant.data.paidOut ?? "—"}</div>
             </dl>
           ) : null}
+          {ant.isError ? <p role="alert" className="mt-2 text-xs text-destructive">{ant.error instanceof Error ? ant.error.message : "AntPool check failed."}</p> : null}
+          {ant.data?.message ? <p className="mt-2 text-xs text-muted-foreground">{ant.data.message}</p> : null}
           {ant.data?.checkedAt ? (
             <p className="mt-3 text-xs text-muted-foreground">
               Checked: {new Date(ant.data.checkedAt).toLocaleString()}
