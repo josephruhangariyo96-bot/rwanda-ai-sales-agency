@@ -1,6 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { persistMiningProviderFailure, persistMiningProviderSnapshot } from "@/lib/mining-telemetry.server";
+import {
+  persistMiningProviderFailure,
+  persistMiningProviderSnapshot,
+} from "@/lib/mining-telemetry.server";
 
 type JsonRecord = Record<string, unknown>;
 
@@ -127,11 +130,28 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       connectionStatus.hashrate !== true &&
       connectionStatus.workers !== true
     ) {
-      await persistMiningProviderFailure(context.supabase, context.userId, "f2pool", ({
-        bitcoin: "BTC", "bitcoin-cash": "BCH", litecoin: "LTC", dogecoin: "DOGE",
-        "ethereum-classic": "ETC", zcash: "ZEC", dash: "DASH", conflux: "CFX",
-        decred: "DCR", handshake: "HNS", kadena: "KDA", nervos: "CKB",
-      } as Record<string, string>)[data.currency] ?? "BTC");
+      const telemetryAsset = (
+        {
+          bitcoin: "BTC",
+          "bitcoin-cash": "BCH",
+          litecoin: "LTC",
+          dogecoin: "DOGE",
+          "ethereum-classic": "ETC",
+          zcash: "ZEC",
+          dash: "DASH",
+          conflux: "CFX",
+          decred: "DCR",
+          handshake: "HNS",
+          kadena: "KDA",
+          nervos: "CKB",
+        } as Record<string, string>
+      )[data.currency] ?? "BTC";
+      await persistMiningProviderFailure(
+        context.supabase,
+        context.userId,
+        "f2pool",
+        telemetryAsset,
+      );
       throw new Error(
         "F2Pool did not return any account data. Check API access, token " +
           "permissions and mining account name.",
