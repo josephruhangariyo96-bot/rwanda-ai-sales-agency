@@ -74,7 +74,7 @@ function AuthPage() {
       if (mode === "signin") {
         const { error: err } = await supabase.auth.signInWithPassword({ email, password });
         if (err) throw err;
-        await navigate({ to: "/admin" });
+        window.location.assign(search.redirect ?? "/admin");
       } else if (mode === "signup") {
         const { error: err } = await supabase.auth.signUp({
           email,
