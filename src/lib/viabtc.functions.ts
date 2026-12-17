@@ -65,13 +65,19 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc(
+      "has_role",
+      {
       _user_id: context.userId,
-      _role: "admin",
+        _role: "admin",
+      },
     });
-    if (roleError || isAdmin !== true) throw new Error("Admin access required.");
+    if (roleError || isAdmin !== true) {
+      throw new Error("Admin access required.");
+    }
 
-    const apiKey = process.env.VIABTC_API_KEY ?? process.env.VIABTC_API_JOSEMIKE1;
+    const apiKey =
+      process.env.VIABTC_API_KEY ?? process.env.VIABTC_API_JOSEMIKE1;
     if (!apiKey) {
       return {
         configured: false as const,
@@ -88,12 +94,16 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
     ]);
     const hash = record(hashPayload.data);
     const profit = record(profitPayload.data);
-    const paymentRows = Array.isArray(paymentPayload.data) ? paymentPayload.data : [];
+    const paymentRows = Array.isArray(paymentPayload.data)
+      ? paymentPayload.data
+      : [];
     const payouts = paymentRows.slice(0, 10).map((item) => {
       const row = record(item);
       return {
         id:
-          typeof row.id === "number" || typeof row.id === "string" ? String(row.id) : null,
+          typeof row.id === "number" || typeof row.id === "string"
+            ? String(row.id)
+            : null,
         amount: numberOrNull(row.amount),
         transactionId: typeof row.tx === "string" ? row.tx : null,
         destination: maskAddress(row.address),
