@@ -29,6 +29,10 @@ function maskAddress(value: unknown): string | null {
   return value.length < 12 ? "••••" : value.slice(0, 5) + "…" + value.slice(-5);
 }
 
+function envValue(...values: Array<string | undefined>): string | undefined {
+  return values.map((value) => value?.trim()).find((value) => Boolean(value));
+}
+
 function sign(userId: string, apiKey: string, nonce: string, secret: string) {
   return createHmac("sha256", secret)
     .update(userId + apiKey + nonce, "utf8")
@@ -89,16 +93,24 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
       throw new Error("Admin access required.");
     }
 
-    const apiKey = process.env.ANTPOOL_API_KEY ?? process.env.ANTPOOL_API_JOSEMIKE;
-    const apiSecret = process.env.ANTPOOL_API_SECRET ?? process.env.ANTPOOL_AI_SECRET;
-    const userId = process.env.ANTPOOL_USER_ID ?? process.env.ANTPOOL_USER_JOSEMIKE;
+    const apiKey = envValue(process.env.ANTPOOL_API_KEY, process.env.ANTPOOL_API_JOSEMIKE);
+    const apiSecret = envValue(process.env.ANTPOOL_API_SECRET, process.env.ANTPOOL_AI_SECRET);
+    // AntPool's official guide defines userId as the mining sub-account name.
+    // ANTPOOL_API_USERNAME is therefore a valid fallback for deployments that
+    // already store the sub-account there; it is not the API key's client ID.
+    const userId = envValue(
+      process.env.ANTPOOL_USER_ID,
+      process.env.ANTPOOL_API_USERNAME,
+      process.env.ANTPOOL_USER_JOSEMIKE,
+    );
     if (!apiKey || !apiSecret || !userId) {
       return {
         configured: false as const,
         message:
-          "Add ANTPOOL_API_KEY, ANTPOOL_API_SECRET and ANTPOOL_USER_ID as " +
-          "server-only Vercel environment variables. Use API permissions " +
-          "limited to read-only endpoints.",
+          "Add ANTPOOL_API_KEY, ANTPOOL_API_SECRET and ANTPOOL_USER_ID (or " +
+          "ANTPOOL_API_USERNAME containing the exact AntPool sub-account name) " +
+          "as server-only Vercel environment variables. Limit API permissions " +
+          "to read-only endpoints.",
       };
     }
 
@@ -144,7 +156,7 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
     } catch {
       await persistMiningProviderFailure(context.supabase, context.userId, "antpool", data.coin);
       throw new Error(
-        "AntPool read-only check failed. Review the API key, secret, user ID and server logs.",
+        "AntPool read-only check failed. Review the API key, secret, sub-account name, permissions and server logs.",
       );
     }
 
