@@ -96,7 +96,7 @@ function AuthPage() {
         const { error: err } = await supabase.auth.updateUser({ password });
         if (err) throw err;
         setMessage(t.auth.passwordUpdated);
-        await navigate({ to: "/admin" });
+        window.location.assign(search.redirect ?? "/admin");
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t.form.error);
