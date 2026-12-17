@@ -34,5 +34,7 @@ export async function persistMiningProviderSnapshot(
     payload: snapshot,
     created_by: userId,
   });
-  if (error) throw new Error("Provider data was received but could not be saved to the mining database.");
+  if (error) {
+    throw new Error("Provider data was received but could not be saved to the mining database.");
+  }
 }
