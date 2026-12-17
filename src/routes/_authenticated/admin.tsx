@@ -54,6 +54,7 @@ import { AutomationCentrePanel } from "@/components/admin/AutomationCentrePanel"
 import { AdminPlatformModules } from "@/components/admin/AdminPlatformModules";
 import { AdminMemberModuleAccess } from "@/components/admin/AdminMemberModuleAccess";
 import { AdminRevenueDashboard } from "@/components/admin/AdminRevenueDashboard";
+import { AdminVerifiedModuleRevenue } from "@/components/admin/AdminVerifiedModuleRevenue";
 import { AdminNotificationsPanel } from "@/components/admin/AdminNotificationsPanel";
 import { AdminMarketplacePayments } from "@/components/admin/AdminMarketplacePayments";
 import { AdminWalletReview } from "@/components/admin/AdminWalletReview";
@@ -487,6 +488,7 @@ function AdminPage() {
         </TabsContent>
         <TabsContent value="revenue" className="mt-6">
           <AdminRevenueDashboard payments={verifiedPayments} />
+          <AdminVerifiedModuleRevenue />
         </TabsContent>
         <TabsContent value="business-calculators" className="mt-6">
           <BusinessProfitAndAdCalculator />
