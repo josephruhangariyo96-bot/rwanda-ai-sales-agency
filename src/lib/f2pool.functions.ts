@@ -4,11 +4,7 @@ import { persistMiningProviderSnapshot } from "@/lib/mining-telemetry.server";
 
 type JsonRecord = Record<string, unknown>;
 
-async function f2poolRead(
-  endpoint: string,
-  body: JsonRecord,
-  token: string,
-): Promise<JsonRecord> {
+async function f2poolRead(endpoint: string, body: JsonRecord, token: string): Promise<JsonRecord> {
   const response = await fetch(`https://api.f2pool.com/v2/${endpoint}`, {
     method: "POST",
     headers: {
@@ -64,44 +60,32 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       "nervos",
     ];
     if (!supportedCurrencies.includes(data.currency)) {
-      throw new Error(
-        "This currency is not enabled in the F2Pool dashboard integration.",
-      );
+      throw new Error("This currency is not enabled in the F2Pool dashboard integration.");
     }
     return data;
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    const { data: isAdmin, error: roleError } = await context.supabase.rpc(
-      "has_role",
-      {
-        _user_id: context.userId,
-        _role: "admin",
-      },
-    );
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
     if (roleError || !isAdmin) throw new Error("Admin access required.");
 
-    const token =
-      process.env.F2POOL_API_TOKEN ?? process.env.F2POOL_API_JOSEMIKE;
-    const username =
-      process.env.F2POOL_MINING_USERNAME ?? process.env.F2POOL_MINING_JOSEMIKE;
+    const token = process.env.F2POOL_API_TOKEN ?? process.env.F2POOL_API_JOSEMIKE;
+    const username = process.env.F2POOL_MINING_USERNAME ?? process.env.F2POOL_MINING_JOSEMIKE;
     if (!token || !username) {
       return {
         configured: false as const,
         message:
           "Add F2POOL_API_TOKEN and F2POOL_MINING_USERNAME as server-only " +
-            "environment variables in Vercel.",
+          "environment variables in Vercel.",
       };
     }
 
     const request = { currency: data.currency, mining_user_name: username };
-    const supportsHashrate = [
-      "bitcoin",
-      "bitcoin-cash",
-      "litecoin",
-    ].includes(data.currency);
-    const [balanceResult, hashrateResult, workersResult] =
-      await Promise.allSettled([
+    const supportsHashrate = ["bitcoin", "bitcoin-cash", "litecoin"].includes(data.currency);
+    const [balanceResult, hashrateResult, workersResult] = await Promise.allSettled([
       f2poolRead(
         "assets/balance",
         {
@@ -111,9 +95,7 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
         },
         token,
       ),
-      supportsHashrate
-        ? f2poolRead("hash_rate/info", request, token)
-        : Promise.resolve(null),
+      supportsHashrate ? f2poolRead("hash_rate/info", request, token) : Promise.resolve(null),
       supportsHashrate
         ? f2poolRead("hash_rate/worker/list", request, token)
         : Promise.resolve(null),
@@ -132,9 +114,7 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
     const workers = Array.isArray(workersData) ? workersData : [];
     const onlineWorkers = workers.filter(
       (worker) =>
-        !!worker &&
-        typeof worker === "object" &&
-        (worker as JsonRecord).status === 0 ||
+        (!!worker && typeof worker === "object" && (worker as JsonRecord).status === 0) ||
         (worker as JsonRecord).status === "0",
     ).length;
     const connectionStatus = {

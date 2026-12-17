@@ -8,9 +8,7 @@ const COINS = ["BTC", "LTC", "ETH", "ZEC"] as const;
 type Coin = (typeof COINS)[number];
 
 function record(value: unknown): JsonRecord {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? (value as JsonRecord)
-    : {};
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as JsonRecord) : {};
 }
 
 function numberOrNull(value: unknown): number | null {
@@ -25,9 +23,7 @@ function numberOrNull(value: unknown): number | null {
 
 function maskAddress(value: unknown): string | null {
   if (typeof value !== "string" || !value) return null;
-  return value.length < 12
-    ? "••••"
-    : value.slice(0, 5) + "…" + value.slice(-5);
+  return value.length < 12 ? "••••" : value.slice(0, 5) + "…" + value.slice(-5);
 }
 
 function sign(userId: string, apiKey: string, nonce: string, secret: string) {
@@ -43,12 +39,7 @@ async function antPoolPost(
   credentials: { apiKey: string; apiSecret: string; userId: string },
   nonce: string,
 ): Promise<JsonRecord> {
-  const signature = sign(
-    credentials.userId,
-    credentials.apiKey,
-    nonce,
-    credentials.apiSecret,
-  );
+  const signature = sign(credentials.userId, credentials.apiKey, nonce, credentials.apiSecret);
   const body = new URLSearchParams({
     ...fields,
     key: credentials.apiKey,
@@ -87,30 +78,24 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    const { data: isAdmin, error: roleError } = await context.supabase.rpc(
-      "has_role",
-      {
-        _user_id: context.userId,
-        _role: "admin",
-      },
-    );
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
     if (roleError || isAdmin !== true) {
       throw new Error("Admin access required.");
     }
 
-    const apiKey =
-      process.env.ANTPOOL_API_KEY ?? process.env.ANTPOOL_API_JOSEMIKE;
-    const apiSecret =
-      process.env.ANTPOOL_API_SECRET ?? process.env.ANTPOOL_AI_SECRET;
-    const userId =
-      process.env.ANTPOOL_USER_ID ?? process.env.ANTPOOL_USER_JOSEMIKE;
+    const apiKey = process.env.ANTPOOL_API_KEY ?? process.env.ANTPOOL_API_JOSEMIKE;
+    const apiSecret = process.env.ANTPOOL_API_SECRET ?? process.env.ANTPOOL_AI_SECRET;
+    const userId = process.env.ANTPOOL_USER_ID ?? process.env.ANTPOOL_USER_JOSEMIKE;
     if (!apiKey || !apiSecret || !userId) {
       return {
         configured: false as const,
         message:
           "Add ANTPOOL_API_KEY, ANTPOOL_API_SECRET and ANTPOOL_USER_ID as " +
-            "server-only Vercel environment variables. Use API permissions " +
-            "limited to read-only endpoints.",
+          "server-only Vercel environment variables. Use API permissions " +
+          "limited to read-only endpoints.",
       };
     }
 
@@ -154,23 +139,14 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
       String(baseNonce + 3),
     );
 
-    const workerRows = Array.isArray(workersResponse.rows)
-      ? workersResponse.rows
-      : [];
-    const payoutRows = Array.isArray(payoutsResponse.rows)
-      ? payoutsResponse.rows
-      : [];
+    const workerRows = Array.isArray(workersResponse.rows) ? workersResponse.rows : [];
+    const payoutRows = Array.isArray(payoutsResponse.rows) ? payoutsResponse.rows : [];
     const payouts = payoutRows.slice(0, 10).map((item) => {
       const row = record(item);
       return {
-        id:
-          typeof row.id === "number" || typeof row.id === "string"
-            ? String(row.id)
-            : null,
+        id: typeof row.id === "number" || typeof row.id === "string" ? String(row.id) : null,
         amount: numberOrNull(
-          typeof row.amount === "string"
-            ? row.amount.replace(/^-/, "")
-            : row.amount,
+          typeof row.amount === "string" ? row.amount.replace(/^-/, "") : row.amount,
         ),
         transactionId: typeof row.txId === "string" ? row.txId : null,
         destination: maskAddress(row.walletAddress),

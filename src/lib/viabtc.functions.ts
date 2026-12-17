@@ -7,9 +7,7 @@ const COINS = ["BTC", "BCH", "LTC", "ZEC", "DASH", "KAS"] as const;
 type Coin = (typeof COINS)[number];
 
 function record(value: unknown): JsonRecord {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? (value as JsonRecord)
-    : {};
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as JsonRecord) : {};
 }
 
 function numberOrNull(value: unknown): number | null {
@@ -24,9 +22,7 @@ function numberOrNull(value: unknown): number | null {
 
 function maskAddress(value: unknown): string | null {
   if (typeof value !== "string" || !value) return null;
-  return value.length < 12
-    ? "••••"
-    : value.slice(0, 5) + "…" + value.slice(-5);
+  return value.length < 12 ? "••••" : value.slice(0, 5) + "…" + value.slice(-5);
 }
 
 async function viaBtcGet(
@@ -49,9 +45,7 @@ async function viaBtcGet(
   }
   const payload = record(await response.json());
   if (Number(payload.code) !== 0) {
-    throw new Error(
-      "ViaBTC rejected the read-only request. Check API key, IP whitelist and coin.",
-    );
+    throw new Error("ViaBTC rejected the read-only request. Check API key, IP whitelist and coin.");
   }
   return payload;
 }
@@ -65,26 +59,22 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    const { data: isAdmin, error: roleError } = await context.supabase.rpc(
-      "has_role",
-      {
-        _user_id: context.userId,
-        _role: "admin",
-      },
-    );
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
     if (roleError || isAdmin !== true) {
       throw new Error("Admin access required.");
     }
 
-    const apiKey =
-      process.env.VIABTC_API_KEY ?? process.env.VIABTC_API_JOSEMIKE1;
+    const apiKey = process.env.VIABTC_API_KEY ?? process.env.VIABTC_API_JOSEMIKE1;
     if (!apiKey) {
       return {
         configured: false as const,
         message:
           "Add VIABTC_API_KEY as a server-only Vercel environment variable. " +
-            "These read-only endpoints use API-key authentication; configure " +
-            "the provider IP whitelist to match the hosting egress IP.",
+          "These read-only endpoints use API-key authentication; configure " +
+          "the provider IP whitelist to match the hosting egress IP.",
       };
     }
 
@@ -96,16 +86,11 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
     ]);
     const hash = record(hashPayload.data);
     const profit = record(profitPayload.data);
-    const paymentRows = Array.isArray(paymentPayload.data)
-      ? paymentPayload.data
-      : [];
+    const paymentRows = Array.isArray(paymentPayload.data) ? paymentPayload.data : [];
     const payouts = paymentRows.slice(0, 10).map((item) => {
       const row = record(item);
       return {
-        id:
-          typeof row.id === "number" || typeof row.id === "string"
-            ? String(row.id)
-            : null,
+        id: typeof row.id === "number" || typeof row.id === "string" ? String(row.id) : null,
         amount: numberOrNull(row.amount),
         transactionId: typeof row.tx === "string" ? row.tx : null,
         destination: maskAddress(row.address),
