@@ -169,6 +169,7 @@ begin
     or nullif(btrim(p_payment_reference), '') is null
     or nullif(btrim(p_fulfillment_reference), '') is null
     or jsonb_typeof(coalesce(p_evidence, '{}'::jsonb)) <> 'object'
+    or nullif(btrim(coalesce(p_evidence, '{}'::jsonb)->>'evidence_note'), '') is null
   then
     raise exception 'Valid payment and fulfillment evidence is required';
   end if;
