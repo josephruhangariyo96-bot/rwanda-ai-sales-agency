@@ -1,6 +1,6 @@
 begin;
 
-select plan(10);
+select plan(11);
 
 select has_table(
   'public',
@@ -71,6 +71,12 @@ select ok(
   position('member_module_access' in
     pg_get_functiondef('public.admin_record_module_verified_revenue(text,uuid,numeric,numeric,text,text,text,text,jsonb)'::regprocedure)) > 0,
   'revenue can only be recorded for members with active access to the module'
+);
+
+select ok(
+  position('evidence_note' in
+    pg_get_functiondef('public.admin_record_module_verified_revenue(text,uuid,numeric,numeric,text,text,text,text,jsonb)'::regprocedure)) > 0,
+  'the admin RPC requires a written verification evidence note'
 );
 
 select * from finish();
