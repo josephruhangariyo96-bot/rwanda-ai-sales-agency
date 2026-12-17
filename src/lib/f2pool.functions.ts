@@ -112,11 +112,11 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
         ? workersResult.value.workers
         : null;
     const workers = Array.isArray(workersData) ? workersData : [];
-    const onlineWorkers = workers.filter(
-      (worker) =>
-        (!!worker && typeof worker === "object" && (worker as JsonRecord).status === 0) ||
-        (worker as JsonRecord).status === "0",
-    ).length;
+    const onlineWorkers = workers.filter((worker) => {
+      if (!worker || typeof worker !== "object" || Array.isArray(worker)) return false;
+      const status = (worker as JsonRecord).status;
+      return status === 0 || status === "0";
+    }).length;
     const connectionStatus = {
       balance: balanceResult.status === "fulfilled",
       hashrate: supportsHashrate ? hashrateResult.status === "fulfilled" : null,
