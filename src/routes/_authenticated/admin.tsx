@@ -42,17 +42,12 @@ import { downloadCsv } from "@/lib/csv";
 import { pageHead } from "@/lib/seo";
 import { getLeadServiceLabel, getLeadServiceOptions } from "@/lib/admin-lead-services";
 import { F2PoolReadOnlyPanel } from "@/components/admin/F2PoolReadOnlyPanel";
-import {
-  AntPoolReadOnlyPanel,
-  ViaBTCReadOnlyPanel,
-} from "@/components/admin/MiningProviderReadOnlyPanels";
 import { DailyMorningAdminPanel } from "@/components/admin/DailyMorningAdminPanel";
 import { AdminAICopilotPanel } from "@/components/admin/AdminAICopilotPanel";
 import { RevenuePricingCalculator } from "@/components/admin/RevenuePricingCalculator";
 import { BusinessProfitAndAdCalculator } from "@/components/admin/BusinessProfitAndAdCalculator";
 import { AutomationCentrePanel } from "@/components/admin/AutomationCentrePanel";
 import { AdminPlatformModules } from "@/components/admin/AdminPlatformModules";
-import { AdminMemberModuleAccess } from "@/components/admin/AdminMemberModuleAccess";
 import { AdminRevenueDashboard } from "@/components/admin/AdminRevenueDashboard";
 import { AdminNotificationsPanel } from "@/components/admin/AdminNotificationsPanel";
 import { AdminMarketplacePayments } from "@/components/admin/AdminMarketplacePayments";
@@ -405,7 +400,6 @@ function AdminPage() {
       <SetupChecklist />
       <AdminNotificationsPanel leads={leads} payments={payments} />
       <AdminPlatformModules />
-      <AdminMemberModuleAccess />
       <div className="mb-6 flex flex-wrap gap-3">
         <Button asChild variant="outline">
           <Link to="/crypto-admin">
@@ -608,8 +602,6 @@ function AdminPage() {
         </TabsContent>
         <TabsContent value="crypto" className="mt-6 space-y-6">
           <F2PoolReadOnlyPanel />
-          <ViaBTCReadOnlyPanel />
-          <AntPoolReadOnlyPanel />
           <CryptoProvidersPanel />
         </TabsContent>
         <TabsContent value="daily-morning" className="mt-6">
