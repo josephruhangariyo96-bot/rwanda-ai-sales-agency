@@ -18,11 +18,18 @@ export async function persistMiningProviderSnapshot(
   const db = supabase as TelemetryDb;
   const observedAt =
     typeof snapshot.checkedAt === "string" ? snapshot.checkedAt : new Date().toISOString();
+  const connectionStatus = snapshot.connectionStatus;
+  const requestStatus =
+    connectionStatus && typeof connectionStatus === "object"
+      ? Object.values(connectionStatus as Record<string, unknown>).some((value) => value === false)
+        ? "partial"
+        : "success"
+      : "success";
   const { error } = await db.from("crypto_provider_telemetry").insert({
     provider_name: provider,
     asset_symbol: asset.toUpperCase(),
     account_label: typeof snapshot.account === "string" ? snapshot.account : null,
-    request_status: "success",
+    request_status: requestStatus,
     observed_at: observedAt,
     payload: snapshot,
     created_by: userId,
