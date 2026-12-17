@@ -7,7 +7,9 @@ const COINS = ["BTC", "BCH", "LTC", "ZEC", "DASH", "KAS"] as const;
 type Coin = (typeof COINS)[number];
 
 function record(value: unknown): JsonRecord {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as JsonRecord) : {};
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as JsonRecord)
+    : {};
 }
 
 function numberOrNull(value: unknown): number | null {
@@ -22,7 +24,9 @@ function numberOrNull(value: unknown): number | null {
 
 function maskAddress(value: unknown): string | null {
   if (typeof value !== "string" || !value) return null;
-  return value.length < 12 ? "••••" : value.slice(0, 5) + "…" + value.slice(-5);
+  return value.length < 12
+    ? "••••"
+    : value.slice(0, 5) + "…" + value.slice(-5);
 }
 
 async function viaBtcGet(
@@ -45,7 +49,9 @@ async function viaBtcGet(
   }
   const payload = record(await response.json());
   if (Number(payload.code) !== 0) {
-    throw new Error("ViaBTC rejected the read-only request. Check API key, IP whitelist and coin.");
+    throw new Error(
+      "ViaBTC rejected the read-only request. Check API key, IP whitelist and coin.",
+    );
   }
   return payload;
 }
@@ -86,7 +92,8 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
     const payouts = paymentRows.slice(0, 10).map((item) => {
       const row = record(item);
       return {
-        id: typeof row.id === "number" || typeof row.id === "string" ? String(row.id) : null,
+        id:
+          typeof row.id === "number" || typeof row.id === "string" ? String(row.id) : null,
         amount: numberOrNull(row.amount),
         transactionId: typeof row.tx === "string" ? row.tx : null,
         destination: maskAddress(row.address),
@@ -111,6 +118,12 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
       source: "ViaBTC official Pool API",
       note: "Read-only provider telemetry. Pool profit and payout history are not proof of receipt and never credit the member wallet or commission ledger.",
     };
-    await persistMiningProviderSnapshot(context.supabase, context.userId, "viabtc", data.coin, snapshot);
+    await persistMiningProviderSnapshot(
+      context.supabase,
+      context.userId,
+      "viabtc",
+      data.coin,
+      snapshot,
+    );
     return snapshot;
   });
