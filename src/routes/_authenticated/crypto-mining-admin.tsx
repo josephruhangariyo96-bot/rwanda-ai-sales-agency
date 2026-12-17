@@ -11,6 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import {
   createMiningContract,
+  createMiningPurchaseRequest,
+  listActiveMiningContracts,
+  listMyMiningRequests,
   listAdminMiningData,
   reviewMiningContract,
   reviewMiningPayment,
@@ -44,14 +47,62 @@ function MiningContractsAdminPage() {
   const saveRequestReview = useServerFn(reviewMiningPurchaseRequest);
   const saveLifecycle = useServerFn(updateMiningContractLifecycle);
   const savePaymentReview = useServerFn(reviewMiningPayment);
+  const createOwnPurchase = useServerFn(createMiningPurchaseRequest);
+  const fetchActiveOffers = useServerFn(listActiveMiningContracts);
+  const fetchOwnRequests = useServerFn(listMyMiningRequests);
   const [busy, setBusy] = useState<string | null>(null);
+  const offersQuery = useQuery({
+    queryKey: ["admin-own-mining-offers"],
+    queryFn: () => fetchActiveOffers(),
+    retry: false,
+  });
+  const ownRequestsQuery = useQuery({
+    queryKey: ["admin-own-mining-requests"],
+    queryFn: () => fetchOwnRequests(),
+    retry: false,
+  });
   const dataQuery = useQuery<AdminData>({
     queryKey: ["admin-crypto-mining"],
     queryFn: () => fetchData(),
     retry: false,
   });
   const data = dataQuery.data;
-  const refresh = async () => queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining"] });
+  const refresh = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining"] }),
+      queryClient.invalidateQueries({ queryKey: ["admin-own-mining-offers"] }),
+      queryClient.invalidateQueries({ queryKey: ["admin-own-mining-requests"] }),
+    ]);
+  };
+
+  const onOwnPurchase = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    setBusy("own-purchase");
+    try {
+      const result = await createOwnPurchase({
+        data: {
+          contract_id: String(values.get("contract_id")),
+          requested_units: Number(values.get("requested_units")),
+          member_note: String(values.get("member_note") ?? ""),
+        },
+      });
+      toast.success(
+        `Your purchase request ${result.reference} was submitted for independent review.`,
+      );
+      form.reset();
+      await refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Your mining purchase request could not be submitted.",
+      );
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const onCreateContract = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -268,6 +319,108 @@ function MiningContractsAdminPage() {
         <div className="rounded-xl border bg-card p-4">
           <p className="text-sm text-muted-foreground">Confirmed platform revenue</p>
           <p className="mt-1 text-2xl font-bold">{money(totalRevenue)}</p>
+        </div>
+      </section>
+
+      <section className="space-y-4 rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
+        <div>
+          <h2 className="text-xl font-semibold">Admin self-purchase — mining contracts</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Admins can purchase for their own signed-in account using the same verified offers as
+            members. The server assigns the requester identity from the session; this form cannot
+            purchase for another user. Your request and payment must be independently reviewed. You
+            cannot approve your own request or verify your own payment.
+          </p>
+        </div>
+        {offersQuery.isPending ? (
+          <p className="text-sm text-muted-foreground">Loading verified offers…</p>
+        ) : offersQuery.isError ? (
+          <p className="text-sm text-destructive">
+            Verified offers could not be loaded. Refresh and try again.
+          </p>
+        ) : !(offersQuery.data ?? []).length ? (
+          <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+            No verified active mining offers are available right now. Register a genuine provider
+            contract above, verify its evidence, and publish it before anyone can purchase.
+          </p>
+        ) : (
+          <form
+            onSubmit={(event) => void onOwnPurchase(event)}
+            className="grid gap-3 sm:grid-cols-2"
+          >
+            <div className="space-y-1 sm:col-span-2">
+              <Label htmlFor="admin-own-contract">Verified contract</Label>
+              <select id="admin-own-contract" name="contract_id" required className={inputClass}>
+                {(offersQuery.data ?? []).map((offer) => (
+                  <option key={offer.id} value={offer.id}>
+                    {offer.title} — {offer.provider_name} — {money(offer.price_per_unit_usd)} /{" "}
+                    {offer.hashrate_unit} — {offer.contract_months} months
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Field
+              name="requested_units"
+              label="Units to purchase"
+              type="number"
+              min="0.000001"
+              step="0.000001"
+              required
+            />
+            <div className="space-y-1">
+              <Label>Purchase note (optional)</Label>
+              <Input name="member_note" maxLength={1000} placeholder="Questions for the reviewer" />
+            </div>
+            <p className="text-xs text-muted-foreground sm:col-span-2">
+              The server calculates the quote from the verified contract price and validates its
+              unit limits. Submission does not charge you, activate mining, or guarantee returns.
+            </p>
+            <Button
+              type="submit"
+              disabled={busy === "own-purchase" || !(offersQuery.data ?? []).length}
+            >
+              {busy === "own-purchase" ? "Submitting…" : "Submit my mining purchase request"}
+            </Button>
+          </form>
+        )}
+        <div className="space-y-2 border-t pt-4">
+          <h3 className="font-semibold">My admin purchase requests</h3>
+          {ownRequestsQuery.isPending ? (
+            <p className="text-sm text-muted-foreground">Loading your requests…</p>
+          ) : ownRequestsQuery.isError ? (
+            <p className="text-sm text-destructive">Your requests could not be loaded.</p>
+          ) : !(ownRequestsQuery.data ?? []).length ? (
+            <p className="text-sm text-muted-foreground">
+              You have not submitted a mining contract request.
+            </p>
+          ) : (
+            (ownRequestsQuery.data ?? []).map((request) => (
+              <article key={request.id} className="rounded-lg border bg-background p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-medium">
+                    {request.reference} · {request.contract_title_snapshot}
+                  </p>
+                  <Badge variant="secondary">{request.status}</Badge>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  {request.requested_units} {request.hashrate_unit_snapshot} ·{" "}
+                  {money(request.quoted_amount_usd)} · {request.contract_months_snapshot} months
+                </p>
+                {request.status === "approved" ? (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Approved. Submit payment proof using the same account in the member Mining
+                    Contracts marketplace; activation still requires independently verified payment
+                    and provider confirmation.
+                  </p>
+                ) : null}
+                {request.admin_note ? (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Reviewer note: {request.admin_note}
+                  </p>
+                ) : null}
+              </article>
+            ))
+          )}
         </div>
       </section>
 

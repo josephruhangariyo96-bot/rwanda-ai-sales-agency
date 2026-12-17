@@ -1,0 +1,23 @@
+name: Check admin mining contract formatting
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/format-admin-mining-contracts.yml
+      - src/routes/_authenticated/crypto-mining-admin.tsx
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Check project Prettier formatting
+        run: bunx --bun prettier@3.7.3 --check 'src/routes/_authenticated/crypto-mining-admin.tsx'
