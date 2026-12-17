@@ -118,7 +118,11 @@ export function Header() {
               onClick={() => setMobileMenuOpen((open) => !open)}
               className="flex size-10 cursor-pointer touch-manipulation items-center justify-center rounded-md border border-border bg-card hover:bg-accent"
             >
-              {mobileMenuOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+              {mobileMenuOpen ? (
+                <X className="size-5" aria-hidden="true" />
+              ) : (
+                <Menu className="size-5" aria-hidden="true" />
+              )}
             </button>
             {mobileMenuOpen && (
               <nav
@@ -126,19 +130,56 @@ export function Header() {
                 aria-label="Mobile"
                 className="absolute right-0 top-full z-[70] mt-2 max-h-[calc(100dvh-5rem)] w-[min(92vw,24rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-3 shadow-xl"
               >
-                <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Main modules</p>
+                <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Main modules
+                </p>
                 {modules.map((item) => (
-                  <a key={item.to} href={item.to} onClick={() => setMobileMenuOpen(false)} className="block min-h-12 rounded-lg px-3 py-3 text-base font-medium hover:bg-accent">{item.label}</a>
+                  <a
+                    key={item.to}
+                    href={item.to}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block min-h-12 rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
+                  >
+                    {item.label}
+                  </a>
                 ))}
                 <div className="my-2 border-t border-border" />
-                <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Explore</p>
+                <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Explore
+                </p>
                 {exploreLinks.map((item) => (
-                  <a key={item.to} href={item.to} onClick={() => setMobileMenuOpen(false)} className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">{item.label}</a>
+                  <a
+                    key={item.to}
+                    href={item.to}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                  >
+                    {item.label}
+                  </a>
                 ))}
                 <div className="my-2 border-t border-border" />
-                <a href="/brief" onClick={() => setMobileMenuOpen(false)} className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent">{t.nav.brief}</a>
-                <a href="/pay" onClick={() => setMobileMenuOpen(false)} className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent">{t.nav.pay}</a>
-                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="mt-2 flex min-h-12 items-center gap-2 rounded-lg bg-whatsapp px-3 py-3 font-medium text-whatsapp-foreground"><WhatsAppIcon /> {t.cta.whatsapp}</a>
+                <a
+                  href="/brief"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
+                >
+                  {t.nav.brief}
+                </a>
+                <a
+                  href="/pay"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
+                >
+                  {t.nav.pay}
+                </a>
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 flex min-h-12 items-center gap-2 rounded-lg bg-whatsapp px-3 py-3 font-medium text-whatsapp-foreground"
+                >
+                  <WhatsAppIcon /> {t.cta.whatsapp}
+                </a>
               </nav>
             )}
           </div>
