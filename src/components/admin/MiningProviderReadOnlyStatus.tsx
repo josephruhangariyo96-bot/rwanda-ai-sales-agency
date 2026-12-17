@@ -105,7 +105,7 @@ export function MiningProviderReadOnlyStatus() {
               f2.data?.configured,
               Boolean(
                 f2.data?.connectionStatus &&
-                Object.values(f2.data.connectionStatus).some((value) => value === false),
+                  Object.values(f2.data.connectionStatus).some((value) => value === false),
               ),
             )}
           </p>
