@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,7 +39,6 @@ type Mode = "signin" | "signup" | "forgot" | "update";
 
 function AuthPage() {
   const { t } = useI18n();
-  const navigate = useNavigate();
   const search = Route.useSearch();
   const [mode, setMode] = useState<Mode>(search.reset ? "update" : "signin");
   const [busy, setBusy] = useState(false);
