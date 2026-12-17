@@ -4,7 +4,11 @@ import { persistMiningProviderSnapshot } from "@/lib/mining-telemetry.server";
 
 type JsonRecord = Record<string, unknown>;
 
-async function f2poolRead(endpoint: string, body: JsonRecord, token: string): Promise<JsonRecord> {
+async function f2poolRead(
+  endpoint: string,
+  body: JsonRecord,
+  token: string,
+): Promise<JsonRecord> {
   const response = await fetch(`https://api.f2pool.com/v2/${endpoint}`, {
     method: "POST",
     headers: {
@@ -15,7 +19,9 @@ async function f2poolRead(endpoint: string, body: JsonRecord, token: string): Pr
     signal: AbortSignal.timeout(10_000),
     cache: "no-store",
   });
-  if (!response.ok) throw new Error(`F2Pool request failed (HTTP ${response.status}).`);
+  if (!response.ok) {
+    throw new Error(`F2Pool request failed (HTTP ${response.status}).`);
+  }
   const payload: unknown = await response.json();
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     throw new Error("F2Pool returned an unexpected response.");
@@ -168,6 +174,12 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
         ? "Read-only pool data. Estimates are not guaranteed payouts; actual mining requires connected compatible hardware."
         : "Balance endpoint only for this coin in the current integration. Hashrate and worker metrics are not available through this F2Pool API module.",
     };
-    await persistMiningProviderSnapshot(context.supabase, context.userId, "f2pool", String(snapshot.currency ?? data.currency).toUpperCase(), snapshot);
+    await persistMiningProviderSnapshot(
+      context.supabase,
+      context.userId,
+      "f2pool",
+      String(snapshot.currency ?? data.currency).toUpperCase(),
+      snapshot,
+    );
     return snapshot;
   });
