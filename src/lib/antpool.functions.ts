@@ -1,7 +1,10 @@
 import { createHmac } from "node:crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { persistMiningProviderSnapshot } from "@/lib/mining-telemetry.server";
+import {
+  persistMiningProviderFailure,
+  persistMiningProviderSnapshot,
+} from "@/lib/mining-telemetry.server";
 
 type JsonRecord = Record<string, unknown>;
 const COINS = ["BTC", "LTC", "ETH", "ZEC"] as const;
@@ -101,43 +104,49 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
 
     const credentials = { apiKey, apiSecret, userId };
     const baseNonce = Date.now() * 10;
-    const account = await antPoolPost(
-      "account",
-      { coin: data.coin },
-      credentials,
-      String(baseNonce),
-    );
-    const hashrate = await antPoolPost(
-      "hashrate",
-      { coin: data.coin },
-      credentials,
-      String(baseNonce + 1),
-    );
-    const workersResponse = await antPoolPost(
-      "workers",
-      {
-        coin: data.coin,
-        clientUserId: userId,
-        groupId: "All",
-        pageEnable: "1",
-        page: "1",
-        pageSize: "50",
-      },
-      credentials,
-      String(baseNonce + 2),
-    );
-    const payoutsResponse = await antPoolPost(
-      "paymentHistoryV2",
-      {
-        coin: data.coin,
-        pageEnable: "1",
-        type: "payout",
-        page: "1",
-        pageSize: "10",
-      },
-      credentials,
-      String(baseNonce + 3),
-    );
+    let account: JsonRecord;
+    let hashrate: JsonRecord;
+    let workersResponse: JsonRecord;
+    let payoutsResponse: JsonRecord;
+    try {
+      account = await antPoolPost("account", { coin: data.coin }, credentials, String(baseNonce));
+      hashrate = await antPoolPost(
+        "hashrate",
+        { coin: data.coin },
+        credentials,
+        String(baseNonce + 1),
+      );
+      workersResponse = await antPoolPost(
+        "workers",
+        {
+          coin: data.coin,
+          clientUserId: userId,
+          groupId: "All",
+          pageEnable: "1",
+          page: "1",
+          pageSize: "50",
+        },
+        credentials,
+        String(baseNonce + 2),
+      );
+      payoutsResponse = await antPoolPost(
+        "paymentHistoryV2",
+        {
+          coin: data.coin,
+          pageEnable: "1",
+          type: "payout",
+          page: "1",
+          pageSize: "10",
+        },
+        credentials,
+        String(baseNonce + 3),
+      );
+    } catch {
+      await persistMiningProviderFailure(context.supabase, context.userId, "antpool", data.coin);
+      throw new Error(
+        "AntPool read-only check failed. Review the API key, secret, user ID and server logs.",
+      );
+    }
 
     const workerRows = Array.isArray(workersResponse.rows) ? workersResponse.rows : [];
     const payoutRows = Array.isArray(payoutsResponse.rows) ? payoutsResponse.rows : [];
