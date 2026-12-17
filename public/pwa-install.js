@@ -30,7 +30,7 @@
       color: "#ffffff",
       font: "600 14px system-ui",
       boxShadow: "0 4px 18px rgba(0,0,0,.25)",
-      cursor: "pointer"
+      cursor: "pointer",
     });
     button.addEventListener("click", async () => {
       if (!installPrompt) return;
