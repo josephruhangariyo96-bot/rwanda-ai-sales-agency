@@ -1,0 +1,31 @@
+name: Format mining provider sync patch
+
+on:
+  push:
+    branches:
+      - perf/admin-mining-provider-manual-sync-20261217
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: perf/admin-mining-provider-manual-sync-20261217
+      - uses: oven-sh/setup-bun@v2
+      - name: Format the reviewed component only
+        run: bunx --yes prettier@3.7.3 --write src/components/admin/MiningProviderReadOnlyStatus.tsx
+      - name: Commit formatter output
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/components/admin/MiningProviderReadOnlyStatus.tsx
+          if git diff --cached --quiet; then
+            echo "No formatting changes required."
+          else
+            git commit -m "style(mining): apply Prettier formatting"
+            git push origin HEAD:perf/admin-mining-provider-manual-sync-20261217
+          fi
