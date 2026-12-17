@@ -82,7 +82,9 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
       return {
         configured: false as const,
         message:
-          "Add VIABTC_API_KEY as a server-only Vercel environment variable. These read-only endpoints use API-key authentication; configure the provider IP whitelist to match the hosting egress IP.",
+          "Add VIABTC_API_KEY as a server-only Vercel environment variable. " +
+            "These read-only endpoints use API-key authentication; configure " +
+            "the provider IP whitelist to match the hosting egress IP.",
       };
     }
 
@@ -126,7 +128,9 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
       recentPayouts: payouts,
       payoutCount: numberOrNull(paymentPayload.total),
       source: "ViaBTC official Pool API",
-      note: "Read-only provider telemetry. Pool profit and payout history are not proof of receipt and never credit the member wallet or commission ledger.",
+      note:
+        "Read-only provider telemetry. Pool profit and payout history are not " +
+        "proof of receipt and never credit the member wallet or commission ledger.",
     };
     await persistMiningProviderSnapshot(
       context.supabase,
