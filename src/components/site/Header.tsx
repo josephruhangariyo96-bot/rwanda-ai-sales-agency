@@ -133,40 +133,52 @@ export function Header() {
                 Main modules
               </p>
               {modules.map((item) => (
-                <a
+                <Link
                   key={item.to}
-                  href={item.to}
+                  to={item.to}
+                  onClick={(event) => {
+                    event.currentTarget.closest("details")?.removeAttribute("open");
+                  }}
                   className="block rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
                 >
                   {item.label}
-                </a>
+                </Link>
               ))}
               <div className="my-2 border-t border-border" />
               <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Explore
               </p>
               {exploreLinks.map((item) => (
-                <a
+                <Link
                   key={item.to}
-                  href={item.to}
+                  to={item.to}
+                  onClick={(event) => {
+                    event.currentTarget.closest("details")?.removeAttribute("open");
+                  }}
                   className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
                   {item.label}
-                </a>
+                </Link>
               ))}
               <div className="my-2 border-t border-border" />
-              <a
-                href="/brief"
+              <Link
+                to="/brief"
+                onClick={(event) => {
+                  event.currentTarget.closest("details")?.removeAttribute("open");
+                }}
                 className="block rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
               >
                 {t.nav.brief}
-              </a>
-              <a
-                href="/pay"
+              </Link>
+              <Link
+                to="/pay"
+                onClick={(event) => {
+                  event.currentTarget.closest("details")?.removeAttribute("open");
+                }}
                 className="block rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
               >
                 {t.nav.pay}
-              </a>
+              </Link>
               <a
                 href={WHATSAPP_URL}
                 target="_blank"
