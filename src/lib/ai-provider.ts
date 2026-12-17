@@ -19,7 +19,11 @@ export type GatewayResult = { ok: true; content: string } | { ok: false; error: 
  */
 export async function generateWithConfiguredProviders(
   input: { systemPrompt: string; userPrompt: string },
-  config: { geminiApiKey?: string; openRouterApiKeys?: Array<string | undefined> },
+  config: {
+    geminiApiKey?: string;
+    openRouterApiKeys?: Array<string | undefined>;
+    aiGatewayApiKey?: string;
+  },
   fetchImpl: GatewayFetch = fetch,
 ): Promise<GatewayResult> {
   let lastResult: GatewayResult = { ok: false, error: "not_configured" };
@@ -42,6 +46,14 @@ export async function generateWithConfiguredProviders(
     if (result.ok) return result;
     lastResult = result;
     console.warn("[AI] OpenRouter provider fallback", { error: result.error });
+  }
+
+  const gatewayApiKey = config.aiGatewayApiKey?.trim();
+  if (gatewayApiKey) {
+    const result = await generateWithGateway({ ...input, apiKey: gatewayApiKey }, fetchImpl);
+    if (result.ok) return result;
+    lastResult = result;
+    console.warn("[AI] Vercel AI Gateway fallback", { error: result.error });
   }
   return lastResult;
 }

@@ -31,9 +31,10 @@ async function generateSummary(coin: Record<string, unknown>) {
   const userPrompt = JSON.stringify(coin);
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   const openRouterKeys = [process.env.OPENROUTER_API_KEY, process.env.OPENROUTERAPIKEY];
+  const aiGatewayApiKey = process.env.AI_GATEWAY_API_KEY?.trim();
   const generated = await generateWithConfiguredProviders(
     { systemPrompt, userPrompt },
-    { geminiApiKey: geminiKey, openRouterApiKeys: openRouterKeys },
+    { geminiApiKey: geminiKey, openRouterApiKeys: openRouterKeys, aiGatewayApiKey },
   );
   const providerFailures = generated.ok ? [] : [generated.error];
 
@@ -44,6 +45,7 @@ async function generateSummary(coin: Record<string, unknown>) {
     console.error("[Crypto AI] Provider attempts failed", {
       geminiConfigured: Boolean(geminiKey),
       openRouterConfigured: openRouterKeys.some((key) => Boolean(key?.trim())),
+      aiGatewayConfigured: Boolean(aiGatewayApiKey),
       failures: providerFailures,
     });
     throw new Error(`Configured AI providers failed: ${diagnostic}`);
@@ -136,7 +138,8 @@ async function runScan(request: Request) {
     let aiError: string | null = null;
     const geminiKey = process.env.GEMINI_API_KEY?.trim();
     const openRouterKeys = [process.env.OPENROUTER_API_KEY, process.env.OPENROUTERAPIKEY];
-    if (geminiKey || openRouterKeys.some((key) => Boolean(key?.trim()))) {
+    const aiGatewayApiKey = process.env.AI_GATEWAY_API_KEY?.trim();
+    if (geminiKey || openRouterKeys.some((key) => Boolean(key?.trim())) || aiGatewayApiKey) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data: storedCoins, error: selectError } = await (admin as any)
         .from("crypto_market_assets")
@@ -181,7 +184,7 @@ async function runScan(request: Request) {
         }
       }
     } else {
-      aiError = "Neither GEMINI_API_KEY nor OPENROUTER_API_KEY is configured for production.";
+      aiError = "No Gemini, OpenRouter or AI Gateway key is configured for production.";
     }
 
     const status = aiError ? "partial" : "completed";
