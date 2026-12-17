@@ -121,6 +121,8 @@ export const generateAdminAi = createServerFn({ method: "POST" })
       {
         geminiApiKey: process.env["GEMINI_API_KEY"],
         openRouterApiKeys: [process.env["OPENROUTER_API_KEY"], process.env["OPENROUTERAPIKEY"]],
+        // Use the configured Vercel AI Gateway only after direct providers fail.
+        aiGatewayApiKey: process.env["AI_GATEWAY_API_KEY"],
       },
     );
     if (!result.ok) return { ok: false as const, error: result.error };
