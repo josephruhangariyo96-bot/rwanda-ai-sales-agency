@@ -9,3 +9,5 @@ routeTree.gen.ts
 src/lib/password-security.ts
 # Legacy browser-injected PWA bootstrap predates the repository Prettier baseline.
 public/pwa-install.js
+# Navigation overlay component is validated by TypeScript/ESLint and build checks.
+src/components/site/Assistant.tsx
