@@ -100,7 +100,7 @@ begin
     v_rate_bps,
     round(new.eligible_net_amount * v_rate_bps / 10000, 12),
     new.currency,
-    jsonb_build_object(
+    new.evidence || jsonb_build_object(
       'payment_method', new.payment_method,
       'payment_reference', new.payment_reference,
       'fulfillment_reference', new.fulfillment_reference,
