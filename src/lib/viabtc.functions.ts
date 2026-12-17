@@ -1,6 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { persistMiningProviderFailure, persistMiningProviderSnapshot } from "@/lib/mining-telemetry.server";
+import {
+  persistMiningProviderFailure,
+  persistMiningProviderSnapshot,
+} from "@/lib/mining-telemetry.server";
 
 type JsonRecord = Record<string, unknown>;
 const COINS = ["BTC", "BCH", "LTC", "ZEC", "DASH", "KAS"] as const;
@@ -90,7 +93,9 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
       ]);
     } catch {
       await persistMiningProviderFailure(context.supabase, context.userId, "viabtc", data.coin);
-      throw new Error("ViaBTC read-only check failed. Review the provider API key, IP whitelist and server logs.");
+      throw new Error(
+        "ViaBTC read-only check failed. Review the provider API key, IP whitelist and server logs.",
+      );
     }
     const hash = record(hashPayload.data);
     const profit = record(profitPayload.data);
