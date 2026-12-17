@@ -55,7 +55,7 @@ export function MiningProviderReadOnlyStatus() {
           </p>
         </div>
         <Button type="button" variant="outline" onClick={() => void refresh()}>
-          Sync providers
+          Sync all mining providers
         </Button>
       </div>
       <div className="grid gap-3 lg:grid-cols-3">
