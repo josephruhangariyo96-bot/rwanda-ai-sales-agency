@@ -106,7 +106,7 @@ begin
       'fulfillment_reference', new.fulfillment_reference,
       'verified_by', new.verified_by,
       'verified_at', new.verified_at
-    ) || new.evidence
+    )
   )
   on conflict (owner_user_id, source_table, source_id) do nothing;
 
@@ -209,7 +209,16 @@ begin
     from public.module_verified_revenue_events
     where module_key = p_module_key
       and payment_reference = btrim(p_payment_reference)
-      and fulfillment_reference = btrim(p_fulfillment_reference);
+      and fulfillment_reference = btrim(p_fulfillment_reference)
+      and member_user_id = p_member_user_id
+      and gross_amount = p_gross_amount
+      and eligible_net_amount = p_eligible_net_amount
+      and currency = p_currency
+      and payment_method = p_payment_method;
+
+    if v_id is null then
+      raise exception 'Duplicate payment and fulfillment references conflict with an existing revenue event';
+    end if;
   end if;
 
   return v_id;
