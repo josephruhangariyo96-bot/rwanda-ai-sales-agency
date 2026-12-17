@@ -136,7 +136,9 @@ export function Header() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}
+                  onClick={(event) => {
+                    event.currentTarget.closest("details")?.removeAttribute("open");
+                  }}
                   className="block rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
                 >
                   {item.label}
@@ -150,7 +152,9 @@ export function Header() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}
+                  onClick={(event) => {
+                    event.currentTarget.closest("details")?.removeAttribute("open");
+                  }}
                   className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
                   {item.label}
@@ -159,14 +163,18 @@ export function Header() {
               <div className="my-2 border-t border-border" />
               <Link
                 to="/brief"
-                onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}
+                onClick={(event) => {
+                    event.currentTarget.closest("details")?.removeAttribute("open");
+                  }}
                 className="block rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
               >
                 {t.nav.brief}
               </Link>
               <Link
                 to="/pay"
-                onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}
+                onClick={(event) => {
+                    event.currentTarget.closest("details")?.removeAttribute("open");
+                  }}
                 className="block rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
               >
                 {t.nav.pay}
