@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { persistMiningProviderSnapshot } from "@/lib/mining-telemetry.server";
 
 type JsonRecord = Record<string, unknown>;
 const COINS = ["BTC", "LTC", "ETH", "ZEC"] as const;
@@ -149,7 +150,7 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
       };
     });
 
-    return {
+    const snapshot = {
       configured: true as const,
       coin: data.coin,
       checkedAt: new Date().toISOString(),
@@ -174,4 +175,6 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
       source: "AntPool official User API",
       note: "Read-only pool telemetry. Pool balance and payment history are not proof of receipt and never credit the member wallet or commission ledger.",
     };
+    await persistMiningProviderSnapshot(context.supabase, context.userId, "antpool", data.coin, snapshot);
+    return snapshot;
   });
