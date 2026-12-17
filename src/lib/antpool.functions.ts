@@ -8,7 +8,9 @@ const COINS = ["BTC", "LTC", "ETH", "ZEC"] as const;
 type Coin = (typeof COINS)[number];
 
 function record(value: unknown): JsonRecord {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as JsonRecord) : {};
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as JsonRecord)
+    : {};
 }
 
 function numberOrNull(value: unknown): number | null {
@@ -23,7 +25,9 @@ function numberOrNull(value: unknown): number | null {
 
 function maskAddress(value: unknown): string | null {
   if (typeof value !== "string" || !value) return null;
-  return value.length < 12 ? "••••" : value.slice(0, 5) + "…" + value.slice(-5);
+  return value.length < 12
+    ? "••••"
+    : value.slice(0, 5) + "…" + value.slice(-5);
 }
 
 function sign(userId: string, apiKey: string, nonce: string, secret: string) {
@@ -39,7 +43,12 @@ async function antPoolPost(
   credentials: { apiKey: string; apiSecret: string; userId: string },
   nonce: string,
 ): Promise<JsonRecord> {
-  const signature = sign(credentials.userId, credentials.apiKey, nonce, credentials.apiSecret);
+  const signature = sign(
+    credentials.userId,
+    credentials.apiKey,
+    nonce,
+    credentials.apiSecret,
+  );
   const body = new URLSearchParams({
     ...fields,
     key: credentials.apiKey,
@@ -140,7 +149,8 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
     const payouts = payoutRows.slice(0, 10).map((item) => {
       const row = record(item);
       return {
-        id: typeof row.id === "number" || typeof row.id === "string" ? String(row.id) : null,
+        id:
+          typeof row.id === "number" || typeof row.id === "string" ? String(row.id) : null,
         amount: numberOrNull(
           typeof row.amount === "string" ? row.amount.replace(/^-/, "") : row.amount,
         ),
@@ -175,6 +185,12 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
       source: "AntPool official User API",
       note: "Read-only pool telemetry. Pool balance and payment history are not proof of receipt and never credit the member wallet or commission ledger.",
     };
-    await persistMiningProviderSnapshot(context.supabase, context.userId, "antpool", data.coin, snapshot);
+    await persistMiningProviderSnapshot(
+      context.supabase,
+      context.userId,
+      "antpool",
+      data.coin,
+      snapshot,
+    );
     return snapshot;
   });
