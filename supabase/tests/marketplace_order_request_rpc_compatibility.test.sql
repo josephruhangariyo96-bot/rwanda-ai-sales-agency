@@ -1,7 +1,6 @@
 -- pgTAP regression checks for the legacy seven-argument AI Market order RPC.
 -- Run after the full migration chain in a disposable Supabase database.
-begin;
-select plan(8);
+select plan(12);
 
 select ok(
   to_regprocedure('public.submit_marketplace_order_request(text,text,text,text,text,boolean,integer)') is not null,
@@ -32,76 +31,98 @@ select ok(
   'legacy RPC preserves its default quantity argument'
 );
 
+select lives_ok(
+  'create temporary table rpc_compat_test_orders (scenario text primary key, order_number text not null)',
+  'create temporary order reference table for isolated regression checks'
+);
+
+select lives_ok(
+  $sql$
+    insert into rpc_compat_test_orders
+    select 'legacy_explicit', order_number
+      from public.submit_marketplace_order_request(
+        'Regression Customer',
+        'legacy-explicit@tests.invalid',
+        null,
+        'Business website or landing page',
+        'Please build a small business website.',
+        true,
+        2::integer
+      )
+  $sql$,
+  'legacy explicit-quantity call executes'
+);
+
+select lives_ok(
+  $sql$
+    insert into rpc_compat_test_orders
+    select 'legacy_default', order_number
+      from public.submit_marketplace_order_request(
+        'Regression Customer',
+        'legacy-default@tests.invalid',
+        null,
+        'AI-assisted content package',
+        'Please prepare a small content package.',
+        true
+      )
+  $sql$,
+  'legacy default-quantity call executes'
+);
+
+select lives_ok(
+  $sql$
+    insert into rpc_compat_test_orders
+    select 'new_crypto', order_number
+      from public.submit_marketplace_order_request(
+        'Regression Customer',
+        'new-crypto@tests.invalid',
+        null,
+        'WhatsApp Business workflow planning',
+        'Please plan an automated WhatsApp workflow.',
+        true,
+        'crypto'::text
+      )
+  $sql$,
+  'new payment-choice overload executes'
+);
+
 select ok(
-  (with created as materialized (
-     select order_number
-       from public.submit_marketplace_order_request(
-         'Regression Customer',
-         'legacy-explicit-' || gen_random_uuid()::text || '@example.invalid',
-         null,
-         'Business website or landing page',
-         'Please build a small business website.',
-         true,
-         2::integer
-       )
-   )
-   select exists (
-     select 1
-       from public.orders o
-       join created c on c.order_number = o.order_number
-      where o.quantity = 2
-        and o.preferred_payment_method = 'momo'
-        and o.currency = 'RWF'
-   )),
+  exists (
+    select 1
+      from public.orders o
+      join rpc_compat_test_orders t on t.order_number = o.order_number
+     where t.scenario = 'legacy_explicit'
+       and o.quantity = 2
+       and o.preferred_payment_method = 'momo'
+       and o.currency = 'RWF'
+  ),
   'legacy explicit-quantity call creates a MoMo/RWF order'
 );
 
 select ok(
-  (with created as materialized (
-     select order_number
-       from public.submit_marketplace_order_request(
-         'Regression Customer',
-         'legacy-default-' || gen_random_uuid()::text || '@example.invalid',
-         null,
-         'AI-assisted content package',
-         'Please prepare a small content package.',
-         true
-       )
-   )
-   select exists (
-     select 1
-       from public.orders o
-       join created c on c.order_number = o.order_number
-      where o.quantity = 1
-        and o.preferred_payment_method = 'momo'
-        and o.currency = 'RWF'
-   )),
+  exists (
+    select 1
+      from public.orders o
+      join rpc_compat_test_orders t on t.order_number = o.order_number
+     where t.scenario = 'legacy_default'
+       and o.quantity = 1
+       and o.preferred_payment_method = 'momo'
+       and o.currency = 'RWF'
+  ),
   'legacy default-quantity call creates a MoMo/RWF order'
 );
 
 select ok(
-  (with created as materialized (
-     select order_number
-       from public.submit_marketplace_order_request(
-         'Regression Customer',
-         'new-crypto-' || gen_random_uuid()::text || '@example.invalid',
-         null,
-         'WhatsApp Business workflow planning',
-         'Please plan an automated WhatsApp workflow.',
-         true,
-         'crypto'::text
-       )
-   )
-   select exists (
-     select 1
-       from public.orders o
-       join created c on c.order_number = o.order_number
-      where o.quantity = 1
-        and o.preferred_payment_method = 'crypto'
-        and o.currency = 'USDT'
-   )),
+  exists (
+    select 1
+      from public.orders o
+      join rpc_compat_test_orders t on t.order_number = o.order_number
+     where t.scenario = 'new_crypto'
+       and o.quantity = 1
+       and o.preferred_payment_method = 'crypto'
+       and o.currency = 'USDT'
+  ),
   'new payment-choice overload preserves the USDT settlement currency'
 );
 
 select * from finish();
-rollback;
