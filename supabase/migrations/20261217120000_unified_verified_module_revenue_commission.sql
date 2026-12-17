@@ -177,6 +177,16 @@ begin
     raise exception 'Member account not found';
   end if;
 
+  if not exists (
+    select 1
+    from public.member_module_access
+    where user_id = p_member_user_id
+      and module_key = p_module_key
+      and active = true
+  ) then
+    raise exception 'Member does not have active access to this module';
+  end if;
+
   insert into public.module_verified_revenue_events (
     module_key,
     member_user_id,
