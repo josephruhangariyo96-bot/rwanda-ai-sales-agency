@@ -130,22 +130,23 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       connectionStatus.hashrate !== true &&
       connectionStatus.workers !== true
     ) {
-      const telemetryAsset = (
-        {
-          bitcoin: "BTC",
-          "bitcoin-cash": "BCH",
-          litecoin: "LTC",
-          dogecoin: "DOGE",
-          "ethereum-classic": "ETC",
-          zcash: "ZEC",
-          dash: "DASH",
-          conflux: "CFX",
-          decred: "DCR",
-          handshake: "HNS",
-          kadena: "KDA",
-          nervos: "CKB",
-        } as Record<string, string>
-      )[data.currency] ?? "BTC";
+      const telemetryAsset =
+        (
+          {
+            bitcoin: "BTC",
+            "bitcoin-cash": "BCH",
+            litecoin: "LTC",
+            dogecoin: "DOGE",
+            "ethereum-classic": "ETC",
+            zcash: "ZEC",
+            dash: "DASH",
+            conflux: "CFX",
+            decred: "DCR",
+            handshake: "HNS",
+            kadena: "KDA",
+            nervos: "CKB",
+          } as Record<string, string>
+        )[data.currency] ?? "BTC";
       await persistMiningProviderFailure(
         context.supabase,
         context.userId,
