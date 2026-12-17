@@ -25,12 +25,19 @@ function StatusCard({
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold">{name}</h3>
         <span className="text-xs text-muted-foreground">
-          {loading ? "Checking…" : error ? "Request failed" : configured ? "Connected" : "Not configured"}
+          {loading
+            ? "Checking…"
+            : error
+              ? "Request failed"
+              : configured
+                ? "Connected"
+                : "Not configured"}
         </span>
       </div>
       {error ? (
         <p className="mt-2 text-sm text-destructive">
-          Provider request failed. Check API permissions, account name and provider IP restrictions.
+          Provider request failed. Check API permissions, account name and provider IP
+          restrictions.
         </p>
       ) : configured === false ? (
         <p className="mt-2 text-sm text-muted-foreground">
@@ -96,7 +103,8 @@ export function MiningProviderReadOnlyStatus() {
         <div>
           <h2 className="text-xl font-bold">Mining provider API checks</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Admin-only, read-only checks. Pool balances and estimated earnings never credit member wallets or the 20% commission ledger.
+            Admin-only, read-only checks. Pool balances and estimated earnings never credit member
+            wallets or the 20% commission ledger.
           </p>
         </div>
         <Button type="button" variant="outline" onClick={() => void refresh()}>
@@ -110,12 +118,16 @@ export function MiningProviderReadOnlyStatus() {
           error={viaQuery.isError}
           configured={via?.configured}
           checkedAt={via?.checkedAt}
-          metrics={via?.configured ? [
-            ["10m hashrate", via.hashrate10m],
-            ["Active workers", via.activeWorkers],
-            ["Pool profit", via.totalProfit],
-            ["Recent payouts", via.payoutCount],
-          ] : []}
+          metrics={
+            via?.configured
+              ? [
+                  ["10m hashrate", via.hashrate10m],
+                  ["Active workers", via.activeWorkers],
+                  ["Pool profit", via.totalProfit],
+                  ["Recent payouts", via.payoutCount],
+                ]
+              : []
+          }
         />
         <StatusCard
           name="F2Pool · Bitcoin"
@@ -123,12 +135,16 @@ export function MiningProviderReadOnlyStatus() {
           error={f2Query.isError}
           configured={f2?.configured}
           checkedAt={f2?.checkedAt}
-          metrics={f2?.configured ? [
-            ["Balance", f2.balance],
-            ["24h hashrate", f2.average24hHashrate],
-            ["Online workers", f2.onlineWorkers],
-            ["Paid", f2.paid],
-          ] : []}
+          metrics={
+            f2?.configured
+              ? [
+                  ["Balance", f2.balance],
+                  ["24h hashrate", f2.average24hHashrate],
+                  ["Online workers", f2.onlineWorkers],
+                  ["Paid", f2.paid],
+                ]
+              : []
+          }
         />
         <StatusCard
           name="AntPool · BTC"
@@ -136,16 +152,21 @@ export function MiningProviderReadOnlyStatus() {
           error={antQuery.isError}
           configured={ant?.configured}
           checkedAt={ant?.checkedAt}
-          metrics={ant?.configured ? [
-            ["Balance", ant.balance],
-            ["24h hashrate", ant.hashrate1d],
-            ["Active workers", ant.activeWorkers],
-            ["Paid out", ant.paidOut],
-          ] : []}
+          metrics={
+            ant?.configured
+              ? [
+                  ["Balance", ant.balance],
+                  ["24h hashrate", ant.hashrate1d],
+                  ["Active workers", ant.activeWorkers],
+                  ["Paid out", ant.paidOut],
+                ]
+              : []
+          }
         />
       </div>
       <p className="text-xs text-muted-foreground">
-        A successful API response confirms read-only account access only. It does not prove that a miner is running, that a payout reached a wallet, or that the platform earned revenue.
+        A successful API response confirms read-only account access only. It does not prove that a
+        miner is running, that a payout reached a wallet, or that the platform earned revenue.
       </p>
     </section>
   );
