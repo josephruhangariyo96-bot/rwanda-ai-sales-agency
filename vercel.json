@@ -4,6 +4,10 @@
     {
       "path": "/api/crypto-ai-scan",
       "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/crypto-opportunity-discovery",
+      "schedule": "30 3 * * *"
     }
   ],
   "headers": [
