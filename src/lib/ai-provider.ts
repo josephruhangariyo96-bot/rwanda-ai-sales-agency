@@ -19,7 +19,11 @@ export type GatewayResult = { ok: true; content: string } | { ok: false; error: 
  */
 export async function generateWithConfiguredProviders(
   input: { systemPrompt: string; userPrompt: string },
-  config: { geminiApiKey?: string; openRouterApiKeys?: Array<string | undefined>; aiGatewayApiKey?: string },
+  config: {
+    geminiApiKey?: string;
+    openRouterApiKeys?: Array<string | undefined>;
+    aiGatewayApiKey?: string;
+  },
   fetchImpl: GatewayFetch = fetch,
 ): Promise<GatewayResult> {
   let lastResult: GatewayResult = { ok: false, error: "not_configured" };
