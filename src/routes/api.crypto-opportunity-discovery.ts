@@ -32,8 +32,7 @@ async function runDiscovery(request: Request) {
 
   for (const candidate of OFFICIAL_POOL_SOURCES) {
     try {
-      // Reachability does NOT verify a contract, payout, country eligibility,
-      // profitability, or the existence of a free/purchased mining offer.
+      // Reachability does NOT verify a contract, payout, eligibility or profitability.
       const response = await fetch(candidate.official_url, {
         method: "GET",
         redirect: "follow",
@@ -70,22 +69,16 @@ async function runDiscovery(request: Request) {
           category: "pow_mining",
           network: "Bitcoin",
           official_url: candidate.official_url,
-          eligibility:
-            "Requires compatible mining hardware, a provider account and confirmation of current provider terms. Rwanda eligibility is not independently confirmed.",
-          geography:
-            "Country access must be confirmed against the provider's current terms before publication. A reachable website does not prove Rwanda eligibility.",
-          fees_note:
-            "Fees, minimum payout, hardware costs and electricity costs must be checked on the provider's current official terms.",
-          payout_conditions:
-            "Mining pool participation is not a hosted mining contract. Payout depends on actual accepted hashrate, pool rules and the account threshold.",
+          eligibility: "Requires ASIC hardware and provider account; check current terms and Rwanda access.",
+          geography: "Rwanda eligibility is not confirmed; admin review is required.",
+          fees_note: "Check current provider fees, payout threshold, hardware and electricity costs.",
+          payout_conditions: "Pool payouts depend on accepted hashrate and current provider rules.",
           risk_level: "unverified",
           verification_status: "pending",
           access_model: "hardware",
           asset_kind: "unknown",
-          reward_details:
-            "Candidate source discovered by the scheduled official-source scan. Admin review is required; no earnings or contract availability are asserted.",
-          supported_devices:
-            "Compatible ASIC mining hardware; verify current provider requirements.",
+          reward_details: "Official source candidate only; no contract or earnings are verified.",
+          supported_devices: "Compatible ASIC mining hardware; check provider requirements.",
         });
       if (insertError) throw new Error(insertError.message);
       results.push({
@@ -104,8 +97,7 @@ async function runDiscovery(request: Request) {
   return json({
     ok: true,
     scope: "curated_official_pool_sources_only",
-    note:
-      "Reachability is not verification. New candidates remain pending until an administrator checks eligibility, terms, fees, hardware and payout evidence.",
+    note: "New candidates remain pending until an administrator verifies all provider claims.",
     scanned: OFFICIAL_POOL_SOURCES.length,
     results,
   });
