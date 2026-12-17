@@ -64,7 +64,7 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
     });
     if (roleError || isAdmin !== true) throw new Error("Admin access required.");
 
-    const apiKey = process.env.VIABTC_API_KEY;
+    const apiKey = process.env.VIABTC_API_KEY ?? process.env.VIABTC_API_JOSEMIKE1;
     if (!apiKey) {
       return {
         configured: false as const,
