@@ -1,4 +1,5 @@
-import { ChevronDown, Menu } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { LANGS, LANG_LABELS, LANG_NAMES } from "@/lib/i18n-dict";
@@ -32,6 +33,7 @@ export function LanguageSwitcher() {
 
 export function Header() {
   const { t } = useI18n();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const modules = [
     { to: "/business-hub", label: "AI Africa Business Hub" },
@@ -106,66 +108,81 @@ export function Header() {
             </a>
           </Button>
 
-          {/* Native details/summary and ordinary links work without client-side router hydration. */}
-          <details className="relative xl:hidden">
-            <summary
-              aria-label={t.nav.menu}
-              className="flex size-10 cursor-pointer select-none touch-manipulation list-none items-center justify-center rounded-md border border-border bg-card hover:bg-accent [&::-webkit-details-marker]:hidden"
+          {/* A real button keeps the mobile menu reliably tappable on touch devices. */}
+          <div className="relative xl:hidden">
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? "Close menu" : t.nav.menu}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-main-navigation"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="flex size-10 cursor-pointer touch-manipulation items-center justify-center rounded-md border border-border bg-card hover:bg-accent"
             >
-              <Menu className="size-5" aria-hidden="true" />
-            </summary>
-            <nav
-              aria-label="Mobile"
-              className="absolute right-0 top-full z-[70] mt-2 max-h-[calc(100dvh-5rem)] w-[min(92vw,24rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-3 shadow-xl"
-            >
-              <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Main modules
-              </p>
-              {modules.map((item) => (
+              {mobileMenuOpen ? (
+                <X className="size-5" aria-hidden="true" />
+              ) : (
+                <Menu className="size-5" aria-hidden="true" />
+              )}
+            </button>
+            {mobileMenuOpen && (
+              <nav
+                id="mobile-main-navigation"
+                aria-label="Mobile"
+                className="absolute right-0 top-full z-[70] mt-2 max-h-[calc(100dvh-5rem)] w-[min(92vw,24rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-3 shadow-xl"
+              >
+                <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Main modules
+                </p>
+                {modules.map((item) => (
+                  <a
+                    key={item.to}
+                    href={item.to}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block min-h-12 rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+                <div className="my-2 border-t border-border" />
+                <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Explore
+                </p>
+                {exploreLinks.map((item) => (
+                  <a
+                    key={item.to}
+                    href={item.to}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+                <div className="my-2 border-t border-border" />
                 <a
-                  key={item.to}
-                  href={item.to}
-                  className="block min-h-12 rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
+                  href="/brief"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
                 >
-                  {item.label}
+                  {t.nav.brief}
                 </a>
-              ))}
-              <div className="my-2 border-t border-border" />
-              <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Explore
-              </p>
-              {exploreLinks.map((item) => (
                 <a
-                  key={item.to}
-                  href={item.to}
-                  className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                  href="/pay"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
                 >
-                  {item.label}
+                  {t.nav.pay}
                 </a>
-              ))}
-              <div className="my-2 border-t border-border" />
-              <a
-                href="/brief"
-                className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
-              >
-                {t.nav.brief}
-              </a>
-              <a
-                href="/pay"
-                className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
-              >
-                {t.nav.pay}
-              </a>
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-2 flex min-h-12 items-center gap-2 rounded-lg bg-whatsapp px-3 py-3 font-medium text-whatsapp-foreground"
-              >
-                <WhatsAppIcon /> {t.cta.whatsapp}
-              </a>
-            </nav>
-          </details>
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 flex min-h-12 items-center gap-2 rounded-lg bg-whatsapp px-3 py-3 font-medium text-whatsapp-foreground"
+                >
+                  <WhatsAppIcon /> {t.cta.whatsapp}
+                </a>
+              </nav>
+            )}
+          </div>
         </div>
       </div>
     </header>

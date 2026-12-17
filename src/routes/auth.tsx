@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,7 +39,6 @@ type Mode = "signin" | "signup" | "forgot" | "update";
 
 function AuthPage() {
   const { t } = useI18n();
-  const navigate = useNavigate();
   const search = Route.useSearch();
   const [mode, setMode] = useState<Mode>(search.reset ? "update" : "signin");
   const [busy, setBusy] = useState(false);
@@ -74,7 +73,7 @@ function AuthPage() {
       if (mode === "signin") {
         const { error: err } = await supabase.auth.signInWithPassword({ email, password });
         if (err) throw err;
-        await navigate({ to: "/admin" });
+        window.location.assign(search.redirect ?? "/admin");
       } else if (mode === "signup") {
         const { error: err } = await supabase.auth.signUp({
           email,
@@ -97,7 +96,7 @@ function AuthPage() {
         const { error: err } = await supabase.auth.updateUser({ password });
         if (err) throw err;
         setMessage(t.auth.passwordUpdated);
-        await navigate({ to: "/admin" });
+        window.location.assign(search.redirect ?? "/admin");
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t.form.error);
