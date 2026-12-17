@@ -90,10 +90,10 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
     const { data: isAdmin, error: roleError } = await context.supabase.rpc(
       "has_role",
       {
-      _user_id: context.userId,
+        _user_id: context.userId,
         _role: "admin",
       },
-    });
+    );
     if (roleError || isAdmin !== true) {
       throw new Error("Admin access required.");
     }
