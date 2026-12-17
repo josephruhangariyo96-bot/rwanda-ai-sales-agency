@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { persistMiningProviderSnapshot } from "@/lib/mining-telemetry.server";
+import { persistMiningProviderFailure, persistMiningProviderSnapshot } from "@/lib/mining-telemetry.server";
 
 type JsonRecord = Record<string, unknown>;
 const COINS = ["BTC", "BCH", "LTC", "ZEC", "DASH", "KAS"] as const;
@@ -79,11 +79,19 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
     }
 
     const params = { coin: data.coin };
-    const [hashPayload, profitPayload, paymentPayload] = await Promise.all([
-      viaBtcGet("hashrate", params, apiKey),
-      viaBtcGet("profit", params, apiKey),
-      viaBtcGet("wallet/payment/history", { ...params, limit: "10" }, apiKey),
-    ]);
+    let hashPayload: JsonRecord;
+    let profitPayload: JsonRecord;
+    let paymentPayload: JsonRecord;
+    try {
+      [hashPayload, profitPayload, paymentPayload] = await Promise.all([
+        viaBtcGet("hashrate", params, apiKey),
+        viaBtcGet("profit", params, apiKey),
+        viaBtcGet("wallet/payment/history", { ...params, limit: "10" }, apiKey),
+      ]);
+    } catch {
+      await persistMiningProviderFailure(context.supabase, context.userId, "viabtc", data.coin);
+      throw new Error("ViaBTC read-only check failed. Review the provider API key, IP whitelist and server logs.");
+    }
     const hash = record(hashPayload.data);
     const profit = record(profitPayload.data);
     const paymentRows = Array.isArray(paymentPayload.data) ? paymentPayload.data : [];
