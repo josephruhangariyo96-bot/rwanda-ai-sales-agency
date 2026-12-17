@@ -32,11 +32,13 @@ export const generateStudioContent = createServerFn({ method: "POST" })
     // This prevents a rejected OpenRouter key from blocking a valid Gemini configuration.
     const geminiKey = process.env["GEMINI_API_KEY"]?.trim();
     const openRouterKeys = [process.env["OPENROUTER_API_KEY"], process.env["OPENROUTERAPIKEY"]];
+    const aiGatewayApiKey = process.env["AI_GATEWAY_API_KEY"]?.trim();
     console.info("[AI] Provider configuration", {
       openRouterConfigured: openRouterKeys.some((key) => Boolean(key?.trim())),
+      aiGatewayConfigured: Boolean(aiGatewayApiKey),
       geminiConfigured: Boolean(geminiKey),
     });
-    if (!geminiKey && !openRouterKeys.some((key) => Boolean(key?.trim())))
+    if (!geminiKey && !openRouterKeys.some((key) => Boolean(key?.trim())) && !aiGatewayApiKey)
       return { ok: false as const, error: "not_configured" as const };
 
     if (!studioRequestLimiter.allow(context.userId)) {
@@ -94,7 +96,7 @@ Create the requested content using the instructions. Make the result coherent an
 
     const generated = await generateWithConfiguredProviders(
       { systemPrompt, userPrompt },
-      { geminiApiKey: geminiKey, openRouterApiKeys: openRouterKeys },
+      { geminiApiKey: geminiKey, openRouterApiKeys: openRouterKeys, aiGatewayApiKey },
     );
 
     if (!generated.ok) {
