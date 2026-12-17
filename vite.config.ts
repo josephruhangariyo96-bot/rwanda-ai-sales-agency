@@ -21,11 +21,11 @@ export default defineConfig({
   vite: { plugins: [pwaHead] },
   tanstackStart: {
     router: {
-      // The route files and generated tree both live under src/.
-      // Using "routes" here made the generator scan the wrong directory
-      // and silently left the committed route tree stale.
-      routesDirectory: "routes",
-      generatedRouteTree: "routeTree.gen.ts",
+      // Vite's project root is the repository root; route paths must therefore
+      // include src/ to scan the actual file-route directory and emit the tree
+      // beside the router source. Keep this aligned with src/router.tsx.
+      routesDirectory: "src/routes",
+      generatedRouteTree: "src/routeTree.gen.ts",
     },
     server: { entry: "server" },
   },
