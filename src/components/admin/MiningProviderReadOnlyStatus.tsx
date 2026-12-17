@@ -11,6 +11,7 @@ function statusText(pending: boolean, failed: boolean, configured?: boolean) {
   return configured ? "Connected" : "Credentials not detected";
 }
 
+// prettier-ignore
 export function MiningProviderReadOnlyStatus() {
   const queryClient = useQueryClient();
   const viaBTC = useServerFn(getViaBTCReadOnlyStatus);
