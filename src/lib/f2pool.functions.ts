@@ -75,8 +75,12 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
     });
     if (roleError || !isAdmin) throw new Error("Admin access required.");
 
-    const token = process.env.F2POOL_API_TOKEN ?? process.env.F2POOL_API_JOSEMIKE;
-    const username = process.env.F2POOL_MINING_USERNAME ?? process.env.F2POOL_MINING_JOSEMIKE;
+    const token = [process.env.F2POOL_API_TOKEN, process.env.F2POOL_API_JOSEMIKE]
+      .map((value) => value?.trim())
+      .find((value) => Boolean(value));
+    const username = [process.env.F2POOL_MINING_USERNAME, process.env.F2POOL_MINING_JOSEMIKE]
+      .map((value) => value?.trim())
+      .find((value) => Boolean(value));
     if (!token || !username) {
       return {
         configured: false as const,
