@@ -487,7 +487,6 @@ function AdminPage() {
         </TabsContent>
         <TabsContent value="revenue" className="mt-6">
           <AdminRevenueDashboard payments={verifiedPayments} />
-          <AdminVerifiedModuleRevenue />
         </TabsContent>
         <TabsContent value="business-calculators" className="mt-6">
           <BusinessProfitAndAdCalculator />
