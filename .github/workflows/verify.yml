@@ -63,7 +63,7 @@ jobs:
         shell: bash
         run: |
           route_tree="src/routeTree.gen.ts"
-          for route in "/business-hub" "/ai-world-studio" "/ai-market" "/crypto-harvest-hub" "/services" "/pricing" "/how-it-works" "/crypto-market" "/crypto-contracts" "/jobs-careers" "/daily-morning" "/studio" "/about" "/contact" "/brief" "/pay"; do
+          for route in "/business-hub" "/ai-world-studio" "/ai-market" "/crypto-harvest-hub" "/services" "/pricing" "/how-it-works" "/crypto-market" "/jobs-careers" "/daily-morning" "/studio" "/about" "/contact" "/brief" "/pay" "/wallet" "/crypto-mining-admin"; do
             if ! grep -Fq "'$route'" "$route_tree"; then
               echo "::error::Header navigation destination $route is missing from the generated route tree."
               exit 1

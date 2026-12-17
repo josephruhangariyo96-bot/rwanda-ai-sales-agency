@@ -1,14 +1,5 @@
-import { Link } from "@tanstack/react-router";
 import { ChevronDown, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useI18n } from "@/lib/i18n";
 import { LANGS, LANG_LABELS, LANG_NAMES } from "@/lib/i18n-dict";
 import { WHATSAPP_URL } from "@/lib/contact";
@@ -55,7 +46,6 @@ export function Header() {
     { to: "/pricing", label: t.nav.pricing },
     { to: "/how-it-works", label: t.nav.how },
     { to: "/crypto-market", label: "Crypto AI Market" },
-    { to: "/crypto-contracts", label: "Crypto Mining Contracts" },
     { to: "/jobs-careers", label: "Jobs & Careers" },
     { to: "/daily-morning", label: "Daily Morning" },
     { to: "/studio", label: t.nav.studio },
@@ -64,45 +54,44 @@ export function Header() {
   ] as const;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/95 backdrop-blur-md">
+    <header className="sticky top-0 z-[60] border-b border-border/60 bg-background/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
-        <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2">
+        <a href="/" className="flex min-w-0 shrink-0 items-center gap-2">
           <LogoMark className="size-8 shrink-0" />
           <span className="truncate font-display text-sm font-bold sm:text-base">
             Rwanda AI Sales Agency
           </span>
-        </Link>
+        </a>
 
         <nav aria-label="Main" className="ml-auto hidden items-center gap-1 xl:flex">
           {modules.map((item) => (
-            <Link
+            <a
               key={item.to}
-              to={item.to}
+              href={item.to}
               className="whitespace-nowrap rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-              activeProps={{ className: "bg-accent text-foreground font-semibold" }}
             >
               {item.label}
-            </Link>
+            </a>
           ))}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-              >
-                Explore <ChevronDown className="size-4" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-64">
-              <DropdownMenuLabel>Explore Rwanda AI</DropdownMenuLabel>
-              <DropdownMenuSeparator />
+          <details className="relative">
+            <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground [&::-webkit-details-marker]:hidden">
+              Explore <ChevronDown className="size-4" aria-hidden="true" />
+            </summary>
+            <div className="absolute right-0 top-full z-[70] mt-2 w-64 rounded-xl border border-border bg-background p-2 shadow-xl">
+              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Explore Rwanda AI
+              </p>
               {exploreLinks.map((item) => (
-                <DropdownMenuItem key={item.to} asChild>
-                  <Link to={item.to}>{item.label}</Link>
-                </DropdownMenuItem>
+                <a
+                  key={item.to}
+                  href={item.to}
+                  className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                >
+                  {item.label}
+                </a>
               ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+            </div>
+          </details>
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-2">
@@ -117,73 +106,61 @@ export function Header() {
             </a>
           </Button>
 
-          {/* Native disclosure keeps mobile navigation usable even before React hydrates. */}
+          {/* Native details/summary and ordinary links work without client-side router hydration. */}
           <details className="relative xl:hidden">
             <summary
               aria-label={t.nav.menu}
-              className="flex size-9 cursor-pointer list-none items-center justify-center rounded-md hover:bg-accent [&::-webkit-details-marker]:hidden"
+              className="flex size-10 cursor-pointer select-none touch-manipulation list-none items-center justify-center rounded-md border border-border bg-card hover:bg-accent [&::-webkit-details-marker]:hidden"
             >
               <Menu className="size-5" aria-hidden="true" />
             </summary>
             <nav
               aria-label="Mobile"
-              className="absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-5rem)] w-[min(92vw,24rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-3 shadow-xl"
+              className="absolute right-0 top-full z-[70] mt-2 max-h-[calc(100dvh-5rem)] w-[min(92vw,24rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-3 shadow-xl"
             >
               <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Main modules
               </p>
               {modules.map((item) => (
-                <Link
+                <a
                   key={item.to}
-                  to={item.to}
-                  onClick={(event) => {
-                    event.currentTarget.closest("details")?.removeAttribute("open");
-                  }}
-                  className="block rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
+                  href={item.to}
+                  className="block min-h-12 rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
                 >
                   {item.label}
-                </Link>
+                </a>
               ))}
               <div className="my-2 border-t border-border" />
               <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Explore
               </p>
               {exploreLinks.map((item) => (
-                <Link
+                <a
                   key={item.to}
-                  to={item.to}
-                  onClick={(event) => {
-                    event.currentTarget.closest("details")?.removeAttribute("open");
-                  }}
-                  className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                  href={item.to}
+                  className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
                   {item.label}
-                </Link>
+                </a>
               ))}
               <div className="my-2 border-t border-border" />
-              <Link
-                to="/brief"
-                onClick={(event) => {
-                  event.currentTarget.closest("details")?.removeAttribute("open");
-                }}
-                className="block rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
+              <a
+                href="/brief"
+                className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
               >
                 {t.nav.brief}
-              </Link>
-              <Link
-                to="/pay"
-                onClick={(event) => {
-                  event.currentTarget.closest("details")?.removeAttribute("open");
-                }}
-                className="block rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
+              </a>
+              <a
+                href="/pay"
+                className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
               >
                 {t.nav.pay}
-              </Link>
+              </a>
               <a
                 href={WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 flex items-center gap-2 rounded-lg bg-whatsapp px-3 py-3 font-medium text-whatsapp-foreground"
+                className="mt-2 flex min-h-12 items-center gap-2 rounded-lg bg-whatsapp px-3 py-3 font-medium text-whatsapp-foreground"
               >
                 <WhatsAppIcon /> {t.cta.whatsapp}
               </a>

@@ -22,7 +22,7 @@
       position: "fixed",
       right: "16px",
       bottom: "18px",
-      zIndex: "2147483000",
+      zIndex: "30",
       border: "0",
       borderRadius: "999px",
       padding: "12px 18px",
@@ -30,7 +30,7 @@
       color: "#ffffff",
       font: "600 14px system-ui",
       boxShadow: "0 4px 18px rgba(0,0,0,.25)",
-      cursor: "pointer"
+      cursor: "pointer",
     });
     button.addEventListener("click", async () => {
       if (!installPrompt) return;
