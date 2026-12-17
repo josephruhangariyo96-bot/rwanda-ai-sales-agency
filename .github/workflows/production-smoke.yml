@@ -36,6 +36,10 @@ jobs:
             "/business-hub"
             "/jobs-careers"
             "/crypto-harvest-hub"
+            "/wallet"
+            "/admin"
+            "/crypto-admin"
+            "/crypto-mining-admin"
             "/daily-morning"
           )
 
