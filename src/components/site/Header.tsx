@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -42,10 +41,7 @@ export function LanguageSwitcher() {
 
 export function Header() {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
 
-  // Put the four main business modules first; keep secondary destinations
-  // in a compact, keyboard-accessible menu so desktop navigation stays clear.
   const modules = [
     { to: "/business-hub", label: "AI Africa Business Hub" },
     { to: "/ai-world-studio", label: "AI World Studio" },
@@ -73,7 +69,6 @@ export function Header() {
         <Link
           to="/"
           className="flex min-w-0 shrink-0 items-center gap-2"
-          onClick={() => setOpen(false)}
         >
           <LogoMark className="size-8 shrink-0" />
           <span className="truncate font-display text-sm font-bold sm:text-base">
@@ -124,79 +119,69 @@ export function Header() {
               <WhatsAppIcon /> WhatsApp
             </a>
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="xl:hidden"
-            aria-label={t.nav.menu}
-            aria-expanded={open}
-            aria-controls="mobile-primary-navigation"
-            onClick={() => setOpen((value) => !value)}
-          >
-            {open ? <X /> : <Menu />}
-          </Button>
+
+          {/* Native disclosure keeps mobile navigation usable even before React hydrates. */}
+          <details className="relative xl:hidden">
+            <summary
+              aria-label={t.nav.menu}
+              className="flex size-9 cursor-pointer list-none items-center justify-center rounded-md hover:bg-accent [&::-webkit-details-marker]:hidden"
+            >
+              <Menu className="size-5" aria-hidden="true" />
+            </summary>
+            <nav
+              aria-label="Mobile"
+              className="absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-5rem)] w-[min(92vw,24rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-3 shadow-xl"
+            >
+              <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Main modules
+              </p>
+              {modules.map((item) => (
+                <a
+                  key={item.to}
+                  href={item.to}
+                  className="block rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
+                >
+                  {item.label}
+                </a>
+              ))}
+              <div className="my-2 border-t border-border" />
+              <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Explore
+              </p>
+              {exploreLinks.map((item) => (
+                <a
+                  key={item.to}
+                  href={item.to}
+                  className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                >
+                  {item.label}
+                </a>
+              ))}
+              <div className="my-2 border-t border-border" />
+              <a
+                href="/brief"
+                className="block rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
+              >
+                {t.nav.brief}
+              </a>
+              <a
+                href="/pay"
+                className="block rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
+              >
+                {t.nav.pay}
+              </a>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 flex items-center gap-2 rounded-lg bg-whatsapp px-3 py-3 font-medium text-whatsapp-foreground"
+              >
+                <WhatsAppIcon /> {t.cta.whatsapp}
+              </a>
+            </nav>
+          </details>
         </div>
       </div>
-
-      {open && (
-        <nav
-          id="mobile-primary-navigation"
-          aria-label="Mobile"
-          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border bg-background px-4 py-3 xl:hidden"
-        >
-          <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Main modules
-          </p>
-          {modules.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              onClick={() => setOpen(false)}
-              className="block rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
-              activeProps={{ className: "bg-accent text-foreground" }}
-            >
-              {item.label}
-            </Link>
-          ))}
-          <div className="my-2 border-t border-border" />
-          <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Explore
-          </p>
-          {exploreLinks.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              onClick={() => setOpen(false)}
-              className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
-              activeProps={{ className: "bg-accent text-foreground font-medium" }}
-            >
-              {item.label}
-            </Link>
-          ))}
-          <div className="my-2 border-t border-border" />
-          {[
-            { to: "/brief", label: t.nav.brief },
-            { to: "/pay", label: t.nav.pay },
-          ].map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              onClick={() => setOpen(false)}
-              className="block rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
-            >
-              {item.label}
-            </Link>
-          ))}
-          <a
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-2 flex items-center gap-2 rounded-lg bg-whatsapp px-3 py-3 font-medium text-whatsapp-foreground"
-          >
-            <WhatsAppIcon /> {t.cta.whatsapp}
-          </a>
-        </nav>
-      )}
     </header>
   );
 }
