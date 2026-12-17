@@ -367,8 +367,8 @@ function CryptoHarvestLanding() {
             <li>• Nta mining hashrate cyangwa inyungu by'impimbano.</li>
           </ul>
           <p className="mt-5 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-xs leading-5 text-muted-foreground">
-            Free Rewards irimo gutegurwa; ntihariho claims cyangwa cash payouts byafunguwe muri iki
-            gice.
+            Free Rewards irimo gutegurwa; ntihariho claims cyangwa cash payouts byafunguwe muri
+            iki gice.
           </p>
         </article>
 
@@ -381,9 +381,9 @@ function CryptoHarvestLanding() {
           </p>
           <h2 className="mt-2 text-2xl font-bold">Mining Machines Store</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Hazashyirwa ASIC miners, power supplies, cooling n'ibikoresho by'amashanyarazi. Tuzerekana
-            specs, seller, igiciro cyagenzuwe n'amakuru yo kohereza mu Rwanda mbere yo gutanga link
-            yo kugura.
+            Hazashyirwa ASIC miners, power supplies, cooling n'ibikoresho by'amashanyarazi.
+            Tuzerekana specs, seller, igiciro cyagenzuwe n'amakuru yo kohereza mu Rwanda mbere yo
+            gutanga link yo kugura.
           </p>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             <li>• Bitcoin ASIC miners nka Antminer na WhatsMiner.</li>
@@ -392,7 +392,8 @@ function CryptoHarvestLanding() {
           </ul>
           <p className="mt-5 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-xs leading-5 text-muted-foreground">
             Catalogue n'abacuruzi baracyagenzurwa. Nta stock, giciro cyangwa seller byemejwe byo
-            kuguriraho ubu. Ntukohereze amafaranga mbere yo kwemeza seller, warranty n'ubwikorezi.
+            kuguriraho ubu. Ntukohereze amafaranga mbere yo kwemeza seller, warranty
+            n'ubwikorezi.
           </p>
         </article>
       </section>
