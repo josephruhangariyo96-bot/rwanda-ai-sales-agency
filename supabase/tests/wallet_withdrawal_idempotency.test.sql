@@ -6,6 +6,7 @@ do $test$
 declare
   v_config text[];
   v_definition text;
+  v_executable_definition text;
 begin
   if to_regclass('public.wallet_withdrawal_requests') is null
      or to_regclass('public.wallet_ledger') is null then
@@ -60,10 +61,13 @@ begin
     raise exception 'Withdrawal RPC must lock the idempotency key and reserve funds exactly through the ledger';
   end if;
 
+  -- Ignore comments so explanatory prose cannot inflate the SQL operator count.
+  v_executable_definition := regexp_replace(v_definition, E'--[^\\n]*', '', 'g');
+
   -- All five request-identity fields must be NULL-safe on a retry.
   if (
-    length(lower(v_definition))
-    - length(replace(lower(v_definition), 'is distinct from', ''))
+    length(lower(v_executable_definition))
+    - length(replace(lower(v_executable_definition), 'is distinct from', ''))
   ) / length('is distinct from') <> 5 then
     raise exception 'Withdrawal retry comparison must use IS DISTINCT FROM for user, currency, amount, method, and destination';
   end if;
