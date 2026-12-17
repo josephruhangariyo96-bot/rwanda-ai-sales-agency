@@ -109,12 +109,7 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
     let workersResponse: JsonRecord;
     let payoutsResponse: JsonRecord;
     try {
-      account = await antPoolPost(
-        "account",
-        { coin: data.coin },
-        credentials,
-        String(baseNonce),
-      );
+      account = await antPoolPost("account", { coin: data.coin }, credentials, String(baseNonce));
       hashrate = await antPoolPost(
         "hashrate",
         { coin: data.coin },
