@@ -127,7 +127,11 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       connectionStatus.hashrate !== true &&
       connectionStatus.workers !== true
     ) {
-      await persistMiningProviderFailure(context.supabase, context.userId, "f2pool", data.currency === "bitcoin" ? "BTC" : data.currency.replace(/[^a-z0-9]/gi, "").slice(0, 12).toUpperCase());
+      await persistMiningProviderFailure(context.supabase, context.userId, "f2pool", ({
+        bitcoin: "BTC", "bitcoin-cash": "BCH", litecoin: "LTC", dogecoin: "DOGE",
+        "ethereum-classic": "ETC", zcash: "ZEC", dash: "DASH", conflux: "CFX",
+        decred: "DCR", handshake: "HNS", kadena: "KDA", nervos: "CKB",
+      } as Record<string, string>)[data.currency] ?? "BTC");
       throw new Error(
         "F2Pool did not return any account data. Check API access, token " +
           "permissions and mining account name.",
