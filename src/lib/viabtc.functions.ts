@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { persistMiningProviderSnapshot } from "@/lib/mining-telemetry.server";
 
 type JsonRecord = Record<string, unknown>;
 const COINS = ["BTC", "BCH", "LTC", "ZEC", "DASH", "KAS"] as const;
@@ -93,7 +94,7 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
       };
     });
 
-    return {
+    const snapshot = {
       configured: true as const,
       coin: data.coin,
       checkedAt: new Date().toISOString(),
@@ -110,4 +111,6 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
       source: "ViaBTC official Pool API",
       note: "Read-only provider telemetry. Pool profit and payout history are not proof of receipt and never credit the member wallet or commission ledger.",
     };
+    await persistMiningProviderSnapshot(context.supabase, context.userId, "viabtc", data.coin, snapshot);
+    return snapshot;
   });
