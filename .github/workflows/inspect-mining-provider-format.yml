@@ -1,0 +1,28 @@
+name: Inspect Prettier output for mining provider patch
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/components/admin/MiningProviderReadOnlyStatus.tsx"
+      - ".github/workflows/inspect-mining-provider-format.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --no-save
+      - name: Format reviewed component
+        run: bunx prettier --write src/components/admin/MiningProviderReadOnlyStatus.tsx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatted-mining-provider-component
+          path: src/components/admin/MiningProviderReadOnlyStatus.tsx
+          if-no-files-found: error
