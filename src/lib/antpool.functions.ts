@@ -84,7 +84,7 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
     if (roleError || isAdmin !== true) throw new Error("Admin access required.");
 
     const apiKey = process.env.ANTPOOL_API_KEY ?? process.env.ANTPOOL_API_JOSEMIKE;
-    const apiSecret = process.env.ANTPOOL_API_SECRET;
+    const apiSecret = process.env.ANTPOOL_API_SECRET ?? process.env.ANTPOOL_AI_SECRET;
     const userId = process.env.ANTPOOL_USER_ID ?? process.env.ANTPOOL_USER_JOSEMIKE;
     if (!apiKey || !apiSecret || !userId) {
       return {
