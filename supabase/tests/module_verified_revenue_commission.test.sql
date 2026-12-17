@@ -1,6 +1,6 @@
 begin;
 
-select plan(11);
+select plan(12);
 
 select has_table(
   'public',
@@ -26,6 +26,16 @@ select ok(
   (select relrowsecurity from pg_class
    where oid = 'public.module_verified_revenue_events'::regclass),
   'verified module revenue table has RLS enabled'
+);
+
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.module_verified_revenue_events'::regclass
+      and contype = 'u'
+      and pg_get_constraintdef(oid) ilike '%payment_method, payment_reference%'
+  ),
+  'a payment reference cannot be reused across modules on the same payment rail'
 );
 
 select ok(
