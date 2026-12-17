@@ -66,10 +66,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
-        <Link
-          to="/"
-          className="flex min-w-0 shrink-0 items-center gap-2"
-        >
+        <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2">
           <LogoMark className="size-8 shrink-0" />
           <span className="truncate font-display text-sm font-bold sm:text-base">
             Rwanda AI Sales Agency
