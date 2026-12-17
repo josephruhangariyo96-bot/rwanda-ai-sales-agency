@@ -22,7 +22,7 @@ select ok(
       and t.tgname='crypto_mining_platform_revenue_owner_commission'
       and not t.tgisinternal
       and (t.tgtype & 4) = 4
-      and (t.tgtype & 2) = 2
+      and (t.tgtype & 2) = 0
   ),
   'commission trigger fires AFTER INSERT on verified mining revenue'
 );
