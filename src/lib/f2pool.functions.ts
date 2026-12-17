@@ -64,7 +64,9 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       "nervos",
     ];
     if (!supportedCurrencies.includes(data.currency)) {
-      throw new Error("This currency is not enabled in the F2Pool dashboard integration.");
+      throw new Error(
+        "This currency is not enabled in the F2Pool dashboard integration.",
+      );
     }
     return data;
   })
@@ -87,7 +89,8 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       return {
         configured: false as const,
         message:
-          "Add F2POOL_API_TOKEN and F2POOL_MINING_USERNAME as server-only environment variables in Vercel.",
+          "Add F2POOL_API_TOKEN and F2POOL_MINING_USERNAME as server-only " +
+            "environment variables in Vercel.",
       };
     }
 
@@ -145,7 +148,8 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       connectionStatus.workers !== true
     ) {
       throw new Error(
-        "F2Pool did not return any account data. Check API access, token permissions and mining account name.",
+        "F2Pool did not return any account data. Check API access, token " +
+          "permissions and mining account name.",
       );
     }
 
@@ -184,8 +188,10 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       onlineWorkers: connectionStatus.workers ? onlineWorkers : null,
       source: "F2Pool API v2",
       note: supportsHashrate
-        ? "Read-only pool data. Estimates are not guaranteed payouts; actual mining requires connected compatible hardware."
-        : "Balance endpoint only for this coin in the current integration. Hashrate and worker metrics are not available through this F2Pool API module.",
+        ? "Read-only pool data. Estimates are not guaranteed payouts; actual " +
+          "mining requires connected compatible hardware."
+        : "Balance endpoint only for this coin in the current integration. " +
+          "Hashrate and worker metrics are not available through this F2Pool API module.",
     };
     await persistMiningProviderSnapshot(
       context.supabase,
