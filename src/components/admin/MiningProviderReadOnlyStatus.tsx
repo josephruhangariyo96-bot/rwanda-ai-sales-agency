@@ -11,7 +11,6 @@ function statusText(pending: boolean, failed: boolean, configured?: boolean) {
   return configured ? "Connected" : "Credentials not detected";
 }
 
-// prettier-ignore
 export function MiningProviderReadOnlyStatus() {
   const queryClient = useQueryClient();
   const viaBTC = useServerFn(getViaBTCReadOnlyStatus);
@@ -51,8 +50,8 @@ export function MiningProviderReadOnlyStatus() {
         <div>
           <h2 className="text-xl font-bold">Mining provider API checks</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Admin-only read-only checks. Provider balances and estimates never credit
-            member wallets or the 20% commission ledger.
+            Admin-only read-only checks. Provider balances and estimates never
+            credit member wallets or the 20% commission ledger.
           </p>
         </div>
         <Button type="button" variant="outline" onClick={() => void refresh()}>
@@ -119,9 +118,9 @@ export function MiningProviderReadOnlyStatus() {
         </article>
       </div>
       <p className="text-xs text-muted-foreground">
-        A successful response confirms read-only account access only. It does not
-        prove that mining hardware is running, a payout reached a wallet, or the
-        platform earned revenue.
+        A successful response confirms read-only account access only. It does
+        not prove that mining hardware is running, a payout reached a wallet, or
+        the platform earned revenue.
       </p>
     </section>
   );
