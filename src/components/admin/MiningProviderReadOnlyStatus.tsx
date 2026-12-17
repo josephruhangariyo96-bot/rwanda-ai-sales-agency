@@ -1,20 +1,25 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { getAntPoolReadOnlyStatus } from "@/lib/antpool.functions";
 import { getF2PoolReadOnlyStatus } from "@/lib/f2pool.functions";
 import { getViaBTCReadOnlyStatus } from "@/lib/viabtc.functions";
 
-function statusText(pending: boolean, failed: boolean, configured?: boolean, partial = false) {
+function statusText(
+  pending: boolean,
+  failed: boolean,
+  checked: boolean,
+  configured?: boolean,
+  partial = false,
+) {
   if (pending) return "Checking connection…";
   if (failed) return "Request failed";
+  if (!checked) return "Not checked yet";
   if (!configured) return "Credentials not detected";
   return partial ? "Partially connected" : "Connected";
 }
 
-// prettier-ignore
 export function MiningProviderReadOnlyStatus() {
-  const queryClient = useQueryClient();
   const viaBTC = useServerFn(getViaBTCReadOnlyStatus);
   const f2pool = useServerFn(getF2PoolReadOnlyStatus);
   const antpool = useServerFn(getAntPoolReadOnlyStatus);
@@ -22,6 +27,7 @@ export function MiningProviderReadOnlyStatus() {
   const via = useQuery({
     queryKey: ["provider-readonly-status", "viabtc", "BTC"],
     queryFn: () => viaBTC({ data: { coin: "BTC" } }),
+    enabled: false,
     retry: false,
     staleTime: 60_000,
     refetchOnWindowFocus: false,
@@ -29,6 +35,7 @@ export function MiningProviderReadOnlyStatus() {
   const f2 = useQuery({
     queryKey: ["provider-readonly-status", "f2pool", "bitcoin"],
     queryFn: () => f2pool({ data: { currency: "bitcoin" } }),
+    enabled: false,
     retry: false,
     staleTime: 60_000,
     refetchOnWindowFocus: false,
@@ -36,15 +43,15 @@ export function MiningProviderReadOnlyStatus() {
   const ant = useQuery({
     queryKey: ["provider-readonly-status", "antpool", "BTC"],
     queryFn: () => antpool({ data: { coin: "BTC" } }),
+    enabled: false,
     retry: false,
     staleTime: 60_000,
     refetchOnWindowFocus: false,
   });
 
-  const refresh = () =>
-    queryClient.invalidateQueries({
-      queryKey: ["provider-readonly-status"],
-    });
+  const refresh = async () => {
+    await Promise.all([via.refetch(), f2.refetch(), ant.refetch()]);
+  };
 
   return (
     <section className="space-y-4 rounded-2xl border p-5">
@@ -52,7 +59,8 @@ export function MiningProviderReadOnlyStatus() {
         <div>
           <h2 className="text-xl font-bold">Mining provider sync</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Provider observations are saved as timestamped mining telemetry in the database. Pool estimates and balances never credit member wallets or the 20% commission ledger.
+            Provider observations are saved as timestamped mining telemetry in the database. Pool
+            estimates and balances never credit member wallets or the 20% commission ledger.
           </p>
         </div>
         <Button type="button" variant="outline" onClick={() => void refresh()}>
@@ -63,7 +71,7 @@ export function MiningProviderReadOnlyStatus() {
         <article className="rounded-xl border bg-card p-4">
           <h3 className="font-semibold">ViaBTC · BTC</h3>
           <p className="mt-2 text-sm">
-            {statusText(via.isPending, via.isError, via.data?.configured)}
+            {statusText(via.isFetching, via.isError, via.isFetched, via.data?.configured)}
           </p>
           {via.data?.configured ? (
             <dl className="mt-3 space-y-1 text-sm">
@@ -72,6 +80,14 @@ export function MiningProviderReadOnlyStatus() {
               <div>Pool profit: {via.data.totalProfit ?? "—"}</div>
               <div>Recent payouts: {via.data.payoutCount ?? "—"}</div>
             </dl>
+          ) : null}
+          {via.isError ? (
+            <p role="alert" className="mt-2 text-xs text-destructive">
+              {via.error instanceof Error ? via.error.message : "ViaBTC check failed."}
+            </p>
+          ) : null}
+          {via.data?.message ? (
+            <p className="mt-2 text-xs text-muted-foreground">{via.data.message}</p>
           ) : null}
           {via.data?.checkedAt ? (
             <p className="mt-3 text-xs text-muted-foreground">
@@ -83,12 +99,13 @@ export function MiningProviderReadOnlyStatus() {
           <h3 className="font-semibold">F2Pool · Bitcoin</h3>
           <p className="mt-2 text-sm">
             {statusText(
-              f2.isPending,
+              f2.isFetching,
               f2.isError,
+              f2.isFetched,
               f2.data?.configured,
               Boolean(
                 f2.data?.connectionStatus &&
-                  Object.values(f2.data.connectionStatus).some((value) => value === false),
+                Object.values(f2.data.connectionStatus).some((value) => value === false),
               ),
             )}
           </p>
@@ -100,6 +117,14 @@ export function MiningProviderReadOnlyStatus() {
               <div>Paid: {f2.data.paid ?? "—"}</div>
             </dl>
           ) : null}
+          {f2.isError ? (
+            <p role="alert" className="mt-2 text-xs text-destructive">
+              {f2.error instanceof Error ? f2.error.message : "F2Pool check failed."}
+            </p>
+          ) : null}
+          {f2.data?.message ? (
+            <p className="mt-2 text-xs text-muted-foreground">{f2.data.message}</p>
+          ) : null}
           {f2.data?.checkedAt ? (
             <p className="mt-3 text-xs text-muted-foreground">
               Checked: {new Date(f2.data.checkedAt).toLocaleString()}
@@ -109,7 +134,7 @@ export function MiningProviderReadOnlyStatus() {
         <article className="rounded-xl border bg-card p-4">
           <h3 className="font-semibold">AntPool · BTC</h3>
           <p className="mt-2 text-sm">
-            {statusText(ant.isPending, ant.isError, ant.data?.configured)}
+            {statusText(ant.isFetching, ant.isError, ant.isFetched, ant.data?.configured)}
           </p>
           {ant.data?.configured ? (
             <dl className="mt-3 space-y-1 text-sm">
@@ -119,6 +144,14 @@ export function MiningProviderReadOnlyStatus() {
               <div>Paid out: {ant.data.paidOut ?? "—"}</div>
             </dl>
           ) : null}
+          {ant.isError ? (
+            <p role="alert" className="mt-2 text-xs text-destructive">
+              {ant.error instanceof Error ? ant.error.message : "AntPool check failed."}
+            </p>
+          ) : null}
+          {ant.data?.message ? (
+            <p className="mt-2 text-xs text-muted-foreground">{ant.data.message}</p>
+          ) : null}
           {ant.data?.checkedAt ? (
             <p className="mt-3 text-xs text-muted-foreground">
               Checked: {new Date(ant.data.checkedAt).toLocaleString()}
@@ -127,7 +160,9 @@ export function MiningProviderReadOnlyStatus() {
         </article>
       </div>
       <p className="text-xs text-muted-foreground">
-        Provider API sync records pool-reported hashrate, workers, balances and payout history. It does not remotely start mining hardware or prove a payout reached a member wallet; verified receipts remain a separate financial step.
+        Provider API sync records pool-reported hashrate, workers, balances and payout history. It
+        does not remotely start mining hardware or prove a payout reached a member wallet; verified
+        receipts remain a separate financial step.
       </p>
     </section>
   );
