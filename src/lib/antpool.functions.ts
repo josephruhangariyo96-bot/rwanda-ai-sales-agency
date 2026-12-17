@@ -108,7 +108,9 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
       return {
         configured: false as const,
         message:
-          "Add ANTPOOL_API_KEY, ANTPOOL_API_SECRET and ANTPOOL_USER_ID as server-only Vercel environment variables. Use API permissions limited to read-only endpoints.",
+          "Add ANTPOOL_API_KEY, ANTPOOL_API_SECRET and ANTPOOL_USER_ID as " +
+            "server-only Vercel environment variables. Use API permissions " +
+            "limited to read-only endpoints.",
       };
     }
 
@@ -199,7 +201,9 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
       }),
       recentPayouts: payouts,
       source: "AntPool official User API",
-      note: "Read-only pool telemetry. Pool balance and payment history are not proof of receipt and never credit the member wallet or commission ledger.",
+      note:
+        "Read-only pool telemetry. Pool balance and payment history are not " +
+        "proof of receipt and never credit the member wallet or commission ledger.",
     };
     await persistMiningProviderSnapshot(
       context.supabase,
