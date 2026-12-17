@@ -1,6 +1,6 @@
 begin;
 
-select plan(9);
+select plan(10);
 
 select has_table(
   'public',
@@ -65,6 +65,12 @@ select ok(
   position('round(new.eligible_net_amount * v_rate_bps / 10000, 12)' in
     pg_get_functiondef('public.capture_module_verified_owner_commission()'::regprocedure)) > 0,
   'commission is calculated as 20 percent of eligible net revenue'
+);
+
+select ok(
+  position('member_module_access' in
+    pg_get_functiondef('public.admin_record_module_verified_revenue(text,uuid,numeric,numeric,text,text,text,text,jsonb)'::regprocedure)) > 0,
+  'revenue can only be recorded for members with active access to the module'
 );
 
 select * from finish();
