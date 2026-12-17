@@ -30,7 +30,7 @@ create table if not exists public.module_verified_revenue_events (
   verified_by uuid not null references auth.users(id) on delete restrict,
   verified_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
-  unique (module_key, payment_reference, fulfillment_reference)
+  unique (payment_method, payment_reference)
 );
 
 comment on table public.module_verified_revenue_events is
@@ -212,14 +212,15 @@ begin
     coalesce(p_evidence, '{}'::jsonb),
     auth.uid()
   )
-  on conflict (module_key, payment_reference, fulfillment_reference) do nothing
+  on conflict (payment_method, payment_reference) do nothing
   returning id into v_id;
 
   if v_id is null then
     select id into v_id
     from public.module_verified_revenue_events
-    where module_key = p_module_key
+    where payment_method = p_payment_method
       and payment_reference = btrim(p_payment_reference)
+      and module_key = p_module_key
       and fulfillment_reference = btrim(p_fulfillment_reference)
       and member_user_id = p_member_user_id
       and gross_amount = p_gross_amount
