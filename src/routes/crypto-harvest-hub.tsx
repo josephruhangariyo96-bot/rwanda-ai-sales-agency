@@ -367,8 +367,8 @@ function CryptoHarvestLanding() {
             <li>• Nta mining hashrate cyangwa inyungu by'impimbano.</li>
           </ul>
           <p className="mt-5 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-xs leading-5 text-muted-foreground">
-            Free Rewards irimo gutegurwa; ntihariho claims cyangwa cash payouts byafunguwe muri
-            iki gice.
+            Free Rewards irimo gutegurwa; ntihariho claims cyangwa cash payouts byafunguwe muri iki
+            gice.
           </p>
         </article>
 
@@ -392,8 +392,7 @@ function CryptoHarvestLanding() {
           </ul>
           <p className="mt-5 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-xs leading-5 text-muted-foreground">
             Catalogue n'abacuruzi baracyagenzurwa. Nta stock, giciro cyangwa seller byemejwe byo
-            kuguriraho ubu. Ntukohereze amafaranga mbere yo kwemeza seller, warranty
-            n'ubwikorezi.
+            kuguriraho ubu. Ntukohereze amafaranga mbere yo kwemeza seller, warranty n'ubwikorezi.
           </p>
         </article>
       </section>
