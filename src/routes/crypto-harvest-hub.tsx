@@ -344,12 +344,17 @@ function CryptoHarvestLanding() {
 
       <MiningProfitabilityCalculator />
 
-      <section className="mt-14 grid gap-5 lg:grid-cols-2" aria-label="Free rewards and mining equipment">
+      <section
+        className="mt-14 grid gap-5 lg:grid-cols-2"
+        aria-label="Free rewards and mining equipment"
+      >
         <article className="rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
           <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <Gift className="size-6" />
           </div>
-          <p className="mt-5 text-xs font-bold uppercase tracking-[.18em] text-primary">Free participation</p>
+          <p className="mt-5 text-xs font-bold uppercase tracking-[.18em] text-primary">
+            Free participation
+          </p>
           <h2 className="mt-2 text-2xl font-bold">Free Rewards</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             Hazategurwa ibikorwa by'ubuntu n'amahirwe yo kwiga, referrals zemewe na campaigns zifite
@@ -362,7 +367,8 @@ function CryptoHarvestLanding() {
             <li>• Nta mining hashrate cyangwa inyungu by'impimbano.</li>
           </ul>
           <p className="mt-5 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-xs leading-5 text-muted-foreground">
-            Free Rewards irimo gutegurwa; ntihariho claims cyangwa cash payouts byafunguwe muri iki gice.
+            Free Rewards irimo gutegurwa; ntihariho claims cyangwa cash payouts byafunguwe muri iki
+            gice.
           </p>
         </article>
 
@@ -370,11 +376,14 @@ function CryptoHarvestLanding() {
           <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <Pickaxe className="size-6" />
           </div>
-          <p className="mt-5 text-xs font-bold uppercase tracking-[.18em] text-primary">Equipment marketplace</p>
+          <p className="mt-5 text-xs font-bold uppercase tracking-[.18em] text-primary">
+            Equipment marketplace
+          </p>
           <h2 className="mt-2 text-2xl font-bold">Mining Machines Store</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             Hazashyirwa ASIC miners, power supplies, cooling n'ibikoresho by'amashanyarazi. Tuzerekana
-            specs, seller, igiciro cyagenzuwe n'amakuru yo kohereza mu Rwanda mbere yo gutanga link yo kugura.
+            specs, seller, igiciro cyagenzuwe n'amakuru yo kohereza mu Rwanda mbere yo gutanga link
+            yo kugura.
           </p>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             <li>• Bitcoin ASIC miners nka Antminer na WhatsMiner.</li>
@@ -382,8 +391,8 @@ function CryptoHarvestLanding() {
             <li>• Kubara umuriro, customs n'ikiguzi cyo kugeza mu Rwanda.</li>
           </ul>
           <p className="mt-5 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-xs leading-5 text-muted-foreground">
-            Catalogue n'abacuruzi baracyagenzurwa. Nta stock, giciro cyangwa seller byemejwe byo kuguriraho ubu.
-            Ntukohereze amafaranga mbere yo kwemeza seller, warranty n'ubwikorezi.
+            Catalogue n'abacuruzi baracyagenzurwa. Nta stock, giciro cyangwa seller byemejwe byo
+            kuguriraho ubu. Ntukohereze amafaranga mbere yo kwemeza seller, warranty n'ubwikorezi.
           </p>
         </article>
       </section>
