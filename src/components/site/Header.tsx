@@ -137,8 +137,8 @@ export function Header() {
                   key={item.to}
                   to={item.to}
                   onClick={(event) => {
-                  event.currentTarget.closest("details")?.removeAttribute("open");
-                }}
+                    event.currentTarget.closest("details")?.removeAttribute("open");
+                  }}
                   className="block rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
                 >
                   {item.label}
@@ -153,8 +153,8 @@ export function Header() {
                   key={item.to}
                   to={item.to}
                   onClick={(event) => {
-                  event.currentTarget.closest("details")?.removeAttribute("open");
-                }}
+                    event.currentTarget.closest("details")?.removeAttribute("open");
+                  }}
                   className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
                   {item.label}
