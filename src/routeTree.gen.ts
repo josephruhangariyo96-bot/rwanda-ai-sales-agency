@@ -32,6 +32,8 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedCryptoRouteImport } from './routes/_authenticated/crypto'
 import { Route as AuthenticatedCryptoAdminRouteImport } from './routes/_authenticated/crypto-admin'
+import { Route as AuthenticatedCryptoMiningAdminRouteImport } from './routes/_authenticated/crypto-mining-admin'
+import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
 import { Route as ApiCryptoAiScanRouteImport } from './routes/api.crypto-ai-scan'
 import { Route as ApiDailyMorningRouteImport } from './routes/api.daily-morning'
 
@@ -150,6 +152,16 @@ const AuthenticatedCryptoAdminRoute =
     path: '/crypto-admin',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCryptoMiningAdminRoute = AuthenticatedCryptoMiningAdminRouteImport.update({
+  id: '/crypto-mining-admin',
+  path: '/crypto-mining-admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedWalletRoute = AuthenticatedWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiCryptoAiScanRoute = ApiCryptoAiScanRouteImport.update({
   id: '/api/crypto-ai-scan',
   path: '/api/crypto-ai-scan',
@@ -238,6 +250,8 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/crypto': typeof AuthenticatedCryptoRoute
   '/_authenticated/crypto-admin': typeof AuthenticatedCryptoAdminRoute
+  '/_authenticated/crypto-mining-admin': typeof AuthenticatedCryptoMiningAdminRoute
+  '/_authenticated/wallet': typeof AuthenticatedWalletRoute
   '/api/crypto-ai-scan': typeof ApiCryptoAiScanRoute
   '/api/daily-morning': typeof ApiDailyMorningRoute
 }
@@ -266,6 +280,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/crypto'
     | '/crypto-admin'
+    | '/crypto-mining-admin'
+    | '/wallet'
     | '/api/crypto-ai-scan'
     | '/api/daily-morning'
   fileRoutesByTo: FileRoutesByTo
@@ -319,6 +335,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/crypto'
     | '/_authenticated/crypto-admin'
+    | '/_authenticated/crypto-mining-admin'
+    | '/_authenticated/wallet'
     | '/api/crypto-ai-scan'
     | '/api/daily-morning'
   fileRoutesById: FileRoutesById
@@ -511,6 +529,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCryptoAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/crypto-mining-admin': {
+      id: '/_authenticated/crypto-mining-admin'
+      path: '/crypto-mining-admin'
+      fullPath: '/crypto-mining-admin'
+      preLoaderRoute: typeof AuthenticatedCryptoMiningAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/wallet': {
+      id: '/_authenticated/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof AuthenticatedWalletRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/crypto-ai-scan': {
       id: '/api/crypto-ai-scan'
       path: '/api/crypto-ai-scan'
@@ -532,12 +564,16 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedCryptoRoute: typeof AuthenticatedCryptoRoute
   AuthenticatedCryptoAdminRoute: typeof AuthenticatedCryptoAdminRoute
+  AuthenticatedCryptoMiningAdminRoute: typeof AuthenticatedCryptoMiningAdminRoute
+  AuthenticatedWalletRoute: typeof AuthenticatedWalletRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedCryptoRoute: AuthenticatedCryptoRoute,
   AuthenticatedCryptoAdminRoute: AuthenticatedCryptoAdminRoute,
+  AuthenticatedCryptoMiningAdminRoute: AuthenticatedCryptoMiningAdminRoute,
+  AuthenticatedWalletRoute: AuthenticatedWalletRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
