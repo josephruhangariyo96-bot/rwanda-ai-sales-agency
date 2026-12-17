@@ -70,14 +70,19 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc(
+      "has_role",
+      {
       _user_id: context.userId,
-      _role: "admin",
+        _role: "admin",
+      },
     });
     if (roleError || !isAdmin) throw new Error("Admin access required.");
 
-    const token = process.env.F2POOL_API_TOKEN ?? process.env.F2POOL_API_JOSEMIKE;
-    const username = process.env.F2POOL_MINING_USERNAME ?? process.env.F2POOL_MINING_JOSEMIKE;
+    const token =
+      process.env.F2POOL_API_TOKEN ?? process.env.F2POOL_API_JOSEMIKE;
+    const username =
+      process.env.F2POOL_MINING_USERNAME ?? process.env.F2POOL_MINING_JOSEMIKE;
     if (!token || !username) {
       return {
         configured: false as const,
@@ -87,8 +92,13 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
     }
 
     const request = { currency: data.currency, mining_user_name: username };
-    const supportsHashrate = ["bitcoin", "bitcoin-cash", "litecoin"].includes(data.currency);
-    const [balanceResult, hashrateResult, workersResult] = await Promise.allSettled([
+    const supportsHashrate = [
+      "bitcoin",
+      "bitcoin-cash",
+      "litecoin",
+    ].includes(data.currency);
+    const [balanceResult, hashrateResult, workersResult] =
+      await Promise.allSettled([
       f2poolRead(
         "assets/balance",
         {
@@ -98,7 +108,9 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
         },
         token,
       ),
-      supportsHashrate ? f2poolRead("hash_rate/info", request, token) : Promise.resolve(null),
+      supportsHashrate
+        ? f2poolRead("hash_rate/info", request, token)
+        : Promise.resolve(null),
       supportsHashrate
         ? f2poolRead("hash_rate/worker/list", request, token)
         : Promise.resolve(null),
@@ -119,7 +131,8 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       (worker) =>
         !!worker &&
         typeof worker === "object" &&
-        ((worker as JsonRecord).status === 0 || (worker as JsonRecord).status === "0"),
+        (worker as JsonRecord).status === 0 ||
+        (worker as JsonRecord).status === "0",
     ).length;
     const connectionStatus = {
       balance: balanceResult.status === "fulfilled",
