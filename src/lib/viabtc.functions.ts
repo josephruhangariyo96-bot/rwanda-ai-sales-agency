@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   persistMiningProviderFailure,
   persistMiningProviderSnapshot,
+  safeProviderFailureCode,
 } from "@/lib/mining-telemetry.server";
 
 type JsonRecord = Record<string, unknown>;
@@ -93,10 +94,17 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
         viaBtcGet("profit", params, apiKey),
         viaBtcGet("wallet/payment/history", { ...params, limit: "10" }, apiKey),
       ]);
-    } catch {
-      await persistMiningProviderFailure(context.supabase, context.userId, "viabtc", data.coin);
+    } catch (error) {
+      const failureCode = safeProviderFailureCode(error);
+      await persistMiningProviderFailure(
+        context.supabase,
+        context.userId,
+        "viabtc",
+        data.coin,
+        error,
+      );
       throw new Error(
-        "ViaBTC read-only check failed. Review the provider API key, IP whitelist and server logs.",
+        `ViaBTC read-only check failed (${failureCode}). Review API key, IP whitelist and account permissions.`,
       );
     }
     const hash = record(hashPayload.data);
