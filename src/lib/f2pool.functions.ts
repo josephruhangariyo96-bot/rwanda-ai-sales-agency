@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   persistMiningProviderFailure,
   persistMiningProviderSnapshot,
+  safeProviderFailureCode,
 } from "@/lib/mining-telemetry.server";
 
 type JsonRecord = Record<string, unknown>;
@@ -151,15 +152,24 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
             nervos: "CKB",
           } as Record<string, string>
         )[data.currency] ?? "BTC";
+      const failureCodes = [
+        balanceResult.status === "rejected" ? safeProviderFailureCode(balanceResult.reason) : null,
+        hashrateResult.status === "rejected"
+          ? safeProviderFailureCode(hashrateResult.reason)
+          : null,
+        workersResult.status === "rejected"
+          ? safeProviderFailureCode(workersResult.reason)
+          : null,
+      ].filter((value): value is string => Boolean(value));
       await persistMiningProviderFailure(
         context.supabase,
         context.userId,
         "f2pool",
         telemetryAsset,
+        failureCodes.join(","),
       );
       throw new Error(
-        "F2Pool did not return any account data. Check API access, token " +
-          "permissions and mining account name.",
+        `F2Pool account check failed (${failureCodes.join(",") || "no_data"}). Check token permissions and mining account name.`,
       );
     }
 
