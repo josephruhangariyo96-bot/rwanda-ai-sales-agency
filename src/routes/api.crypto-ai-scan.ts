@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { generateWithConfiguredProviders } from "@/lib/ai-provider";
+import { generateWithFreeProviders } from "@/lib/ai-provider";
 
 type CoinMarket = {
   id: string;
@@ -16,7 +16,7 @@ type CoinMarket = {
 const MARKET_LIMIT = 20;
 const AI_SUMMARIES_PER_RUN = 1;
 const SUMMARY_REFRESH_DAYS = 7;
-const MODEL = "gemini-3.8-flash / openrouter/free";
+const MODEL = "openrouter/free (zero-cost only)";
 
 function json(body: unknown, status = 200) {
   return Response.json(body, {
@@ -29,12 +29,10 @@ async function generateSummary(coin: Record<string, unknown>) {
   const systemPrompt =
     "Write a concise educational crypto asset profile in 2-3 sentences. Use only the supplied data and generally known facts you can state confidently. Do not invent mining, staking, airdrop, reward, exchange, contract, or eligibility claims. Do not give investment advice or predict returns. Explicitly distinguish market listing from proof of mining/reward availability.";
   const userPrompt = JSON.stringify(coin);
-  const geminiKey = process.env.GEMINI_API_KEY?.trim();
   const openRouterKeys = [process.env.OPENROUTER_API_KEY, process.env.OPENROUTERAPIKEY];
-  const aiGatewayApiKey = process.env.AI_GATEWAY_API_KEY?.trim();
-  const generated = await generateWithConfiguredProviders(
+  const generated = await generateWithFreeProviders(
     { systemPrompt, userPrompt },
-    { geminiApiKey: geminiKey, openRouterApiKeys: openRouterKeys, aiGatewayApiKey },
+    { openRouterApiKeys: openRouterKeys },
   );
   const providerFailures = generated.ok ? [] : [generated.error];
 
@@ -43,9 +41,8 @@ async function generateSummary(coin: Record<string, unknown>) {
       ? providerFailures.join(", ")
       : "No AI provider key is configured";
     console.error("[Crypto AI] Provider attempts failed", {
-      geminiConfigured: Boolean(geminiKey),
       openRouterConfigured: openRouterKeys.some((key) => Boolean(key?.trim())),
-      aiGatewayConfigured: Boolean(aiGatewayApiKey),
+      policy: "free_only",
       failures: providerFailures,
     });
     throw new Error(`Configured AI providers failed: ${diagnostic}`);
@@ -136,10 +133,8 @@ async function runScan(request: Request) {
 
     let summariesGenerated = 0;
     let aiError: string | null = null;
-    const geminiKey = process.env.GEMINI_API_KEY?.trim();
     const openRouterKeys = [process.env.OPENROUTER_API_KEY, process.env.OPENROUTERAPIKEY];
-    const aiGatewayApiKey = process.env.AI_GATEWAY_API_KEY?.trim();
-    if (geminiKey || openRouterKeys.some((key) => Boolean(key?.trim())) || aiGatewayApiKey) {
+    if (openRouterKeys.some((key) => Boolean(key?.trim()))) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data: storedCoins, error: selectError } = await (admin as any)
         .from("crypto_market_assets")
@@ -184,7 +179,7 @@ async function runScan(request: Request) {
         }
       }
     } else {
-      aiError = "No Gemini, OpenRouter or AI Gateway key is configured for production.";
+      aiError = "No OpenRouter API key is configured for free-only AI generation.";
     }
 
     const status = aiError ? "partial" : "completed";
