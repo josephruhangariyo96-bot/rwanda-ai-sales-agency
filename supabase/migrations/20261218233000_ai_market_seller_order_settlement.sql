@@ -206,6 +206,72 @@ for each row execute function public.create_marketplace_seller_settlement_after_
 
 revoke all on function public.create_marketplace_seller_settlement_after_platform_revenue() from public;
 
+-- Manual seller payout confirmation is admin-only and requires an actual
+-- external transfer reference. This records evidence; it does not send money.
+create unique index if not exists marketplace_seller_settlement_payout_reference_uidx
+  on public.marketplace_seller_settlements (lower(payout_reference))
+  where payout_reference is not null;
+
+create or replace function public.admin_mark_marketplace_seller_settlement_paid(
+  p_settlement_id uuid,
+  p_payout_reference text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_settlement public.marketplace_seller_settlements%rowtype;
+  v_reference text := btrim(coalesce(p_payout_reference, ''));
+begin
+  if not coalesce(public.has_role(auth.uid(), 'admin'::public.app_role), false) then
+    raise exception 'Admin access required.' using errcode = '42501';
+  end if;
+  if p_settlement_id is null or length(v_reference) < 5 or length(v_reference) > 160 then
+    raise exception 'A valid settlement and payout reference are required.' using errcode = '22023';
+  end if;
+
+  select * into v_settlement
+  from public.marketplace_seller_settlements
+  where id = p_settlement_id
+  for update;
+
+  if not found then
+    raise exception 'Seller settlement not found.' using errcode = 'P0002';
+  end if;
+  if v_settlement.status <> 'pending' then
+    raise exception 'Only pending seller settlements can be marked paid.' using errcode = '22023';
+  end if;
+
+  update public.marketplace_seller_settlements
+  set status = 'paid',
+      payout_reference = v_reference,
+      paid_by = auth.uid(),
+      paid_at = now()
+  where id = p_settlement_id
+    and status = 'pending';
+
+  if not found then
+    raise exception 'Seller settlement was already updated.' using errcode = '40001';
+  end if;
+
+  return jsonb_build_object(
+    'ok', true,
+    'settlement_id', p_settlement_id,
+    'status', 'paid',
+    'payout_reference', v_reference,
+    'paid_at', now()
+  );
+end;
+$function$;
+
+revoke all on function public.admin_mark_marketplace_seller_settlement_paid(uuid,text) from public;
+grant execute on function public.admin_mark_marketplace_seller_settlement_paid(uuid,text) to authenticated;
+
+comment on function public.admin_mark_marketplace_seller_settlement_paid(uuid,text)
+is 'Admin-only confirmation of a seller payout already sent externally; requires unique payout evidence and does not initiate a transfer.';
+
 comment on function public.create_marketplace_seller_product_order(uuid,text,text,text,integer,text,boolean)
 is 'Creates a seller-linked marketplace order at the approved product price. Payment is not marked verified here.';
 
