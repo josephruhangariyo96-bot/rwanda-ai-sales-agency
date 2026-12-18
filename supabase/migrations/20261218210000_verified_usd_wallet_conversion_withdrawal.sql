@@ -218,6 +218,194 @@ begin
       using errcode = '22023';
   end if;
 
+  if (v_quote.target_currency = 'USDT'
+      and v_destination !~ '^T[1-9A-HJ-NP-Za-km-z]{33}
+    when v_quote.target_currency = 'RWF' then round(p_source_amount * v_quote.rate, 0)
+    when v_quote.target_currency = 'USDT' then round(p_source_amount * v_quote.rate, 6)
+    else 0
+  end;
+
+  if v_target_amount <= 0 then
+    raise exception 'Converted amount is below the minimum payout precision'
+      using errcode = '22023';
+  end if;
+
+  v_target_method := case
+    when v_quote.target_currency = 'RWF' then 'momo'
+    when v_quote.target_currency = 'USDT' then 'usdt_trc20'
+  end;
+
+  insert into public.wallet_accounts(user_id, currency)
+  values (auth.uid(), 'USD')
+  on conflict (user_id, currency) do nothing;
+
+  select id into v_source_account
+    from public.wallet_accounts
+   where user_id = auth.uid()
+     and currency = 'USD'
+   for update;
+
+  select coalesce(sum(amount), 0)
+    into v_source_balance
+    from public.wallet_ledger
+   where account_id = v_source_account;
+
+  if v_source_balance < p_source_amount then
+    raise exception 'Insufficient USD balance for conversion'
+      using errcode = '22023';
+  end if;
+
+  insert into public.wallet_ledger (
+    account_id, user_id, currency, entry_type, amount, reference, description, created_by
+  )
+  values (
+    v_source_account, auth.uid(), 'USD', 'conversion_out', -p_source_amount,
+    'wallet-conversion-out:' || p_reference::text,
+    'USD mining profit converted using an expiring admin-approved quote',
+    auth.uid()
+  );
+
+  insert into public.wallet_accounts(user_id, currency)
+  values (auth.uid(), v_quote.target_currency)
+  on conflict (user_id, currency) do nothing;
+
+  insert into public.wallet_ledger (
+    account_id, user_id, currency, entry_type, amount, reference, description, created_by
+  )
+  select
+    a.id, auth.uid(), v_quote.target_currency, 'conversion_in', v_target_amount,
+    'wallet-conversion-in:' || p_reference::text,
+    'Converted from USD using quote ' || p_quote_id::text,
+    auth.uid()
+  from public.wallet_accounts a
+  where a.user_id = auth.uid()
+    and a.currency = v_quote.target_currency;
+
+  v_request_id := public.wallet_submit_withdrawal(
+    v_quote.target_currency,
+    v_target_amount,
+    v_target_method,
+    v_destination,
+    p_reference
+  );
+
+  update public.wallet_withdrawal_requests
+     set source_currency = 'USD',
+         source_amount = p_source_amount,
+         conversion_quote_id = p_quote_id
+   where id = v_request_id
+     and user_id = auth.uid();
+
+  return v_request_id;
+end;
+$function$;
+
+revoke all on function public.wallet_convert_and_submit_withdrawal(uuid,numeric,text,uuid)
+  from public, anon;
+grant execute on function public.wallet_convert_and_submit_withdrawal(uuid,numeric,text,uuid)
+  to authenticated;
+
+comment on table public.wallet_conversion_quotes is
+  'Short-lived administrator-approved USD conversion quotes. Quotes are not automatic FX guarantees.';
+comment on function public.wallet_convert_and_submit_withdrawal(uuid,numeric,text,uuid) is
+  'Atomically converts a member USD wallet balance using an active admin quote, reserves the target currency for an external withdrawal, and stores the quote snapshot on the request.';
+)
+     or (v_quote.target_currency = 'RWF'
+      and v_destination !~ '^(07[0-9]{8}|\\+?2507[0-9]{8})
+    when v_quote.target_currency = 'RWF' then round(p_source_amount * v_quote.rate, 0)
+    when v_quote.target_currency = 'USDT' then round(p_source_amount * v_quote.rate, 6)
+    else 0
+  end;
+
+  if v_target_amount <= 0 then
+    raise exception 'Converted amount is below the minimum payout precision'
+      using errcode = '22023';
+  end if;
+
+  v_target_method := case
+    when v_quote.target_currency = 'RWF' then 'momo'
+    when v_quote.target_currency = 'USDT' then 'usdt_trc20'
+  end;
+
+  insert into public.wallet_accounts(user_id, currency)
+  values (auth.uid(), 'USD')
+  on conflict (user_id, currency) do nothing;
+
+  select id into v_source_account
+    from public.wallet_accounts
+   where user_id = auth.uid()
+     and currency = 'USD'
+   for update;
+
+  select coalesce(sum(amount), 0)
+    into v_source_balance
+    from public.wallet_ledger
+   where account_id = v_source_account;
+
+  if v_source_balance < p_source_amount then
+    raise exception 'Insufficient USD balance for conversion'
+      using errcode = '22023';
+  end if;
+
+  insert into public.wallet_ledger (
+    account_id, user_id, currency, entry_type, amount, reference, description, created_by
+  )
+  values (
+    v_source_account, auth.uid(), 'USD', 'conversion_out', -p_source_amount,
+    'wallet-conversion-out:' || p_reference::text,
+    'USD mining profit converted using an expiring admin-approved quote',
+    auth.uid()
+  );
+
+  insert into public.wallet_accounts(user_id, currency)
+  values (auth.uid(), v_quote.target_currency)
+  on conflict (user_id, currency) do nothing;
+
+  insert into public.wallet_ledger (
+    account_id, user_id, currency, entry_type, amount, reference, description, created_by
+  )
+  select
+    a.id, auth.uid(), v_quote.target_currency, 'conversion_in', v_target_amount,
+    'wallet-conversion-in:' || p_reference::text,
+    'Converted from USD using quote ' || p_quote_id::text,
+    auth.uid()
+  from public.wallet_accounts a
+  where a.user_id = auth.uid()
+    and a.currency = v_quote.target_currency;
+
+  v_request_id := public.wallet_submit_withdrawal(
+    v_quote.target_currency,
+    v_target_amount,
+    v_target_method,
+    v_destination,
+    p_reference
+  );
+
+  update public.wallet_withdrawal_requests
+     set source_currency = 'USD',
+         source_amount = p_source_amount,
+         conversion_quote_id = p_quote_id
+   where id = v_request_id
+     and user_id = auth.uid();
+
+  return v_request_id;
+end;
+$function$;
+
+revoke all on function public.wallet_convert_and_submit_withdrawal(uuid,numeric,text,uuid)
+  from public, anon;
+grant execute on function public.wallet_convert_and_submit_withdrawal(uuid,numeric,text,uuid)
+  to authenticated;
+
+comment on table public.wallet_conversion_quotes is
+  'Short-lived administrator-approved USD conversion quotes. Quotes are not automatic FX guarantees.';
+comment on function public.wallet_convert_and_submit_withdrawal(uuid,numeric,text,uuid) is
+  'Atomically converts a member USD wallet balance using an active admin quote, reserves the target currency for an external withdrawal, and stores the quote snapshot on the request.';
+) then
+    raise exception 'Enter a valid TRC20 address or Rwanda MTN MoMo number'
+      using errcode = '22023';
+  end if;
+
   v_target_amount := case
     when v_quote.target_currency = 'RWF' then round(p_source_amount * v_quote.rate, 0)
     when v_quote.target_currency = 'USDT' then round(p_source_amount * v_quote.rate, 6)
