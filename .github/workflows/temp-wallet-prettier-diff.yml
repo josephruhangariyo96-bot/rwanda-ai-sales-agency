@@ -1,0 +1,20 @@
+name: Temporary wallet Prettier diff
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  format-wallet-diff:
+    if: github.event.pull_request.head.ref == 'feat/verified-usd-wallet-conversion-withdrawal'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --no-save
+      - name: Generate Prettier diff
+        run: |
+          bunx prettier --write src/components/admin/AdminWalletReview.tsx src/routes/_authenticated/wallet.tsx
+          git diff -- src/components/admin/AdminWalletReview.tsx src/routes/_authenticated/wallet.tsx
