@@ -140,7 +140,11 @@ export function AdminWalletReview() {
       setQuoteSourceLabel("");
       setQuoteSourceUrl("");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Conversion quote could not be published.");
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Conversion quote could not be published.",
+      );
     } finally {
       setBusy(null);
     }
@@ -169,8 +173,8 @@ export function AdminWalletReview() {
         <div>
           <h3 className="font-semibold">Publish USD conversion rate</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Publish a verified source rate for up to 24 hours. Members can use it to convert USD wallet earnings
-            into RWF or USDT before requesting a payout.
+            Publish a verified source rate for up to 24 hours. Members can use it to convert USD
+            wallet earnings into RWF or USDT before requesting a payout.
           </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
