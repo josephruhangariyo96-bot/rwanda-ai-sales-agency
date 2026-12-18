@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - feat/separate-mining-membership-tiers
-    paths:
-      - .github/workflows/format-mining-memberships.yml
   workflow_dispatch:
 
 permissions:
