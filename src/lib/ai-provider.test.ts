@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { generateWithConfiguredProviders } from "./ai-provider";
+import { generateWithConfiguredProviders, generateWithFreeProviders } from "./ai-provider";
 
 const input = {
   systemPrompt: "Write clear and factual copy.",
@@ -198,8 +198,11 @@ describe("generateWithFreeProviders", () => {
         status: 200,
       }),
     );
-    const { generateWithFreeProviders } = await import("./ai-provider");
-    const result = await generateWithFreeProviders(input, { openRouterApiKeys: [" router-key "] }, fetchImpl);
+    const result = await generateWithFreeProviders(
+      input,
+      { openRouterApiKeys: [" router-key "] },
+      fetchImpl,
+    );
     expect(result).toEqual({ ok: true, content: "Free result" });
     expect(fetchImpl).toHaveBeenCalledOnce();
     expect(fetchImpl.mock.calls[0]?.[0]).toBe("https://openrouter.ai/api/v1/chat/completions");
@@ -208,7 +211,6 @@ describe("generateWithFreeProviders", () => {
 
   it("does not make a request when no free provider key is configured", async () => {
     const fetchImpl = vi.fn(async () => new Response("unexpected", { status: 200 }));
-    const { generateWithFreeProviders } = await import("./ai-provider");
     const result = await generateWithFreeProviders(input, { openRouterApiKeys: [" "] }, fetchImpl);
     expect(result).toEqual({ ok: false, error: "not_configured" });
     expect(fetchImpl).not.toHaveBeenCalled();
