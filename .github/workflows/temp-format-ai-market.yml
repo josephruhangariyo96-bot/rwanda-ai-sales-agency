@@ -1,0 +1,17 @@
+name: Temporary AI Market formatter
+on:
+  push:
+    branches:
+      - fix/ai-market-seller-prettier-20261218
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --no-save
+      - run: bunx prettier --write src/routes/ai-market.sell.tsx
+      - name: Print formatted file for review
+        run: cat src/routes/ai-market.sell.tsx
