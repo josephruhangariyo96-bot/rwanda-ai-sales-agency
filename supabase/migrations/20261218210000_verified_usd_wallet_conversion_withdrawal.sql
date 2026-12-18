@@ -116,6 +116,7 @@ begin
 
   if p_target_currency is null or p_target_currency not in ('RWF', 'USDT')
      or p_rate is null or p_rate <= 0 or p_rate > 1000000000
+     or p_rate <> round(p_rate, 10)
      or p_source_label is null or length(btrim(p_source_label)) not between 2 and 120
      or p_source_url is null or p_source_url !~ '^https://'
      or length(btrim(p_source_url)) > 2000
