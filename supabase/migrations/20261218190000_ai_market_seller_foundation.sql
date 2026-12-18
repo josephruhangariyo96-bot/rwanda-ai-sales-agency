@@ -110,10 +110,28 @@ create policy "Approved sellers can create own draft products"
 drop policy if exists "Approved sellers can update own draft products" on public.marketplace_seller_products;
 create policy "Approved sellers can update own draft products"
   on public.marketplace_seller_products for update to authenticated
-  using (exists (select 1 from public.marketplace_sellers s
-    where s.id = seller_id and s.user_id = (select auth.uid()) and s.status = 'approved'))
-  with check (exists (select 1 from public.marketplace_sellers s
-    where s.id = seller_id and s.user_id = (select auth.uid()) and s.status = 'approved'));
+  using (
+    status = 'draft'
+    and exists (select 1 from public.marketplace_sellers s
+      where s.id = seller_id and s.user_id = (select auth.uid()) and s.status = 'approved')
+  )
+  with check (
+    status = 'draft' and reviewed_by is null and reviewed_at is null
+    and exists (select 1 from public.marketplace_sellers s
+      where s.id = seller_id and s.user_id = (select auth.uid()) and s.status = 'approved')
+  );
+
+drop policy if exists "Admins can manage seller profiles" on public.marketplace_sellers;
+create policy "Admins can manage seller profiles"
+  on public.marketplace_sellers for all to authenticated
+  using (public.has_role((select auth.uid()), 'admin'::public.app_role))
+  with check (public.has_role((select auth.uid()), 'admin'::public.app_role));
+
+drop policy if exists "Admins can manage seller products" on public.marketplace_seller_products;
+create policy "Admins can manage seller products"
+  on public.marketplace_seller_products for all to authenticated
+  using (public.has_role((select auth.uid()), 'admin'::public.app_role))
+  with check (public.has_role((select auth.uid()), 'admin'::public.app_role));
 
 drop policy if exists "Sellers can read own settlements" on public.marketplace_seller_settlements;
 create policy "Sellers can read own settlements"
@@ -123,6 +141,12 @@ create policy "Sellers can read own settlements"
       where s.id = seller_id and s.user_id = (select auth.uid()))
     or public.has_role((select auth.uid()), 'admin'::public.app_role)
   );
+
+drop policy if exists "Admins can manage seller settlements" on public.marketplace_seller_settlements;
+create policy "Admins can manage seller settlements"
+  on public.marketplace_seller_settlements for all to authenticated
+  using (public.has_role((select auth.uid()), 'admin'::public.app_role))
+  with check (public.has_role((select auth.uid()), 'admin'::public.app_role));
 
 comment on table public.marketplace_seller_settlements is
   'Immutable-by-policy settlement ledger. Rows must only be created by the verified marketplace payment transaction; 20% platform / 80% seller math is constrained. Checkout and payout processing remain disabled until integrated and tested.';
