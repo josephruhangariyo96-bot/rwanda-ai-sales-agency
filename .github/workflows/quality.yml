@@ -22,20 +22,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          node-version: 22
-          cache: ""
+          bun-version: latest
 
-      - name: Install dependencies
-        run: npm install --no-package-lock --no-audit --no-fund
+      - name: Install dependencies from the committed lockfile
+        run: bun install --frozen-lockfile
 
       - name: Build application and regenerate TanStack routes
         env:
           VITE_SUPABASE_URL: https://example.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
-        run: npm run build
+        run: bun run build
 
       - name: Guard authenticated route registration
-        run: node scripts/check-route-tree.mjs
+        run: bun run check:routes
