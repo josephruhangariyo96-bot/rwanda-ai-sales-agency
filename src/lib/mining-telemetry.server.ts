@@ -69,7 +69,8 @@ export async function persistMiningProviderFailure(
     observed_at: new Date().toISOString(),
     payload: {
       configured: true,
-      error: "Provider check failed; review credentials, permissions, account and network allowlist.",
+      error:
+        "Provider check failed; review credentials, permissions, account and network allowlist.",
       failureCode,
       source: "server-side provider health check",
     },
