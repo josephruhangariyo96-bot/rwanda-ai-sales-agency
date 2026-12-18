@@ -490,36 +490,54 @@ function AdminPage() {
           <section className="grid gap-5 lg:grid-cols-2">
             <article className="rounded-2xl border bg-card p-5 sm:p-6">
               <div className="flex items-center gap-3">
-                <div className="rounded-xl bg-primary/10 p-3 text-primary"><Sparkles className="size-6" /></div>
+                <div className="rounded-xl bg-primary/10 p-3 text-primary">
+                  <Sparkles className="size-6" />
+                </div>
                 <div>
                   <h2 className="text-lg font-semibold">Global Campaign Centre</h2>
-                  <p className="text-sm text-muted-foreground">Create worldwide advertising campaigns in English, French and Kinyarwanda.</p>
+                  <p className="text-sm text-muted-foreground">
+                    Create worldwide advertising campaigns in English, French and Kinyarwanda.
+                  </p>
                 </div>
               </div>
               <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-                <li>Prepare campaign briefs, audience targeting and channel-specific ad copy.</li>
+                <li>
+                  Prepare campaign briefs, audience targeting and channel-specific ad copy.
+                </li>
                 <li>Review and copy campaign drafts before publishing.</li>
-                <li>Paid distribution still requires an approved Meta/Google ad account and advertiser budget.</li>
+                <li>
+                  Paid distribution still requires an approved Meta/Google ad account and advertiser budget.
+                </li>
               </ul>
               <Button asChild className="mt-5 w-full">
-                <Link to="/campaign-centre">Open Global Campaign Centre <ExternalLink className="ml-2 size-4" /></Link>
+                <Link to="/campaign-centre">
+                  Open Global Campaign Centre <ExternalLink className="ml-2 size-4" />
+                </Link>
               </Button>
             </article>
             <article className="rounded-2xl border bg-card p-5 sm:p-6">
               <div className="flex items-center gap-3">
-                <div className="rounded-xl bg-primary/10 p-3 text-primary"><Globe2 className="size-6" /></div>
+                <div className="rounded-xl bg-primary/10 p-3 text-primary">
+                  <Globe2 className="size-6" />
+                </div>
                 <div>
                   <h2 className="text-lg font-semibold">Global Discovery</h2>
-                  <p className="text-sm text-muted-foreground">Access worldwide mining and opportunity discovery from the admin workspace.</p>
+                  <p className="text-sm text-muted-foreground">
+                    Access worldwide mining and opportunity discovery from the admin workspace.
+                  </p>
                 </div>
               </div>
               <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
                 <li>Open the unified opportunity and mining catalogue for members.</li>
                 <li>Daily source checks record whether configured provider websites respond.</li>
-                <li>Website reachability is not proof of reward availability, eligibility or payout; verify before approving credits.</li>
+                <li>
+                  Website reachability is not proof of reward availability, eligibility or payout; verify before approving credits.
+                </li>
               </ul>
               <Button asChild variant="outline" className="mt-5 w-full">
-                <Link to="/unified-mining-center">Open Global Discovery & Unified Mining <ExternalLink className="ml-2 size-4" /></Link>
+                <Link to="/unified-mining-center">
+                  Open Global Discovery & Unified Mining <ExternalLink className="ml-2 size-4" />
+                </Link>
               </Button>
             </article>
           </section>
