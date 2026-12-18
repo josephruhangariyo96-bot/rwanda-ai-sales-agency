@@ -148,7 +148,8 @@ export const createMiningPurchaseRequest = createServerFn({ method: "POST" })
       _role: "admin",
     });
     if (roleError || !isAdmin) {
-      const db = context.supabase as any;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = context.supabase as any;
       const { data: activeMembership, error: membershipError } = await db
         .from("member_memberships")
         .select("id,expires_at")
@@ -609,6 +610,7 @@ export const listOwnerPersonalMining = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = context.supabase as any;
     const [devices, payouts] = await Promise.all([
       db
@@ -635,6 +637,7 @@ export const createOwnerMiningDevice = createServerFn({ method: "POST" })
   .validator((value: unknown) => ownerMiningDeviceInput.parse(value))
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = context.supabase as any;
     const { data: row, error } = await db
       .from("owner_mining_devices")
@@ -676,6 +679,7 @@ export const recordOwnerMiningPayoutEvidence = createServerFn({ method: "POST" }
   )
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = context.supabase as any;
     if (data.device_id) {
       const { data: device, error: deviceError } = await db
@@ -706,6 +710,7 @@ export const recordOwnerMiningPayoutEvidence = createServerFn({ method: "POST" }
 export const getMyMiningMembership = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = context.supabase as any;
     const { data, error } = await db
       .from("member_memberships")
