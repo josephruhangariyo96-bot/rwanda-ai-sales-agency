@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   persistMiningProviderFailure,
   persistMiningProviderSnapshot,
+  safeProviderFailureCode,
 } from "@/lib/mining-telemetry.server";
 
 type JsonRecord = Record<string, unknown>;
@@ -153,10 +154,18 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
         credentials,
         String(baseNonce + 3),
       );
-    } catch {
-      await persistMiningProviderFailure(context.supabase, context.userId, "antpool", data.coin);
+    } catch (error) {
+      const failureCode = safeProviderFailureCode(error);
+      await persistMiningProviderFailure(
+        context.supabase,
+        context.userId,
+        "antpool",
+        data.coin,
+        error,
+      );
       throw new Error(
-        "AntPool read-only check failed. Review the API key, secret, sub-account name, permissions and server logs.",
+        `AntPool read-only check failed (${failureCode}). ` +
+          "Review API key, secret, sub-account name and permissions.",
       );
     }
 

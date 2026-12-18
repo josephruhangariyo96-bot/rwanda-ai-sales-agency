@@ -134,6 +134,15 @@ export function MiningProviderReadOnlyStatus() {
               {f2.error instanceof Error ? f2.error.message : "F2Pool check failed."}
             </p>
           ) : null}
+          {f2.data?.connectionErrors ? (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Endpoint diagnostics:{" "}
+              {Object.entries(f2.data.connectionErrors)
+                .filter(([, code]) => code)
+                .map(([endpoint, code]) => endpoint + ": " + code)
+                .join(" · ") || "No endpoint errors"}
+            </p>
+          ) : null}
           {f2.data?.message ? (
             <p className="mt-2 text-xs text-muted-foreground">{f2.data.message}</p>
           ) : null}

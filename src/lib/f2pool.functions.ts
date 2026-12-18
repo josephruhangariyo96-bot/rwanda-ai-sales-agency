@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   persistMiningProviderFailure,
   persistMiningProviderSnapshot,
+  safeProviderFailureCode,
 } from "@/lib/mining-telemetry.server";
 
 type JsonRecord = Record<string, unknown>;
@@ -32,6 +33,13 @@ async function f2poolRead(endpoint: string, body: JsonRecord, token: string): Pr
     );
   }
   return data;
+}
+
+function rejectionCode(result: PromiseSettledResult<unknown>): string | null {
+  if (result.status === "rejected") {
+    return safeProviderFailureCode(result.reason);
+  }
+  return null;
 }
 
 function numeric(source: unknown, key: string): number | null {
@@ -129,6 +137,11 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       hashrate: supportsHashrate ? hashrateResult.status === "fulfilled" : null,
       workers: supportsHashrate ? workersResult.status === "fulfilled" : null,
     };
+    const connectionErrors = {
+      balance: rejectionCode(balanceResult),
+      hashrate: rejectionCode(hashrateResult),
+      workers: rejectionCode(workersResult),
+    };
     if (
       !connectionStatus.balance &&
       connectionStatus.hashrate !== true &&
@@ -151,15 +164,17 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
             nervos: "CKB",
           } as Record<string, string>
         )[data.currency] ?? "BTC";
+      const failureCodes = Object.values(connectionErrors).filter((value) => value !== null);
       await persistMiningProviderFailure(
         context.supabase,
         context.userId,
         "f2pool",
         telemetryAsset,
+        failureCodes.join(","),
       );
       throw new Error(
-        "F2Pool did not return any account data. Check API access, token " +
-          "permissions and mining account name.",
+        `F2Pool account check failed (${failureCodes.join(",") || "no_data"}). ` +
+          "Check token permissions and mining account name.",
       );
     }
 
@@ -185,6 +200,7 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       supportsHashrate,
       checkedAt: new Date().toISOString(),
       connectionStatus,
+      connectionErrors,
       balance: numeric(balanceData, "balance"),
       totalIncome: numeric(balanceData, "total_income"),
       paid: numeric(balanceData, "paid"),
