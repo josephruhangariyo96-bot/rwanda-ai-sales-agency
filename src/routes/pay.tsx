@@ -12,9 +12,22 @@ import { CurrencyConverter } from "@/components/payment/CurrencyConverter";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { useI18n } from "@/lib/i18n";
 import { PLAN_KEYS, type PlanKey } from "@/lib/i18n-dict";
-type PaymentPlanKey = PlanKey | "mining_starter" | "mining_professional" | "mining_monthly";
-const PAYMENT_PLAN_KEYS: readonly PaymentPlanKey[] = [...PLAN_KEYS, "mining_starter", "mining_professional", "mining_monthly"];
-const MINING_PLAN_LABELS: Record<"mining_starter" | "mining_professional" | "mining_monthly", string> = {
+
+type PaymentPlanKey =
+  | PlanKey
+  | "mining_starter"
+  | "mining_professional"
+  | "mining_monthly";
+const PAYMENT_PLAN_KEYS: readonly PaymentPlanKey[] = [
+  ...PLAN_KEYS,
+  "mining_starter",
+  "mining_professional",
+  "mining_monthly",
+];
+const MINING_PLAN_LABELS: Record<
+  "mining_starter" | "mining_professional" | "mining_monthly",
+  string
+> = {
   mining_starter: "Mining Starter · 30 days",
   mining_professional: "Mining Professional · 90 days",
   mining_monthly: "Mining Monthly · 30 days",
@@ -253,9 +266,13 @@ function PayPage() {
                     </option>
                   ))}
                   <optgroup label="Crypto Harvest Hub memberships">
-                    {(["mining_starter", "mining_professional", "mining_monthly"] as const).map((key) => (
-                      <option key={key} value={key}>{MINING_PLAN_LABELS[key]}</option>
-                    ))}
+                    {(["mining_starter", "mining_professional", "mining_monthly"] as const).map(
+                      (key) => (
+                        <option key={key} value={key}>
+                          {MINING_PLAN_LABELS[key]}
+                        </option>
+                      ),
+                    )}
                   </optgroup>
                 </select>
               </div>
@@ -290,25 +307,25 @@ function PayPage() {
               noValidate
               className="h-fit space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-6"
             >
-              <h2 className="text-xl font-semibold">{t.pay.lookupTitle}</h2>
-              <p className="text-sm text-muted-foreground">{t.pay.lookupHint}</p>
-              <div className="space-y-1.5">
-                <Label htmlFor="lookup-reference">{t.pay.reference}</Label>
-                <Input
-                  id="lookup-reference"
-                  name="reference"
-                  placeholder="RAS-XXXXXX"
-                  autoCapitalize="characters"
-                  required
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="lookup-email">{t.form.email}</Label>
-                <Input id="lookup-email" name="email" type="email" autoComplete="email" required />
-              </div>
-              <Button type="submit" variant="outline" disabled={busy !== null} className="w-full">
-                {busy === "lookup" ? t.form.sending : t.pay.find}
-              </Button>
+                <h2 className="text-xl font-semibold">{t.pay.lookupTitle}</h2>
+                <p className="text-sm text-muted-foreground">{t.pay.lookupHint}</p>
+                <div className="space-y-1.5">
+                  <Label htmlFor="lookup-reference">{t.pay.reference}</Label>
+                  <Input
+                    id="lookup-reference"
+                    name="reference"
+                    placeholder="RAS-XXXXXX"
+                    autoCapitalize="characters"
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="lookup-email">{t.form.email}</Label>
+                  <Input id="lookup-email" name="email" type="email" autoComplete="email" required />
+                </div>
+                <Button type="submit" variant="outline" disabled={busy !== null} className="w-full">
+                  {busy === "lookup" ? t.form.sending : t.pay.find}
+                </Button>
             </form>
           </div>
         ) : (
@@ -318,7 +335,9 @@ function PayPage() {
                 <div>
                   <h2 className="text-xl font-semibold">{t.pay.instructionsTitle}</h2>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {PLAN_KEYS.includes(view.plan as PlanKey) ? t.pricing.plans[view.plan as PlanKey].name : MINING_PLAN_LABELS[view.plan as keyof typeof MINING_PLAN_LABELS]}
+                    {PLAN_KEYS.includes(view.plan as PlanKey)
+                      ? t.pricing.plans[view.plan as PlanKey].name
+                      : MINING_PLAN_LABELS[view.plan as keyof typeof MINING_PLAN_LABELS]}
                   </p>
                 </div>
                 <span className="rounded-full border border-warning/40 bg-warning/10 px-3 py-1 text-xs font-semibold text-warning">
@@ -340,7 +359,9 @@ function PayPage() {
                   </p>
                   <p className="mt-1 text-xl font-bold">
                     ${view.amountUsd}
-                    {view.plan === "monthly" || view.plan === "mining_monthly" ? ` ${t.pricing.perMonth}` : ""}
+                    {view.plan === "monthly" || view.plan === "mining_monthly"
+                      ? ` ${t.pricing.perMonth}`
+                      : ""}
                   </p>
                   {rwf && (
                     <p className="mt-1 text-sm text-muted-foreground">
