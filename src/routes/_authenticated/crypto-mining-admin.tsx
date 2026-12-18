@@ -498,8 +498,8 @@ function MiningContractsAdminPage() {
             <div className="rounded-lg border bg-muted/30 p-3 text-sm sm:col-span-2">
               <p className="font-semibold">Fixed platform fee: 20%</p>
               <p className="mt-1 text-muted-foreground">
-                The platform fee is fixed at 2,000 basis points. The remaining 80% is
-                allocated to the provider settlement, subject to the contract terms.
+                The platform fee is fixed at 2,000 basis points. The remaining 80% is allocated to
+                the provider settlement, subject to the contract terms.
               </p>
             </div>
             <div className="space-y-1">
