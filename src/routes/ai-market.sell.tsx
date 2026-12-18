@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { BadgeCheck, ClipboardList, ShieldCheck, Store } from "lucide-react";
@@ -130,7 +130,7 @@ function SellerApplicationPage() {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState("");
 
-  async function submitApplication(event: React.FormEvent<HTMLFormElement>) {
+  async function submitApplication(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitting(true);
     setResult("");
