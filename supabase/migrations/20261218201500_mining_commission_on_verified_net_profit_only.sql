@@ -87,6 +87,17 @@ create policy "Admins can read all mining profit settlements"
 revoke all on public.crypto_mining_profit_settlements from anon, authenticated;
 grant select on public.crypto_mining_profit_settlements to authenticated;
 
+-- Permit the immutable wallet ledger to record verified member mining profit.
+alter table public.wallet_ledger
+  drop constraint if exists wallet_ledger_entry_type_check;
+alter table public.wallet_ledger
+  add constraint wallet_ledger_entry_type_check
+  check (entry_type = any (array[
+    'deposit', 'withdrawal_reserve', 'withdrawal_refund',
+    'transfer_in', 'transfer_out', 'platform_commission',
+    'admin_adjustment', 'mining_profit'
+  ]));
+
 create or replace function public.capture_crypto_mining_profit_owner_commission()
 returns trigger
 language plpgsql
@@ -149,16 +160,6 @@ begin
 
   -- Credit the member's 80% share to the existing USD wallet ledger.
   -- The wallet ledger is immutable and withdrawal requests reserve funds from it.
-  alter table public.wallet_ledger
-    drop constraint if exists wallet_ledger_entry_type_check;
-  alter table public.wallet_ledger
-    add constraint wallet_ledger_entry_type_check
-    check (entry_type = any (array[
-      'deposit', 'withdrawal_reserve', 'withdrawal_refund',
-      'transfer_in', 'transfer_out', 'platform_commission',
-      'admin_adjustment', 'mining_profit'
-    ]));
-
   insert into public.wallet_accounts (user_id, currency)
   values (new.member_user_id, 'USD')
   on conflict (user_id, currency) do nothing;
