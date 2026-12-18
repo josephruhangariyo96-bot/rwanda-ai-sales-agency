@@ -35,6 +35,13 @@ async function f2poolRead(endpoint: string, body: JsonRecord, token: string): Pr
   return data;
 }
 
+function rejectionCode(result: PromiseSettledResult<unknown>): string | null {
+  if (result.status === "rejected") {
+    return safeProviderFailureCode(result.reason);
+  }
+  return null;
+}
+
 function numeric(source: unknown, key: string): number | null {
   if (!source || typeof source !== "object") return null;
   const value = (source as JsonRecord)[key];
@@ -130,22 +137,10 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       hashrate: supportsHashrate ? hashrateResult.status === "fulfilled" : null,
       workers: supportsHashrate ? workersResult.status === "fulfilled" : null,
     };
-    const balanceError =
-      balanceResult.status === "rejected"
-        ? safeProviderFailureCode(balanceResult.reason)
-        : null;
-    const hashrateError =
-      hashrateResult.status === "rejected"
-        ? safeProviderFailureCode(hashrateResult.reason)
-        : null;
-    const workersError =
-      workersResult.status === "rejected"
-        ? safeProviderFailureCode(workersResult.reason)
-        : null;
     const connectionErrors = {
-      balance: balanceError,
-      hashrate: hashrateError,
-      workers: workersError,
+      balance: rejectionCode(balanceResult),
+      hashrate: rejectionCode(hashrateResult),
+      workers: rejectionCode(workersResult),
     };
     if (
       !connectionStatus.balance &&
@@ -169,9 +164,7 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
             nervos: "CKB",
           } as Record<string, string>
         )[data.currency] ?? "BTC";
-      const failureCodes = Object.values(connectionErrors).filter(
-        (value): value is string => Boolean(value),
-      );
+      const failureCodes = Object.values(connectionErrors).filter((value) => value !== null);
       await persistMiningProviderFailure(
         context.supabase,
         context.userId,
