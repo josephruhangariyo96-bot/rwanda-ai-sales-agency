@@ -35,6 +35,11 @@ export function AdminWalletReview() {
   const [busy, setBusy] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [providerRefs, setProviderRefs] = useState<Record<string, string>>({});
+  const [quoteTarget, setQuoteTarget] = useState<"RWF" | "USDT">("RWF");
+  const [quoteRate, setQuoteRate] = useState("");
+  const [quoteSourceLabel, setQuoteSourceLabel] = useState("");
+  const [quoteSourceUrl, setQuoteSourceUrl] = useState("");
+  const [quoteValidityHours, setQuoteValidityHours] = useState("12");
   const requests = useQuery({
     queryKey: ["admin-wallet-requests"],
     queryFn: async () => {
@@ -106,6 +111,41 @@ export function AdminWalletReview() {
     }
   };
 
+  const publishConversionQuote = async () => {
+    const rate = Number(quoteRate);
+    if (
+      !Number.isFinite(rate) ||
+      rate <= 0 ||
+      !quoteSourceLabel.trim() ||
+      !quoteSourceUrl.trim().startsWith("https://")
+    ) {
+      toast.error("Enter a positive rate and a verified HTTPS source.");
+      return;
+    }
+    setBusy("conversion-quote");
+    try {
+      const validUntil = new Date(
+        Date.now() + Number(quoteValidityHours) * 60 * 60 * 1000,
+      ).toISOString();
+      const { error } = await db.rpc("admin_set_wallet_conversion_quote", {
+        p_target_currency: quoteTarget,
+        p_rate: rate,
+        p_source_label: quoteSourceLabel.trim(),
+        p_source_url: quoteSourceUrl.trim(),
+        p_valid_until: validUntil,
+      } as never);
+      if (error) throw error;
+      toast.success("USD conversion quote published for member withdrawals.");
+      setQuoteRate("");
+      setQuoteSourceLabel("");
+      setQuoteSourceUrl("");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Conversion quote could not be published.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const deposits = requests.data?.deposits ?? [];
   const withdrawals = requests.data?.withdrawals ?? [];
   const pendingDeposits = deposits.filter((item) => item.status === "pending");
@@ -125,6 +165,84 @@ export function AdminWalletReview() {
           <strong>{pendingWithdrawals.length}</strong>
         </p>
       </header>
+      <section className="space-y-4 rounded-xl border bg-card p-4">
+        <div>
+          <h3 className="font-semibold">Publish USD conversion rate</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Publish a verified source rate for up to 24 hours. Members can use it to convert USD wallet earnings
+            into RWF or USDT before requesting a payout.
+          </p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1">
+            <Label>Target currency</Label>
+            <select
+              className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+              value={quoteTarget}
+              onChange={(event) => setQuoteTarget(event.target.value as "RWF" | "USDT")}
+            >
+              <option value="RWF">RWF — MTN MoMo</option>
+              <option value="USDT">USDT — TRC20</option>
+            </select>
+          </div>
+          <div className="space-y-1">
+            <Label>Target units per 1 USD</Label>
+            <Input
+              type="number"
+              min="0.00000001"
+              step="any"
+              value={quoteRate}
+              onChange={(event) => setQuoteRate(event.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-1">
+            <Label>Rate source name</Label>
+            <Input
+              value={quoteSourceLabel}
+              onChange={(event) => setQuoteSourceLabel(event.target.value)}
+              maxLength={120}
+              placeholder="Verified bank or exchange source"
+              required
+            />
+          </div>
+          <div className="space-y-1">
+            <Label>Rate source HTTPS URL</Label>
+            <Input
+              type="url"
+              value={quoteSourceUrl}
+              onChange={(event) => setQuoteSourceUrl(event.target.value)}
+              placeholder="https://…"
+              required
+            />
+          </div>
+          <div className="space-y-1">
+            <Label>Quote validity</Label>
+            <select
+              className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+              value={quoteValidityHours}
+              onChange={(event) => setQuoteValidityHours(event.target.value)}
+            >
+              <option value="1">1 hour</option>
+              <option value="6">6 hours</option>
+              <option value="12">12 hours</option>
+              <option value="24">24 hours</option>
+            </select>
+          </div>
+        </div>
+        <Button
+          type="button"
+          onClick={() => void publishConversionQuote()}
+          disabled={
+            busy !== null ||
+            !quoteRate ||
+            !quoteSourceLabel.trim() ||
+            !quoteSourceUrl.trim().startsWith("https://")
+          }
+        >
+          {busy === "conversion-quote" ? "Publishing…" : "Publish verified quote"}
+        </Button>
+      </section>
       {requests.isPending ? (
         <p>Loading wallet requests…</p>
       ) : requests.isError ? (
