@@ -67,6 +67,18 @@ export function MiningProviderReadOnlyStatus() {
           Sync all mining providers
         </Button>
       </div>
+      <div
+        role="note"
+        className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 text-sm leading-6"
+      >
+        <p className="font-semibold">Mobile + Windows support · No miner connected</p>
+        <p className="mt-1 text-muted-foreground">
+          Members can use the dashboard on Android phones and Windows computers. Actual Bitcoin pool
+          mining still requires compatible mining hardware (normally an ASIC) or independently
+          verified hosted hashrate connected to the provider account. Provider checks here are
+          read-only: they do not start mining, create workers, or generate rewards.
+        </p>
+      </div>
       <div className="grid gap-3 lg:grid-cols-3">
         <article className="rounded-xl border bg-card p-4">
           <h3 className="font-semibold">ViaBTC · BTC</h3>
