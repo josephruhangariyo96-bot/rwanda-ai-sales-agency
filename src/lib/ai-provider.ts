@@ -58,6 +58,35 @@ export async function generateWithConfiguredProviders(
   return lastResult;
 }
 
+/**
+ * Zero-cost-only generation for scheduled/background work.
+ * Never falls back to Gemini, OpenAI, or Vercel AI Gateway because those
+ * credentials may incur charges. OpenRouter's free router can still be
+ * rate-limited or temporarily unavailable.
+ */
+export async function generateWithFreeProviders(
+  input: { systemPrompt: string; userPrompt: string },
+  config: { openRouterApiKeys?: Array<string | undefined> },
+  fetchImpl: GatewayFetch = fetch,
+): Promise<GatewayResult> {
+  const keys = [
+    ...new Set(
+      (config.openRouterApiKeys ?? [])
+        .map((key) => key?.trim())
+        .filter((key): key is string => Boolean(key)),
+    ),
+  ];
+  if (keys.length === 0) return { ok: false, error: "not_configured" };
+
+  let lastResult: GatewayResult = { ok: false, error: "not_configured" };
+  for (const apiKey of keys) {
+    lastResult = await generateWithOpenRouter({ ...input, apiKey }, fetchImpl);
+    if (lastResult.ok) return lastResult;
+    console.warn("[AI] Free OpenRouter provider unavailable", { error: lastResult.error });
+  }
+  return lastResult;
+}
+
 type GatewayFetch = (input: string, init: RequestInit) => Promise<Response>;
 
 export async function generateWithGateway(
