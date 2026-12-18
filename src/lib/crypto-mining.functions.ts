@@ -329,19 +329,24 @@ export const listAdminMiningData = createServerFn({ method: "GET" })
         .limit(500),
     ]);
 
-    for (const result of [
-      contracts,
-      requests,
-      payments,
-      revenue,
-      devices,
-      referralAttributions,
-      referralCodes,
-      claims,
-      participations,
-    ]) {
+    const results = [
+      ["mining contracts", contracts],
+      ["purchase requests", requests],
+      ["contract payments", payments],
+      ["platform revenue", revenue],
+      ["member devices", devices],
+      ["referral attributions", referralAttributions],
+      ["referral codes", referralCodes],
+      ["opportunity claims", claims],
+      ["opportunity participations", participations],
+    ] as const;
+    for (const [source, result] of results) {
       if (result.error) {
-        throw new Error("Mining admin data could not be loaded.");
+        // Show only the affected data source and stable database error code to admins.
+        // Do not expose SQL text, credentials, or provider response bodies.
+        throw new Error(
+          `Mining admin data could not load ${source} (database error ${result.error.code ?? "unknown"}).`,
+        );
       }
     }
 
@@ -627,7 +632,11 @@ export const listOwnerPersonalMining = createServerFn({ method: "GET" })
         .limit(100),
     ]);
     if (devices.error || payouts.error) {
-      throw new Error("Personal mining records could not be loaded.");
+      const failedSources = [
+        devices.error ? `devices (${devices.error.code ?? "unknown"})` : null,
+        payouts.error ? `payouts (${payouts.error.code ?? "unknown"})` : null,
+      ].filter(Boolean);
+      throw new Error(`Personal mining records could not load: ${failedSources.join(", ")}.`);
     }
     return { devices: devices.data ?? [], payouts: payouts.data ?? [] };
   });
