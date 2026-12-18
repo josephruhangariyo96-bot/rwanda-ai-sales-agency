@@ -158,7 +158,9 @@ export const createMiningPurchaseRequest = createServerFn({ method: "POST" })
         .order("expires_at", { ascending: false })
         .limit(1);
       if (membershipError || !activeMembership?.length) {
-        throw new Error("An active monthly membership is required before purchasing a mining contract. Choose the Monthly plan, submit payment, and wait for administrator verification.");
+        throw new Error(
+          "An active monthly membership is required before purchasing a mining contract. Choose the Monthly plan, submit payment, and wait for administrator verification.",
+        );
       }
     }
     const { data: contract, error: contractError } = await context.supabase
@@ -610,10 +612,22 @@ export const listOwnerPersonalMining = createServerFn({ method: "GET" })
     await assertAdmin(context);
     const db = context.supabase as any;
     const [devices, payouts] = await Promise.all([
-      db.from("owner_mining_devices").select("*").eq("owner_user_id", context.userId).order("created_at", { ascending: false }).limit(100),
-      db.from("owner_mining_payouts").select("*").eq("owner_user_id", context.userId).order("created_at", { ascending: false }).limit(100),
+      db
+        .from("owner_mining_devices")
+        .select("*")
+        .eq("owner_user_id", context.userId)
+        .order("created_at", { ascending: false })
+        .limit(100),
+      db
+        .from("owner_mining_payouts")
+        .select("*")
+        .eq("owner_user_id", context.userId)
+        .order("created_at", { ascending: false })
+        .limit(100),
     ]);
-    if (devices.error || payouts.error) throw new Error("Personal mining records could not be loaded.");
+    if (devices.error || payouts.error) {
+      throw new Error("Personal mining records could not be loaded.");
+    }
     return { devices: devices.data ?? [], payouts: payouts.data ?? [] };
   });
 
@@ -623,48 +637,67 @@ export const createOwnerMiningDevice = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
     const db = context.supabase as any;
-    const { data: row, error } = await db.from("owner_mining_devices").insert({
-      ...data,
-      owner_user_id: context.userId,
-      created_by: context.userId,
-      status: "planned",
-      asset: "BTC",
-      algorithm: "SHA-256",
-    }).select("id").single();
-    if (error || !row) throw new Error("Admin mining device could not be saved.");
+    const { data: row, error } = await db
+      .from("owner_mining_devices")
+      .insert({
+        ...data,
+        owner_user_id: context.userId,
+        created_by: context.userId,
+        status: "planned",
+        asset: "BTC",
+        algorithm: "SHA-256",
+      })
+      .select("id")
+      .single();
+    if (error || !row) {
+      throw new Error("Admin mining device could not be saved.");
+    }
     return { ok: true, id: row.id };
   });
 
 export const recordOwnerMiningPayoutEvidence = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((value: unknown) => z.object({
-    device_id: z.string().uuid().optional(),
-    provider: z.enum(["viabtc", "f2pool", "antpool", "other"]),
-    amount: z.number().positive().max(1000000000),
-    asset: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,12}$/).default("BTC"),
-    provider_payout_reference: z.string().trim().min(3).max(180),
-    transaction_hash: z.string().trim().min(12).max(180).optional(),
-    evidence_url: httpsUrl.optional(),
-  }).parse(value))
+  .validator((value: unknown) =>
+    z
+      .object({
+        device_id: z.string().uuid().optional(),
+        provider: z.enum(["viabtc", "f2pool", "antpool", "other"]),
+        amount: z.number().positive().max(1000000000),
+        asset: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,12}$/).default("BTC"),
+        provider_payout_reference: z.string().trim().min(3).max(180),
+        transaction_hash: z.string().trim().min(12).max(180).optional(),
+        evidence_url: httpsUrl.optional(),
+      })
+      .parse(value),
+  )
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
     const db = context.supabase as any;
     if (data.device_id) {
-      const { data: device, error: deviceError } = await db.from("owner_mining_devices")
-        .select("id").eq("id", data.device_id).eq("owner_user_id", context.userId).maybeSingle();
-      if (deviceError || !device) throw new Error("The selected device is not in your personal mining account.");
+      const { data: device, error: deviceError } = await db
+        .from("owner_mining_devices")
+        .select("id")
+        .eq("id", data.device_id)
+        .eq("owner_user_id", context.userId)
+        .maybeSingle();
+      if (deviceError || !device) {
+        throw new Error("The selected device is not in your personal mining account.");
+      }
     }
     const { error } = await db.from("owner_mining_payouts").insert({
       ...data,
       owner_user_id: context.userId,
       status: "pending_evidence",
     });
-    if (error) throw new Error(error.code === "23505"
-      ? "That provider payout reference has already been recorded."
-      : "Payout evidence could not be saved.");
+    if (error) {
+      throw new Error(
+        error.code === "23505"
+          ? "That provider payout reference has already been recorded."
+          : "Payout evidence could not be saved.",
+      );
+    }
     return { ok: true };
   });
-
 
 export const getMyMiningMembership = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -679,6 +712,8 @@ export const getMyMiningMembership = createServerFn({ method: "GET" })
       .order("expires_at", { ascending: false })
       .limit(1)
       .maybeSingle();
-    if (error) throw new Error("Membership status could not be loaded.");
+    if (error) {
+      throw new Error("Membership status could not be loaded.");
+    }
     return data ?? null;
   });
