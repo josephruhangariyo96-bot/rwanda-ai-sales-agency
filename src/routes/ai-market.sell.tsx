@@ -147,9 +147,7 @@ function SellerApplicationPage() {
         .maybeSingle();
       if (lookupError) throw lookupError;
       if (existing) {
-        setResult(
-          `Your application already exists. Current status: ${existing.status}.`,
-        );
+        setResult(`Your application already exists. Current status: ${existing.status}.`);
         return;
       }
       const slugBase =
@@ -190,9 +188,7 @@ function SellerApplicationPage() {
   return (
     <>
       <PageHeader title={t.title} subtitle={t.subtitle} />
-      <section
-        className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[0.9fr_1.1fr]"
-      >
+      <section className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           <p className="text-muted-foreground">{t.intro}</p>
           <h2 className="mt-7 text-xl font-semibold">{t.stepsTitle}</h2>
@@ -211,9 +207,7 @@ function SellerApplicationPage() {
                   </span>
                   <div>
                     <h3 className="font-semibold">{step.title}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {step.description}
-                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">{step.description}</p>
                   </div>
                 </div>
               );
@@ -229,9 +223,7 @@ function SellerApplicationPage() {
         </div>
         <div>
           <h2 className="text-xl font-semibold">{t.formTitle}</h2>
-          <p className="mb-4 mt-2 text-sm text-muted-foreground">
-            {t.formIntro}
-          </p>
+          <p className="mb-4 mt-2 text-sm text-muted-foreground">{t.formIntro}</p>
           <form
             className="space-y-4 rounded-xl border border-border bg-card p-4"
             onSubmit={(event) => void submitApplication(event)}
