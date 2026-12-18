@@ -6,6 +6,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Globe2,
   KeyRound,
   LogOut,
   Search,
