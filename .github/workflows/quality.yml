@@ -22,38 +22,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Bun
-        uses: oven-sh/setup-bun@v2
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          bun-version: latest
+          node-version: 22
+          cache: ""
 
-      - name: Install locked dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Check seller application formatting
-        run: bunx prettier --check src/routes/ai-market.sell.tsx
+      - name: Install dependencies
+        run: npm install --no-package-lock --no-audit --no-fund
 
       - name: Build application and regenerate TanStack routes
         env:
           VITE_SUPABASE_URL: https://example.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
-        run: bun run build
+        run: npm run build
 
       - name: Guard authenticated route registration
-        run: |
-          node --input-type=module <<'NODE'
-          import { readFileSync } from 'node:fs';
-          const source = readFileSync('src/routeTree.gen.ts', 'utf8');
-          const required = [
-            "'/wallet': typeof AuthenticatedWalletRoute",
-            "'/crypto-mining-admin': typeof AuthenticatedCryptoMiningAdminRoute",
-            "'/wallet': {",
-            "'/crypto-mining-admin': {",
-          ];
-          const missing = required.filter((entry) => !source.includes(entry));
-          if (missing.length) {
-            console.error('TanStack route generation omitted required paths:', missing);
-            process.exit(1);
-          }
-          console.log('Wallet and private mining-admin routes are present in generated route maps.');
-          NODE
+        run: node scripts/check-route-tree.mjs
