@@ -23,8 +23,8 @@ function UnifiedMiningCenterPage() {
         <section className="rounded-2xl border p-5">
           <h2 className="font-semibold">Verified activity and clear balances</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Mining returns are not guaranteed. Only verified payouts count as
-            income. Principal, net profit and platform commissions remain separate.
+            Mining returns are not guaranteed. Only verified payouts count as income. Principal, net
+            profit and platform commissions remain separate.
           </p>
         </section>
         <section className="grid gap-4 md:grid-cols-3">
@@ -53,14 +53,12 @@ function UnifiedMiningCenterPage() {
         <section className="rounded-2xl border p-5">
           <h2 className="font-semibold">Mining provider connections</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            ViaBTC, F2Pool and AntPool data is read-only in the protected
-            admin area. One ASIC uses one selected pool with failover, not all
-            pools at once.
+            ViaBTC, F2Pool and AntPool data is read-only in the protected admin area. One ASIC uses
+            one selected pool with failover, not all pools at once.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Owner personal mining records stay private and separate from
-            member funds. This website cannot start an ASIC without a secured
-            local agent.
+            Owner personal mining records stay private and separate from member funds. This website
+            cannot start an ASIC without a secured local agent.
           </p>
         </section>
       </main>
