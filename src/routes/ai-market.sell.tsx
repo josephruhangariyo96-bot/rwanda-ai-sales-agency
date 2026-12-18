@@ -147,9 +147,7 @@ function SellerApplicationPage() {
         .maybeSingle();
       if (lookupError) throw lookupError;
       if (existing) {
-        setResult(
-          `Your application already exists. Current status: ${existing.status}.`,
-        );
+        setResult(`Your application already exists. Current status: ${existing.status}.`);
         return;
       }
       const slugBase =
