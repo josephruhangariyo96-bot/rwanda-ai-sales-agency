@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
@@ -24,8 +24,23 @@ import { pageHead } from "@/lib/seo";
 import { MiningControlSecurityPanel } from "@/components/admin/MiningControlSecurityPanel";
 import { MiningProviderReadOnlyStatus } from "@/components/admin/MiningProviderReadOnlyStatus";
 import { OwnerPersonalMiningPanel } from "@/components/admin/OwnerPersonalMiningPanel";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/crypto-mining-admin")({
+  beforeLoad: async ({ location }) => {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) {
+      throw redirect({ to: "/auth", search: { redirect: location.href } });
+    }
+
+    const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
+      _user_id: data.user.id,
+      _role: "admin",
+    });
+    if (roleError || isAdmin !== true) {
+      throw redirect({ to: "/" });
+    }
+  },
   head: () =>
     pageHead(
       "Mining Contracts Admin",
