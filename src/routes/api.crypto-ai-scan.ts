@@ -14,7 +14,9 @@ type CoinMarket = {
 };
 
 const MARKET_LIMIT = 20;
-const AI_SUMMARIES_PER_RUN = 1;
+// OpenRouter free models are capped at 50 requests/day on the free tier.
+// Keep this daily batch at 10 to leave headroom for other approved AI features.
+const AI_SUMMARIES_PER_RUN = 10;
 const SUMMARY_REFRESH_DAYS = 7;
 const MODEL = "openrouter/free (zero-cost only)";
 
