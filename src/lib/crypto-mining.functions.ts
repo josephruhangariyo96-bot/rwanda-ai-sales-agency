@@ -143,6 +143,24 @@ export const createMiningPurchaseRequest = createServerFn({ method: "POST" })
   )
   .handler(async ({ context, data }) => {
     await assertModuleAccess(context.supabase, "crypto_harvest_hub");
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (roleError || !isAdmin) {
+      const db = context.supabase as any;
+      const { data: activeMembership, error: membershipError } = await db
+        .from("member_memberships")
+        .select("id,expires_at")
+        .eq("user_id", context.userId)
+        .eq("status", "active")
+        .gt("expires_at", new Date().toISOString())
+        .order("expires_at", { ascending: false })
+        .limit(1);
+      if (membershipError || !activeMembership?.length) {
+        throw new Error("An active monthly membership is required before purchasing a mining contract. Choose the Monthly plan, submit payment, and wait for administrator verification.");
+      }
+    }
     const { data: contract, error: contractError } = await context.supabase
       .from("crypto_mining_contracts")
       .select(
