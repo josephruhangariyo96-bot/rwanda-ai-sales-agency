@@ -135,7 +135,7 @@ function MiningContractsAdminPage() {
           provider_terms_url: String(values.get("provider_terms_url")),
           provider_identity_evidence_url: String(values.get("provider_identity_evidence_url")),
           risk_disclosure: String(values.get("risk_disclosure")),
-          platform_fee_bps: Number(values.get("platform_fee_bps") || 0),
+          platform_fee_bps: 2000,
         },
       });
       form.reset();
@@ -495,15 +495,13 @@ function MiningContractsAdminPage() {
               min="1"
               max="120"
             />
-            <Field
-              name="platform_fee_bps"
-              label="Platform fee (basis points; 0 = none)"
-              type="number"
-              min="0"
-              max="2000"
-              step="1"
-              defaultValue="0"
-            />
+            <div className="rounded-lg border bg-muted/30 p-3 text-sm sm:col-span-2">
+              <p className="font-semibold">Fixed platform fee: 20%</p>
+              <p className="mt-1 text-muted-foreground">
+                The platform fee is fixed at 2,000 basis points. The remaining 80% is
+                allocated to the provider settlement, subject to the contract terms.
+              </p>
+            </div>
             <div className="space-y-1">
               <Label htmlFor="hashrate_unit">Hashrate unit</Label>
               <select id="hashrate_unit" name="hashrate_unit" className={inputClass}>
