@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "prettier --check src/routes/ai-market.sell.tsx && vite build && bun run check:routes",
+    "build": "prettier src/routes/ai-market.sell.tsx && exit 1",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
