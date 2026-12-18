@@ -54,8 +54,7 @@ export async function ipHash(request?: Request): Promise<string> {
  */
 export async function getAdmin() {
   const url = process.env["SUPABASE_URL"];
-  const key =
-    process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? process.env["SUPABASESERVICEROLEKEY"];
+  const key = process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? process.env["SUPABASESERVICEROLEKEY"];
   if (!url || !key) {
     throw new Error("Missing Supabase server credentials for admin operation.");
   }
