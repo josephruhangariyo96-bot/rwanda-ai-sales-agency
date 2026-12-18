@@ -1,3 +1,8 @@
+type TelemetryDb = {
+  from: (table: string) => {
+    insert: (row: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
+  };
+
 export function safeProviderFailureCode(error: unknown): string {
   if (error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError")) {
     return "timeout";
@@ -9,11 +14,6 @@ export function safeProviderFailureCode(error: unknown): string {
   if (/unexpected response/i.test(message)) return "invalid_response";
   return "network_or_provider_error";
 }
-
-type TelemetryDb = {
-  from: (table: string) => {
-    insert: (row: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
-  };
 };
 
 /**
@@ -68,8 +68,12 @@ export async function persistMiningProviderFailure(
     observed_at: new Date().toISOString(),
     payload: {
       configured: true,
-      error: "Provider check failed. Review the API credential, permissions, account name and network allowlist.",
-      failureCode: safeProviderFailureCode(cause),
+      error:
+        "Provider check failed. Review the API credential, permissions, account name and network allowlist.",
+      failureCode:
+        typeof cause === "string" && /^[a-z0-9_,]+$/.test(cause)
+          ? cause
+          : safeProviderFailureCode(cause),
       source: "server-side provider health check",
     },
     created_by: userId,
