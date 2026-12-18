@@ -27,6 +27,9 @@ type Withdrawal = {
   destination: string;
   status: string;
   created_at: string;
+  source_currency?: string | null;
+  source_amount?: number | string | null;
+  conversion_quote_id?: string | null;
 };
 const db = supabase as unknown as SupabaseClient;
 
@@ -324,6 +327,13 @@ export function AdminWalletReview() {
                   {item.currency} {Number(item.amount).toLocaleString()} ·{" "}
                   {item.method === "momo" ? "MTN MoMo" : "USDT TRC20"}
                 </p>
+                {item.conversion_quote_id && (
+                  <p className="text-xs text-muted-foreground">
+                    Converted from {item.source_currency}{" "}
+                    {Number(item.source_amount).toLocaleString()} USD · Quote{" "}
+                    {item.conversion_quote_id}
+                  </p>
+                )}
                 <p className="break-all text-sm">
                   Payout destination: <strong>{item.destination}</strong>
                 </p>
