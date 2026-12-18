@@ -13,11 +13,7 @@ import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { useI18n } from "@/lib/i18n";
 import { PLAN_KEYS, type PlanKey } from "@/lib/i18n-dict";
 
-type PaymentPlanKey =
-  | PlanKey
-  | "mining_starter"
-  | "mining_professional"
-  | "mining_monthly";
+type PaymentPlanKey = PlanKey | "mining_starter" | "mining_professional" | "mining_monthly";
 const PAYMENT_PLAN_KEYS: readonly PaymentPlanKey[] = [
   ...PLAN_KEYS,
   "mining_starter",
@@ -307,25 +303,25 @@ function PayPage() {
               noValidate
               className="h-fit space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-6"
             >
-                <h2 className="text-xl font-semibold">{t.pay.lookupTitle}</h2>
-                <p className="text-sm text-muted-foreground">{t.pay.lookupHint}</p>
-                <div className="space-y-1.5">
-                  <Label htmlFor="lookup-reference">{t.pay.reference}</Label>
-                  <Input
-                    id="lookup-reference"
-                    name="reference"
-                    placeholder="RAS-XXXXXX"
-                    autoCapitalize="characters"
-                    required
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="lookup-email">{t.form.email}</Label>
-                  <Input id="lookup-email" name="email" type="email" autoComplete="email" required />
-                </div>
-                <Button type="submit" variant="outline" disabled={busy !== null} className="w-full">
-                  {busy === "lookup" ? t.form.sending : t.pay.find}
-                </Button>
+              <h2 className="text-xl font-semibold">{t.pay.lookupTitle}</h2>
+              <p className="text-sm text-muted-foreground">{t.pay.lookupHint}</p>
+              <div className="space-y-1.5">
+                <Label htmlFor="lookup-reference">{t.pay.reference}</Label>
+                <Input
+                  id="lookup-reference"
+                  name="reference"
+                  placeholder="RAS-XXXXXX"
+                  autoCapitalize="characters"
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="lookup-email">{t.form.email}</Label>
+                <Input id="lookup-email" name="email" type="email" autoComplete="email" required />
+              </div>
+              <Button type="submit" variant="outline" disabled={busy !== null} className="w-full">
+                {busy === "lookup" ? t.form.sending : t.pay.find}
+              </Button>
             </form>
           </div>
         ) : (

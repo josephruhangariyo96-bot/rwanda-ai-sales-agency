@@ -97,10 +97,10 @@ function MiningMembershipsPage() {
         <div className="flex gap-3 rounded-xl border border-border p-5 text-sm text-muted-foreground">
           <ShieldCheck className="size-5 shrink-0" />
           <p>
-            Membership access activates only after an administrator verifies the payment.
-            Membership gives access to platform features; it does not guarantee mining rewards,
-            profits, recovery of principal, or a payout. Mining contracts, where available, are
-            purchased separately and must be independently verified.
+            Membership access activates only after an administrator verifies the payment. Membership
+            gives access to platform features; it does not guarantee mining rewards, profits,
+            recovery of principal, or a payout. Mining contracts, where available, are purchased
+            separately and must be independently verified.
           </p>
         </div>
       </div>
