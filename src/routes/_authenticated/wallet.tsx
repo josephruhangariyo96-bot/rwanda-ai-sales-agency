@@ -350,7 +350,7 @@ function MemberWalletPage() {
     : null;
   const validConversionDestination =
     conversionTarget === "RWF"
-      ? /^(07[0-9]{8}|\\+?2507[0-9]{8})$/.test(conversionDestination.trim())
+      ? /^(07[0-9]{8}|\+?2507[0-9]{8})$/.test(conversionDestination.trim())
       : /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(conversionDestination.trim());
   const conversionValid =
     !!selectedConversionQuote &&
