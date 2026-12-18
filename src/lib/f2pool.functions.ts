@@ -169,7 +169,8 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
         failureCodes.join(","),
       );
       throw new Error(
-        `F2Pool account check failed (${failureCodes.join(",") || "no_data"}). Check token permissions and mining account name.`,
+        `F2Pool account check failed (${failureCodes.join(",") || "no_data"}). ` +
+          "Check token permissions and mining account name.",
       );
     }
 
