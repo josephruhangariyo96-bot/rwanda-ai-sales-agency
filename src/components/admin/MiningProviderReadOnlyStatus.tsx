@@ -71,12 +71,12 @@ export function MiningProviderReadOnlyStatus() {
         role="note"
         className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 text-sm leading-6"
       >
-        <p className="font-semibold">Phone-only mode · No ASIC miner connected</p>
+        <p className="font-semibold">Mobile + Windows support · No miner connected</p>
         <p className="mt-1 text-muted-foreground">
-          A phone can open this dashboard and monitor provider accounts, but it cannot provide
-          meaningful Bitcoin pool hashrate by itself. These checks are read-only: they do not start
-          mining, create workers, or generate rewards. Live mining data will appear only after a real
-          ASIC miner or independently verified hosted hashrate is connected to the provider account.
+          Members can use the dashboard on Android phones and Windows computers. Actual Bitcoin pool
+          mining still requires compatible mining hardware (normally an ASIC) or independently
+          verified hosted hashrate connected to the provider account. Provider checks here are
+          read-only: they do not start mining, create workers, or generate rewards.
         </p>
       </div>
       <div className="grid gap-3 lg:grid-cols-3">
