@@ -136,11 +136,7 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       hashrateResult.status === "rejected" ? safeProviderFailureCode(hashrateResult.reason) : null;
     const workersError =
       workersResult.status === "rejected" ? safeProviderFailureCode(workersResult.reason) : null;
-    const connectionErrors = {
-      balance: balanceError,
-      hashrate: hashrateError,
-      workers: workersError,
-    };
+    const connectionErrors = { balance: balanceError, hashrate: hashrateError, workers: workersError };
     if (
       !connectionStatus.balance &&
       connectionStatus.hashrate !== true &&
