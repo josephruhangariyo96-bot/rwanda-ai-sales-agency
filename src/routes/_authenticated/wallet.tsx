@@ -655,7 +655,8 @@ function MemberWalletPage() {
         <div>
           <h2 className="text-xl font-semibold">Convert USD earnings and withdraw</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Convert your available USD balance using a short-lived rate approved by an administrator.
+            Convert your available USD balance using a short-lived rate approved by an
+            administrator.
             The conversion and withdrawal reservation happen together.
           </p>
         </div>
@@ -708,7 +709,12 @@ function MemberWalletPage() {
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               Source:{" "}
-              <a href={selectedConversionQuote.source_url} target="_blank" rel="noreferrer" className="underline">
+              <a
+                href={selectedConversionQuote.source_url}
+                target="_blank"
+                rel="noreferrer"
+                className="underline"
+              >
                 {selectedConversionQuote.source_label}
               </a>
               {" · "}Expires {new Date(selectedConversionQuote.valid_until).toLocaleString()}
@@ -716,7 +722,8 @@ function MemberWalletPage() {
           </div>
         ) : (
           <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-            No current approved quote for {conversionTarget}. Ask the administrator to publish a verified rate.
+            No current approved quote for {conversionTarget}. Ask the administrator to publish a
+            verified rate.
           </p>
         )}
         <div className="space-y-2">
@@ -745,7 +752,8 @@ function MemberWalletPage() {
           {busy ? "Processing…" : "Convert USD and request payout"}
         </Button>
         <p className="text-xs text-muted-foreground">
-          The USD amount is debited once. The converted amount is reserved for payout; no money is sent automatically.
+          The USD amount is debited once. The converted amount is reserved for payout; no money is
+          sent automatically.
           Admin confirms the actual MoMo or blockchain payment.
         </p>
       </section>
