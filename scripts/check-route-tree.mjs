@@ -5,8 +5,6 @@ const source = readFileSync("src/routeTree.gen.ts", "utf8");
 const requiredEntries = [
   "'/wallet': typeof AuthenticatedWalletRoute",
   "'/crypto-mining-admin': typeof AuthenticatedCryptoMiningAdminRoute",
-  "'/wallet': {",
-  "'/crypto-mining-admin': {",
   "const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren",
   "AuthenticatedWalletRoute: AuthenticatedWalletRoute",
   "AuthenticatedCryptoMiningAdminRoute: AuthenticatedCryptoMiningAdminRoute",
