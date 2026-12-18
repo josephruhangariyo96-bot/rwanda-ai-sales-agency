@@ -753,9 +753,11 @@ function MemberWalletPage() {
         {selectedConversionQuote ? (
           <div className="rounded-xl bg-muted/50 p-4 text-sm">
             <p>
-              Approved rate: 1 USD = {Number(selectedConversionQuote.rate).toLocaleString("en-US", {
+              Approved rate: 1 USD ={" "}
+              {Number(selectedConversionQuote.rate).toLocaleString("en-US", {
                 maximumFractionDigits: 10,
-              })} {conversionTarget}
+              })}{" "}
+              {conversionTarget}
             </p>
             <p className="mt-1">
               Estimated payout:{" "}
