@@ -1,6 +1,8 @@
+import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { BadgeCheck, ClipboardList, ShieldCheck, Store } from "lucide-react";
-import { LeadForm } from "@/components/site/LeadForm";
+import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/site/PageHeader";
 import { useI18n } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n-dict";
@@ -119,14 +121,78 @@ const copy: Record<
   },
 };
 
+const db = supabase as unknown as SupabaseClient;
+
 function SellerApplicationPage() {
+  const [storeName, setStoreName] = useState("");
+  const [description, setDescription] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState("");
+
+  async function submitApplication(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitting(true);
+    setResult("");
+    try {
+      const { data: authData, error: authError } = await db.auth.getUser();
+      if (authError || !authData.user) {
+        setResult("Sign in first, then submit your seller application.");
+        return;
+      }
+      const { data: existing, error: lookupError } = await db
+        .from("marketplace_sellers")
+        .select("id,status")
+        .eq("user_id", authData.user.id)
+        .maybeSingle();
+      if (lookupError) throw lookupError;
+      if (existing) {
+        setResult(
+          `Your application already exists. Current status: ${existing.status}.`,
+        );
+        return;
+      }
+      const slugBase =
+        storeName
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "")
+          .slice(0, 48) || "seller";
+      const storeSlug = `${slugBase}-${crypto.randomUUID().slice(0, 8)}`;
+      const { error } = await db.from("marketplace_sellers").insert({
+        user_id: authData.user.id,
+        store_name: storeName.trim(),
+        store_slug: storeSlug,
+        description: description.trim(),
+        contact_email: contactEmail.trim(),
+        status: "pending",
+      });
+      if (error) throw error;
+      setResult(
+        "Your seller application was submitted successfully. It is pending Admin review; no store or payment checkout is active yet.",
+      );
+      setStoreName("");
+      setDescription("");
+    } catch (error) {
+      setResult(
+        error instanceof Error
+          ? error.message
+          : "Application could not be submitted. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
   const { lang } = useI18n();
   const t = copy[lang];
 
   return (
     <>
       <PageHeader title={t.title} subtitle={t.subtitle} />
-      <section className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[0.9fr_1.1fr]">
+      <section
+        className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[0.9fr_1.1fr]"
+      >
         <div>
           <p className="text-muted-foreground">{t.intro}</p>
           <h2 className="mt-7 text-xl font-semibold">{t.stepsTitle}</h2>
@@ -135,12 +201,19 @@ function SellerApplicationPage() {
               const Icon = [ClipboardList, ShieldCheck, BadgeCheck][index];
               return (
                 <div key={step.title} className="flex gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <span
+                    className={[
+                      "flex size-10 shrink-0 items-center justify-center rounded-xl",
+                      "bg-primary/10 text-primary",
+                    ].join(" ")}
+                  >
                     <Icon className="size-5" />
                   </span>
                   <div>
                     <h3 className="font-semibold">{step.title}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">{step.description}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {step.description}
+                    </p>
                   </div>
                 </div>
               );
@@ -156,8 +229,61 @@ function SellerApplicationPage() {
         </div>
         <div>
           <h2 className="text-xl font-semibold">{t.formTitle}</h2>
-          <p className="mb-4 mt-2 text-sm text-muted-foreground">{t.formIntro}</p>
-          <LeadForm kind="enquiry" defaultService="seller-onboarding" />
+          <p className="mb-4 mt-2 text-sm text-muted-foreground">
+            {t.formIntro}
+          </p>
+          <form
+            className="space-y-4 rounded-xl border border-border bg-card p-4"
+            onSubmit={(event) => void submitApplication(event)}
+          >
+            <label className="block space-y-1 text-sm font-medium">
+              Store or business name
+              <input
+                className="h-10 w-full rounded-md border bg-background px-3"
+                value={storeName}
+                onChange={(event) => setStoreName(event.target.value)}
+                minLength={2}
+                maxLength={120}
+                required
+              />
+            </label>
+            <label className="block space-y-1 text-sm font-medium">
+              Contact email
+              <input
+                className="h-10 w-full rounded-md border bg-background px-3"
+                type="email"
+                value={contactEmail}
+                onChange={(event) => setContactEmail(event.target.value)}
+                maxLength={254}
+                required
+              />
+            </label>
+            <label className="block space-y-1 text-sm font-medium">
+              Business and product description
+              <textarea
+                className="min-h-28 w-full rounded-md border bg-background p-3"
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                maxLength={2000}
+                required
+              />
+            </label>
+            <button
+              className={[
+                "inline-flex h-10 items-center justify-center rounded-md",
+                "bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50",
+              ].join(" ")}
+              type="submit"
+              disabled={submitting}
+            >
+              {submitting ? "Submitting…" : "Submit seller application"}
+            </button>
+            {result ? (
+              <p className="text-sm" role="status">
+                {result}
+              </p>
+            ) : null}
+          </form>
         </div>
       </section>
     </>

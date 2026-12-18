@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "android:init": "cap add android",
-    "android:sync": "cap sync android"
+    "android:sync": "cap sync android",
+    "check:routes": "node scripts/check-route-tree.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1",

@@ -1,0 +1,40 @@
+name: Quality Gate
+
+on:
+  push:
+    branches:
+      - feat/ai-market-live-seller-application
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-route-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies from the committed lockfile
+        run: bun install --no-save
+
+      - name: Build application and regenerate TanStack routes
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+        run: bun run build
+
+      - name: Guard authenticated route registration
+        run: bun run check:routes
