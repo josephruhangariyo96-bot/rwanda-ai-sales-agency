@@ -1,3 +1,15 @@
+export function safeProviderFailureCode(error: unknown): string {
+  if (error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError")) {
+    return "timeout";
+  }
+  const message = error instanceof Error ? error.message : "";
+  const httpStatus = message.match(/HTTP (\d{3})/i)?.[1];
+  if (httpStatus) return `http_${httpStatus}`;
+  if (/rejected the read-only request/i.test(message)) return "provider_rejected";
+  if (/unexpected response/i.test(message)) return "invalid_response";
+  return "network_or_provider_error";
+}
+
 type TelemetryDb = {
   from: (table: string) => {
     insert: (row: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
@@ -45,6 +57,7 @@ export async function persistMiningProviderFailure(
   userId: string,
   provider: "viabtc" | "f2pool" | "antpool",
   asset: string,
+  cause?: unknown,
 ) {
   const db = supabase as TelemetryDb;
   const { error } = await db.from("crypto_provider_telemetry").insert({
@@ -55,7 +68,8 @@ export async function persistMiningProviderFailure(
     observed_at: new Date().toISOString(),
     payload: {
       configured: true,
-      error: "Provider check failed. Review the server runtime log and provider API permissions.",
+      error: "Provider check failed. Review the API credential, permissions, account name and network allowlist.",
+      failureCode: safeProviderFailureCode(cause),
       source: "server-side provider health check",
     },
     created_by: userId,
