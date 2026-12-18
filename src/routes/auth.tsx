@@ -29,9 +29,11 @@ export const Route = createFileRoute("/auth")({
       : {}),
   }),
   head: () =>
-    pageHead("Sign in or create an account", "Secure member and administrator access for Rwanda AI Sales Agency.", {
-      noindex: true,
-    }),
+    pageHead(
+      "Sign in or create an account",
+      "Secure member and administrator access for Rwanda AI Sales Agency.",
+      { noindex: true },
+    ),
   component: AuthPage,
 });
 
