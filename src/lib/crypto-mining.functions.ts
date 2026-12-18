@@ -149,7 +149,7 @@ export const createMiningPurchaseRequest = createServerFn({ method: "POST" })
     });
     if (roleError || !isAdmin) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const db = context.supabase as any;
+      const db = context.supabase as any;
       const { data: activeMembership, error: membershipError } = await db
         .from("member_memberships")
         .select("id,expires_at")
