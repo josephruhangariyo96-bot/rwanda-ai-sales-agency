@@ -311,7 +311,7 @@ comment on function public.wallet_convert_and_submit_withdrawal(uuid,numeric,tex
   'Atomically converts a member USD wallet balance using an active admin quote, reserves the target currency for an external withdrawal, and stores the quote snapshot on the request.';
 )
      or (v_quote.target_currency = 'RWF'
-      and v_destination !~ '^(07[0-9]{8}|\\+?2507[0-9]{8})
+      and v_destination !~ '^(07[0-9]{8}|\+?2507[0-9]{8})
     when v_quote.target_currency = 'RWF' then round(p_source_amount * v_quote.rate, 0)
     when v_quote.target_currency = 'USDT' then round(p_source_amount * v_quote.rate, 6)
     else 0
