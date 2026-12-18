@@ -1,0 +1,59 @@
+name: Quality Gate
+
+on:
+  push:
+    branches:
+      - feat/ai-market-live-seller-application
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-route-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Check seller application formatting
+        run: bunx prettier --check src/routes/ai-market.sell.tsx
+
+      - name: Build application and regenerate TanStack routes
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+        run: bun run build
+
+      - name: Guard authenticated route registration
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const source = readFileSync('src/routeTree.gen.ts', 'utf8');
+          const required = [
+            "'/wallet': typeof AuthenticatedWalletRoute",
+            "'/crypto-mining-admin': typeof AuthenticatedCryptoMiningAdminRoute",
+            "'/wallet': {",
+            "'/crypto-mining-admin': {",
+          ];
+          const missing = required.filter((entry) => !source.includes(entry));
+          if (missing.length) {
+            console.error('TanStack route generation omitted required paths:', missing);
+            process.exit(1);
+          }
+          console.log('Wallet and private mining-admin routes are present in generated route maps.');
+          NODE
