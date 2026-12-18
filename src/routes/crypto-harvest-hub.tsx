@@ -186,7 +186,7 @@ function MiningProfitabilityCalculator() {
     <section className="mt-14 rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
       <div className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-[.18em] text-primary">
-          Free mining tool
+          Mining estimate · educational only
         </p>
         <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Mining profitability calculator</h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
@@ -357,9 +357,7 @@ function CryptoHarvestLanding() {
           </p>
           <h2 className="mt-2 text-2xl font-bold">Free Rewards</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Hazategurwa ibikorwa by'ubuntu n'amahirwe yo kwiga, referrals zemewe na campaigns zifite
-            inkunga yemejwe. Amanota cyangwa rewards ntibihinduka amafaranga ashobora kubikuza
-            keretse hari inkunga n'amategeko yo kuyishyura byagenzuwe.
+            {`Kubera ko ubu nta ASIC miner cyangwa rented hashrate ihari, Crypto Harvest Hub ntishobora gucukura Bitcoin nyayo cyangwa kwishyura BTC hashingiwe ku gukoresha telefoni gusa. Free mode izibanda ku bikorwa by'uburezi, testnets, faucets na campaigns zemewe; buri gihembo kizerekanwa gusa nyuma y'uko provider yigenga yemeje ko cyishyuwe.`}
           </p>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             <li>• Nta mafaranga yo kwinjira asabwa kuri free campaigns.</li>
@@ -367,8 +365,7 @@ function CryptoHarvestLanding() {
             <li>• Nta mining hashrate cyangwa inyungu by'impimbano.</li>
           </ul>
           <p className="mt-5 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-xs leading-5 text-muted-foreground">
-            Free Rewards irimo gutegurwa; ntihariho claims cyangwa cash payouts byafunguwe muri iki
-            gice.
+            {`Free learning mode: nta BTC mining ikora kuri telefoni kandi nta mafaranga yikora. Testnet tokens, points cyangwa faucet claims ntibifatwa nk'amafaranga ashobora kubikuzwa. Cash reward izafungurwa gusa iyo hari sponsor/provider, amategeko n'ikimenyetso cya payout byagenzuwe.`}
           </p>
         </article>
 
