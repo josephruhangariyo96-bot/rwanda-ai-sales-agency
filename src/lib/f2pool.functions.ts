@@ -130,15 +130,22 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
       hashrate: supportsHashrate ? hashrateResult.status === "fulfilled" : null,
       workers: supportsHashrate ? workersResult.status === "fulfilled" : null,
     };
+    const balanceError =
+      balanceResult.status === "rejected"
+        ? safeProviderFailureCode(balanceResult.reason)
+        : null;
+    const hashrateError =
+      hashrateResult.status === "rejected"
+        ? safeProviderFailureCode(hashrateResult.reason)
+        : null;
+    const workersError =
+      workersResult.status === "rejected"
+        ? safeProviderFailureCode(workersResult.reason)
+        : null;
     const connectionErrors = {
-      balance:
-        balanceResult.status === "rejected" ? safeProviderFailureCode(balanceResult.reason) : null,
-      hashrate:
-        hashrateResult.status === "rejected"
-          ? safeProviderFailureCode(hashrateResult.reason)
-          : null,
-      workers:
-        workersResult.status === "rejected" ? safeProviderFailureCode(workersResult.reason) : null,
+      balance: balanceError,
+      hashrate: hashrateError,
+      workers: workersError,
     };
     if (
       !connectionStatus.balance &&
@@ -162,15 +169,9 @@ export const getF2PoolReadOnlyStatus = createServerFn({ method: "GET" })
             nervos: "CKB",
           } as Record<string, string>
         )[data.currency] ?? "BTC";
-      const failureCodes = [
-        balanceResult.status === "rejected" ? safeProviderFailureCode(balanceResult.reason) : null,
-        hashrateResult.status === "rejected"
-          ? safeProviderFailureCode(hashrateResult.reason)
-          : null,
-        workersResult.status === "rejected"
-          ? safeProviderFailureCode(workersResult.reason)
-          : null,
-      ].filter((value): value is string => Boolean(value));
+      const failureCodes = Object.values(connectionErrors).filter(
+        (value): value is string => Boolean(value),
+      );
       await persistMiningProviderFailure(
         context.supabase,
         context.userId,
