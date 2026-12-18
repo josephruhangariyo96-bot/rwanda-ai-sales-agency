@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { generateWithConfiguredProviders, generateWithFreeProviders } from "./ai-provider";
+import { generateWithConfiguredProviders } from "./ai-provider";
 
 const input = {
   systemPrompt: "Write clear and factual copy.",
@@ -188,43 +188,5 @@ describe("generateWithConfiguredProviders", () => {
     const logged = JSON.stringify(warn.mock.calls);
     expect(logged).not.toContain("private timeout details");
     expect(logged).not.toContain("router-key");
-  });
-});
-
-describe("generateWithFreeProviders", () => {
-  it("uses only OpenRouter free models", async () => {
-    const fetchImpl = vi.fn(async () =>
-      new Response(
-        JSON.stringify({ choices: [{ message: { content: "Free result" } }] }),
-        {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        },
-      ),
-    );
-
-    const result = await generateWithFreeProviders(
-      input,
-      { openRouterApiKeys: [" router-key "] },
-      fetchImpl,
-    );
-
-    expect(result).toEqual({ ok: true, content: "Free result" });
-    expect(fetchImpl).toHaveBeenCalledOnce();
-    expect(fetchImpl.mock.calls[0]?.[0]).toBe("https://openrouter.ai/api/v1/chat/completions");
-    expect(JSON.parse(String(fetchImpl.mock.calls[0]?.[1].body)).model).toBe("openrouter/free");
-  });
-
-  it("does not call a provider without a free key", async () => {
-    const fetchImpl = vi.fn(async () => new Response("unexpected", { status: 200 }));
-
-    const result = await generateWithFreeProviders(
-      input,
-      { openRouterApiKeys: [" "] },
-      fetchImpl,
-    );
-
-    expect(result).toEqual({ ok: false, error: "not_configured" });
-    expect(fetchImpl).not.toHaveBeenCalled();
   });
 });
