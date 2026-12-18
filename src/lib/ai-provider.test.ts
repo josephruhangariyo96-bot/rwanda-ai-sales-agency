@@ -210,7 +210,9 @@ describe("generateWithFreeProviders", () => {
     expect(result).toEqual({ ok: true, content: "Free result" });
     expect(fetchImpl).toHaveBeenCalledOnce();
     expect(fetchImpl.mock.calls[0]?.[0]).toBe("https://openrouter.ai/api/v1/chat/completions");
-    expect(JSON.parse(String(fetchImpl.mock.calls[0]?.[1].body)).model).toBe("openrouter/free");
+    expect(JSON.parse(String(fetchImpl.mock.calls[0]?.[1].body)).model).toBe(
+      "openrouter/free",
+    );
   });
 
   it("does not make a request when no free provider key is configured", async () => {
