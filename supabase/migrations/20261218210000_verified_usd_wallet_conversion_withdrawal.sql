@@ -221,7 +221,14 @@ begin
   end if;
 
   if (v_quote.target_currency = 'USDT'
-      and v_destination !~ '^T[1-9A-HJ-NP-Za-km-z]{33}
+      and v_destination !~ '^T[1-9A-HJ-NP-Za-km-z]{33}$')
+     or (v_quote.target_currency = 'RWF'
+      and v_destination !~ '^(07[0-9]{8}|\\+?2507[0-9]{8})$') then
+    raise exception 'Enter a valid TRC20 address or Rwanda MTN MoMo number'
+      using errcode = '22023';
+  end if;
+
+  v_target_amount := case
     when v_quote.target_currency = 'RWF' then round(p_source_amount * v_quote.rate, 0)
     when v_quote.target_currency = 'USDT' then round(p_source_amount * v_quote.rate, 6)
     else 0
