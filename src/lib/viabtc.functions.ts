@@ -104,7 +104,8 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
         error,
       );
       throw new Error(
-        `ViaBTC read-only check failed (${failureCode}). Review API key, IP whitelist and account permissions.`,
+        `ViaBTC read-only check failed (${failureCode}). ` +
+          "Review API key, IP whitelist and account permissions.",
       );
     }
     const hash = record(hashPayload.data);
