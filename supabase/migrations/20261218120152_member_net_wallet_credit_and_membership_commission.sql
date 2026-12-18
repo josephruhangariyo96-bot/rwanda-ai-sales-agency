@@ -346,3 +346,5 @@ $function$;
 revoke all on function public.capture_verified_membership_owner_commission() from public, anon, authenticated;
 drop trigger if exists payment_request_capture_owner_commission on public.payment_requests;
 create trigger payment_request_capture_owner_commission
+after update of status on public.payment_requests
+for each row execute function public.capture_verified_membership_owner_commission();
