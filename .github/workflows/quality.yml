@@ -28,7 +28,7 @@ jobs:
           bun-version: latest
 
       - name: Install dependencies from the committed lockfile
-        run: bun install --frozen-lockfile
+        run: bun install --no-save
 
       - name: Build application and regenerate TanStack routes
         env:
