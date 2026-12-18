@@ -14,8 +14,6 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --no-save
-      - name: Preview canonical owner mining panel formatting
-        run: bunx prettier src/components/admin/OwnerPersonalMiningPanel.tsx
       - name: Check formatting of changed files
         shell: bash
         run: |
