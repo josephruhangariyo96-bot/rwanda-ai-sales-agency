@@ -42,8 +42,8 @@ function AntminerSetupAssistant() {
   const selected = antminerPools[provider];
   const workerName = account.trim() && worker.trim() ? `${account.trim()}.${worker.trim()}` : "";
   const config = selected.urls.map((url, index) =>
-    `Pool ${index + 1}: ${url}\\nWorker: ${workerName || "<account>.<worker>"}\\nPassword: ${password || "x"}`,
-  ).join("\\n\\n");
+    `Pool ${index + 1}: ${url}\nWorker: ${workerName || "<account>.<worker>"}\nPassword: ${password || "x"}`,
+  ).join("\n\n");
   async function copyConfig() {
     try {
       await navigator.clipboard.writeText(config);
