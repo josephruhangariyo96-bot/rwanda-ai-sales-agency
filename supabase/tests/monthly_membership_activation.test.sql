@@ -1,10 +1,10 @@
--- Regression guards for paid monthly mining membership activation.
+-- Regression guards for verified Crypto Harvest Hub mining membership activation.
 -- Run after the complete migration chain in a disposable Supabase database.
 begin;
 select plan(12);
 
 select has_table('public','member_memberships',
-  'monthly membership ledger exists');
+  'membership ledger exists');
 
 select ok(
   exists (
@@ -36,7 +36,7 @@ select has_trigger('public','payment_requests',
 
 select has_trigger('auth','users',
   'auth_user_attach_verified_membership',
-  'verified monthly payments can attach when the member signs up later');
+  'verified mining payments can attach when the member signs up later');
 
 select ok(
   (select prosecdef from pg_proc
@@ -45,9 +45,13 @@ select ok(
 );
 
 select ok(
-  position('billing = ''monthly''' in
+  position('crypto_mining_membership_terms' in
+    pg_get_functiondef('private.attach_membership_from_verified_payment()'::regprocedure)) > 0
+  and position('p.active = true' in
+    pg_get_functiondef('private.attach_membership_from_verified_payment()'::regprocedure)) > 0
+  and position('t.mining_access = true' in
     pg_get_functiondef('private.attach_membership_from_verified_payment()'::regprocedure)) > 0,
-  'only active monthly plans create mining memberships'
+  'only active plans with mining access terms create mining memberships'
 );
 
 select ok(
@@ -65,9 +69,9 @@ select ok(
 );
 
 select ok(
-  position('interval ''30 days''' in
+  position('make_interval(days => v_duration_days)' in
     pg_get_functiondef('private.attach_membership_from_verified_payment()'::regprocedure)) > 0,
-  'each monthly payment grants a defined 30-day period'
+  'each membership payment grants its configured duration'
 );
 
 select ok(
@@ -75,7 +79,7 @@ select ok(
     pg_get_functiondef('private.attach_verified_membership_on_signup()'::regprocedure)) > 0
   and position('pr.user_id is null' in
     pg_get_functiondef('private.attach_verified_membership_on_signup()'::regprocedure)) > 0,
-  'signup hook attaches previously verified and unlinked monthly payments'
+  'signup hook attaches previously verified and unlinked mining payments'
 );
 
 select * from finish();
