@@ -44,6 +44,9 @@ export function Header() {
   ] as const;
 
   const exploreLinks = [
+    { to: "/auth", label: "Sign in / Create account" },
+    { to: "/admin", label: "Admin Dashboard" },
+    { to: "/crypto-mining-admin", label: "Mining Admin Dashboard" },
     { to: "/services", label: t.nav.services },
     { to: "/pricing", label: t.nav.pricing },
     { to: "/how-it-works", label: t.nav.how },
