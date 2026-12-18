@@ -51,7 +51,9 @@ alter table public.wallet_withdrawal_requests
     (conversion_quote_id is null and source_currency is null and source_amount is null)
     or (
       conversion_quote_id is not null
+      and source_currency is not null
       and source_currency = 'USD'
+      and source_amount is not null
       and source_amount > 0
     )
   );
