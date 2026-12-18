@@ -281,9 +281,9 @@ function CryptoContractsPage() {
                       </span>
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Agency service fee: {(offer.platform_fee_bps / 100).toFixed(2)}% of the gross
-                      contract payment, deducted from provider settlement; no additional fee is
-                      added to your displayed price.
+                      Platform share: 20% of verified net mining profit only. No 20% fee is deducted
+                      from your contract purchase payment or principal. Mining returns and principal
+                      recovery are not guaranteed.
                     </p>
                     <div className="flex flex-wrap gap-3 text-xs">
                       <a

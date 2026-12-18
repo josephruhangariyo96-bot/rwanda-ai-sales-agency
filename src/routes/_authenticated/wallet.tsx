@@ -34,6 +34,15 @@ type Activity = {
 };
 type RpcResult<T> = { data: T | null; error: { message: string } | null };
 type PendingWithdrawal = { fingerprint?: string; reference?: string };
+type ConversionQuote = {
+  id: string;
+  source_currency: "USD";
+  target_currency: "RWF" | "USDT";
+  rate: number | string;
+  source_label: string;
+  source_url: string;
+  valid_until: string;
+};
 
 async function callRpc(name: string, args?: Record<string, unknown>) {
   const invoke = supabase.rpc as unknown as (
@@ -71,6 +80,12 @@ function MemberWalletPage() {
   const [withdrawCurrency, setWithdrawCurrency] = useState<Currency>("RWF");
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const [withdrawDestination, setWithdrawDestination] = useState("");
+  const [conversionQuotes, setConversionQuotes] = useState<ConversionQuote[]>([]);
+  const [conversionTarget, setConversionTarget] = useState<"RWF" | "USDT">("RWF");
+  const [conversionAmount, setConversionAmount] = useState("");
+  const [conversionDestination, setConversionDestination] = useState("");
+  const conversionReference = useRef<string | null>(null);
+  const conversionFingerprint = useRef<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -81,10 +96,11 @@ function MemberWalletPage() {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const [balanceResult, activityResult, handleResult] = await Promise.all([
+      const [balanceResult, activityResult, handleResult, quoteResult] = await Promise.all([
         callRpc("wallet_get_balances"),
         callRpc("wallet_get_activity", { p_limit: 30 }),
         callRpc("wallet_get_my_handle"),
+        callRpc("wallet_get_active_conversion_quotes"),
       ]);
       if (balanceResult.error) setMessage(balanceResult.error.message);
       else setBalances((balanceResult.data ?? []) as Balance[]);
@@ -93,6 +109,9 @@ function MemberWalletPage() {
       if (!handleResult.error && typeof handleResult.data === "string") {
         setHandle(handleResult.data);
         setSavedHandle(handleResult.data);
+      }
+      if (!quoteResult.error) {
+        setConversionQuotes((quoteResult.data ?? []) as ConversionQuote[]);
       }
     } catch {
       setMessage("Wallet could not be refreshed. Please try again.");
@@ -246,6 +265,86 @@ function MemberWalletPage() {
     }
   }
 
+  async function submitConvertedWithdrawal() {
+    const sourceValue = Number(conversionAmount);
+    const quote = conversionQuotes.find((item) => item.target_currency === conversionTarget);
+    if (
+      !quote ||
+      !Number.isFinite(sourceValue) ||
+      sourceValue <= 0 ||
+      sourceValue !== Number(sourceValue.toFixed(8)) ||
+      !conversionDestination.trim()
+    ) {
+      return;
+    }
+
+    const fingerprint = JSON.stringify([quote.id, sourceValue, conversionDestination.trim()]);
+    if (conversionFingerprint.current !== fingerprint) {
+      conversionFingerprint.current = fingerprint;
+      conversionReference.current = null;
+    }
+    if (!conversionReference.current) {
+      try {
+        const saved = sessionStorage.getItem("ras-wallet-pending-usd-conversion");
+        const pending = saved ? (JSON.parse(saved) as PendingWithdrawal) : null;
+        if (
+          pending?.fingerprint === fingerprint &&
+          typeof pending.reference === "string" &&
+          pending.reference.length > 0
+        ) {
+          conversionReference.current = pending.reference;
+        }
+      } catch {
+        // sessionStorage may be unavailable; keep the in-memory retry key.
+      }
+    }
+    conversionReference.current ??= crypto.randomUUID();
+    try {
+      sessionStorage.setItem(
+        "ras-wallet-pending-usd-conversion",
+        JSON.stringify({
+          fingerprint,
+          reference: conversionReference.current,
+        }),
+      );
+    } catch {
+      // Keep the in-memory idempotency key if browser storage is unavailable.
+    }
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await callRpc("wallet_convert_and_submit_withdrawal", {
+        p_quote_id: quote.id,
+        p_source_amount: sourceValue,
+        p_destination: conversionDestination.trim(),
+        p_reference: conversionReference.current,
+      });
+      if (result.error) {
+        setMessage(result.error.message);
+      } else {
+        conversionReference.current = null;
+        conversionFingerprint.current = null;
+        try {
+          sessionStorage.removeItem("ras-wallet-pending-usd-conversion");
+        } catch {
+          // The request succeeded; inaccessible browser storage must not block the UI.
+        }
+        setConversionAmount("");
+        setConversionDestination("");
+        setMessage(
+          "USD converted using the approved quote. The converted payout is reserved for admin review.",
+        );
+        await refresh();
+      }
+    } catch {
+      setMessage(
+        "USD conversion and withdrawal could not be confirmed. Retry safely or refresh wallet activity.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function sendTransfer() {
     const numericAmount = Number(amount);
     if (!recipient || !Number.isFinite(numericAmount) || numericAmount <= 0) return;
@@ -280,6 +379,27 @@ function MemberWalletPage() {
       setBusy(false);
     }
   }
+
+  const selectedConversionQuote =
+    conversionQuotes.find((item) => item.target_currency === conversionTarget) ?? null;
+  const conversionNumericAmount = Number(conversionAmount);
+  const estimatedConvertedAmount = selectedConversionQuote
+    ? conversionTarget === "RWF"
+      ? Math.round(conversionNumericAmount * Number(selectedConversionQuote.rate))
+      : Number((conversionNumericAmount * Number(selectedConversionQuote.rate)).toFixed(6))
+    : null;
+  const validConversionDestination =
+    conversionTarget === "RWF"
+      ? /^(07[0-9]{8}|\+?2507[0-9]{8})$/.test(conversionDestination.trim())
+      : /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(conversionDestination.trim());
+  const conversionValid =
+    !!selectedConversionQuote &&
+    new Date(selectedConversionQuote.valid_until).getTime() > Date.now() &&
+    conversionAmount.trim() !== "" &&
+    Number.isFinite(conversionNumericAmount) &&
+    conversionNumericAmount > 0 &&
+    conversionNumericAmount === Number(conversionNumericAmount.toFixed(8)) &&
+    validConversionDestination;
 
   const numericAmount = Number(amount);
   const validAmount =
@@ -573,6 +693,131 @@ function MemberWalletPage() {
             {busy ? "Submitting…" : "Submit withdrawal request"}
           </Button>
         </form>
+      </section>
+
+      <section className="space-y-4 rounded-2xl border bg-card p-5">
+        <div>
+          <h2 className="text-xl font-semibold">Convert USD earnings and withdraw</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Convert your available USD balance using a short-lived rate approved by an
+            administrator. The conversion and withdrawal reservation happen together.
+          </p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="wallet-conversion-target">Receive payout in</Label>
+            <select
+              id="wallet-conversion-target"
+              className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+              value={conversionTarget}
+              onChange={(event) => {
+                conversionReference.current = null;
+                conversionFingerprint.current = null;
+                try {
+                  sessionStorage.removeItem("ras-wallet-pending-usd-conversion");
+                } catch {
+                  // The user changed the request; browser storage may be unavailable.
+                }
+                setConversionTarget(event.target.value as "RWF" | "USDT");
+              }}
+            >
+              <option value="RWF">RWF — MTN MoMo</option>
+              <option value="USDT">USDT — TRC20</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="wallet-conversion-amount">USD amount to convert</Label>
+            <Input
+              id="wallet-conversion-amount"
+              type="number"
+              min="0.00000001"
+              step="0.00000001"
+              value={conversionAmount}
+              onChange={(event) => {
+                conversionReference.current = null;
+                conversionFingerprint.current = null;
+                try {
+                  sessionStorage.removeItem("ras-wallet-pending-usd-conversion");
+                } catch {
+                  // The user changed the request; browser storage may be unavailable.
+                }
+                setConversionAmount(event.target.value);
+              }}
+              required
+            />
+          </div>
+        </div>
+        {selectedConversionQuote ? (
+          <div className="rounded-xl bg-muted/50 p-4 text-sm">
+            <p>
+              Approved rate: 1 USD ={" "}
+              {Number(selectedConversionQuote.rate).toLocaleString("en-US", {
+                maximumFractionDigits: 10,
+              })}{" "}
+              {conversionTarget}
+            </p>
+            <p className="mt-1">
+              Estimated payout:{" "}
+              <strong>
+                {estimatedConvertedAmount === null
+                  ? "—"
+                  : formatMoney(estimatedConvertedAmount, conversionTarget)}
+              </strong>
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Source:{" "}
+              <a
+                href={selectedConversionQuote.source_url}
+                target="_blank"
+                rel="noreferrer"
+                className="underline"
+              >
+                {selectedConversionQuote.source_label}
+              </a>
+              {" · "}Expires {new Date(selectedConversionQuote.valid_until).toLocaleString()}
+            </p>
+          </div>
+        ) : (
+          <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
+            No current approved quote for {conversionTarget}. Ask the administrator to publish a
+            verified rate.
+          </p>
+        )}
+        <div className="space-y-2">
+          <Label htmlFor="wallet-conversion-destination">
+            {conversionTarget === "RWF" ? "MTN MoMo number" : "USDT TRC20 address"}
+          </Label>
+          <Input
+            id="wallet-conversion-destination"
+            value={conversionDestination}
+            onChange={(event) => {
+              conversionReference.current = null;
+              conversionFingerprint.current = null;
+              try {
+                sessionStorage.removeItem("ras-wallet-pending-usd-conversion");
+              } catch {
+                // The user changed the request; browser storage may be unavailable.
+              }
+              setConversionDestination(event.target.value);
+            }}
+            minLength={6}
+            maxLength={200}
+            placeholder={conversionTarget === "RWF" ? "07…" : "T…"}
+            required
+          />
+        </div>
+        <Button
+          type="button"
+          className="w-full"
+          onClick={() => void submitConvertedWithdrawal()}
+          disabled={busy || !conversionValid}
+        >
+          {busy ? "Processing…" : "Convert USD and request payout"}
+        </Button>
+        <p className="text-xs text-muted-foreground">
+          The USD amount is debited once. The converted amount is reserved for payout; no money is
+          sent automatically. Admin confirms the actual MoMo or blockchain payment.
+        </p>
       </section>
 
       {message && (

@@ -262,6 +262,53 @@ function MiningContractsAdminPage() {
     }
   };
 
+  const recordProfitSettlement = async (event: FormEvent<HTMLFormElement>, id: string) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const grossProfit = Number(values.get("gross_profit_usd"));
+    const verifiedCosts = Number(values.get("verified_costs_usd"));
+    const payoutReference = String(values.get("provider_payout_reference") ?? "").trim();
+    const evidenceUrl = String(values.get("evidence_url") ?? "").trim();
+
+    if (
+      !Number.isFinite(grossProfit) ||
+      !Number.isFinite(verifiedCosts) ||
+      grossProfit <= verifiedCosts ||
+      verifiedCosts < 0 ||
+      payoutReference.length < 3 ||
+      !evidenceUrl.startsWith("https://")
+    ) {
+      toast.error(
+        "Enter positive realized profit, verified costs, a payout reference and HTTPS evidence.",
+      );
+      return;
+    }
+
+    setBusy(`profit-${id}`);
+    try {
+      const { error } = await supabase.rpc("admin_record_crypto_mining_profit_settlement", {
+        p_purchase_request_id: id,
+        p_provider_payout_reference: payoutReference,
+        p_gross_profit_usd: grossProfit,
+        p_verified_costs_usd: verifiedCosts,
+        p_evidence_url: evidenceUrl,
+      } as never);
+      if (error) throw error;
+      form.reset();
+      toast.success(
+        "Verified net profit recorded. 20% owner commission and 80% member profit were posted.",
+      );
+      await refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Verified mining profit could not be recorded.",
+      );
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const onPaymentReview = (
     event: FormEvent<HTMLFormElement>,
     id: string,
@@ -888,6 +935,53 @@ function MiningContractsAdminPage() {
                 <Button type="submit" variant="outline" disabled={busy === item.id}>
                   Mark completed
                 </Button>
+              </form>
+            ) : null}
+            {item.status === "active" || item.status === "completed" ? (
+              <form
+                className="grid gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3 sm:grid-cols-2"
+                onSubmit={(event) => void recordProfitSettlement(event, item.id)}
+              >
+                <p className="text-sm font-semibold sm:col-span-2">
+                  Record realized mining profit (USD)
+                </p>
+                <Input
+                  name="gross_profit_usd"
+                  type="number"
+                  min="0.00000001"
+                  step="0.00000001"
+                  placeholder="Gross provider profit"
+                  required
+                />
+                <Input
+                  name="verified_costs_usd"
+                  type="number"
+                  min="0"
+                  step="0.00000001"
+                  defaultValue="0"
+                  placeholder="Verified operating costs"
+                  required
+                />
+                <Input
+                  name="provider_payout_reference"
+                  minLength={3}
+                  maxLength={180}
+                  placeholder="Provider payout reference"
+                  required
+                />
+                <Input name="evidence_url" type="url" placeholder="HTTPS evidence URL" required />
+                <Button
+                  type="submit"
+                  disabled={busy === `profit-${item.id}`}
+                  className="sm:col-span-2"
+                >
+                  {busy === `profit-${item.id}` ? "Recording…" : "Settle verified net profit"}
+                </Button>
+                <p className="text-xs text-muted-foreground sm:col-span-2">
+                  Records only realized provider profit after evidenced costs. The database posts
+                  20% to the owner commission ledger and 80% to the member USD wallet. Contract
+                  principal is excluded.
+                </p>
               </form>
             ) : null}
             {item.provider_contract_reference ? (
