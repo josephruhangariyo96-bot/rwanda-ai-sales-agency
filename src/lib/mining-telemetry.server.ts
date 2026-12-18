@@ -69,7 +69,8 @@ export async function persistMiningProviderFailure(
     payload: {
       configured: true,
       error:
-        "Provider check failed. Review the API credential, permissions, account name and network allowlist.",
+        "Provider check failed. Review the API credential, " +
+          "permissions, account name and network allowlist.",
       failureCode:
         typeof cause === "string" && /^[a-z0-9_,]+$/.test(cause)
           ? cause
