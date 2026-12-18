@@ -262,10 +262,7 @@ function MiningContractsAdminPage() {
     }
   };
 
-  const recordProfitSettlement = async (
-    event: FormEvent<HTMLFormElement>,
-    id: string,
-  ) => {
+  const recordProfitSettlement = async (event: FormEvent<HTMLFormElement>, id: string) => {
     event.preventDefault();
     const form = event.currentTarget;
     const values = new FormData(form);
@@ -282,22 +279,21 @@ function MiningContractsAdminPage() {
       payoutReference.length < 3 ||
       !evidenceUrl.startsWith("https://")
     ) {
-      toast.error("Enter positive realized profit, verified costs, a payout reference and HTTPS evidence.");
+      toast.error(
+        "Enter positive realized profit, verified costs, a payout reference and HTTPS evidence.",
+      );
       return;
     }
 
     setBusy(`profit-${id}`);
     try {
-      const { error } = await supabase.rpc(
-        "admin_record_crypto_mining_profit_settlement",
-        {
-          p_purchase_request_id: id,
-          p_provider_payout_reference: payoutReference,
-          p_gross_profit_usd: grossProfit,
-          p_verified_costs_usd: verifiedCosts,
-          p_evidence_url: evidenceUrl,
-        } as never,
-      );
+      const { error } = await supabase.rpc("admin_record_crypto_mining_profit_settlement", {
+        p_purchase_request_id: id,
+        p_provider_payout_reference: payoutReference,
+        p_gross_profit_usd: grossProfit,
+        p_verified_costs_usd: verifiedCosts,
+        p_evidence_url: evidenceUrl,
+      } as never);
       if (error) throw error;
       form.reset();
       toast.success(
@@ -306,9 +302,7 @@ function MiningContractsAdminPage() {
       await refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Verified mining profit could not be recorded.",
+        error instanceof Error ? error.message : "Verified mining profit could not be recorded.",
       );
     } finally {
       setBusy(null);
@@ -975,20 +969,13 @@ function MiningContractsAdminPage() {
                   placeholder="Provider payout reference"
                   required
                 />
-                <Input
-                  name="evidence_url"
-                  type="url"
-                  placeholder="HTTPS evidence URL"
-                  required
-                />
+                <Input name="evidence_url" type="url" placeholder="HTTPS evidence URL" required />
                 <Button
                   type="submit"
                   disabled={busy === `profit-${item.id}`}
                   className="sm:col-span-2"
                 >
-                  {busy === `profit-${item.id}`
-                    ? "Recording…"
-                    : "Settle verified net profit"}
+                  {busy === `profit-${item.id}` ? "Recording…" : "Settle verified net profit"}
                 </Button>
                 <p className="text-xs text-muted-foreground sm:col-span-2">
                   Records only realized provider profit after evidenced costs. The database posts
