@@ -72,7 +72,7 @@ select ok(
 );
 
 select ok(
-  position('round(new.eligible_net_amount * v_rate_bps / 10000, 12)' in
+  position('round(new.eligible_net_amount * v_rate_bps / 10000.0, v_scale)' in
     pg_get_functiondef('public.capture_module_verified_owner_commission()'::regprocedure)) > 0,
   'commission is calculated as 20 percent of eligible net revenue'
 );
