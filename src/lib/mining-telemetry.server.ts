@@ -5,17 +5,14 @@ type TelemetryDb = {
 };
 
 export function safeProviderFailureCode(error: unknown): string {
-  if (error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError")) {
-    return "timeout";
-  }
+  if (error instanceof Error && /timeout|abort/i.test(error.name)) return "timeout";
   const message = error instanceof Error ? error.message : "";
-  const httpStatus = message.match(/HTTP (\d{3})/i)?.[1];
-  if (httpStatus) return `http_${httpStatus}`;
-  if (/rejected the read-only request/i.test(message)) return "provider_rejected";
-  if (/unexpected response/i.test(message)) return "invalid_response";
+  const status = /HTTP (\d{3})/i.exec(message)?.[1];
+  if (status) return `http_${status}`;
+  if (message.includes("rejected the read-only request")) return "provider_rejected";
+  if (message.includes("unexpected response")) return "invalid_response";
   return "network_or_provider_error";
 }
-
 /**
  * Persist an immutable provider observation. This is operational telemetry only:
  * it must never be used as a wallet credit or as proof of platform revenue.
@@ -60,6 +57,10 @@ export async function persistMiningProviderFailure(
   cause?: unknown,
 ) {
   const db = supabase as TelemetryDb;
+  const failureCode =
+    typeof cause === "string" && /^[a-z0-9_,]+$/.test(cause)
+      ? cause
+      : safeProviderFailureCode(cause);
   const { error } = await db.from("crypto_provider_telemetry").insert({
     provider_name: provider,
     asset_symbol: asset.toUpperCase(),
@@ -68,13 +69,8 @@ export async function persistMiningProviderFailure(
     observed_at: new Date().toISOString(),
     payload: {
       configured: true,
-      error:
-        "Provider check failed. Review the API credential, " +
-          "permissions, account name and network allowlist.",
-      failureCode:
-        typeof cause === "string" && /^[a-z0-9_,]+$/.test(cause)
-          ? cause
-          : safeProviderFailureCode(cause),
+      error: "Provider check failed; review credentials, permissions, account and network allowlist.",
+      failureCode,
       source: "server-side provider health check",
     },
     created_by: userId,
