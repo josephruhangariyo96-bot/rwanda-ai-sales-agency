@@ -164,7 +164,8 @@ export const getAntPoolReadOnlyStatus = createServerFn({ method: "GET" })
         error,
       );
       throw new Error(
-        `AntPool read-only check failed (${failureCode}). Review API key, secret, sub-account name and permissions.`,
+        `AntPool read-only check failed (${failureCode}). ` +
+          "Review API key, secret, sub-account name and permissions.",
       );
     }
 
