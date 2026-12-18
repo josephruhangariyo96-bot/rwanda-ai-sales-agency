@@ -16,6 +16,31 @@ create index if not exists orders_marketplace_seller_id_idx
 create unique index if not exists marketplace_seller_settlements_payment_id_uidx
   on public.marketplace_seller_settlements (payment_id);
 
+-- Match the precision rules used by verified marketplace revenue:
+-- RWF=0 decimals, USD=2 decimals, USDT=6 decimals.
+alter table public.marketplace_seller_settlements
+  drop constraint if exists marketplace_seller_settlement_math;
+
+alter table public.marketplace_seller_settlements
+  add constraint marketplace_seller_settlement_math
+  check (
+    (
+      currency = 'RWF'
+      and platform_fee_amount = round(gross_amount * platform_fee_bps::numeric / 10000, 0)
+      and seller_amount = gross_amount - platform_fee_amount
+    )
+    or (
+      currency = 'USD'
+      and platform_fee_amount = round(gross_amount * platform_fee_bps::numeric / 10000, 2)
+      and seller_amount = gross_amount - platform_fee_amount
+    )
+    or (
+      currency = 'USDT'
+      and platform_fee_amount = round(gross_amount * platform_fee_bps::numeric / 10000, 6)
+      and seller_amount = gross_amount - platform_fee_amount
+    )
+  );
+
 create or replace function public.create_marketplace_seller_product_order(
   p_product_id uuid,
   p_customer_name text,
