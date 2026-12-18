@@ -262,17 +262,32 @@ function MiningContractsAdminPage() {
     );
   if (dataQuery.isError || !data)
     return (
-      <main className="mx-auto max-w-xl px-4 py-16">
-        <h1 className="text-2xl font-bold">Admin access required</h1>
-        <p className="mt-2 text-muted-foreground">
-          Only the account assigned the admin role can manage mining providers, contracts, requests
-          and payments.
+      <main className="mx-auto max-w-xl space-y-4 px-4 py-16">
+        <h1 className="text-2xl font-bold">Mining admin dashboard could not load</h1>
+        <p className="text-muted-foreground">
+          Your sign-in may be valid, but the server could not finish checking administrator access
+          or loading the mining records. The diagnostic below helps identify the exact cause.
         </p>
-        <Button asChild variant="outline" className="mt-5">
-          <Link to="/auth" search={{ redirect: "/crypto-mining-admin" }}>
-            Sign in
-          </Link>
-        </Button>
+        {dataQuery.error instanceof Error ? (
+          <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4">
+            <p className="text-sm font-semibold">Server diagnostic</p>
+            <p className="mt-1 break-words text-sm">{dataQuery.error.message}</p>
+          </div>
+        ) : (
+          <p role="alert" className="rounded-lg border p-4 text-sm">
+            No mining admin data was returned. Refresh the page and try again.
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => void dataQuery.refetch()} disabled={dataQuery.isFetching}>
+            {dataQuery.isFetching ? "Checking…" : "Try again"}
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/auth" search={{ redirect: "/crypto-mining-admin" }}>
+              Sign in again
+            </Link>
+          </Button>
+        </div>
       </main>
     );
 
