@@ -144,9 +144,7 @@ export function AdminWalletReview() {
       setQuoteSourceUrl("");
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Conversion quote could not be published.",
+        error instanceof Error ? error.message : "Conversion quote could not be published.",
       );
     } finally {
       setBusy(null);
@@ -176,8 +174,8 @@ export function AdminWalletReview() {
         <div>
           <h3 className="font-semibold">Publish USD conversion rate</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Publish a verified source rate for up to 24 hours. Members can use it to
-            convert USD wallet earnings into RWF or USDT before requesting a payout.
+            Publish a verified source rate for up to 24 hours. Members can use it to convert USD
+            wallet earnings into RWF or USDT before requesting a payout.
           </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -186,9 +184,7 @@ export function AdminWalletReview() {
             <select
               className="h-10 w-full rounded-md border bg-background px-3 text-sm"
               value={quoteTarget}
-              onChange={(event) =>
-                setQuoteTarget(event.target.value as "RWF" | "USDT")
-              }
+              onChange={(event) => setQuoteTarget(event.target.value as "RWF" | "USDT")}
             >
               <option value="RWF">RWF — MTN MoMo</option>
               <option value="USDT">USDT — TRC20</option>

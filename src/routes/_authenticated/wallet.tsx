@@ -278,11 +278,7 @@ function MemberWalletPage() {
       return;
     }
 
-    const fingerprint = JSON.stringify([
-      quote.id,
-      sourceValue,
-      conversionDestination.trim(),
-    ]);
+    const fingerprint = JSON.stringify([quote.id, sourceValue, conversionDestination.trim()]);
     if (conversionFingerprint.current !== fingerprint) {
       conversionFingerprint.current = fingerprint;
       conversionReference.current = null;
@@ -341,7 +337,9 @@ function MemberWalletPage() {
         await refresh();
       }
     } catch {
-      setMessage("USD conversion and withdrawal could not be confirmed. Retry safely or refresh wallet activity.");
+      setMessage(
+        "USD conversion and withdrawal could not be confirmed. Retry safely or refresh wallet activity.",
+      );
     } finally {
       setBusy(false);
     }
@@ -702,8 +700,7 @@ function MemberWalletPage() {
           <h2 className="text-xl font-semibold">Convert USD earnings and withdraw</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Convert your available USD balance using a short-lived rate approved by an
-            administrator.
-            The conversion and withdrawal reservation happen together.
+            administrator. The conversion and withdrawal reservation happen together.
           </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -819,8 +816,7 @@ function MemberWalletPage() {
         </Button>
         <p className="text-xs text-muted-foreground">
           The USD amount is debited once. The converted amount is reserved for payout; no money is
-          sent automatically.
-          Admin confirms the actual MoMo or blockchain payment.
+          sent automatically. Admin confirms the actual MoMo or blockchain payment.
         </p>
       </section>
 
