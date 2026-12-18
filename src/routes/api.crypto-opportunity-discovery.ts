@@ -84,31 +84,27 @@ async function run(request: Request) {
         signal: AbortSignal.timeout(12_000),
       });
 
-      const finalUrl = response.url.startsWith("https://")
-        ? response.url
-        : null;
+      const finalUrl = response.url.startsWith("https://") ? response.url : null;
       const status = !response.ok
         ? "unreachable"
         : finalUrl !== source.url
           ? "redirected"
           : "reachable";
 
-      const { error: insertError } = await admin
-        .from("crypto_opportunity_source_checks")
-        .insert({
-          opportunity_id: opportunityId,
-          source_name: source.name,
-          source_url: source.url,
-          check_status: status,
-          http_status: response.status,
-          final_url: finalUrl,
-          detail:
-            status === "reachable"
-              ? "HTTP endpoint responded; reward availability and eligibility remain unverified."
-              : status === "redirected"
-                ? "HTTPS redirect observed; admin review is required."
-                : "Source did not return a successful HTTP response.",
-        });
+      const { error: insertError } = await admin.from("crypto_opportunity_source_checks").insert({
+        opportunity_id: opportunityId,
+        source_name: source.name,
+        source_url: source.url,
+        check_status: status,
+        http_status: response.status,
+        final_url: finalUrl,
+        detail:
+          status === "reachable"
+            ? "HTTP endpoint responded; reward availability and eligibility remain unverified."
+            : status === "redirected"
+              ? "HTTPS redirect observed; admin review is required."
+              : "Source did not return a successful HTTP response.",
+      });
 
       if (insertError) throw new Error(insertError.message);
       results.push({
@@ -124,15 +120,13 @@ async function run(request: Request) {
           : "Unknown source check error";
 
       try {
-        const { error: insertError } = await admin
-          .from("crypto_opportunity_source_checks")
-          .insert({
-            opportunity_id: opportunityId,
-            source_name: source.name,
-            source_url: source.url,
-            check_status: "error",
-            detail,
-          });
+        const { error: insertError } = await admin.from("crypto_opportunity_source_checks").insert({
+          opportunity_id: opportunityId,
+          source_name: source.name,
+          source_url: source.url,
+          check_status: "error",
+          detail,
+        });
 
         if (insertError) {
           console.error(
