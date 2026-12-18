@@ -1,6 +1,6 @@
 -- Structural regression checks for profit-only mining commission settlement.
 -- Run after the full migration chain in a disposable Supabase database.
-select plan(9);
+select plan(11);
 
 select ok(
   to_regclass('public.crypto_mining_platform_revenue') is not null,
@@ -68,6 +68,23 @@ select ok(
 select ok(
   position('on conflict (owner_user_id, source_table, source_id) do nothing' in lower(pg_get_functiondef('public.capture_crypto_mining_profit_owner_commission()'::regprocedure))) > 0,
   'profit commission capture is idempotent for each settlement'
+);
+
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid='public.wallet_ledger'::regclass
+      and conname='wallet_ledger_entry_type_check'
+      and pg_get_constraintdef(oid) like '%mining_profit%'
+  ),
+  'wallet ledger accepts verified mining profit credits'
+);
+
+select ok(
+  position('mining-profit:' in pg_get_functiondef('public.capture_crypto_mining_profit_owner_commission()'::regprocedure)) > 0
+  and position('new.member_profit_usd' in pg_get_functiondef('public.capture_crypto_mining_profit_owner_commission()'::regprocedure)) > 0
+  and position('wallet_ledger' in pg_get_functiondef('public.capture_crypto_mining_profit_owner_commission()'::regprocedure)) > 0,
+  'the 80 percent member share is credited to the member wallet ledger'
 );
 
 select * from finish();
