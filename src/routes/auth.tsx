@@ -29,7 +29,7 @@ export const Route = createFileRoute("/auth")({
       : {}),
   }),
   head: () =>
-    pageHead("Admin sign in", "Secure owner sign-in for Rwanda AI Sales Agency.", {
+    pageHead("Sign in or create an account", "Secure member and administrator access for Rwanda AI Sales Agency.", {
       noindex: true,
     }),
   component: AuthPage,
@@ -52,6 +52,16 @@ function AuthPage() {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  const defaultDestination = async () => {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) return "/auth";
+    const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
+      _user_id: userData.user.id,
+      _role: "admin",
+    });
+    return !roleError && isAdmin === true ? "/admin" : "/crypto";
+  };
+
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setBusy(true);
@@ -73,7 +83,7 @@ function AuthPage() {
       if (mode === "signin") {
         const { error: err } = await supabase.auth.signInWithPassword({ email, password });
         if (err) throw err;
-        window.location.assign(search.redirect ?? "/admin");
+        window.location.assign(search.redirect ?? (await defaultDestination()));
       } else if (mode === "signup") {
         const { error: err } = await supabase.auth.signUp({
           email,
@@ -96,7 +106,7 @@ function AuthPage() {
         const { error: err } = await supabase.auth.updateUser({ password });
         if (err) throw err;
         setMessage(t.auth.passwordUpdated);
-        window.location.assign(search.redirect ?? "/admin");
+        window.location.assign(search.redirect ?? (await defaultDestination()));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t.form.error);
