@@ -211,7 +211,11 @@ describe("generateWithFreeProviders", () => {
 
   it("does not make a request when no free provider key is configured", async () => {
     const fetchImpl = vi.fn(async () => new Response("unexpected", { status: 200 }));
-    const result = await generateWithFreeProviders(input, { openRouterApiKeys: [" "] }, fetchImpl);
+    const result = await generateWithFreeProviders(
+      input,
+      { openRouterApiKeys: [" "] },
+      fetchImpl,
+    );
     expect(result).toEqual({ ok: false, error: "not_configured" });
     expect(fetchImpl).not.toHaveBeenCalled();
   });
