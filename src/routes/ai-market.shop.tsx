@@ -11,15 +11,12 @@ import { pageHead } from "@/lib/seo";
 
 type Product = {
   id: string;
-  seller_id: string;
   title: string;
   description: string;
   price: number;
   currency: "RWF" | "USDT";
   image_url: string | null;
-  seller_name?: string;
 };
-type Seller = { id: string; store_name: string };
 type CreatedOrder = {
   ok: boolean;
   order_number: string;
@@ -67,7 +64,6 @@ function SellerShopPage() {
         : "Browse products from approved sellers. Payments are collected through the platform and verified before an order is confirmed.",
     empty: rw ? "Nta bicuruzwa byemejwe birashyirwa ku isoko." : fr ? "Aucun produit approuvé n'est encore disponible." : "No approved products are listed yet.",
     buy: rw ? "Gura ubu" : fr ? "Acheter" : "Buy now",
-    seller: rw ? "Umucuruzi" : fr ? "Vendeur" : "Seller",
     quantity: rw ? "Umubare" : fr ? "Quantité" : "Quantity",
     name: rw ? "Amazina yawe" : fr ? "Votre nom" : "Your name",
     email: "Email",
@@ -99,13 +95,7 @@ function SellerShopPage() {
         return;
       }
       const rows = (data ?? []) as Product[];
-      const sellerIds = [...new Set(rows.map((p) => p.seller_id))];
-      const sellersResult = sellerIds.length
-        ? await db.from("marketplace_sellers").select("id,store_name").in("id", sellerIds)
-        : { data: [], error: null };
-      const sellers = (sellersResult.data ?? []) as Seller[];
-      const names = new Map(sellers.map((s) => [s.id, s.store_name]));
-      if (alive) setProducts(rows.map((p) => ({ ...p, seller_name: names.get(p.seller_id) ?? "Approved seller" })));
+      if (alive) setProducts(rows);
       if (alive) setLoading(false);
     }
     void load();
@@ -156,8 +146,7 @@ function SellerShopPage() {
             <article key={product.id} className="overflow-hidden rounded-2xl border bg-card">
               {product.image_url?.startsWith("https://") ? <img src={product.image_url} alt={product.title} loading="lazy" className="h-48 w-full object-cover" /> : null}
               <div className="space-y-3 p-5">
-                <p className="text-xs text-muted-foreground">{labels.seller}: {product.seller_name}</p>
-                <h2 className="text-lg font-semibold">{product.title}</h2>
+                                <h2 className="text-lg font-semibold">{product.title}</h2>
                 <p className="line-clamp-3 text-sm text-muted-foreground">{product.description}</p>
                 <p className="text-xl font-bold tabular-nums">{product.currency} {Number(product.price).toLocaleString()}</p>
                 <Button className="w-full" onClick={() => { setSelected(product); setOrder(null); setMethod(product.currency === "USDT" ? "crypto" : "momo"); }}>
