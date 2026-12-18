@@ -86,13 +86,32 @@ export function OwnerPersonalMiningPanel() {
 
   if (query.isPending) return <section className="rounded-2xl border p-5">Loading your private mining ledger…</section>;
   if (query.isError || !query.data) return (
-    <section className="rounded-2xl border border-destructive/30 p-5">
+    <section className="space-y-3 rounded-2xl border border-destructive/30 p-5" aria-live="polite">
       <h2 className="text-xl font-bold">Admin personal mining</h2>
-      <p className="mt-2 text-sm text-muted-foreground">This private section is available only to the administrator account. Refresh or sign in again if access was lost.</p>
+      <p className="text-sm text-muted-foreground">
+        The private mining ledger could not be loaded. This does not affect member accounts or platform commissions.
+      </p>
+      {query.error instanceof Error ? (
+        <p role="alert" className="break-words rounded-lg bg-destructive/5 p-3 text-sm">
+          {query.error.message}
+        </p>
+      ) : null}
+      <Button type="button" variant="outline" onClick={() => void query.refetch()} disabled={query.isFetching}>
+        {query.isFetching ? "Checking…" : "Retry personal mining ledger"}
+      </Button>
     </section>
   );
 
   const { devices, payouts } = query.data;
+  const confirmedByAsset = payouts
+    .filter((p: any) => p.status === "confirmed")
+    .reduce((totals: Record<string, number>, payout: any) => {
+      totals[payout.asset] = (totals[payout.asset] ?? 0) + Number(payout.amount);
+      return totals;
+    }, {} as Record<string, number>);
+  const confirmedSummary = Object.entries(confirmedByAsset)
+    .map(([asset, amount]) => `${amount.toLocaleString(undefined, { maximumFractionDigits: 8 })} ${asset}`)
+    .join(" · ");
   return (
     <section className="space-y-5 rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
       <div>
@@ -101,11 +120,15 @@ export function OwnerPersonalMiningPanel() {
           This ledger is isolated from member balances and platform commissions. Add your own ASIC and record provider payout evidence here. A saved device is not a live miner, and a submitted payout is not confirmed income.
         </p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border bg-card p-4"><p className="text-xs text-muted-foreground">My devices</p><p className="text-2xl font-bold">{devices.length}</p></div>
         <div className="rounded-xl border bg-card p-4"><p className="text-xs text-muted-foreground">Payout evidence entries</p><p className="text-2xl font-bold">{payouts.length}</p></div>
         <div className="rounded-xl border bg-card p-4"><p className="text-xs text-muted-foreground">Confirmed payouts</p><p className="text-2xl font-bold">{payouts.filter((p: any) => p.status === "confirmed").length}</p></div>
+        <div className="rounded-xl border bg-card p-4"><p className="text-xs text-muted-foreground">Confirmed personal mining income</p><p className="mt-1 break-words text-sm font-bold">{confirmedSummary || "No confirmed payouts yet"}</p></div>
       </div>
+      <p className="text-xs text-muted-foreground">
+        Confirmed totals are grouped by coin and are separate from the platform's 20% commissions. Pending evidence is excluded.
+      </p>
       <form onSubmit={(event) => void onDevice(event)} className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
         <h3 className="font-semibold sm:col-span-2">Register my mining device</h3>
         <div className="space-y-1"><Label>Mining provider</Label><select name="provider" className="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="f2pool">F2Pool</option><option value="viabtc">ViaBTC</option><option value="antpool">AntPool</option><option value="other">Other</option></select></div>
