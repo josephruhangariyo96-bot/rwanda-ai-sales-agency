@@ -21,17 +21,21 @@ function UnifiedMiningCenterPage() {
         subtitle="A single starting point for mining contracts, verified provider activity, free opportunities and your member account."
       />
       <main className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:py-14">
-        <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
+        <section
+          className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7"
+        >
           <div className="flex items-center gap-2 text-primary">
             <ShieldCheck className="size-5" />
-            <h2 className="font-semibold">Real activity and transparent balances</h2>
+            <h2 className="font-semibold">
+              Real activity and transparent balances
+            </h2>
           </div>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
             Mining revenue is not guaranteed. Provider telemetry, free testnet
-            rewards and unverified claims are not cash income. A member balance is
-            credited only after a qualifying payment or payout has been independently
-            verified. Contract principal is kept separate from actual net mining
-            profit.
+            rewards and unverified claims are not cash income. A member balance
+            is credited only after a qualifying payment or payout has been
+            independently verified. Contract principal is kept separate from
+            actual net mining profit.
           </p>
         </section>
 
@@ -92,9 +96,9 @@ function UnifiedMiningCenterPage() {
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             ViaBTC, F2Pool and AntPool are supported as read-only provider
             integrations in the protected mining administration area. One ASIC
-            normally uses one selected pool with failover endpoints; it does not mine
-            on all three pools simultaneously. This website cannot remotely start an
-            ASIC without a separately installed and secured local agent.
+            normally uses one selected pool with failover endpoints; it does not
+            mine on all three pools simultaneously. This website cannot remotely
+            start an ASIC without a separately installed and secured local agent.
           </p>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             The private owner mining ledger remains restricted to administrators
