@@ -67,6 +67,18 @@ export function MiningProviderReadOnlyStatus() {
           Sync all mining providers
         </Button>
       </div>
+      <div
+        role="note"
+        className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 text-sm leading-6"
+      >
+        <p className="font-semibold">Phone-only mode · No ASIC miner connected</p>
+        <p className="mt-1 text-muted-foreground">
+          A phone can open this dashboard and monitor provider accounts, but it cannot provide
+          meaningful Bitcoin pool hashrate by itself. These checks are read-only: they do not start
+          mining, create workers, or generate rewards. Live mining data will appear only after a real
+          ASIC miner or independently verified hosted hashrate is connected to the provider account.
+        </p>
+      </div>
       <div className="grid gap-3 lg:grid-cols-3">
         <article className="rounded-xl border bg-card p-4">
           <h3 className="font-semibold">ViaBTC · BTC</h3>
