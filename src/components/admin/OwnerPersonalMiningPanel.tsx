@@ -90,14 +90,20 @@ export function OwnerPersonalMiningPanel() {
     <section className="space-y-3 rounded-2xl border border-destructive/30 p-5" aria-live="polite">
       <h2 className="text-xl font-bold">Admin personal mining</h2>
       <p className="text-sm text-muted-foreground">
-        The private mining ledger could not be loaded. This does not affect member accounts or\n        platform commissions.
+        The private mining ledger could not be loaded. This does not affect member accounts or
+        platform commissions.
       </p>
       {query.error instanceof Error ? (
         <p role="alert" className="break-words rounded-lg bg-destructive/5 p-3 text-sm">
           {query.error.message}
         </p>
       ) : null}
-      <Button\n        type="button"\n        variant="outline"\n        onClick={() => void query.refetch()}\n        disabled={query.isFetching}\n      >
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => void query.refetch()}
+        disabled={query.isFetching}
+      >
         {query.isFetching ? "Checking…" : "Retry personal mining ledger"}
       </Button>
     </section>
@@ -111,7 +117,10 @@ export function OwnerPersonalMiningPanel() {
       return totals;
     }, {} as Record<string, number>);
   const confirmedSummary = Object.entries(confirmedByAsset)
-    .map(\n      ([asset, amount]) =>\n        `${amount.toLocaleString(undefined, { maximumFractionDigits: 8 })} ${asset}`,\n    )
+    .map(
+      ([asset, amount]) =>
+        `${amount.toLocaleString(undefined, { maximumFractionDigits: 8 })} ${asset}`,
+    )
     .join(" · ");
   return (
     <section className="space-y-5 rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
@@ -122,13 +131,30 @@ export function OwnerPersonalMiningPanel() {
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border bg-card p-4">\n          <p className="text-xs text-muted-foreground">My devices</p>\n          <p className="text-2xl font-bold">{devices.length}</p>\n        </div>
-        <div className="rounded-xl border bg-card p-4">\n          <p className="text-xs text-muted-foreground">Payout evidence entries</p>\n          <p className="text-2xl font-bold">{payouts.length}</p>\n        </div>
-        <div className="rounded-xl border bg-card p-4">\n          <p className="text-xs text-muted-foreground">Confirmed payouts</p>\n          <p className="text-2xl font-bold">\n            {payouts.filter((p: any) => p.status === "confirmed").length}\n          </p>\n        </div>
-        <div className="rounded-xl border bg-card p-4">\n          <p className="text-xs text-muted-foreground">Confirmed personal mining income</p>\n          <p className="mt-1 break-words text-sm font-bold">\n            {confirmedSummary || "No confirmed payouts yet"}\n          </p>\n        </div>
+        <div className="rounded-xl border bg-card p-4">
+          <p className="text-xs text-muted-foreground">My devices</p>
+          <p className="text-2xl font-bold">{devices.length}</p>
+        </div>
+        <div className="rounded-xl border bg-card p-4">
+          <p className="text-xs text-muted-foreground">Payout evidence entries</p>
+          <p className="text-2xl font-bold">{payouts.length}</p>
+        </div>
+        <div className="rounded-xl border bg-card p-4">
+          <p className="text-xs text-muted-foreground">Confirmed payouts</p>
+          <p className="text-2xl font-bold">
+            {payouts.filter((p: any) => p.status === "confirmed").length}
+          </p>
+        </div>
+        <div className="rounded-xl border bg-card p-4">
+          <p className="text-xs text-muted-foreground">Confirmed personal mining income</p>
+          <p className="mt-1 break-words text-sm font-bold">
+            {confirmedSummary || "No confirmed payouts yet"}
+          </p>
+        </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        Confirmed totals are grouped by coin and are separate from the platform's 20% commissions.\n        Pending evidence is excluded.
+        Confirmed totals are grouped by coin and are separate from the platform's 20% commissions.
+        Pending evidence is excluded.
       </p>
       <form onSubmit={(event) => void onDevice(event)} className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
         <h3 className="font-semibold sm:col-span-2">Register my mining device</h3>
