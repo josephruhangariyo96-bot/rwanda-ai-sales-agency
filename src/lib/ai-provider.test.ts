@@ -193,16 +193,20 @@ describe("generateWithConfiguredProviders", () => {
 
 describe("generateWithFreeProviders", () => {
   it("uses only OpenRouter free models even when paid provider keys exist elsewhere", async () => {
-    const fetchImpl = vi.fn(async (_url: string, _init: RequestInit) =>
-      new Response(JSON.stringify({ choices: [{ message: { content: "Free result" } }] }), {
-        status: 200,
-      }),
+    const body = { choices: [{ message: { content: "Free result" } }] };
+    const fetchImpl = vi.fn(
+      async () =>
+        new Response(JSON.stringify(body), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
     );
     const result = await generateWithFreeProviders(
       input,
       { openRouterApiKeys: [" router-key "] },
       fetchImpl,
     );
+
     expect(result).toEqual({ ok: true, content: "Free result" });
     expect(fetchImpl).toHaveBeenCalledOnce();
     expect(fetchImpl.mock.calls[0]?.[0]).toBe("https://openrouter.ai/api/v1/chat/completions");
@@ -216,6 +220,7 @@ describe("generateWithFreeProviders", () => {
       { openRouterApiKeys: [" "] },
       fetchImpl,
     );
+
     expect(result).toEqual({ ok: false, error: "not_configured" });
     expect(fetchImpl).not.toHaveBeenCalled();
   });
