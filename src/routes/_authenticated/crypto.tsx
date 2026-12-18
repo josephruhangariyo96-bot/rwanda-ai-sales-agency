@@ -41,6 +41,8 @@ function CryptoHubPage() {
   const [rewardClaims, setRewardClaims] = useState<RewardClaim[]>([]);
   const [powNetworks, setPowNetworks] = useState<PowNetwork[]>([]);
   const [pairedDevices, setPairedDevices] = useState<CryptoDevice[]>([]);
+  const [membership, setMembership] = useState<{ id: string; plan_slug: string; expires_at: string } | null>(null);
+  const [membershipError, setMembershipError] = useState(false);
   const [pairingCode, setPairingCode] = useState("");
   const [powNetworkSearch, setPowNetworkSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -49,7 +51,7 @@ function CryptoHubPage() {
   async function load() {
     setLoading(true);
     const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) { setLoading(false); return; }
+    if (!auth.user) { setMembership(null); setLoading(false); return; }
     setUserId(auth.user.id);
     try {
       setPairedDevices(await listMyCryptoDevices() as CryptoDevice[]);
@@ -59,7 +61,7 @@ function CryptoHubPage() {
     // The generated Supabase types predate the Crypto Hub migration.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = supabase as any;
-    const [o, w, c, withdrawalRows, code, referrals, participationRows, claimRows, pow] = await Promise.all([
+    const [o, w, c, withdrawalRows, code, referrals, participationRows, claimRows, pow, membershipRows] = await Promise.all([
       db.from("crypto_opportunities").select("id,title,category,access_model,reward_asset,asset_kind,asset_symbol,asset_network,asset_contract_address,asset_explorer_url,asset_official_reference_url,market_listing_url,asset_identity_status,reward_details,supported_devices,last_verified_at,network,official_url,eligibility,geography,deadline,fees_note,payout_conditions,risk_level,verification_status").eq("verification_status", "verified").order("last_verified_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }),
       db.from("crypto_wallet_addresses").select("id,label,asset,network,public_address,is_default").eq("user_id", auth.user.id).order("created_at", { ascending: false }),
       db.from("crypto_referral_commissions").select("id,source_provider,gross_verified_amount,commission_rate,commission_amount,asset,status,payout_reference,paid_at,created_at").eq("referrer_user_id", auth.user.id).order("created_at", { ascending: false }),
@@ -69,6 +71,7 @@ function CryptoHubPage() {
       db.from("crypto_opportunity_participations").select("id,opportunity_id,activity_date,activity_type,member_note,created_at").eq("user_id", auth.user.id).order("activity_date", { ascending: false }).limit(200),
       db.from("crypto_opportunity_claims").select("id,participation_id,opportunity_id,claimed_amount,asset_symbol,asset_network,provider_event_id,transaction_hash,evidence_url,member_note,status,verified_amount,verified_asset_symbol,admin_note,reviewed_at,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }).limit(200),
       db.from("crypto_pow_networks").select("coingecko_id,name,symbol,consensus_type,mining_algorithm,mining_hardware,official_url,protocol_reference_url,explorer_url,mining_notes,verification_status,last_verified_at").eq("verification_status", "verified_protocol").order("symbol"),
+      db.from("member_memberships").select("id,plan_slug,expires_at").eq("user_id", auth.user.id).eq("status", "active").gt("expires_at", new Date().toISOString()).order("expires_at", { ascending: false }).limit(1),
     ]);
     if (o.error) toast.error("Opportunities ntizibashije kwinjira.");
     if (w.error) toast.error("Wallet addresses ntizibashije kwinjira.");
@@ -78,6 +81,8 @@ function CryptoHubPage() {
     if (participationRows.error) toast.error("Daily activity ntishoboye kwinjira.");
     if (claimRows.error) toast.error("Reward claims ntizashoboye kwinjira.");
     if (pow.error) toast.error("Verified Proof-of-Work registry ntiyashoboye kwinjira.");
+    setMembershipError(Boolean(membershipRows.error));
+    setMembership(membershipRows.data?.[0] ?? null);
     setPowNetworks(pow.data ?? []);
     setReferralCode(code.data?.referral_code ?? "");
     setReferralCount(referrals.data?.length ?? 0);
@@ -299,6 +304,24 @@ function CryptoHubPage() {
       <div className="rounded-2xl border bg-card p-5"><Wallet className="size-5 text-primary"/><p className="mt-3 text-sm text-muted-foreground">Your public wallets</p><p className="mt-1 text-3xl font-bold">{wallets.length}</p></div>
       <div className="rounded-2xl border bg-card p-5"><CircleDollarSign className="size-5 text-primary"/><p className="mt-3 text-sm text-muted-foreground">Commissions paid</p><p className="mt-1 text-3xl font-bold">{paidCommissionCount}</p><p className="text-xs text-muted-foreground">Paid commission entries; amounts remain separated by asset below.</p></div>
     </div>
+    <section className="mt-6 rounded-2xl border border-primary/30 bg-primary/5 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-semibold">Mining membership</h2>
+          {membershipError ? (
+            <p className="mt-1 text-sm text-muted-foreground">Membership status could not be checked. Refresh and try again.</p>
+          ) : membership ? (
+            <p className="mt-1 text-sm text-muted-foreground">Active monthly membership · expires {new Date(membership.expires_at).toLocaleDateString()}.</p>
+          ) : (
+            <p className="mt-1 text-sm text-muted-foreground">A verified monthly membership is required before purchasing a mining contract. Pay with the same email used for this account; access starts after payment verification.</p>
+          )}
+        </div>
+        {!membership && !membershipError ? (
+          <Button asChild><a href="/pay?plan=monthly">Get monthly membership</a></Button>
+        ) : null}
+      </div>
+    </section>
+
     <section className="mt-8 rounded-2xl border bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div><h2 className="text-xl font-bold">Invite friends</h2><p className="mt-1 max-w-2xl text-sm text-muted-foreground">Sangiza abandi Crypto Harvest Hub. Referral ibarwa iyo umuntu mushya yiyandikishije akoresheje code yawe; nta commission ihita yishyurwa.</p></div>
