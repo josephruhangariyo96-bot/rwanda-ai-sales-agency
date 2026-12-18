@@ -27,7 +27,7 @@ function UnifiedMiningCenterPage() {
             profit and platform commissions remain separate.
           </p>
         </section>
-        <section className="grid gap-4 md:grid-cols-3">
+        <section className="grid gap-4 md:grid-cols-4">
           <article className="rounded-2xl border p-5">
             <h2 className="font-semibold">Mining contracts</h2>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -41,6 +41,13 @@ function UnifiedMiningCenterPage() {
               Find reviewed free opportunities, faucets, testnets and guides.
             </p>
             <Link to="/crypto-harvest-hub">Open Crypto Harvest Hub</Link>
+          </article>
+          <article className="rounded-2xl border p-5">
+            <h2 className="font-semibold">Mining memberships</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Compare separate 30-day and 90-day Crypto Harvest Hub membership options.
+            </p>
+            <Link to="/mining-memberships">View membership plans</Link>
           </article>
           <article className="rounded-2xl border p-5">
             <h2 className="font-semibold">Member account</h2>
