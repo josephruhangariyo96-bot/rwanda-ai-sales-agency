@@ -12,6 +12,13 @@ import { CurrencyConverter } from "@/components/payment/CurrencyConverter";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { useI18n } from "@/lib/i18n";
 import { PLAN_KEYS, type PlanKey } from "@/lib/i18n-dict";
+type PaymentPlanKey = PlanKey | "mining_starter" | "mining_professional" | "mining_monthly";
+const PAYMENT_PLAN_KEYS: readonly PaymentPlanKey[] = [...PLAN_KEYS, "mining_starter", "mining_professional", "mining_monthly"];
+const MINING_PLAN_LABELS: Record<"mining_starter" | "mining_professional" | "mining_monthly", string> = {
+  mining_starter: "Mining Starter · 30 days",
+  mining_professional: "Mining Professional · 90 days",
+  mining_monthly: "Mining Monthly · 30 days",
+};
 import {
   createPaymentRequest,
   lookupPayment,
@@ -25,9 +32,9 @@ import { whatsappLink } from "@/lib/contact";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/pay")({
-  validateSearch: (s: Record<string, unknown>): { plan?: PlanKey } =>
-    typeof s["plan"] === "string" && (PLAN_KEYS as readonly string[]).includes(s["plan"])
-      ? { plan: s["plan"] as PlanKey }
+  validateSearch: (s: Record<string, unknown>): { plan?: PaymentPlanKey } =>
+    typeof s["plan"] === "string" && PAYMENT_PLAN_KEYS.includes(s["plan"] as PaymentPlanKey)
+      ? { plan: s["plan"] as PaymentPlanKey }
       : {},
   head: () =>
     pageHead(
@@ -42,7 +49,7 @@ export const Route = createFileRoute("/pay")({
 type PaymentView = {
   reference: string;
   email: string;
-  plan: PlanKey;
+  plan: PaymentPlanKey;
   amountUsd: number;
   status: PaymentStatus;
   method: "momo" | "crypto";
@@ -115,7 +122,7 @@ function PayPage() {
         setError(res.error === "not_found" ? t.pay.notFound : t.pay.genericError);
         return;
       }
-      setView({ ...res, email: parsed.data.email.toLowerCase(), plan: res.plan as PlanKey });
+      setView({ ...res, email: parsed.data.email.toLowerCase(), plan: res.plan as PaymentPlanKey });
     } catch {
       setError(t.pay.genericError);
     } finally {
@@ -245,6 +252,11 @@ function PayPage() {
                       {t.pricing.plans[key].name}
                     </option>
                   ))}
+                  <optgroup label="Crypto Harvest Hub memberships">
+                    {(["mining_starter", "mining_professional", "mining_monthly"] as const).map((key) => (
+                      <option key={key} value={key}>{MINING_PLAN_LABELS[key]}</option>
+                    ))}
+                  </optgroup>
                 </select>
               </div>
               <div aria-hidden="true" className="absolute -left-[9999px] size-0 overflow-hidden">
@@ -306,7 +318,7 @@ function PayPage() {
                 <div>
                   <h2 className="text-xl font-semibold">{t.pay.instructionsTitle}</h2>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {t.pricing.plans[view.plan].name}
+                    {PLAN_KEYS.includes(view.plan as PlanKey) ? t.pricing.plans[view.plan as PlanKey].name : MINING_PLAN_LABELS[view.plan as keyof typeof MINING_PLAN_LABELS]}
                   </p>
                 </div>
                 <span className="rounded-full border border-warning/40 bg-warning/10 px-3 py-1 text-xs font-semibold text-warning">
@@ -328,7 +340,7 @@ function PayPage() {
                   </p>
                   <p className="mt-1 text-xl font-bold">
                     ${view.amountUsd}
-                    {view.plan === "monthly" ? ` ${t.pricing.perMonth}` : ""}
+                    {view.plan === "monthly" || view.plan === "mining_monthly" ? ` ${t.pricing.perMonth}` : ""}
                   </p>
                   {rwf && (
                     <p className="mt-1 text-sm text-muted-foreground">
