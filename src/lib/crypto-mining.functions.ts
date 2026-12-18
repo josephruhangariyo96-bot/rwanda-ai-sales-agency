@@ -664,3 +664,21 @@ export const recordOwnerMiningPayoutEvidence = createServerFn({ method: "POST" }
       : "Payout evidence could not be saved.");
     return { ok: true };
   });
+
+
+export const getMyMiningMembership = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = context.supabase as any;
+    const { data, error } = await db
+      .from("member_memberships")
+      .select("id,plan_slug,status,started_at,expires_at")
+      .eq("user_id", context.userId)
+      .eq("status", "active")
+      .gt("expires_at", new Date().toISOString())
+      .order("expires_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw new Error("Membership status could not be loaded.");
+    return data ?? null;
+  });
