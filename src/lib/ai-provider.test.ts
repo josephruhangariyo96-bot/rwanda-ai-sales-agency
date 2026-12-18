@@ -192,15 +192,17 @@ describe("generateWithConfiguredProviders", () => {
 });
 
 describe("generateWithFreeProviders", () => {
-  it("uses only OpenRouter free models even when paid provider keys exist elsewhere", async () => {
-    const body = { choices: [{ message: { content: "Free result" } }] };
-    const fetchImpl = vi.fn(
-      async () =>
-        new Response(JSON.stringify(body), {
+  it("uses only OpenRouter free models", async () => {
+    const fetchImpl = vi.fn(async () =>
+      new Response(
+        JSON.stringify({ choices: [{ message: { content: "Free result" } }] }),
+        {
           status: 200,
           headers: { "Content-Type": "application/json" },
-        }),
+        },
+      ),
     );
+
     const result = await generateWithFreeProviders(
       input,
       { openRouterApiKeys: [" router-key "] },
@@ -210,13 +212,12 @@ describe("generateWithFreeProviders", () => {
     expect(result).toEqual({ ok: true, content: "Free result" });
     expect(fetchImpl).toHaveBeenCalledOnce();
     expect(fetchImpl.mock.calls[0]?.[0]).toBe("https://openrouter.ai/api/v1/chat/completions");
-    expect(JSON.parse(String(fetchImpl.mock.calls[0]?.[1].body)).model).toBe(
-      "openrouter/free",
-    );
+    expect(JSON.parse(String(fetchImpl.mock.calls[0]?.[1].body)).model).toBe("openrouter/free");
   });
 
-  it("does not make a request when no free provider key is configured", async () => {
+  it("does not call a provider without a free key", async () => {
     const fetchImpl = vi.fn(async () => new Response("unexpected", { status: 200 }));
+
     const result = await generateWithFreeProviders(
       input,
       { openRouterApiKeys: [" "] },
