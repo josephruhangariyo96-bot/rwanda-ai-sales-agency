@@ -348,6 +348,10 @@ function MemberWalletPage() {
       ? Math.round(conversionNumericAmount * Number(selectedConversionQuote.rate))
       : Number((conversionNumericAmount * Number(selectedConversionQuote.rate)).toFixed(6))
     : null;
+  const validConversionDestination =
+    conversionTarget === "RWF"
+      ? /^(07[0-9]{8}|\\+?2507[0-9]{8})$/.test(conversionDestination.trim())
+      : /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(conversionDestination.trim());
   const conversionValid =
     !!selectedConversionQuote &&
     new Date(selectedConversionQuote.valid_until).getTime() > Date.now() &&
@@ -355,7 +359,7 @@ function MemberWalletPage() {
     Number.isFinite(conversionNumericAmount) &&
     conversionNumericAmount > 0 &&
     conversionNumericAmount === Number(conversionNumericAmount.toFixed(8)) &&
-    !!conversionDestination.trim();
+    validConversionDestination;
 
   const numericAmount = Number(amount);
   const validAmount =
