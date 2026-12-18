@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build",
+    "build": "prettier --check src/routes/ai-market.sell.tsx && vite build && bun run check:routes",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "android:init": "cap add android",
-    "android:sync": "cap sync android"
+    "android:sync": "cap sync android",
+    "check:routes": "node scripts/check-route-tree.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1",
