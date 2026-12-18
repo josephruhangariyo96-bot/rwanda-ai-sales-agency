@@ -190,3 +190,27 @@ describe("generateWithConfiguredProviders", () => {
     expect(logged).not.toContain("router-key");
   });
 });
+
+describe("generateWithFreeProviders", () => {
+  it("uses only OpenRouter free models even when paid provider keys exist elsewhere", async () => {
+    const fetchImpl = vi.fn(async (_url: string, _init: RequestInit) =>
+      new Response(JSON.stringify({ choices: [{ message: { content: "Free result" } }] }), {
+        status: 200,
+      }),
+    );
+    const { generateWithFreeProviders } = await import("./ai-provider");
+    const result = await generateWithFreeProviders(input, { openRouterApiKeys: [" router-key "] }, fetchImpl);
+    expect(result).toEqual({ ok: true, content: "Free result" });
+    expect(fetchImpl).toHaveBeenCalledOnce();
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect(JSON.parse(String(fetchImpl.mock.calls[0]?.[1].body)).model).toBe("openrouter/free");
+  });
+
+  it("does not make a request when no free provider key is configured", async () => {
+    const fetchImpl = vi.fn(async () => new Response("unexpected", { status: 200 }));
+    const { generateWithFreeProviders } = await import("./ai-provider");
+    const result = await generateWithFreeProviders(input, { openRouterApiKeys: [" "] }, fetchImpl);
+    expect(result).toEqual({ ok: false, error: "not_configured" });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
