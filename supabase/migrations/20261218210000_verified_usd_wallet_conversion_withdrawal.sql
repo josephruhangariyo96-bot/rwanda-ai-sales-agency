@@ -300,7 +300,7 @@ begin
   );
 
   update public.wallet_withdrawal_requests
-     set source_currency = 'USD',
+     set source_currency = v_quote.source_currency,
          source_amount = p_source_amount,
          conversion_quote_id = p_quote_id
    where id = v_request_id
