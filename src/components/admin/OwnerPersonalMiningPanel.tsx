@@ -184,7 +184,7 @@ export function OwnerPersonalMiningPanel() {
         <div className="rounded-xl border bg-card p-4">
           <p className="text-xs text-muted-foreground">Confirmed payouts</p>
           <p className="text-2xl font-bold">
-            {payouts.filter((p: any) => p.status === "confirmed").length}
+            {payouts.filter((p: OwnerMiningPayout) => p.status === "confirmed").length}
           </p>
         </div>
         <div className="rounded-xl border bg-card p-4">
@@ -307,7 +307,7 @@ export function OwnerPersonalMiningPanel() {
             className="h-10 w-full rounded-md border bg-background px-3 text-sm"
           >
             <option value="">Not linked</option>
-            {devices.map((device: any) => (
+            {devices.map((device: OwnerMiningDevice) => (
               <option key={device.id} value={device.id}>
                 {device.device_label}
               </option>
