@@ -150,7 +150,13 @@ function SellerApplicationPage() {
         setResult(`Your application already exists. Current status: ${existing.status}.`);
         return;
       }
-      const slugBase = storeName.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "seller";
+      const slugBase =
+        storeName
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "")
+          .slice(0, 48) || "seller";
       const storeSlug = `${slugBase}-${crypto.randomUUID().slice(0, 8)}`;
       const { error } = await db.from("marketplace_sellers").insert({
         user_id: authData.user.id,
@@ -207,23 +213,54 @@ function SellerApplicationPage() {
         <div>
           <h2 className="text-xl font-semibold">{t.formTitle}</h2>
           <p className="mb-4 mt-2 text-sm text-muted-foreground">{t.formIntro}</p>
-          <form className="space-y-4 rounded-xl border border-border bg-card p-4" onSubmit={(event) => void submitApplication(event)}>
+          <form
+            className="space-y-4 rounded-xl border border-border bg-card p-4"
+            onSubmit={(event) => void submitApplication(event)}
+          >
             <label className="block space-y-1 text-sm font-medium">
               Store or business name
-              <input className="h-10 w-full rounded-md border bg-background px-3" value={storeName} onChange={(event) => setStoreName(event.target.value)} minLength={2} maxLength={120} required />
+              <input
+                className="h-10 w-full rounded-md border bg-background px-3"
+                value={storeName}
+                onChange={(event) => setStoreName(event.target.value)}
+                minLength={2}
+                maxLength={120}
+                required
+              />
             </label>
             <label className="block space-y-1 text-sm font-medium">
               Contact email
-              <input className="h-10 w-full rounded-md border bg-background px-3" type="email" value={contactEmail} onChange={(event) => setContactEmail(event.target.value)} maxLength={254} required />
+              <input
+                className="h-10 w-full rounded-md border bg-background px-3"
+                type="email"
+                value={contactEmail}
+                onChange={(event) => setContactEmail(event.target.value)}
+                maxLength={254}
+                required
+              />
             </label>
             <label className="block space-y-1 text-sm font-medium">
               Business and product description
-              <textarea className="min-h-28 w-full rounded-md border bg-background p-3" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={2000} required />
+              <textarea
+                className="min-h-28 w-full rounded-md border bg-background p-3"
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                maxLength={2000}
+                required
+              />
             </label>
-            <button className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50" type="submit" disabled={submitting}>
+            <button
+              className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+              type="submit"
+              disabled={submitting}
+            >
               {submitting ? "Submitting…" : "Submit seller application"}
             </button>
-            {result ? <p className="text-sm" role="status">{result}</p> : null}
+            {result ? (
+              <p className="text-sm" role="status">
+                {result}
+              </p>
+            ) : null}
           </form>
         </div>
       </section>
