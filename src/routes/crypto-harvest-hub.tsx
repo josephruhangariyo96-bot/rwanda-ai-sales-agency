@@ -357,8 +357,9 @@ function CryptoHarvestLanding() {
           </p>
           <h2 className="mt-2 text-2xl font-bold">Free Rewards</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Kubera ko ubu nta ASIC miner cyangwa rented hashrate ihari, Crypto Harvest Hub ntishobora
-            gucukura Bitcoin nyayo cyangwa kwishyura BTC hashingiwe ku gukoresha telefoni gusa.
+            Kubera ko ubu nta ASIC miner cyangwa rented hashrate ihari, Crypto Harvest Hub
+            ntishobora gucukura Bitcoin nyayo cyangwa kwishyura BTC hashingiwe ku gukoresha
+            telefoni gusa.
             Free mode izibanda ku bikorwa by'uburezi, testnets, faucets na campaigns zemewe; buri
             gihembo kizerekanwa gusa nyuma y'uko provider yigenga yemeje ko cyishyuwe.
           </p>
@@ -369,9 +370,9 @@ function CryptoHarvestLanding() {
           </ul>
           <p className="mt-5 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-xs leading-5 text-muted-foreground">
             Free learning mode: nta BTC mining ikora kuri telefoni kandi nta mafaranga yikora.
-            Testnet tokens, points cyangwa faucet claims ntibifatwa nk'amafaranga ashobora kubikuzwa.
-            Cash reward izafungurwa gusa iyo hari sponsor/provider, amategeko n'ikimenyetso cya payout
-            byagenzuwe.
+            Testnet tokens, points cyangwa faucet claims ntibifatwa nk'amafaranga ashobora
+            kubikuzwa. Cash reward izafungurwa gusa iyo hari sponsor/provider, amategeko
+            n'ikimenyetso cya payout byagenzuwe.
           </p>
         </article>
 
