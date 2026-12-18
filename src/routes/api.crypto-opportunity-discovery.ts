@@ -115,9 +115,7 @@ async function run(request: Request) {
       });
     } catch (error) {
       const detail =
-        error instanceof Error
-          ? error.message.slice(0, 240)
-          : "Unknown source check error";
+        error instanceof Error ? error.message.slice(0, 240) : "Unknown source check error";
 
       try {
         const { error: insertError } = await admin.from("crypto_opportunity_source_checks").insert({
@@ -136,18 +134,10 @@ async function run(request: Request) {
           );
         }
       } catch (persistError) {
-        console.error(
-          "[Opportunity monitor] Persist failed",
-          source.name,
-          persistError,
-        );
+        console.error("[Opportunity monitor] Persist failed", source.name, persistError);
       }
 
-      console.error(
-        "[Opportunity monitor] Source check failed",
-        source.name,
-        detail,
-      );
+      console.error("[Opportunity monitor] Source check failed", source.name, detail);
       results.push({
         source: source.name,
         category: source.category,
