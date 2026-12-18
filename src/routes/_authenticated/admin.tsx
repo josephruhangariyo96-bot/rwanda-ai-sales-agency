@@ -466,6 +466,7 @@ function AdminPage() {
         </div>
       </div>
       <Tabs defaultValue="leads">
+        {/* prettier-ignore */}
         <TabsList className="grid h-auto w-full grid-cols-3 md:grid-cols-13">
           <TabsTrigger value="leads">Leads</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
@@ -487,6 +488,7 @@ function AdminPage() {
         <TabsContent value="automation" className="mt-6">
           <AutomationCentrePanel />
         </TabsContent>
+        {/* prettier-ignore */}
         <TabsContent value="global-growth" className="mt-6">
           <section className="grid gap-5 lg:grid-cols-2">
             <article className="rounded-2xl border bg-card p-5 sm:p-6">
