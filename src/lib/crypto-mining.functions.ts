@@ -663,7 +663,12 @@ export const recordOwnerMiningPayoutEvidence = createServerFn({ method: "POST" }
         device_id: z.string().uuid().optional(),
         provider: z.enum(["viabtc", "f2pool", "antpool", "other"]),
         amount: z.number().positive().max(1000000000),
-        asset: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,12}$/).default("BTC"),
+        asset: z
+          .string()
+          .trim()
+          .toUpperCase()
+          .regex(/^[A-Z0-9]{2,12}$/)
+          .default("BTC"),
         provider_payout_reference: z.string().trim().min(3).max(180),
         transaction_hash: z.string().trim().min(12).max(180).optional(),
         evidence_url: httpsUrl.optional(),
