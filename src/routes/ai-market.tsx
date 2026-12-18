@@ -59,14 +59,15 @@ const ui = {
   en: {
     title: "AI Marketplace",
     subtitle:
-      "A curated marketplace to discover digital services and request offers from Rwanda AI Sales Agency. Compare what each offer includes before you commit.",
+      "Agency services and Admin-approved seller products, with platform-managed payment verification.",
     eyebrow: "Built in Rwanda · Serving global customers",
     hero: "Find practical digital services for your next step.",
     intro:
-      "The marketplace is launching with agency-managed offers. Prospective sellers can submit an application for Admin review; approval, public seller storefronts, live inventory and automatic multi-seller checkout are not enabled. Orders begin with an enquiry, scope review and written quotation.",
+      "The marketplace offers agency services and products published after Admin approval. Each seller product is ordered separately; payment is verified by the platform, and seller settlement follows confirmed order completion. Multi-seller cart is not enabled.",
     brief: "Describe your project",
     pricing: "View agency pricing",
     seller: "Apply to become a seller",
+    shop: "Browse seller products",
     search: "Search services",
     request: "Request this service",
     whatsapp: "Chat on WhatsApp",
@@ -79,19 +80,20 @@ const ui = {
       "Confirm securely",
       "Payment is requested only after the scope and terms are agreed.",
     ],
-    note: "Availability and delivery dates are confirmed individually. Seller onboarding, independent storefronts and automatic multi-vendor checkout will be introduced only after the required review and payment controls are ready. No business results are guaranteed.",
+    note: "Sellers and products require Admin approval. Payment is verified before confirmation; seller payout follows delivery review. Multi-seller cart remains disabled.",
   },
   fr: {
     title: "Place de marché IA",
     subtitle:
-      "Une place de marché organisée pour découvrir des services numériques et demander des offres à Rwanda AI Sales Agency. Comparez le contenu de chaque offre avant de vous engager.",
+      "Services de l’agence et produits des vendeurs approuvés, avec vérification des paiements par la plateforme.",
     eyebrow: "Créé au Rwanda · Au service du monde",
     hero: "Trouvez des services numériques adaptés à votre prochaine étape.",
     intro:
-      "La place de marché démarre avec des offres gérées par l'agence. Les vendeurs potentiels peuvent soumettre une candidature pour examen par l'administrateur; l'approbation, les vitrines publiques, le stock en direct et le paiement multi-vendeurs ne sont pas activés. Chaque commande commence par une demande, l'examen du périmètre et un devis écrit.",
+      "La place de marché propose les offres de l’agence et les produits publiés après approbation de l’administrateur. Chaque produit se commande séparément; le paiement est vérifié manuellement et le versement au vendeur attend la confirmation de livraison. Le panier multi-vendeurs n’est pas activé.",
     brief: "Décrire votre projet",
     pricing: "Voir les tarifs",
     seller: "Proposer une candidature vendeur",
+    shop: "Voir les produits vendeurs",
     search: "Rechercher un service",
     request: "Demander ce service",
     whatsapp: "Discuter sur WhatsApp",
@@ -104,19 +106,20 @@ const ui = {
       "Confirmer en sécurité",
       "Le paiement est demandé uniquement après accord sur le périmètre et les conditions.",
     ],
-    note: "La disponibilité et les délais sont confirmés individuellement. L'inscription des vendeurs, les vitrines indépendantes et le paiement multi-vendeurs seront activés après validation des contrôles et paiements requis. Aucun résultat commercial n'est garanti.",
+    note: "Les vendeurs et chaque produit sont approuvés manuellement. Le paiement est vérifié avant confirmation; le versement vendeur intervient après validation de la livraison. Le panier multi-vendeurs reste désactivé.",
   },
   rw: {
     title: "AI Marketplace",
     subtitle:
-      "Isoko rihuza serivisi z'ikoranabuhanga n'abazikeneye. Reba ibyo buri serivisi ikubiyemo, hanyuma usabe igiciro n'ibisobanuro mbere yo kwemeza.",
+      "Serivisi z’ikigo n’ibicuruzwa by’abacuruzi bemejwe na Admin, aho ubwishyu bunyura ku rubuga bukagenzurwa.",
     eyebrow: "Byubakiwe mu Rwanda · Bikorerwa isi yose",
     hero: "Hitamo serivisi z'ikoranabuhanga zagufasha gutera imbere.",
     intro:
-      "AI Marketplace itangirana na serivisi zicungwa n'ikigo. Abifuza kuba abacuruzi bashobora kohereza ubusabe bugasuzumwa na Admin; kwemererwa, amaduka agaragara ku mugaragaro, stock ihinduka ako kanya no kwishyura abacuruzi benshi icyarimwe ntibirafungurwa. Buri order itangirana n'ubusabe, kumvikana ku byo izakubiyemo no guhabwa inyandiko y'igiciro.",
+      "AI Marketplace ifite serivisi z’ikigo n’ibicuruzwa byemejwe na Admin. Igicuruzwa gicuruzwa ukwacyo, ubwishyu bukagenzurwa na Admin; umucuruzi yishyurwa ari uko igurisha n’itangwa ry’igicuruzwa byemejwe. Kugura ku bacuruzi benshi icyarimwe ntibirafungurwa.",
     brief: "Sobanura umushinga wawe",
     pricing: "Reba ibiciro",
     seller: "Saba kuba umucuruzi",
+    shop: "Reba ibicuruzwa by’abacuruzi",
     search: "Shakisha serivisi",
     request: "Saba iyi serivisi",
     whatsapp: "Vugana natwe kuri WhatsApp",
@@ -129,7 +132,7 @@ const ui = {
       "Emeza mu mutekano",
       "Kwishyura bisabwa ari uko mwumvikanye ku byo serivisi ikubiyemo n'amabwiriza yayo.",
     ],
-    note: "Igihe serivisi izatangirwa n'uko izatangwa byemezwa kuri buri mukiriya. Kwiyandikisha kw'abacuruzi, amaduka yabo bwite no kwishyura abacuruzi benshi bizafungurwa nyuma yo kugenzura umutekano n'uburyo bwo kwishyura. Nta nyungu y'ubucuruzi isezeranywa.",
+    note: "Abacuruzi n'ibicuruzwa byabo byemezwa na Admin. Ubwishyu burabanza kugenzurwa; umucuruzi yishyurwa nyuma yo kwemeza ko igicuruzwa cyagejejwe ku mukiriya. Kugura ku bacuruzi benshi icyarimwe ntibirafungurwa.",
   },
 } satisfies Record<Lang, Record<string, string | string[]>>;
 
@@ -448,6 +451,9 @@ function AIMarketPage() {
             </Button>
             <Button asChild variant="outline">
               <Link to="/ai-market/sell">{copy.seller}</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/ai-market/shop">{copy.shop}</Link>
             </Button>
           </div>
         </div>
