@@ -27,10 +27,11 @@ function UnifiedMiningCenterPage() {
             <h2 className="font-semibold">Real activity and transparent balances</h2>
           </div>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-            Mining revenue is not guaranteed. Provider telemetry, free testnet rewards and
-            unverified claims are not cash income. A member balance is credited only after a
-            qualifying payment or payout has been independently verified. Contract principal is
-            kept separate from actual net mining profit.
+            Mining revenue is not guaranteed. Provider telemetry, free testnet
+            rewards and unverified claims are not cash income. A member balance is
+            credited only after a qualifying payment or payout has been independently
+            verified. Contract principal is kept separate from actual net mining
+            profit.
           </p>
         </section>
 
@@ -39,8 +40,8 @@ function UnifiedMiningCenterPage() {
             <Cpu className="size-6 text-primary" />
             <h2 className="mt-4 text-lg font-semibold">Mining contracts</h2>
             <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
-              Review provider-backed offers, request a contract, submit payment evidence and track
-              its review and activation status.
+              Review provider-backed offers, request a contract, submit payment
+              evidence and track its review and activation status.
             </p>
             <Link
               to="/crypto-contracts"
@@ -55,8 +56,9 @@ function UnifiedMiningCenterPage() {
             <Gift className="size-6 text-primary" />
             <h2 className="mt-4 text-lg font-semibold">Crypto Harvest Hub</h2>
             <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
-              Explore reviewed mining resources, free opportunities, faucets, testnets and learning
-              guides with clear eligibility and payout conditions.
+              Explore reviewed mining resources, free opportunities, faucets,
+              testnets and learning guides with clear eligibility and payout
+              conditions.
             </p>
             <Link
               to="/crypto-harvest-hub"
@@ -71,8 +73,9 @@ function UnifiedMiningCenterPage() {
             <Wallet className="size-6 text-primary" />
             <h2 className="mt-4 text-lg font-semibold">Member account</h2>
             <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
-              Sign in or create an account to access member features. Account balances must reflect
-              verified receipts, not estimates or testnet points.
+              Sign in or create an account to access member features. Account
+              balances must reflect verified receipts, not estimates or testnet
+              points.
             </p>
             <Link
               to="/auth"
@@ -87,14 +90,15 @@ function UnifiedMiningCenterPage() {
         <section className="rounded-2xl border p-5 sm:p-7">
           <h2 className="text-xl font-semibold">Provider connections</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            ViaBTC, F2Pool and AntPool are supported as read-only provider integrations in the
-            protected mining administration area. One ASIC normally uses one selected pool with
-            failover endpoints; it does not mine on all three pools simultaneously. This website
-            cannot remotely start an ASIC without a separately installed and secured local agent.
+            ViaBTC, F2Pool and AntPool are supported as read-only provider
+            integrations in the protected mining administration area. One ASIC
+            normally uses one selected pool with failover endpoints; it does not mine
+            on all three pools simultaneously. This website cannot remotely start an
+            ASIC without a separately installed and secured local agent.
           </p>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            The private owner mining ledger remains restricted to administrators and is separate
-            from member balances and platform commissions.
+            The private owner mining ledger remains restricted to administrators
+            and is separate from member balances and platform commissions.
           </p>
         </section>
       </main>
