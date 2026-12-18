@@ -167,8 +167,7 @@ async function run(request: Request) {
     checkedAt: new Date().toISOString(),
     scanned: SOURCES.length,
     results,
-    note:
-      "Daily HTTP reachability only. No listing is auto-verified, no reward is claimed, and no funds or tokens are transferred. Admin review and independent on-chain/provider payout evidence remain required.",
+    note: "HTTP reachability only; rewards, eligibility, claims and transfers require separate verification.",
   });
 }
 
