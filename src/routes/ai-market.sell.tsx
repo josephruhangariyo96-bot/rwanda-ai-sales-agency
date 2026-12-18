@@ -167,11 +167,17 @@ function SellerApplicationPage() {
         status: "pending",
       });
       if (error) throw error;
-      setResult("Your seller application was submitted successfully. It is pending Admin review; no store or payment checkout is active yet.");
+      setResult(
+        "Your seller application was submitted successfully. It is pending Admin review; no store or payment checkout is active yet.",
+      );
       setStoreName("");
       setDescription("");
     } catch (error) {
-      setResult(error instanceof Error ? error.message : "Application could not be submitted. Please try again.");
+      setResult(
+        error instanceof Error
+          ? error.message
+          : "Application could not be submitted. Please try again.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -191,7 +197,9 @@ function SellerApplicationPage() {
               const Icon = [ClipboardList, ShieldCheck, BadgeCheck][index];
               return (
                 <div key={step.title} className="flex gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <span
+                    className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
+                  >
                     <Icon className="size-5" />
                   </span>
                   <div>
