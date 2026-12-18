@@ -45,7 +45,9 @@ const antminerPools = {
 } as const;
 
 function AntminerSetupAssistant() {
-  const [provider, setProvider] = useState<keyof typeof antminerPools>("viabtc");
+  const [provider, setProvider] = useState<
+    keyof typeof antminerPools
+  >("viabtc");
   const [account, setAccount] = useState("");
   const [worker, setWorker] = useState("antminer01");
   const [password, setPassword] = useState("x");
@@ -72,13 +74,15 @@ function AntminerSetupAssistant() {
   }
 
   return (
-    <section className="space-y-4 rounded-2xl border border-primary/30 bg-card p-5">
+    <section
+      className="space-y-4 rounded-2xl border border-primary/30 bg-card p-5"
+    >
       <div>
         <h2 className="text-xl font-bold">Unified Antminer setup</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Prepare a verified BTC Stratum profile for one selected pool. Save the
-          profile in the Antminer web interface; this dashboard does not remotely
-          start the ASIC.
+          profile in the Antminer web interface; this dashboard does not
+          remotely start the ASIC.
         </p>
       </div>
       <div className="grid gap-2 sm:grid-cols-3">
@@ -152,25 +156,29 @@ function AntminerSetupAssistant() {
             {copied ? "Copied" : "Copy settings"}
           </Button>
         </div>
-        <pre className="overflow-x-auto whitespace-pre-wrap break-all text-xs leading-6">
+        <pre
+          className="overflow-x-auto whitespace-pre-wrap break-all text-xs leading-6"
+        >
           {config}
         </pre>
         <p className="mt-2 text-xs text-muted-foreground">
-          These three slots are failover endpoints for the selected provider, not
-          three simultaneous pools. Choose a different provider above to generate
-          its own profile.
+          These three slots are failover endpoints for the selected provider,
+          not three simultaneous pools. Choose a different provider above to
+          generate its own profile.
         </p>
       </div>
       <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
         <li>
-          Confirm the exact Antminer model and that it supports SHA-256 / Bitcoin.
+          Confirm the exact Antminer model and that it supports SHA-256 /
+          Bitcoin.
         </li>
         <li>
           Connect the miner by Ethernet and find its local IP address in your
           router.
         </li>
         <li>
-          Open that IP on a device on the same network; sign in to the miner's own
+          Open that IP on a device on the same network; sign in to the miner's
+          own
           interface.
         </li>
         <li>
@@ -178,8 +186,8 @@ function AntminerSetupAssistant() {
           Apply.
         </li>
         <li>
-          After 10–15 minutes, confirm accepted hashrate and active worker on the
-          selected pool.
+          After 10–15 minutes, confirm accepted hashrate and active worker on
+          the selected pool.
         </li>
       </ol>
       <p className="text-xs text-muted-foreground">
@@ -257,9 +265,9 @@ export function MiningProviderReadOnlyStatus() {
         <div>
           <h2 className="text-xl font-bold">Mining provider sync</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Provider observations are saved as timestamped mining telemetry in the
-            database. Pool estimates and balances never credit member wallets or
-            the 20% commission ledger.
+            Provider observations are saved as timestamped mining telemetry
+            in the database. Pool estimates and balances never credit member
+            wallets or the 20% commission ledger.
           </p>
         </div>
         <Button type="button" variant="outline" onClick={() => void refresh()}>
@@ -270,13 +278,15 @@ export function MiningProviderReadOnlyStatus() {
         role="note"
         className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 text-sm leading-6"
       >
-        <p className="font-semibold">Mobile + Windows support · No miner connected</p>
+        <p className="font-semibold">
+          Mobile + Windows support · No miner connected
+        </p>
         <p className="mt-1 text-muted-foreground">
           Members can use the dashboard on Android phones and Windows computers.
           Actual Bitcoin pool mining still requires compatible mining hardware
           (normally an ASIC) or independently verified hosted hashrate connected
-          to the provider account. Provider checks here are read-only: they do not
-          start mining, create workers, or generate rewards.
+          to the provider account. Provider checks here are read-only: they
+          do not start mining, create workers, or generate rewards.
         </p>
       </div>
       <AntminerSetupAssistant />
