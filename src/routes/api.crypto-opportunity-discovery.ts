@@ -16,7 +16,7 @@ async function run(request: Request) {
   }
 
   const { getAdmin } = await import("@/lib/public.server");
-  const admin = getAdmin();
+  const admin = await getAdmin();
   const results: { provider: string; status: string }[] = [];
 
   for (const source of SOURCES) {
