@@ -573,3 +573,76 @@ export const updateMiningContractLifecycle = createServerFn({ method: "POST" })
       );
     return { ok: true };
   });
+
+
+const ownerMiningDeviceInput = z.object({
+  provider: z.enum(["viabtc", "f2pool", "antpool", "other"]),
+  device_label: z.string().trim().min(2).max(120),
+  device_model: z.string().trim().max(160).optional(),
+  worker_name: z.string().trim().max(160).optional(),
+  pool_endpoint: z.string().trim().max(300).optional(),
+  hardware_evidence_url: httpsUrl.optional(),
+  provider_account_reference: z.string().trim().max(180).optional(),
+  notes: z.string().trim().max(1000).optional(),
+});
+
+export const listOwnerPersonalMining = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const db = context.supabase as any;
+    const [devices, payouts] = await Promise.all([
+      db.from("owner_mining_devices").select("*").eq("owner_user_id", context.userId).order("created_at", { ascending: false }).limit(100),
+      db.from("owner_mining_payouts").select("*").eq("owner_user_id", context.userId).order("created_at", { ascending: false }).limit(100),
+    ]);
+    if (devices.error || payouts.error) throw new Error("Personal mining records could not be loaded.");
+    return { devices: devices.data ?? [], payouts: payouts.data ?? [] };
+  });
+
+export const createOwnerMiningDevice = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((value: unknown) => ownerMiningDeviceInput.parse(value))
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context);
+    const db = context.supabase as any;
+    const { data: row, error } = await db.from("owner_mining_devices").insert({
+      ...data,
+      owner_user_id: context.userId,
+      created_by: context.userId,
+      status: "planned",
+      asset: "BTC",
+      algorithm: "SHA-256",
+    }).select("id").single();
+    if (error || !row) throw new Error("Admin mining device could not be saved.");
+    return { ok: true, id: row.id };
+  });
+
+export const recordOwnerMiningPayoutEvidence = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((value: unknown) => z.object({
+    device_id: z.string().uuid().optional(),
+    provider: z.enum(["viabtc", "f2pool", "antpool", "other"]),
+    amount: z.number().positive().max(1000000000),
+    asset: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,12}$/).default("BTC"),
+    provider_payout_reference: z.string().trim().min(3).max(180),
+    transaction_hash: z.string().trim().min(12).max(180).optional(),
+    evidence_url: httpsUrl.optional(),
+  }).parse(value))
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context);
+    const db = context.supabase as any;
+    if (data.device_id) {
+      const { data: device, error: deviceError } = await db.from("owner_mining_devices")
+        .select("id").eq("id", data.device_id).eq("owner_user_id", context.userId).maybeSingle();
+      if (deviceError || !device) throw new Error("The selected device is not in your personal mining account.");
+    }
+    const { error } = await db.from("owner_mining_payouts").insert({
+      ...data,
+      owner_user_id: context.userId,
+      status: "pending_evidence",
+    });
+    if (error) throw new Error(error.code === "23505"
+      ? "That provider payout reference has already been recorded."
+      : "Payout evidence could not be saved.");
+    return { ok: true };
+  });
