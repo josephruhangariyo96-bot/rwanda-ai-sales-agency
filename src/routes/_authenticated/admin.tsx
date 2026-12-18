@@ -507,12 +507,14 @@ function AdminPage() {
                 </li>
                 <li>Review and copy campaign drafts before publishing.</li>
                 <li>
-                  Paid distribution still requires an approved Meta/Google ad account and advertiser budget.
+                  Paid distribution still requires an approved Meta/Google ad account and
+                  advertiser budget.
                 </li>
               </ul>
               <Button asChild className="mt-5 w-full">
                 <Link to="/campaign-centre">
-                  Open Global Campaign Centre <ExternalLink className="ml-2 size-4" />
+                  Open Global Campaign Centre{" "}
+                  <ExternalLink className="ml-2 size-4" />
                 </Link>
               </Button>
             </article>
@@ -532,12 +534,14 @@ function AdminPage() {
                 <li>Open the unified opportunity and mining catalogue for members.</li>
                 <li>Daily source checks record whether configured provider websites respond.</li>
                 <li>
-                  Website reachability is not proof of reward availability, eligibility or payout; verify before approving credits.
+                  Website reachability is not proof of reward availability, eligibility or payout;
+                  verify before approving credits.
                 </li>
               </ul>
               <Button asChild variant="outline" className="mt-5 w-full">
                 <Link to="/unified-mining-center">
-                  Open Global Discovery & Unified Mining <ExternalLink className="ml-2 size-4" />
+                  Open Global Discovery & Unified Mining{" "}
+                  <ExternalLink className="ml-2 size-4" />
                 </Link>
               </Button>
             </article>
