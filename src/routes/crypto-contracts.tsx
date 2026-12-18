@@ -281,9 +281,9 @@ function CryptoContractsPage() {
                       </span>
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Platform share: 20% of verified net mining profit only.
-                      No 20% fee is deducted from your contract purchase payment or principal.
-                      Mining returns and principal recovery are not guaranteed.
+                      Platform share: 20% of verified net mining profit only. No 20% fee is deducted
+                      from your contract purchase payment or principal. Mining returns and principal
+                      recovery are not guaranteed.
                     </p>
                     <div className="flex flex-wrap gap-3 text-xs">
                       <a
