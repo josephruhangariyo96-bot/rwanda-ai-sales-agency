@@ -13,8 +13,10 @@
 - AI Market: https://rwanda-ai-sales-agency.vercel.app/ai-market
 - AI World Studio: https://rwanda-ai-sales-agency.vercel.app/ai-world-studio
 - Business Hub: https://rwanda-ai-sales-agency.vercel.app/business-hub
+- Global Campaign Centre: https://rwanda-ai-sales-agency.vercel.app/campaign-centre
 - Jobs & Careers: https://rwanda-ai-sales-agency.vercel.app/jobs-careers
 - Crypto Harvest Hub: https://rwanda-ai-sales-agency.vercel.app/crypto-harvest-hub
+- Unified Mining Center: https://rwanda-ai-sales-agency.vercel.app/unified-mining-center
 - Sitemap: https://rwanda-ai-sales-agency.vercel.app/sitemap.xml
 
 ## Platform overview
@@ -24,9 +26,10 @@ The platform brings business services and digital tools together in one website:
 - Business services and customer enquiry workflows.
 - AI Market seller enquiries and listing review.
 - AI World Studio for AI-assisted social posts, advertisements, video scripts and production plans, image prompts, translations, content calendars and voice-over where provider access is configured.
+- Global Campaign Centre for preparing multilingual campaign briefs and ad copy for selected audiences and channels. Publishing and paid distribution still require the advertiser's own approved ad account and budget.
 - Business Hub for merchant and campaign workflows.
 - Jobs & Careers for job and candidate enquiries.
-- Crypto Harvest Hub for transparent mining education, calculator estimates and evidence-based crypto workflows.
+- Crypto Harvest Hub and Unified Mining Center for transparent mining education, reviewed opportunities and evidence-based crypto workflows.
 
 ## Languages and audience
 
