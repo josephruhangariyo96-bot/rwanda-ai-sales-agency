@@ -87,6 +87,17 @@ create table if not exists public.marketplace_seller_settlements (
 create index if not exists marketplace_seller_settlements_seller_status_idx
   on public.marketplace_seller_settlements(seller_id,status);
 
+-- Keep six decimal places available for USDT product prices and settlements.
+-- RWF/USD precision is still enforced by the settlement checks in the next
+-- migration and by the verified-revenue/payment constraints.
+alter table public.marketplace_seller_products
+  alter column price type numeric(30,6) using price::numeric(30,6);
+
+alter table public.marketplace_seller_settlements
+  alter column gross_amount type numeric(30,6) using gross_amount::numeric(30,6),
+  alter column platform_fee_amount type numeric(30,6) using platform_fee_amount::numeric(30,6),
+  alter column seller_amount type numeric(30,6) using seller_amount::numeric(30,6);
+
 alter table public.marketplace_sellers enable row level security;
 alter table public.marketplace_seller_products enable row level security;
 alter table public.marketplace_seller_settlements enable row level security;
