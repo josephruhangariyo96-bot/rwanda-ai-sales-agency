@@ -148,7 +148,7 @@ export function OwnerPersonalMiningPanel() {
   const confirmedByAsset = payouts
     .filter((p: OwnerMiningPayout) => p.status === "confirmed")
     .reduce(
-      (totals: Record<string, number>, payout: any) => {
+      (totals: Record<string, number>, payout: OwnerMiningPayout) => {
         totals[payout.asset] = (totals[payout.asset] ?? 0) + Number(payout.amount);
         return totals;
       },
