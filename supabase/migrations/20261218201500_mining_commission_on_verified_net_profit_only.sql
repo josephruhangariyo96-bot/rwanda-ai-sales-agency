@@ -147,6 +147,46 @@ begin
   )
   on conflict (owner_user_id, source_table, source_id) do nothing;
 
+  -- Credit the member's 80% share to the existing USD wallet ledger.
+  -- The wallet ledger is immutable and withdrawal requests reserve funds from it.
+  alter table public.wallet_ledger
+    drop constraint if exists wallet_ledger_entry_type_check;
+  alter table public.wallet_ledger
+    add constraint wallet_ledger_entry_type_check
+    check (entry_type = any (array[
+      'deposit', 'withdrawal_reserve', 'withdrawal_refund',
+      'transfer_in', 'transfer_out', 'platform_commission',
+      'admin_adjustment', 'mining_profit'
+    ]));
+
+  insert into public.wallet_accounts (user_id, currency)
+  values (new.member_user_id, 'USD')
+  on conflict (user_id, currency) do nothing;
+
+  insert into public.wallet_ledger (
+    account_id,
+    user_id,
+    currency,
+    entry_type,
+    amount,
+    reference,
+    description,
+    created_by
+  )
+  select
+    a.id,
+    new.member_user_id,
+    'USD',
+    'mining_profit',
+    new.member_profit_usd,
+    'mining-profit:' || new.id::text,
+    '80% member share of verified net mining profit; principal excluded',
+    new.verified_by
+  from public.wallet_accounts a
+  where a.user_id = new.member_user_id
+    and a.currency = 'USD'
+  on conflict (entry_type, reference) do nothing;
+
   return new;
 end;
 $function$;
