@@ -13,6 +13,24 @@ import {
 } from "@/lib/crypto-mining.functions";
 
 type Provider = "viabtc" | "f2pool" | "antpool" | "other";
+type OwnerMiningDevice = {
+  id: string;
+  device_label: string;
+  device_model?: string | null;
+  provider: Provider;
+  asset: string;
+  algorithm: string;
+  worker_name?: string | null;
+  status: string;
+};
+type OwnerMiningPayout = {
+  id: string;
+  amount: number | string;
+  asset: string;
+  provider: Provider;
+  provider_payout_reference: string;
+  status: string;
+};
 
 const providerLabel: Record<Provider, string> = {
   viabtc: "ViaBTC",
@@ -125,9 +143,10 @@ export function OwnerPersonalMiningPanel() {
     );
   }
 
-  const { devices, payouts } = query.data;
+  const devices = query.data.devices as OwnerMiningDevice[];
+  const payouts = query.data.payouts as OwnerMiningPayout[];
   const confirmedByAsset = payouts
-    .filter((p: any) => p.status === "confirmed")
+    .filter((p: OwnerMiningPayout) => p.status === "confirmed")
     .reduce(
       (totals: Record<string, number>, payout: any) => {
         totals[payout.asset] = (totals[payout.asset] ?? 0) + Number(payout.amount);
@@ -240,7 +259,7 @@ export function OwnerPersonalMiningPanel() {
       <div className="space-y-2">
         <h3 className="font-semibold">My personal devices</h3>
         {devices.length ? (
-          devices.map((device: any) => (
+          devices.map((device: OwnerMiningDevice) => (
             <article
               key={device.id}
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3 text-sm"
@@ -327,7 +346,7 @@ export function OwnerPersonalMiningPanel() {
       <div className="space-y-2">
         <h3 className="font-semibold">My personal payout history</h3>
         {payouts.length ? (
-          payouts.map((payout: any) => (
+          payouts.map((payout: OwnerMiningPayout) => (
             <article
               key={payout.id}
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3 text-sm"
