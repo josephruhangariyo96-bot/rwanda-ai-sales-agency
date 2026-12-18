@@ -47,7 +47,37 @@ export async function ipHash(request?: Request): Promise<string> {
     .join("");
 }
 
+/**
+ * Return a concrete service-role client for trusted server-only jobs.
+ * Avoid the generated client.server proxy here: Supabase client methods need
+ * their original receiver when called (for example admin.from(...)).
+ */
 export async function getAdmin() {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin;
+  const url = process.env["SUPABASE_URL"];
+  const key = process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? process.env["SUPABASESERVICEROLEKEY"];
+  if (!url || !key) {
+    throw new Error("Missing Supabase server credentials for admin operation.");
+  }
+
+  return createClient<Database>(url, key, {
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: (input, init) => {
+        const headers = new Headers(
+          typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined,
+        );
+        if (init?.headers) {
+          new Headers(init.headers).forEach((value, name) => headers.set(name, value));
+        }
+        if (
+          (key.startsWith("sb_publishable_") || key.startsWith("sb_secret_")) &&
+          headers.get("Authorization") === `Bearer ${key}`
+        ) {
+          headers.delete("Authorization");
+        }
+        headers.set("apikey", key);
+        return fetch(input, { ...init, headers });
+      },
+    },
+  });
 }
