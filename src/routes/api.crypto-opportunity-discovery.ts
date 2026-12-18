@@ -1,9 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 const SOURCES = [
-  { provider: "ViaBTC", url: "https://www.viabtc.com/" },
-  { provider: "AntPool", url: "https://www.antpool.com/" },
-];
+  { name: "ViaBTC", url: "https://www.viabtc.com/", category: "pow_mining" },
+  { name: "F2Pool", url: "https://www.f2pool.com/", category: "pow_mining" },
+  { name: "AntPool", url: "https://www.antpool.com/", category: "pow_mining" },
+  { name: "Coinbase Developer Platform Faucets", url: "https://www.coinbase.com/developer-platform/products/faucet", category: "faucet" },
+  { name: "Chainlink Official Testnet Faucets", url: "https://faucets.chain.link", category: "faucet" },
+  { name: "Solana Foundation Devnet Faucet", url: "https://faucet.solana.com", category: "faucet" },
+  { name: "Alchemy Testnet Faucets", url: "https://www.alchemy.com/faucets", category: "faucet" },
+] as const;
 
 function json(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -17,61 +22,73 @@ async function run(request: Request) {
 
   const { getAdmin } = await import("@/lib/public.server");
   const admin = await getAdmin();
-  const results: { provider: string; status: string }[] = [];
+  const results: { source: string; category: string; status: string; httpStatus?: number }[] = [];
 
   for (const source of SOURCES) {
+    let opportunityId: string | null = null;
     try {
-      const response = await fetch(source.url, {
-        redirect: "follow",
-        signal: AbortSignal.timeout(12_000),
-      });
-      if (!response.ok || !response.url.startsWith("https://")) {
-        results.push({ provider: source.provider, status: "source_unavailable" });
-        continue;
-      }
-
-      const { data, error } = await admin
+      const { data: opportunity, error: lookupError } = await admin
         .from("crypto_opportunities")
         .select("id")
         .eq("official_url", source.url)
         .limit(1)
         .maybeSingle();
-      if (error) throw new Error(error.message);
-      if (data) {
-        results.push({ provider: source.provider, status: "already_catalogued" });
-        continue;
-      }
+      if (lookupError) throw new Error(lookupError.message);
+      opportunityId = opportunity?.id ?? null;
 
-      const { error: insertError } = await admin.from("crypto_opportunities").insert({
-        title: `${source.provider} — Bitcoin mining pool (review required)`,
-        category: "pow_mining",
-        network: "Bitcoin",
-        official_url: source.url,
-        eligibility: "ASIC hardware and provider account required; check Rwanda access.",
-        geography: "Rwanda eligibility is not confirmed; admin review is required.",
-        fees_note: "Check provider fees, payout threshold, hardware and electricity costs.",
-        payout_conditions: "Pool payouts depend on accepted hashrate and provider rules.",
-        risk_level: "unverified",
-        verification_status: "pending",
-        access_model: "hardware",
-        asset_kind: "unknown",
-        reward_details: "Official source candidate only; no contract or earnings are verified.",
-        supported_devices: "Compatible ASIC mining hardware; check provider requirements.",
+      const response = await fetch(source.url, {
+        method: "GET",
+        redirect: "follow",
+        headers: { "User-Agent": "RwandaAI-OpportunityMonitor/1.0", Range: "bytes=0-0" },
+        signal: AbortSignal.timeout(12_000),
+      });
+      const finalUrl = response.url.startsWith("https://") ? response.url : null;
+      const status = !response.ok
+        ? "unreachable"
+        : finalUrl !== source.url
+          ? "redirected"
+          : "reachable";
+
+      const { error: insertError } = await admin.from("crypto_opportunity_source_checks").insert({
+        opportunity_id: opportunityId,
+        source_name: source.name,
+        source_url: source.url,
+        check_status: status,
+        http_status: response.status,
+        final_url: finalUrl,
+        detail: status === "reachable"
+          ? "HTTP endpoint responded; reward availability and eligibility remain unverified."
+          : status === "redirected"
+            ? "HTTPS redirect observed; admin review is required."
+            : "Source did not return a successful HTTP response.",
       });
       if (insertError) throw new Error(insertError.message);
-      results.push({ provider: source.provider, status: "added_pending_review" });
+      results.push({ source: source.name, category: source.category, status, httpStatus: response.status });
     } catch (error) {
-      console.error("[Mining opportunity discovery]", source.provider, error);
-      results.push({ provider: source.provider, status: "scan_failed" });
+      const detail = error instanceof Error ? error.message.slice(0, 240) : "Unknown source check error";
+      try {
+        const { error: insertError } = await admin.from("crypto_opportunity_source_checks").insert({
+          opportunity_id: opportunityId,
+          source_name: source.name,
+          source_url: source.url,
+          check_status: "error",
+          detail,
+        });
+        if (insertError) console.error("[Opportunity monitor] Could not persist check", source.name, insertError.message);
+      } catch (persistError) {
+        console.error("[Opportunity monitor] Persist failed", source.name, persistError);
+      }
+      console.error("[Opportunity monitor] Source check failed", source.name, detail);
+      results.push({ source: source.name, category: source.category, status: "error" });
     }
   }
 
   return json({
     ok: true,
-    scope: "curated_official_pool_sources_only",
-    note: "Reachability is not verification. Admin approval is required before publication.",
+    checkedAt: new Date().toISOString(),
     scanned: SOURCES.length,
     results,
+    note: "Daily HTTP reachability only. No listing is auto-verified, no reward is claimed, and no funds or tokens are transferred. Admin review and independent on-chain/provider payout evidence remain required.",
   });
 }
 
