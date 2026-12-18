@@ -2,6 +2,7 @@ type TelemetryDb = {
   from: (table: string) => {
     insert: (row: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
   };
+};
 
 export function safeProviderFailureCode(error: unknown): string {
   if (error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError")) {
@@ -14,7 +15,6 @@ export function safeProviderFailureCode(error: unknown): string {
   if (/unexpected response/i.test(message)) return "invalid_response";
   return "network_or_provider_error";
 }
-};
 
 /**
  * Persist an immutable provider observation. This is operational telemetry only:
