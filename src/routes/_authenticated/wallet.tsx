@@ -85,6 +85,7 @@ function MemberWalletPage() {
   const [conversionAmount, setConversionAmount] = useState("");
   const [conversionDestination, setConversionDestination] = useState("");
   const conversionReference = useRef<string | null>(null);
+  const conversionFingerprint = useRef<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -277,7 +278,42 @@ function MemberWalletPage() {
       return;
     }
 
+    const fingerprint = JSON.stringify([
+      quote.id,
+      sourceValue,
+      conversionDestination.trim(),
+    ]);
+    if (conversionFingerprint.current !== fingerprint) {
+      conversionFingerprint.current = fingerprint;
+      conversionReference.current = null;
+    }
+    if (!conversionReference.current) {
+      try {
+        const saved = sessionStorage.getItem("ras-wallet-pending-usd-conversion");
+        const pending = saved ? (JSON.parse(saved) as PendingWithdrawal) : null;
+        if (
+          pending?.fingerprint === fingerprint &&
+          typeof pending.reference === "string" &&
+          pending.reference.length > 0
+        ) {
+          conversionReference.current = pending.reference;
+        }
+      } catch {
+        // sessionStorage may be unavailable; keep the in-memory retry key.
+      }
+    }
     conversionReference.current ??= crypto.randomUUID();
+    try {
+      sessionStorage.setItem(
+        "ras-wallet-pending-usd-conversion",
+        JSON.stringify({
+          fingerprint,
+          reference: conversionReference.current,
+        }),
+      );
+    } catch {
+      // Keep the in-memory idempotency key if browser storage is unavailable.
+    }
     setBusy(true);
     setMessage("");
     try {
@@ -291,6 +327,12 @@ function MemberWalletPage() {
         setMessage(result.error.message);
       } else {
         conversionReference.current = null;
+        conversionFingerprint.current = null;
+        try {
+          sessionStorage.removeItem("ras-wallet-pending-usd-conversion");
+        } catch {
+          // The request succeeded; inaccessible browser storage must not block the UI.
+        }
         setConversionAmount("");
         setConversionDestination("");
         setMessage(
@@ -673,6 +715,12 @@ function MemberWalletPage() {
               value={conversionTarget}
               onChange={(event) => {
                 conversionReference.current = null;
+                conversionFingerprint.current = null;
+                try {
+                  sessionStorage.removeItem("ras-wallet-pending-usd-conversion");
+                } catch {
+                  // The user changed the request; browser storage may be unavailable.
+                }
                 setConversionTarget(event.target.value as "RWF" | "USDT");
               }}
             >
@@ -690,6 +738,12 @@ function MemberWalletPage() {
               value={conversionAmount}
               onChange={(event) => {
                 conversionReference.current = null;
+                conversionFingerprint.current = null;
+                try {
+                  sessionStorage.removeItem("ras-wallet-pending-usd-conversion");
+                } catch {
+                  // The user changed the request; browser storage may be unavailable.
+                }
                 setConversionAmount(event.target.value);
               }}
               required
@@ -739,6 +793,12 @@ function MemberWalletPage() {
             value={conversionDestination}
             onChange={(event) => {
               conversionReference.current = null;
+              conversionFingerprint.current = null;
+              try {
+                sessionStorage.removeItem("ras-wallet-pending-usd-conversion");
+              } catch {
+                // The user changed the request; browser storage may be unavailable.
+              }
               setConversionDestination(event.target.value);
             }}
             minLength={6}
