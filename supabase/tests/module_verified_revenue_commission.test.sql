@@ -1,10 +1,11 @@
 begin;
 
-select plan(17);
+select plan(18);
 
 select has_table('public','module_verified_revenue_events','verified revenue event table exists');
 select has_function('public','admin_record_module_verified_revenue',array['text','uuid','numeric','numeric','text','text','text','text','jsonb'],'admin-only revenue verification RPC exists');
 select has_trigger('public','module_verified_revenue_events','module_verified_revenue_owner_commission','verified module revenue accrues owner commission');
+select has_trigger('public','payment_requests','payment_requests_verified_membership_owner_commission','membership commission runs on the first transition to verified');
 
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.module_verified_revenue_events'::regclass),
