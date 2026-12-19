@@ -111,7 +111,8 @@ async function prepare(request: Request) {
       status: "already_exists",
       editionDate,
       editionStatus: existing.status,
-      note: "Existing admin edition was preserved; scheduled preparation never overwrites it.",
+      note:
+        "Existing admin edition was preserved; scheduled preparation never overwrites it.",
     });
   }
 
@@ -154,7 +155,8 @@ async function prepare(request: Request) {
       edition_date: editionDate,
       language: "en",
       title: `Daily Morning source review — ${editionDate}`,
-      summary: `${articles.length} candidate headlines collected for admin verification. Not published.`,
+      summary:
+        `${articles.length} candidate headlines collected for admin verification. Not published.`,
       content: [{ type: "text", body }],
       source_urls: sourceUrls,
       status: "draft",
