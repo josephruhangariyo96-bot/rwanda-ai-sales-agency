@@ -56,7 +56,7 @@ const copy: Record<
     ],
     safetyTitle: "Seller and payment safety",
     safety:
-      "Do not include passwords, private keys, seed phrases, identity-document numbers or bank credentials. Never pay an application fee. Seller approval, public listings, multi-vendor checkout and payouts remain disabled until their controls are implemented and verified.",
+      "Do not include passwords, private keys, seed phrases, identity-document numbers or bank credentials. Never pay an application fee. Admin must approve each seller and product. The platform verifies payment and order completion before recording the 20% platform fee and releasing the 80% seller share. Multi-vendor cart is not enabled.",
     formTitle: "Seller application form",
     formIntro:
       "Complete the dedicated fields below to describe your business and, if available, one sample product or service with its description, indicative price and public image link. This is for admin review only; it does not publish a listing.",
@@ -85,7 +85,7 @@ const copy: Record<
     ],
     safetyTitle: "Sécurité des vendeurs et paiements",
     safety:
-      "N'incluez aucun mot de passe, clé privée, phrase de récupération, numéro de document d'identité ou identifiant bancaire. Aucun frais de candidature ne doit être payé. L'approbation, les boutiques publiques, le paiement multi-vendeurs et les versements restent désactivés jusqu'à validation des contrôles.",
+      "N'incluez aucun mot de passe, clé privée, phrase de récupération, numéro de document d'identité ou identifiant bancaire. Aucun frais de candidature ne doit être payé. Chaque vendeur et produit doit être approuvé par l'administrateur. Le paiement est vérifié par la plateforme; la commission de 20 % et la part vendeur de 80 % sont enregistrées après confirmation de la commande. Le panier multi-vendeurs n'est pas activé.",
     formTitle: "Formulaire de candidature vendeur",
     formIntro:
       "Renseignez les champs ci-dessous pour présenter votre activité et, si possible, un exemple de produit ou service avec description, prix indicatif et image publique. Ces informations servent uniquement à l'examen administratif et ne publient pas d'annonce.",
@@ -114,7 +114,7 @@ const copy: Record<
     ],
     safetyTitle: "Umutekano w'abacuruzi n'ubwishyu",
     safety:
-      "Ntushyiremo ijambo ry'ibanga, private key, seed phrase, nimero z'ibyangombwa cyangwa amakuru ya konti ya banki. Ntuzishyure amafaranga yo gusaba kwinjira. Kwemerera abacuruzi, amaduka agaragara, kwishyura abacuruzi benshi no kubishyura biracyafunze kugeza igenzura ry'umutekano rirangiye.",
+      "Ntushyiremo ijambo ry'ibanga, private key, seed phrase, nimero z'ibyangombwa cyangwa amakuru ya konti ya banki. Ntuzishyure amafaranga yo gusaba kwinjira. Admin agomba kubanza kwemeza umucuruzi n'igicuruzwa cye. Urubuga rugenzura ubwishyu n'uko order yarangiye; ni bwo 20% y'urubuga na 80% by'umucuruzi bibarwa. Kugura ku bacuruzi benshi icyarimwe ntibirafungurwa.",
     formTitle: "Ifishi yo gusaba kuba umucuruzi",
     formIntro:
       "Uzuza imyanya iri hasi usobanure ubucuruzi bwawe, kandi niba bishoboka utange urugero rw'igicuruzwa cyangwa serivisi imwe, ibisobanuro byacyo, igiciro n'ifoto iri ku rubuga rusange. Aya makuru asuzumwa na Admin gusa; ntabwo ahita ashyirwa ku isoko.",
