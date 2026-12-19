@@ -48,9 +48,8 @@ select ok(exists (
 ), 'verified membership payment still activates membership access');
 
 select ok(
-  not has_function_privilege('anon','public.capture_verified_membership_owner_commission()','EXECUTE')
-  and not has_function_privilege('authenticated','public.capture_verified_membership_owner_commission()','EXECUTE'),
-  'retired membership commission function is not callable by API roles');
+  to_regprocedure('public.capture_verified_membership_owner_commission()') is null,
+  'retired membership commission function is absent');
 
 select ok(position('crypto_mining_payment_audit' in pg_get_functiondef(
   'public.audit_crypto_mining_payment_review()'::regprocedure)) > 0,
