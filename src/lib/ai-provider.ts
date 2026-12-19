@@ -409,3 +409,77 @@ export async function generateWithGeminiTTS(
     clearTimeout(timeout);
   }
 }
+
+
+export type ProviderHealth = {
+  provider: "Gemini" | "OpenRouter" | "Vercel AI Gateway";
+  configured: boolean;
+  status: "ready" | "not_configured" | "unauthorized" | "rate_limited" | "unavailable";
+};
+
+/**
+ * Check provider credentials against read-only model-list endpoints.
+ * This does not generate content, consume model tokens, or return credentials.
+ */
+export async function checkConfiguredProviderHealth(
+  config: {
+    geminiApiKey?: string;
+    openRouterApiKeys?: Array<string | undefined>;
+    aiGatewayApiKey?: string;
+  },
+  fetchImpl: GatewayFetch = fetch,
+): Promise<ProviderHealth[]> {
+  const providers: Array<{
+    provider: ProviderHealth["provider"];
+    key?: string;
+    url: string;
+    header: "google" | "bearer";
+  }> = [
+    {
+      provider: "Gemini",
+      key: config.geminiApiKey?.trim(),
+      url: "https://generativelanguage.googleapis.com/v1beta/models",
+      header: "google",
+    },
+    {
+      provider: "OpenRouter",
+      key: config.openRouterApiKeys?.map((value) => value?.trim()).find(Boolean),
+      url: "https://openrouter.ai/api/v1/models",
+      header: "bearer",
+    },
+    {
+      provider: "Vercel AI Gateway",
+      key: config.aiGatewayApiKey?.trim(),
+      url: "https://ai-gateway.vercel.sh/v1/models",
+      header: "bearer",
+    },
+  ];
+
+  return Promise.all(
+    providers.map(async ({ provider, key, url, header }): Promise<ProviderHealth> => {
+      if (!key) return { provider, configured: false, status: "not_configured" };
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8_000);
+      try {
+        const response = await fetchImpl(url, {
+          method: "GET",
+          headers:
+            header === "google"
+              ? { "x-goog-api-key": key }
+              : { Authorization: `Bearer ${key}` },
+          signal: controller.signal,
+        });
+        if (response.ok) return { provider, configured: true, status: "ready" };
+        if (response.status === 401 || response.status === 403)
+          return { provider, configured: true, status: "unauthorized" };
+        if (response.status === 429)
+          return { provider, configured: true, status: "rate_limited" };
+        return { provider, configured: true, status: "unavailable" };
+      } catch {
+        return { provider, configured: true, status: "unavailable" };
+      } finally {
+        clearTimeout(timeout);
+      }
+    }),
+  );
+}
