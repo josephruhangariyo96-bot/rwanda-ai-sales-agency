@@ -132,3 +132,22 @@ export const generateAdminAi = createServerFn({ method: "POST" })
       provider: "Configured AI provider" as const,
     };
   });
+
+
+/** Read-only, admin-only AI credential health check; never generates billable content. */
+export const checkAdminAiProviderHealth = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (roleError || !isAdmin) throw new Error("Forbidden: admin access required.");
+
+    const { checkConfiguredProviderHealth } = await import("./ai-provider");
+    return checkConfiguredProviderHealth({
+      geminiApiKey: process.env["GEMINI_API_KEY"],
+      openRouterApiKeys: [process.env["OPENROUTER_API_KEY"], process.env["OPENROUTERAPIKEY"]],
+      aiGatewayApiKey: process.env["AI_GATEWAY_API_KEY"],
+    });
+  });
