@@ -8,6 +8,9 @@ import {
   marketplaceQuoteResponseSchema,
   paymentCreateSchema,
   paymentProofSchema,
+  jobsEmployerRegistrationSchema,
+  jobsEmployerLookupSchema,
+  jobsEmployerDetailsSchema,
 } from "./schemas";
 import type { PaymentMethod, PaymentStatus } from "./payments";
 import { getAdmin, ipHash, publicClient } from "./public.server";
@@ -187,6 +190,86 @@ export const submitCryptoProof = createServerFn({ method: "POST" })
     });
     if (error) return { ok: false, error: "server" };
     return result as Result;
+  });
+
+
+export const createJobsEmployerRegistration = createServerFn({ method: "POST" })
+  .validator((d: unknown) => jobsEmployerRegistrationSchema.parse(d))
+  .handler(async ({ data }) => {
+    try {
+      const db = await getAdmin();
+      const { data: result, error } = await db.rpc("create_jobs_employer_registration", {
+        p_payload: {
+          employer_name: data.employerName,
+          employer_email: data.employerEmail.toLowerCase(),
+          employer_phone: data.employerPhone ?? null,
+          company_name: data.companyName ?? null,
+          candidate_name: data.candidateName,
+          candidate_email: data.candidateEmail.toLowerCase(),
+          candidate_phone: data.candidatePhone ?? null,
+          method: data.method,
+          consent: true,
+          website: data.website ?? "",
+        },
+        p_ip_hash: await ipHash(getRequest()),
+      });
+      if (error) {
+        console.error("Jobs & Careers employer registration failed", error.message);
+        return { ok: false as const, error: "server" as const };
+      }
+      return result as { ok: boolean; error?: string; reference?: string; amountUsd?: number; method?: PaymentMethod };
+    } catch (error) {
+      console.error("Jobs & Careers employer registration unavailable", error instanceof Error ? error.message : "unknown error");
+      return { ok: false as const, error: "server" as const };
+    }
+  });
+
+export const lookupJobsEmployerRegistration = createServerFn({ method: "POST" })
+  .validator((d: unknown) => jobsEmployerLookupSchema.parse(d))
+  .handler(async ({ data }) => {
+    const db = await getAdmin();
+    const { data: result, error } = await db.rpc("lookup_jobs_employer_registration", {
+      p_reference: data.reference,
+      p_email: data.email.toLowerCase(),
+    });
+    if (error) return { ok: false as const, error: "server" as const };
+    return result as {
+      ok: boolean;
+      error?: string;
+      reference?: string;
+      payment_status?: PaymentStatus;
+      registration_status?: string;
+      amount_usd?: number;
+      method?: PaymentMethod;
+      candidate_name?: string;
+      candidate_email?: string;
+      job_submitted_at?: string | null;
+    };
+  });
+
+export const submitJobsEmployerJobDetails = createServerFn({ method: "POST" })
+  .validator((d: unknown) => jobsEmployerDetailsSchema.parse(d))
+  .handler(async ({ data }) => {
+    const db = await getAdmin();
+    const { data: result, error } = await db.rpc("submit_jobs_employer_job_details", {
+      p_reference: data.reference,
+      p_email: data.email.toLowerCase(),
+      p_payload: {
+        job_title: data.jobTitle,
+        job_location: data.jobLocation,
+        employment_type: data.employmentType,
+        job_description: data.jobDescription,
+        job_requirements: data.jobRequirements,
+        salary_range: data.salaryRange ?? null,
+        application_deadline: data.applicationDeadline ?? null,
+        application_instructions: data.applicationInstructions ?? null,
+      },
+    });
+    if (error) {
+      console.error("Jobs & Careers job details submission failed", error.message);
+      return { ok: false as const, error: "server" as const };
+    }
+    return result as { ok: boolean; error?: string; status?: string };
   });
 
 export const lookupMarketplaceQuote = createServerFn({ method: "POST" })
