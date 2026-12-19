@@ -269,7 +269,10 @@ function MiningContractsAdminPage() {
           or loading the mining records. The diagnostic below helps identify the exact cause.
         </p>
         {dataQuery.error instanceof Error ? (
-          <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4">
+          <div
+            role="alert"
+            className="rounded-lg border border-destructive/40 bg-destructive/5 p-4"
+          >
             <p className="text-sm font-semibold">Server diagnostic</p>
             <p className="mt-1 break-words text-sm">{dataQuery.error.message}</p>
           </div>
