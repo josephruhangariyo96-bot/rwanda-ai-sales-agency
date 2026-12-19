@@ -65,6 +65,20 @@ import {
 } from "@/lib/admin-application-details";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  beforeLoad: async ({ location }) => {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) {
+      throw redirect({ to: "/auth", search: { redirect: location.href } });
+    }
+    const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
+      _user_id: data.user.id,
+      _role: "admin",
+    });
+    if (roleError) {
+      throw new Error("Admin access could not be verified. Please refresh and try again.");
+    }
+    if (isAdmin !== true) throw redirect({ to: "/" });
+  },
   head: () =>
     pageHead("Agency admin", "Private lead, payment and settings administration.", {
       noindex: true,
