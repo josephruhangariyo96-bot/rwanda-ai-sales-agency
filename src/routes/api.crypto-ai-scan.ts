@@ -134,6 +134,7 @@ async function runScan(request: Request) {
     if (upsertError) throw new Error(`Market asset sync failed: ${upsertError.message}`);
 
     let summariesGenerated = 0;
+    let summariesFailed = 0;
     let aiError: string | null = null;
     const openRouterKeys = [process.env.OPENROUTER_API_KEY, process.env.OPENROUTERAPIKEY];
     if (openRouterKeys.some((key) => Boolean(key?.trim()))) {
@@ -175,9 +176,11 @@ async function runScan(request: Request) {
           if (updateError) throw new Error(updateError.message);
           summariesGenerated += 1;
         } catch (error) {
+          summariesFailed += 1;
           aiError = error instanceof Error ? error.message : "AI summary generation failed.";
           console.error("Crypto AI summary generation failed", aiError);
-          break;
+          // One provider/model failure must not prevent later assets from being attempted.
+          continue;
         }
       }
     } else {
@@ -203,6 +206,7 @@ async function runScan(request: Request) {
         status,
         assets_synced: rows.length,
         summaries_generated: summariesGenerated,
+        summaries_failed: summariesFailed,
         ai_note: aiError,
         model: MODEL,
       },
