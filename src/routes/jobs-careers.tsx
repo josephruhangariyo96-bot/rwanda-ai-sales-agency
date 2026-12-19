@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { BriefcaseBusiness, CheckCircle2, Globe2, ShieldCheck } from "lucide-react";
 import { LeadForm } from "@/components/site/LeadForm";
 import { PageHeader } from "@/components/site/PageHeader";
@@ -29,6 +29,7 @@ const copy: Record<
     transparencyTitle: string;
     transparency: string;
     formTitle: string;
+    employerCta: string;
   }
 > = {
   en: {
@@ -57,6 +58,7 @@ const copy: Record<
     transparency:
       "This is an application and interest form, not a live vacancy board. Submission does not guarantee a vacancy, interview, job offer or payment. Never pay a fee to apply through this page.",
     formTitle: "Submit your career enquiry",
+    employerCta: "I am an employer — register a selected candidate",
   },
   fr: {
     title: "Emplois et carrières",
@@ -86,6 +88,7 @@ const copy: Record<
     transparency:
       "Ce formulaire recueille des candidatures et des manifestations d'intérêt; il ne s'agit pas d'une liste d'offres d'emploi en temps réel. L'envoi ne garantit ni poste, ni entretien, ni offre d'emploi, ni paiement. Ne payez jamais de frais pour postuler sur cette page.",
     formTitle: "Envoyer votre demande professionnelle",
+    employerCta: "Je suis employeur — inscrire un candidat sélectionné",
   },
   rw: {
     title: "Akazi n'iterambere ry'umwuga",
@@ -113,6 +116,7 @@ const copy: Record<
     transparency:
       "Iyi ni fishi yo kugaragaza ko wifuza akazi; si urutonde rw'imyanya y'akazi ihora ivugururwa. Kohereza ubusabe ntibivuze ko uhabwa akazi, ikiganiro, amasezerano cyangwa amafaranga. Ntuzigere wishyura amafaranga yo gusaba akazi ukoresheje uru rupapuro.",
     formTitle: "Ohereza ubusabe bw'akazi",
+    employerCta: "Ndi umukoresha — andikisha umukandida nahisemo",
   },
 };
 
@@ -155,6 +159,7 @@ function JobsCareers() {
           </div>
         </div>
         <div>
+          <Link to="/jobs-employers" className="mb-5 inline-flex rounded-lg border border-primary/40 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5">{t.employerCta}</Link>
           <h2 className="mb-4 text-xl font-semibold">{t.formTitle}</h2>
           <LeadForm kind="enquiry" defaultService="jobs-careers" />
         </div>
