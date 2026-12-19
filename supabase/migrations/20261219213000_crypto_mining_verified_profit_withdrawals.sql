@@ -445,6 +445,22 @@ begin
     )
   );
 
+  insert into public.crypto_audit_events (
+    actor_user_id, action, target_type, target_id, metadata
+  ) values (
+    v_member, 'mining_profit_withdrawal_requested',
+    'crypto_mining_profit_withdrawal_requests', v_request_id::text,
+    jsonb_build_object(
+      'request_reference', p_request_reference,
+      'source_profit_usd', p_source_profit_usd,
+      'referral_commission_usd', v_referral_amount,
+      'platform_commission_usd', v_platform_amount,
+      'member_profit_usd', v_member_amount,
+      'payout_currency', p_payout_currency,
+      'payout_amount', v_payout_amount
+    )
+  );
+
   return jsonb_build_object(
     'ok', true,
     'withdrawal_request_id', v_request_id,
@@ -581,6 +597,22 @@ begin
         admin_note = nullif(left(coalesce(p_admin_note,''),2000),'')
     where id = v_request.id;
   end if;
+
+  insert into public.crypto_audit_events (
+    actor_user_id, action, target_type, target_id, metadata
+  ) values (
+    v_actor, 'mining_profit_withdrawal_' ||
+      case when p_decision = 'paid' then 'paid' else p_decision || 'd' end,
+    'crypto_mining_profit_withdrawal_requests', v_request.id::text,
+    jsonb_build_object(
+      'request_reference', v_request.request_reference,
+      'member_user_id', v_request.member_user_id,
+      'decision', p_decision,
+      'payout_currency', v_request.payout_currency,
+      'payout_amount', v_request.payout_amount,
+      'provider_payout_reference', case when p_decision = 'paid' then v_reference else null end
+    )
+  );
 
   return jsonb_build_object(
     'ok', true,
