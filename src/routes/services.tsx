@@ -143,8 +143,8 @@ function Services() {
         <div className="mt-8 rounded-2xl border border-border bg-card p-6">
           <h3 className="text-lg font-semibold">Get a quotation that fits your project</h3>
           <p className="mt-2 text-muted-foreground">
-            Tell us the service you need, your goals, preferred timeline and available budget. We will
-            review the scope and prepare a tailored quotation before any work or payment begins.
+            Tell us the service you need, your goals, preferred timeline and available budget. We
+            will review the scope and prepare a tailored quotation before any work or payment begins.
           </p>
           <Button asChild className="mt-5">
             <Link to="/brief">{t.cta.enquire}</Link>
