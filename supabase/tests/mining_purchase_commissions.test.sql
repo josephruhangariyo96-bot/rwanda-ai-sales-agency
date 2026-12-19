@@ -1,6 +1,6 @@
 begin;
 
-select plan(8);
+select plan(10);
 
 select ok(
   exists (
@@ -85,6 +85,23 @@ select ok(
   'retired membership commission trigger function is not callable by API roles'
 );
 
+
+select ok(
+  position('crypto_mining_payment_audit' in pg_get_functiondef(
+    'public.audit_crypto_mining_payment_review()'::regprocedure
+  )) > 0,
+  'admin mining payment review continues to write its audit trail'
+);
+
+select ok(
+  position('insert into public.crypto_mining_platform_revenue' in lower(pg_get_functiondef(
+    'public.audit_crypto_mining_payment_review()'::regprocedure
+  ))) = 0
+  and position('request_fee_bps is distinct from 2000' in lower(pg_get_functiondef(
+    'public.audit_crypto_mining_payment_review()'::regprocedure
+  ))) = 0,
+  'verified contract purchase payments do not create or enforce a 20 percent platform fee'
+);
 
 select * from finish();
 rollback;
