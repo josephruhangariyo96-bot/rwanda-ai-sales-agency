@@ -57,6 +57,7 @@ function json(body: unknown, status = 200) {
   });
 }
 
+// prettier-ignore
 async function run(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
