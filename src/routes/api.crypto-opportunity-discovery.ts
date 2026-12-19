@@ -1,9 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 const SOURCES = [
-  { name: "ViaBTC", url: "https://www.viabtc.com/", category: "pow_mining" },
-  { name: "F2Pool", url: "https://www.f2pool.com/", category: "pow_mining" },
-  { name: "AntPool", url: "https://www.antpool.com/", category: "pow_mining" },
+  {
+    name: "ViaBTC",
+    url: "https://www.viabtc.com/",
+    category: "pow_mining",
+  },
+  {
+    name: "F2Pool",
+    url: "https://www.f2pool.com/",
+    category: "pow_mining",
+  },
+  {
+    name: "AntPool",
+    url: "https://www.antpool.com/",
+    category: "pow_mining",
+  },
   {
     name: "Coinbase Developer Platform Faucets",
     url: "https://www.coinbase.com/developer-platform/products/faucet",
