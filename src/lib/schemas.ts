@@ -213,7 +213,6 @@ export const cryptoProofSchema = z.object({
   txHash: z.string().trim().regex(TX_HASH),
 });
 
-
 // prettier-ignore
 export const jobsEmployerRegistrationSchema = z.object({
   employerName: z.string().trim().min(2).max(100),

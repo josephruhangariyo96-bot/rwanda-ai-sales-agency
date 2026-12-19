@@ -192,7 +192,6 @@ export const submitCryptoProof = createServerFn({ method: "POST" })
     return result as Result;
   });
 
-
 // prettier-ignore
 export const createJobsEmployerRegistration = createServerFn({ method: "POST" })
   .validator((d: unknown) => jobsEmployerRegistrationSchema.parse(d))

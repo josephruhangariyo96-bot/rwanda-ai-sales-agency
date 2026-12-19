@@ -22,11 +22,12 @@ import { jobsEmployerDetailsSchema, jobsEmployerRegistrationSchema } from "@/lib
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/jobs-employers")({
-  head: () => pageHead(
-    "Employer registration · Jobs & Careers",
-    "Employers register a selected candidate with a one-time $1 fee. Job details unlock only after manual payment verification.",
-    { path: "/jobs-employers", noindex: true },
-  ),
+  head: () =>
+    pageHead(
+      "Employer registration · Jobs & Careers",
+      "Employers register a selected candidate with a one-time $1 fee. Job details unlock only after manual payment verification.",
+      { path: "/jobs-employers", noindex: true },
+    ),
   loader: ({ context }) => context.queryClient.ensureQueryData(publicConfigQuery),
   component: JobsEmployerPortal,
 });
