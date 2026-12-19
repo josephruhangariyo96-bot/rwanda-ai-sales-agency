@@ -205,25 +205,31 @@ export function MiningProviderReadOnlyStatus() {
   const via = useQuery({
     queryKey: ["provider-readonly-status", "viabtc", "BTC"],
     queryFn: () => viaBTC({ data: { coin: "BTC" } }),
-    enabled: false,
+    enabled: true,
     retry: false,
-    staleTime: 60_000,
+    staleTime: 25 * 60_000,
+    refetchInterval: 30 * 60_000,
+    refetchIntervalInBackground: false,
     refetchOnWindowFocus: false,
   });
   const f2 = useQuery({
     queryKey: ["provider-readonly-status", "f2pool", "bitcoin"],
     queryFn: () => f2pool({ data: { currency: "bitcoin" } }),
-    enabled: false,
+    enabled: true,
     retry: false,
-    staleTime: 60_000,
+    staleTime: 25 * 60_000,
+    refetchInterval: 30 * 60_000,
+    refetchIntervalInBackground: false,
     refetchOnWindowFocus: false,
   });
   const ant = useQuery({
     queryKey: ["provider-readonly-status", "antpool", "BTC"],
     queryFn: () => antpool({ data: { coin: "BTC" } }),
-    enabled: false,
+    enabled: true,
     retry: false,
-    staleTime: 60_000,
+    staleTime: 25 * 60_000,
+    refetchInterval: 30 * 60_000,
+    refetchIntervalInBackground: false,
     refetchOnWindowFocus: false,
   });
 
@@ -237,8 +243,9 @@ export function MiningProviderReadOnlyStatus() {
         <div>
           <h2 className="text-xl font-bold">Mining provider sync</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Provider observations are saved as timestamped mining telemetry in the database. Pool
-            estimates and balances never credit member wallets or the 20% commission ledger.
+            Provider observations sync automatically when this admin panel opens and every 30 minutes
+            while it remains open. They are timestamped read-only telemetry; pool estimates and
+            balances never credit member wallets or the commission ledger.
           </p>
         </div>
         <Button type="button" variant="outline" onClick={() => void refresh()}>
