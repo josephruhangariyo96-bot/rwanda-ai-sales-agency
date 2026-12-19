@@ -1,6 +1,6 @@
 begin;
 
-select plan(17);
+select plan(18);
 
 select has_table('public','module_verified_revenue_events','verified revenue event table exists');
 select has_function('public','admin_record_module_verified_revenue',array['text','uuid','numeric','numeric','text','text','text','text','jsonb'],'admin-only revenue verification RPC exists');
