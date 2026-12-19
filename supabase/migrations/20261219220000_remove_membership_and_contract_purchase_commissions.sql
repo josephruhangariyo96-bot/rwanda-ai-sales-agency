@@ -29,6 +29,36 @@ alter table public.crypto_mining_platform_revenue
   add constraint crypto_mining_platform_revenue_platform_fee_bps_check
   check (platform_fee_bps in (0, 2000));
 
+
+-- Preserve the audited payment-review transition, but do not create a
+-- purchase-time platform-revenue row or enforce the retired 20% fee.
+create or replace function public.audit_crypto_mining_payment_review()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+begin
+  if new.status is distinct from old.status then
+    if not public.has_role((select auth.uid()), 'admin'::public.app_role) then
+      raise exception 'Only administrators may review mining payment proofs';
+    end if;
+
+    if old.status <> 'submitted'
+      or new.reviewed_by is distinct from (select auth.uid())
+      or new.reviewed_at is null then
+      raise exception 'A submitted payment requires one administrator review';
+    end if;
+
+    insert into public.crypto_mining_payment_audit
+      (payment_id, actor_user_id, previous_status, new_status, admin_note)
+    values
+      (new.id, (select auth.uid()), old.status, new.status, new.admin_note);
+  end if;
+
+  return new;
+end;
+$function$;
+
 -- Remove only the membership-purchase commission trigger. Keep the separate
 -- membership activation trigger, so verified payments still activate access.
 drop trigger if exists payment_request_capture_owner_commission
