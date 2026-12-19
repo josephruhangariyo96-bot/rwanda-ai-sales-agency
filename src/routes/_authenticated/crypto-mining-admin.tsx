@@ -150,7 +150,7 @@ function MiningContractsAdminPage() {
           provider_terms_url: String(values.get("provider_terms_url")),
           provider_identity_evidence_url: String(values.get("provider_identity_evidence_url")),
           risk_disclosure: String(values.get("risk_disclosure")),
-          platform_fee_bps: 2000,
+          platform_fee_bps: 0,
         },
       });
       form.reset();
@@ -221,7 +221,7 @@ function MiningContractsAdminPage() {
       await savePaymentReview({ data: { id, status, admin_note } });
       toast.success(
         status === "verified"
-          ? "Payment verified and revenue ledger updated."
+          ? "Payment verified. Contract activation still requires independent provider confirmation."
           : "Payment proof rejected.",
       );
       await refresh();
@@ -352,7 +352,7 @@ function MiningContractsAdminPage() {
           <p className="mt-1 text-2xl font-bold">{pendingPayments}</p>
         </div>
         <div className="rounded-xl border bg-card p-4">
-          <p className="text-sm text-muted-foreground">Confirmed platform revenue</p>
+          <p className="text-sm text-muted-foreground">Historical mining contract fee records</p>
           <p className="mt-1 text-2xl font-bold">{money(totalRevenue)}</p>
         </div>
       </section>
@@ -529,10 +529,13 @@ function MiningContractsAdminPage() {
               max="120"
             />
             <div className="rounded-lg border bg-muted/30 p-3 text-sm sm:col-span-2">
-              <p className="font-semibold">Fixed platform fee: 20%</p>
+              <p className="font-semibold">
+                No platform commission is charged on membership or contract purchases. Mining
+                commissions apply only to eligible verified profit withdrawals.
+              </p>
               <p className="mt-1 text-muted-foreground">
-                The platform fee is fixed at 2,000 basis points. The remaining 80% is allocated to
-                the provider settlement, subject to the contract terms.
+                The full verified contract payment is allocated to the provider settlement, subject
+                to the contract terms.
               </p>
             </div>
             <div className="space-y-1">
@@ -719,7 +722,7 @@ function MiningContractsAdminPage() {
             </div>
             <p className="text-sm text-muted-foreground">
               {money(Number(item.price_per_unit_usd))} per unit · {item.contract_months} months ·{" "}
-              {item.hashrate_unit} · fee {item.platform_fee_bps / 100}%
+              {item.hashrate_unit} · contract purchase fee {item.platform_fee_bps / 100}%
             </p>
             <div className="flex flex-wrap gap-3 text-xs">
               <a
@@ -992,7 +995,7 @@ function MiningContractsAdminPage() {
           <h2 className="text-2xl font-bold">Confirmed platform revenue</h2>
         </div>
         <div className="rounded-xl border bg-card p-5">
-          <p className="text-sm text-muted-foreground">Total confirmed platform revenue</p>
+          <p className="text-sm text-muted-foreground">Total historical contract fees</p>
           <p className="mt-1 text-3xl font-bold">{money(totalRevenue)}</p>
           <p className="mt-2 text-xs text-muted-foreground">
             Only payments verified by an administrator create a ledger entry. The configured fee
@@ -1016,7 +1019,7 @@ function MiningContractsAdminPage() {
         ))}
         {!data.revenue.length ? (
           <p className="rounded-xl border p-5 text-sm text-muted-foreground">
-            No verified mining payments or platform revenue yet.
+            No historical mining contract fee records yet.
           </p>
         ) : null}
       </section>
