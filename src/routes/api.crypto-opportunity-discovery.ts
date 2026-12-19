@@ -146,13 +146,19 @@ async function run(request: Request) {
     }
   }
 
-  return json({
-    ok: true,
-    checkedAt: new Date().toISOString(),
-    scanned: SOURCES.length,
-    results,
-    note: "HTTP reachability only; rewards, eligibility, claims and transfers require separate verification.",
-  });
+  const failed = results.filter((result) => result.status === "error" || result.status === "unreachable").length;
+  return json(
+    {
+      ok: failed === 0,
+      status: failed === 0 ? "completed" : "partial",
+      checkedAt: new Date().toISOString(),
+      scanned: SOURCES.length,
+      failed,
+      results,
+      note: "HTTP reachability only; rewards, Rwanda eligibility, claims, token value and transfers require separate verification.",
+    },
+    failed === 0 ? 200 : 207,
+  );
 }
 
 export const Route = createFileRoute("/api/crypto-opportunity-discovery")({
