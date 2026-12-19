@@ -40,7 +40,8 @@ const antminerPools = {
       "stratum+tcp://ss.antpool.com:25",
     ],
     workerFormat: "subaccount.workername",
-    docs: "https://antpoolsupport-hc.zendesk.com/hc/en-us/articles/5984340865177-BTC-BCH-Mining-Tutorial",
+    docs:
+      "https://antpoolsupport-hc.zendesk.com/hc/en-us/articles/5984340865177-BTC-BCH-Mining-Tutorial",
   },
 } as const;
 
