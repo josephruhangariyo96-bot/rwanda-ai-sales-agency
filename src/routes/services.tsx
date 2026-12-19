@@ -99,7 +99,7 @@ function Services() {
                 ))}
               </ul>
               <Button asChild variant="outline" className="mt-6">
-                <Link to="/contact" search={{ service: k }}>
+                <Link to="/brief" search={{ service: k }}>
                   {t.cta.enquire}
                 </Link>
               </Button>
@@ -141,13 +141,13 @@ function Services() {
           </article>
         </div>
         <div className="mt-8 rounded-2xl border border-border bg-card p-6">
-          <h3 className="text-lg font-semibold">Have an AI or app project in mind?</h3>
+          <h3 className="text-lg font-semibold">Get a quotation that fits your project</h3>
           <p className="mt-2 text-muted-foreground">
-            Tell us what you need. We will review the requirements and prepare a clear proposal
-            before work starts.
+            Tell us the service you need, your goals, preferred timeline and available budget. We will
+            review the scope and prepare a tailored quotation before any work or payment begins.
           </p>
           <Button asChild className="mt-5">
-            <Link to="/contact">{t.cta.enquire}</Link>
+            <Link to="/brief">{t.cta.enquire}</Link>
           </Button>
         </div>
       </section>
