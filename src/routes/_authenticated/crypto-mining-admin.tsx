@@ -43,8 +43,8 @@ export const Route = createFileRoute("/_authenticated/crypto-mining-admin")({
   },
   head: () =>
     pageHead(
-      "Mining Contracts Admin",
-      "Private administration for mining providers, contract offers, purchase requests and payment verification.",
+      "Crypto Harvest Hub — Admin Mining & Contracts",
+      "Crypto Harvest Hub administration for personal mining, mining providers, member contracts, purchase requests and payment verification.",
       { noindex: true },
     ),
   component: MiningContractsAdminPage,
