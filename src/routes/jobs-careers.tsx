@@ -159,7 +159,12 @@ function JobsCareers() {
           </div>
         </div>
         <div>
-          <Link to="/jobs-employers" className="mb-5 inline-flex rounded-lg border border-primary/40 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5">{t.employerCta}</Link>
+          <Link
+            to="/jobs-employers"
+            className="mb-5 inline-flex rounded-lg border border-primary/40 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5"
+          >
+            {t.employerCta}
+          </Link>
           <h2 className="mb-4 text-xl font-semibold">{t.formTitle}</h2>
           <LeadForm kind="enquiry" defaultService="jobs-careers" />
         </div>
