@@ -1,0 +1,27 @@
+name: Temporary AI Market formatting fix
+on:
+  push:
+    branches:
+      - feat/ai-market-public-seller-storefront
+permissions:
+  contents: write
+jobs:
+  format:
+    if: "!contains(github.event.head_commit.message, '[skip format]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/ai-market-public-seller-storefront
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --no-save
+      - run: bunx prettier --write src/routes/ai-market.shop.tsx
+      - name: Commit formatting
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/routes/ai-market.shop.tsx
+            git commit -m "style(ai-market): apply Prettier formatting [skip format]"
+            git push origin HEAD:feat/ai-market-public-seller-storefront
+          fi
