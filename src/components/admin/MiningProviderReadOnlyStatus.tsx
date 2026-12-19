@@ -243,9 +243,8 @@ export function MiningProviderReadOnlyStatus() {
         <div>
           <h2 className="text-xl font-bold">Mining provider sync</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Provider observations sync automatically when this admin panel opens and every 30 minutes
-            while it remains open. They are timestamped read-only telemetry; pool estimates and
-            balances never credit member wallets or the commission ledger.
+            Provider data refreshes on panel open and every 30 minutes while it is visible.
+            This read-only telemetry never credits member wallets or commission ledgers.
           </p>
         </div>
         <Button type="button" variant="outline" onClick={() => void refresh()}>
