@@ -64,7 +64,7 @@ begin
   -- Mining plans use their configured duration. Existing agency monthly plans
   -- retain their original 30-day membership activation.
   select case
-    when t.plan_slug is not null and t.mining_access then t.duration_days
+    when t.plan_slug is not null and t.mining_access = true then t.duration_days
     when t.plan_slug is null and p.billing = 'monthly' then 30
     else null
   end
@@ -124,7 +124,7 @@ begin
       pr.id,
       pr.plan,
       case
-        when t.plan_slug is not null and t.mining_access then t.duration_days
+        when t.plan_slug is not null and t.mining_access = true then t.duration_days
         when t.plan_slug is null and pp.billing = 'monthly' then 30
         else null
       end as duration_days
