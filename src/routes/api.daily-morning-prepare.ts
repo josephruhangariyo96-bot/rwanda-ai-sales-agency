@@ -61,7 +61,9 @@ async function collectCandidates() {
     },
     signal: AbortSignal.timeout(8_000),
   });
-  if (!response.ok) throw new Error(`GDELT returned HTTP ${response.status}`);
+  if (!response.ok) {
+    throw new Error(`GDELT returned HTTP ${response.status}`);
+  }
   const payload = (await response.json()) as { articles?: Article[] };
   const seen = new Set<string>();
   return (Array.isArray(payload.articles) ? payload.articles : [])
@@ -76,7 +78,10 @@ async function collectCandidates() {
 
 async function prepare(request: Request) {
   const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (
+    !secret ||
+    request.headers.get("authorization") !== `Bearer ${secret}`
+  ) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -96,7 +101,10 @@ async function prepare(request: Request) {
       "[Daily Morning prepare] Existing edition lookup failed",
       lookupError.message,
     );
-    return Response.json({ error: "Could not check today's edition." }, { status: 500 });
+    return Response.json(
+      { error: "Could not check today's edition." },
+      { status: 500 },
+    );
   }
   if (existing) {
     return Response.json({
@@ -166,7 +174,10 @@ async function prepare(request: Request) {
       "[Daily Morning prepare] Draft insert failed",
       insertError.message,
     );
-    return Response.json({ error: "Could not save the review draft." }, { status: 500 });
+    return Response.json(
+      { error: "Could not save the review draft." },
+      { status: 500 },
+    );
   }
 
   return Response.json({
