@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -65,6 +65,20 @@ import {
 } from "@/lib/admin-application-details";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  beforeLoad: async ({ location }) => {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) {
+      throw redirect({ to: "/auth", search: { redirect: location.href } });
+    }
+    const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
+      _user_id: data.user.id,
+      _role: "admin",
+    });
+    if (roleError) {
+      throw new Error("Admin access could not be verified. Please refresh and try again.");
+    }
+    if (isAdmin !== true) throw redirect({ to: "/" });
+  },
   head: () =>
     pageHead("Agency admin", "Private lead, payment and settings administration.", {
       noindex: true,

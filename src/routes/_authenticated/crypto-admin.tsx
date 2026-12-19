@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { pageHead } from "@/lib/seo";
+import { supabase } from "@/integrations/supabase/client";
 import { MiningProviderReadOnlyStatus } from "@/components/admin/MiningProviderReadOnlyStatus";
 import {
   createVerifiedReferralCommission,
@@ -21,6 +22,20 @@ import {
 } from "@/lib/crypto-admin.functions";
 
 export const Route = createFileRoute("/_authenticated/crypto-admin")({
+  beforeLoad: async ({ location }) => {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) {
+      throw redirect({ to: "/auth", search: { redirect: location.href } });
+    }
+    const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
+      _user_id: data.user.id,
+      _role: "admin",
+    });
+    if (roleError) {
+      throw new Error("Admin access could not be verified. Please refresh and try again.");
+    }
+    if (isAdmin !== true) throw redirect({ to: "/" });
+  },
   head: () =>
     pageHead(
       "Crypto Hub administration",
