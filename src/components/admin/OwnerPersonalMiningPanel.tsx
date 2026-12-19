@@ -49,6 +49,10 @@ export function OwnerPersonalMiningPanel() {
     queryKey: ["owner-personal-mining"],
     queryFn: () => load(),
     retry: false,
+    staleTime: 0,
+    refetchInterval: 30 * 60_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
   });
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["owner-personal-mining"] });
 
