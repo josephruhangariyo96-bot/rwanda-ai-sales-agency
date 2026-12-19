@@ -86,6 +86,8 @@ const copy = {
     required: "Please complete all required fields.",
     wallet: "Receiving wallet",
     noWallet: "USDT payments are not currently enabled. Choose MTN Mobile Money.",
+    momoDestination: "Send the $1 payment to this MTN MoMo account:",
+    momoUnavailable: "MTN MoMo receiving details are not configured. Contact the agency before sending money.",
     proofSent: "Payment proof submitted. Refresh the status after the team reviews it.",
   },
   fr: {
@@ -139,6 +141,8 @@ const copy = {
     required: "Veuillez remplir les champs obligatoires.",
     wallet: "Portefeuille de réception",
     noWallet: "Les paiements USDT ne sont pas activés. Choisissez MTN Mobile Money.",
+    momoDestination: "Envoyez le paiement de 1 USD vers ce compte MTN MoMo :",
+    momoUnavailable: "Les coordonnées MTN MoMo ne sont pas configurées. Contactez l'agence avant tout paiement.",
     proofSent: "Preuve envoyée. Vérifiez le statut après examen par l'équipe.",
   },
   rw: {
@@ -192,6 +196,8 @@ const copy = {
     required: "Uzuza ibisabwa byose.",
     wallet: "Aderesi yakira amafaranga",
     noWallet: "USDT ntirakoreshwa ubu. Hitamo MTN Mobile Money.",
+    momoDestination: "Ohereza $1 kuri iyi konti ya MTN MoMo:",
+    momoUnavailable: "Nomero yakira MTN MoMo ntirashyirwaho. Banza ubaze ikigo mbere yo kohereza amafaranga.",
     proofSent: "Icyemezo cy'ubwishyu cyoherejwe. Ongera urebe uko buhagaze nyuma y'isuzuma.",
   },
 };
@@ -325,6 +331,17 @@ function JobsEmployerPortal() {
             <h2 className="text-xl font-semibold">{t.created}</h2>
             <p className="text-sm">{t.reference}: <strong className="select-all">{registration.reference}</strong></p>
             <p className="text-sm text-muted-foreground">{t.instructions}</p>
+            {registration.method === "momo" && (
+              <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
+                <p className="font-semibold">{t.momoDestination}</p>
+                {config.momo.number ? (
+                  <p className="mt-2 font-mono text-lg font-bold">{config.momo.number} · {config.momo.accountName ?? ""}</p>
+                ) : (
+                  <p className="mt-2 text-destructive">{t.momoUnavailable}</p>
+                )}
+                {config.momo.rate && <p className="mt-1 text-muted-foreground">Approx. {Math.round(config.momo.rate).toLocaleString()} RWF.</p>}
+              </div>
+            )}
             {registration.method === "crypto" && config.crypto.wallet && (
               <p className="break-all text-sm">{t.wallet}: <strong>{config.crypto.wallet}</strong></p>
             )}
