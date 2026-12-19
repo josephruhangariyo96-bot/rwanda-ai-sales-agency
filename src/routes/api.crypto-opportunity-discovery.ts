@@ -83,10 +83,7 @@ async function run(request: Request) {
   }
 
   const opportunityIds = new Map(
-    (opportunities ?? []).map((opportunity) => [
-      opportunity.official_url,
-      opportunity.id,
-    ]),
+    (opportunities ?? []).map((opportunity) => [opportunity.official_url, opportunity.id]),
   );
 
   // Check sources concurrently: seven serial network checks could exceed the
