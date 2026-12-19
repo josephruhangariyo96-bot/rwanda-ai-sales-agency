@@ -46,6 +46,8 @@ jobs:
           git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' | xargs -r bunx eslint
       - run: bun run test
       - run: bun run build
+      - name: Validate complete generated route maps
+        run: bun run check:routes
       - name: Verify generated authenticated routes
         shell: bash
         run: |
