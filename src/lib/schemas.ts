@@ -213,6 +213,36 @@ export const cryptoProofSchema = z.object({
   txHash: z.string().trim().regex(TX_HASH),
 });
 
+
+export const jobsEmployerRegistrationSchema = z.object({
+  employerName: z.string().trim().min(2).max(100),
+  employerEmail: z.string().trim().email().max(255),
+  employerPhone: optText(40),
+  companyName: optText(120),
+  candidateName: z.string().trim().min(2).max(120),
+  candidateEmail: z.string().trim().email().max(255),
+  candidatePhone: optText(40),
+  method: z.enum(["momo", "crypto"]),
+  consent: z.literal(true),
+  website: z.string().max(0).optional(),
+});
+
+export const jobsEmployerLookupSchema = z.object({
+  reference: z.string().trim().toUpperCase().regex(/^RAS-[A-Z0-9]{6}$/),
+  email: z.string().trim().email().max(255),
+});
+
+export const jobsEmployerDetailsSchema = jobsEmployerLookupSchema.extend({
+  jobTitle: z.string().trim().min(3).max(160),
+  jobLocation: z.string().trim().min(2).max(160),
+  employmentType: z.enum(["full_time", "part_time", "contract", "temporary", "internship"]),
+  jobDescription: z.string().trim().min(30).max(5000),
+  jobRequirements: z.string().trim().min(10).max(3000),
+  salaryRange: optText(120),
+  applicationDeadline: optText(10),
+  applicationInstructions: optText(2000),
+});
+
 export const marketplaceOrderSchema = z.object({
   customerName: z.string().trim().min(2).max(120),
   customerEmail: z.string().trim().email().max(254),
