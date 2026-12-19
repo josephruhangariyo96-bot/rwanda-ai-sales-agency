@@ -89,6 +89,15 @@ begin
     return jsonb_build_object('ok',false,'error','invalid_input');
   end if;
 
+  if not exists (
+    select 1
+    from public.leads l
+    where lower(l.email) = lower(btrim(p_payload->>'candidate_email'))
+      and l.service = 'jobs-careers'
+  ) then
+    return jsonb_build_object('ok',false,'error','not_found');
+  end if;
+
   v_email := lower(btrim(p_payload->>'employer_email'));
   v_method := coalesce(p_payload->>'method','momo');
 
