@@ -417,7 +417,7 @@ export type ProviderHealth = {
 };
 
 /**
- * Check provider credentials against read-only model-list endpoints.
+ * Check configured provider credentials using read-only model-list endpoints.
  * This does not generate content, consume model tokens, or return credentials.
  */
 export async function checkConfiguredProviderHealth(
@@ -432,50 +432,60 @@ export async function checkConfiguredProviderHealth(
     provider: ProviderHealth["provider"];
     key?: string;
     url: string;
-    header: "google" | "bearer";
+    headers: Record<string, string>;
   }> = [
     {
       provider: "Gemini",
       key: config.geminiApiKey?.trim(),
       url: "https://generativelanguage.googleapis.com/v1beta/models",
-      header: "google",
+      headers: { "x-goog-api-key": config.geminiApiKey?.trim() ?? "" },
     },
     {
       provider: "OpenRouter",
       key: config.openRouterApiKeys?.map((value) => value?.trim()).find(Boolean),
       url: "https://openrouter.ai/api/v1/models",
-      header: "bearer",
+      headers: {
+        Authorization: `Bearer ${config.openRouterApiKeys?.map((value) => value?.trim()).find(Boolean) ?? ""}`,
+      },
     },
     {
       provider: "Vercel AI Gateway",
       key: config.aiGatewayApiKey?.trim(),
       url: "https://ai-gateway.vercel.sh/v1/models",
-      header: "bearer",
+      headers: {
+        Authorization: `Bearer ${config.aiGatewayApiKey?.trim() ?? ""}`,
+      },
     },
   ];
 
   return Promise.all(
-    providers.map(async ({ provider, key, url, header }): Promise<ProviderHealth> => {
-      if (!key) return { provider, configured: false, status: "not_configured" };
+    providers.map(async ({ provider, key, url, headers }) => {
+      if (!key) {
+        return { provider, configured: false, status: "not_configured" as const };
+      }
+
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 8_000);
+
       try {
         const response = await fetchImpl(url, {
           method: "GET",
-          headers:
-            header === "google"
-              ? { "x-goog-api-key": key }
-              : { Authorization: `Bearer ${key}` },
+          headers,
           signal: controller.signal,
         });
-        if (response.ok) return { provider, configured: true, status: "ready" };
-        if (response.status === 401 || response.status === 403)
-          return { provider, configured: true, status: "unauthorized" };
-        if (response.status === 429)
-          return { provider, configured: true, status: "rate_limited" };
-        return { provider, configured: true, status: "unavailable" };
+
+        if (response.ok) {
+          return { provider, configured: true, status: "ready" as const };
+        }
+        if (response.status === 401 || response.status === 403) {
+          return { provider, configured: true, status: "unauthorized" as const };
+        }
+        if (response.status === 429) {
+          return { provider, configured: true, status: "rate_limited" as const };
+        }
+        return { provider, configured: true, status: "unavailable" as const };
       } catch {
-        return { provider, configured: true, status: "unavailable" };
+        return { provider, configured: true, status: "unavailable" as const };
       } finally {
         clearTimeout(timeout);
       }
