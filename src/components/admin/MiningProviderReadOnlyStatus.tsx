@@ -8,6 +8,10 @@ import { getAntPoolReadOnlyStatus } from "@/lib/antpool.functions";
 import { getF2PoolReadOnlyStatus } from "@/lib/f2pool.functions";
 import { getViaBTCReadOnlyStatus } from "@/lib/viabtc.functions";
 
+const antpoolDocsUrl =
+  "https://antpoolsupport-hc.zendesk.com/hc/en-us/articles/5984340865177-" +
+  "BTC-BCH-Mining-Tutorial";
+
 const antminerPools = {
   viabtc: {
     label: "ViaBTC",
@@ -40,8 +44,7 @@ const antminerPools = {
       "stratum+tcp://ss.antpool.com:25",
     ],
     workerFormat: "subaccount.workername",
-    docs:
-      "https://antpoolsupport-hc.zendesk.com/hc/en-us/articles/5984340865177-BTC-BCH-Mining-Tutorial",
+    docs: antpoolDocsUrl,
   },
 } as const;
 
