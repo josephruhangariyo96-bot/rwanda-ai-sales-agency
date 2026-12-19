@@ -211,30 +211,30 @@ export function MiningProviderReadOnlyStatus() {
     queryFn: () => viaBTC({ data: { coin: "BTC" } }),
     enabled: true,
     retry: false,
-    staleTime: 25 * 60_000,
+    staleTime: 0,
     refetchInterval: 30 * 60_000,
     refetchIntervalInBackground: false,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: true,
   });
   const f2 = useQuery({
     queryKey: ["provider-readonly-status", "f2pool", "bitcoin"],
     queryFn: () => f2pool({ data: { currency: "bitcoin" } }),
     enabled: true,
     retry: false,
-    staleTime: 25 * 60_000,
+    staleTime: 0,
     refetchInterval: 30 * 60_000,
     refetchIntervalInBackground: false,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: true,
   });
   const ant = useQuery({
     queryKey: ["provider-readonly-status", "antpool", "BTC"],
     queryFn: () => antpool({ data: { coin: "BTC" } }),
     enabled: true,
     retry: false,
-    staleTime: 25 * 60_000,
+    staleTime: 0,
     refetchInterval: 30 * 60_000,
     refetchIntervalInBackground: false,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: true,
   });
 
   const refresh = async () => {
