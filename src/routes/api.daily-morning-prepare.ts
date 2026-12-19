@@ -90,14 +90,8 @@ async function prepare(request: Request) {
     .maybeSingle();
 
   if (lookupError) {
-    console.error(
-      "[Daily Morning prepare] Existing edition lookup failed",
-      lookupError.message,
-    );
-    return Response.json(
-      { error: "Could not check today's edition." },
-      { status: 500 },
-    );
+    console.error("[Daily Morning prepare] Existing edition lookup failed", lookupError.message);
+    return Response.json({ error: "Could not check today's edition." }, { status: 500 });
   }
   if (existing) {
     return Response.json({
@@ -105,8 +99,7 @@ async function prepare(request: Request) {
       status: "already_exists",
       editionDate,
       editionStatus: existing.status,
-      note:
-        "Existing admin edition was preserved; scheduled preparation never overwrites it.",
+      note: "Existing admin edition was preserved; scheduled preparation never overwrites it.",
     });
   }
 
@@ -118,17 +111,11 @@ async function prepare(request: Request) {
       "[Daily Morning prepare] Source collection failed",
       error instanceof Error ? error.message : "unknown error",
     );
-    return Response.json(
-      { ok: false, status: "source_unavailable", editionDate },
-      { status: 502 },
-    );
+    return Response.json({ ok: false, status: "source_unavailable", editionDate }, { status: 502 });
   }
 
   if (articles.length === 0) {
-    return Response.json(
-      { ok: false, status: "no_valid_sources", editionDate },
-      { status: 502 },
-    );
+    return Response.json({ ok: false, status: "no_valid_sources", editionDate }, { status: 502 });
   }
 
   const sourceUrls = articles.map((article) => article!.url);
@@ -149,8 +136,7 @@ async function prepare(request: Request) {
       edition_date: editionDate,
       language: "en",
       title: `Daily Morning source review — ${editionDate}`,
-      summary:
-        `${articles.length} candidate headlines collected for admin verification. Not published.`,
+      summary: `${articles.length} candidate headlines collected for admin verification. Not published.`,
       content: [{ type: "text", body }],
       source_urls: sourceUrls,
       status: "draft",
@@ -169,14 +155,8 @@ async function prepare(request: Request) {
         editionDate,
       });
     }
-    console.error(
-      "[Daily Morning prepare] Draft insert failed",
-      insertError.message,
-    );
-    return Response.json(
-      { error: "Could not save the review draft." },
-      { status: 500 },
-    );
+    console.error("[Daily Morning prepare] Draft insert failed", insertError.message);
+    return Response.json({ error: "Could not save the review draft." }, { status: 500 });
   }
 
   return Response.json({
@@ -186,8 +166,7 @@ async function prepare(request: Request) {
     editionId: inserted.id,
     candidateCount: articles.length,
     published: false,
-    note:
-      "Admin review and manual publication are required. No AI facts or rewards were generated.",
+    note: "Admin review and manual publication are required. No AI facts or rewards were generated.",
   });
 }
 
