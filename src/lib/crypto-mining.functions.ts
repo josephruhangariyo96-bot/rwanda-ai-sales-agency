@@ -48,7 +48,7 @@ const contractInput = z
     provider_terms_url: httpsUrl,
     provider_identity_evidence_url: httpsUrl,
     risk_disclosure: z.string().trim().min(20).max(3000),
-    platform_fee_bps: z.literal(2000),
+    platform_fee_bps: z.literal(0),
   })
   .refine((value) => value.max_units >= value.min_units, {
     message: "Maximum units must be at least the minimum units.",
