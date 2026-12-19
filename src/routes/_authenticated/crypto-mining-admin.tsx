@@ -892,7 +892,9 @@ function MiningContractsAdminPage() {
             ) : null}
             {item.status === "active" || item.status === "completed" ? (
               <div className="space-y-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3">
-                <p className="text-sm font-semibold">Mining profit settlement is temporarily paused</p>
+                <p className="text-sm font-semibold">
+                  Mining profit settlement is temporarily paused
+                </p>
                 <p className="text-xs text-muted-foreground">
                   The current database flow allocates the owner and member shares when profit is
                   recorded. The approved policy requires the 5% referral and 15% platform split
