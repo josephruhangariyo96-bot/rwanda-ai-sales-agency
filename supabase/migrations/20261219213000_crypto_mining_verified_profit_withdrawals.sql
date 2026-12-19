@@ -349,6 +349,10 @@ begin
   v_member_amount := round(p_source_profit_usd * 0.80, 8);
   v_payout_amount := round(v_member_amount * v_quote.rate, v_scale);
 
+  if v_referral_amount <= 0 or v_platform_amount <= 0 then
+    raise exception 'Mining profit amount is too small to allocate the full commission split'
+      using errcode = '22023';
+  end if;
   if v_payout_amount <= 0 then
     raise exception 'The converted member payout must be positive'
       using errcode = '22023';
