@@ -221,7 +221,7 @@ function MiningContractsAdminPage() {
       await savePaymentReview({ data: { id, status, admin_note } });
       toast.success(
         status === "verified"
-          ? "Payment verified and revenue ledger updated."
+          ? "Payment verified. Contract activation still requires independent provider confirmation."
           : "Payment proof rejected.",
       );
       await refresh();
@@ -352,7 +352,7 @@ function MiningContractsAdminPage() {
           <p className="mt-1 text-2xl font-bold">{pendingPayments}</p>
         </div>
         <div className="rounded-xl border bg-card p-4">
-          <p className="text-sm text-muted-foreground">Confirmed platform revenue</p>
+          <p className="text-sm text-muted-foreground">Historical mining contract fee records</p>
           <p className="mt-1 text-2xl font-bold">{money(totalRevenue)}</p>
         </div>
       </section>
@@ -995,7 +995,7 @@ function MiningContractsAdminPage() {
           <h2 className="text-2xl font-bold">Confirmed platform revenue</h2>
         </div>
         <div className="rounded-xl border bg-card p-5">
-          <p className="text-sm text-muted-foreground">Total confirmed platform revenue</p>
+          <p className="text-sm text-muted-foreground">Total historical contract fees</p>
           <p className="mt-1 text-3xl font-bold">{money(totalRevenue)}</p>
           <p className="mt-2 text-xs text-muted-foreground">
             Only payments verified by an administrator create a ledger entry. The configured fee
@@ -1019,7 +1019,7 @@ function MiningContractsAdminPage() {
         ))}
         {!data.revenue.length ? (
           <p className="rounded-xl border p-5 text-sm text-muted-foreground">
-            No verified mining payments or platform revenue yet.
+            No historical mining contract fee records yet.
           </p>
         ) : null}
       </section>
