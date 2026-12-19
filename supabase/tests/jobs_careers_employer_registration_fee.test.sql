@@ -1,6 +1,6 @@
 begin;
 
-select plan(9);
+select plan(11);
 
 select ok(
   to_regclass('public.jobs_employer_registrations') is not null,
@@ -46,6 +46,18 @@ select ok(
   position('job_submitted_at is not null' in lower(pg_get_functiondef('public.submit_jobs_employer_job_details(text,text,jsonb)'::regprocedure))) > 0
   and position('already_submitted' in pg_get_functiondef('public.submit_jobs_employer_job_details(text,text,jsonb)'::regprocedure)) > 0,
   'the same one-time registration cannot submit job details twice'
+);
+
+select ok(
+  to_regclass('public.jobs_employer_registration_attempts') is not null
+  and (select relrowsecurity from pg_class where oid='public.jobs_employer_registration_attempts'::regclass),
+  'employer candidate lookup attempts are stored in a protected rate-limit table'
+);
+select ok(
+  position('consume_jobs_employer_registration_attempt' in pg_get_functiondef('public.create_jobs_employer_registration(jsonb,text)'::regprocedure)) > 0
+  and position('rate_limited' in pg_get_functiondef('public.create_jobs_employer_registration(jsonb,text)'::regprocedure)) > 0
+  and position('not_found' in pg_get_functiondef('public.create_jobs_employer_registration(jsonb,text)'::regprocedure)) > 0,
+  'candidate lookup is rate limited before lookup and does not return candidate-existence details'
 );
 
 select * from finish();
