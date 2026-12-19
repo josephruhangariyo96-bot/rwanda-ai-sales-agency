@@ -529,10 +529,13 @@ function MiningContractsAdminPage() {
               max="120"
             />
             <div className="rounded-lg border bg-muted/30 p-3 text-sm sm:col-span-2">
-              <p className="font-semibold">No platform commission is charged on contract purchases. Mining commissions apply only to eligible verified profit withdrawals.</p>
+              <p className="font-semibold">
+                No platform commission is charged on membership or contract purchases. Mining
+                commissions apply only to eligible verified profit withdrawals.
+              </p>
               <p className="mt-1 text-muted-foreground">
-                The platform fee is fixed at 2,000 basis points. The remaining 80% is allocated to
-                the provider settlement, subject to the contract terms.
+                The full verified contract payment is allocated to the provider settlement, subject
+                to the contract terms.
               </p>
             </div>
             <div className="space-y-1">
