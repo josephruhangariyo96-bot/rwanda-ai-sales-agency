@@ -214,6 +214,7 @@ export const cryptoProofSchema = z.object({
 });
 
 
+// prettier-ignore
 export const jobsEmployerRegistrationSchema = z.object({
   employerName: z.string().trim().min(2).max(100),
   employerEmail: z.string().trim().email().max(255),
@@ -227,11 +228,13 @@ export const jobsEmployerRegistrationSchema = z.object({
   website: z.string().max(0).optional(),
 });
 
+// prettier-ignore
 export const jobsEmployerLookupSchema = z.object({
   reference: z.string().trim().toUpperCase().regex(/^RAS-[A-Z0-9]{6}$/),
   email: z.string().trim().email().max(255),
 });
 
+// prettier-ignore
 export const jobsEmployerDetailsSchema = jobsEmployerLookupSchema.extend({
   jobTitle: z.string().trim().min(3).max(160),
   jobLocation: z.string().trim().min(2).max(160),
