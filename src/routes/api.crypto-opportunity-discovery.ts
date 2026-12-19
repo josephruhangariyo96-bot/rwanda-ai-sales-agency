@@ -85,7 +85,9 @@ async function run(request: Request) {
         });
 
         const httpStatus = response.status;
-        const finalUrl = response.url.startsWith("https://") ? response.url : null;
+        const finalUrl = response.url.startsWith("https://")
+          ? response.url
+          : null;
         const status = !response.ok
           ? "unreachable"
           : finalUrl !== source.url
@@ -158,7 +160,11 @@ async function run(request: Request) {
             persistError,
           );
         }
-        console.error("[Opportunity monitor] Source check failed", source.name, detail);
+        console.error(
+          "[Opportunity monitor] Source check failed",
+          source.name,
+          detail,
+        );
         return {
           source: source.name,
           category: source.category,
@@ -185,7 +191,7 @@ async function run(request: Request) {
       results,
       note:
         "HTTP reachability only; rewards, Rwanda eligibility, claims, " +
-          "token value and transfers require separate verification.",
+        "token value and transfers require separate verification.",
     },
     failed === 0 ? 200 : 207,
   );
