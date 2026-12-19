@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { generateWithConfiguredProviders } from "./ai-provider";
+import { checkConfiguredProviderHealth, generateWithConfiguredProviders } from "./ai-provider";
 
 const adminAiSchema = z.object({
   activity: z.enum([
@@ -144,7 +144,6 @@ export const checkAdminAiProviderHealth = createServerFn({ method: "GET" })
     });
     if (roleError || !isAdmin) throw new Error("Forbidden: admin access required.");
 
-    const { checkConfiguredProviderHealth } = await import("./ai-provider");
     return checkConfiguredProviderHealth({
       geminiApiKey: process.env["GEMINI_API_KEY"],
       openRouterApiKeys: [process.env["OPENROUTER_API_KEY"], process.env["OPENROUTERAPIKEY"]],
