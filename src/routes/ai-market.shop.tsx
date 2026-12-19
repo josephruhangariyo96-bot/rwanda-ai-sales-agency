@@ -146,7 +146,7 @@ function SellerShopPage() {
             <article key={product.id} className="overflow-hidden rounded-2xl border bg-card">
               {product.image_url?.startsWith("https://") ? <img src={product.image_url} alt={product.title} loading="lazy" className="h-48 w-full object-cover" /> : null}
               <div className="space-y-3 p-5">
-                                <h2 className="text-lg font-semibold">{product.title}</h2>
+                <h2 className="text-lg font-semibold">{product.title}</h2>
                 <p className="line-clamp-3 text-sm text-muted-foreground">{product.description}</p>
                 <p className="text-xl font-bold tabular-nums">{product.currency} {Number(product.price).toLocaleString()}</p>
                 <Button className="w-full" onClick={() => { setSelected(product); setOrder(null); setMethod(product.currency === "USDT" ? "crypto" : "momo"); }}>
