@@ -35,9 +35,11 @@ select ok(
 select has_table('public','module_owner_commission_rules','explicit per-module commission rules table exists');
 select has_function('public','admin_set_module_owner_commission_rule',array['text','integer'],'admins configure module commission rates through a guarded RPC');
 select is(
-  (select count(*)::integer from public.module_owner_commission_rules where commission_rate_bps = 0),
+  (select count(*)::integer from public.module_owner_commission_rules
+   where module_key in ('business_hub','ai_world_studio','jobs_careers','automation_studio','agency_services')
+     and commission_rate_bps = 2000),
   5,
-  'all five eligible general modules default to zero until explicitly configured'
+  'all five eligible general modules use the explicitly approved 20 percent rate'
 );
 select ok(
   position('module_owner_commission_rules' in pg_get_functiondef('public.capture_module_verified_owner_commission()'::regprocedure)) > 0
@@ -46,7 +48,7 @@ select ok(
 );
 select ok(
   position('v_rate_bps is distinct from 2000' in pg_get_functiondef('public.capture_module_verified_owner_commission()'::regprocedure)) = 0,
-  'general module revenue does not inherit the global 20 percent setting'
+  'general module revenue uses only its explicit module-specific rate'
 );
 select ok(
   not exists (select 1 from pg_trigger where tgrelid = 'public.payment_requests'::regclass and tgname = 'payment_requests_verified_membership_owner_commission' and not tgisinternal),
