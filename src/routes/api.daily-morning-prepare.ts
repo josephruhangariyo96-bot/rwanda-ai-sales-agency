@@ -17,7 +17,9 @@ function kigaliDate() {
     month: "2-digit",
     day: "2-digit",
   }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value]),
+  );
   return `${values.year}-${values.month}-${values.day}`;
 }
 
@@ -168,7 +170,11 @@ async function prepare(request: Request) {
   if (insertError) {
     // A concurrent run may have inserted today's unique (date, language) row.
     if (insertError.code === "23505") {
-      return Response.json({ ok: true, status: "already_prepared", editionDate });
+      return Response.json({
+        ok: true,
+        status: "already_prepared",
+        editionDate,
+      });
     }
     console.error(
       "[Daily Morning prepare] Draft insert failed",
