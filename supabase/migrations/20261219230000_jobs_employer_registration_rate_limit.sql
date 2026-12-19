@@ -72,9 +72,9 @@ begin
     or length(btrim(coalesce(p_payload->>'employer_name',''))) not between 2 and 100
     or length(btrim(coalesce(p_payload->>'candidate_name',''))) not between 2 and 120
     or length(btrim(coalesce(p_payload->>'employer_email',''))) > 255
-    or (p_payload->>'employer_email') !~* '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$'
+    or (p_payload->>'employer_email') !~* '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
     or length(btrim(coalesce(p_payload->>'candidate_email',''))) > 255
-    or (p_payload->>'candidate_email') !~* '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$'
+    or (p_payload->>'candidate_email') !~* '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
     or coalesce(p_payload->>'consent','false') <> 'true'
     or coalesce(p_payload->>'website','') <> ''
     or coalesce(p_payload->>'method','momo') not in ('momo','crypto') then
