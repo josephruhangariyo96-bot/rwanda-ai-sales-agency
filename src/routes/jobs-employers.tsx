@@ -15,8 +15,9 @@ import {
   createJobsEmployerRegistration,
   lookupJobsEmployerRegistration,
   submitJobsEmployerJobDetails,
+  submitPaymentProof,
+  submitCryptoProof,
 } from "@/lib/public.functions";
-import { submitPaymentProof, submitCryptoProof } from "@/lib/public.functions";
 import { jobsEmployerDetailsSchema, jobsEmployerRegistrationSchema } from "@/lib/schemas";
 import { pageHead } from "@/lib/seo";
 
