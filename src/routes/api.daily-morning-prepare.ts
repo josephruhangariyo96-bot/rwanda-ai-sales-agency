@@ -1,6 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-type Article = { title?: string; url?: string; domain?: string; seendate?: string };
+type Article = {
+  title?: string;
+  url?: string;
+  domain?: string;
+  seendate?: string;
+};
 
 const QUERY =
   '(Rwanda OR Kigali OR "East Africa" OR "African economy" OR "Africa business" OR "Africa technology")';
@@ -161,5 +166,10 @@ async function prepare(request: Request) {
 }
 
 export const Route = createFileRoute("/api/daily-morning-prepare")({
-  server: { handlers: { GET: ({ request }) => prepare(request), POST: ({ request }) => prepare(request) } },
+  server: {
+    handlers: {
+      GET: ({ request }) => prepare(request),
+      POST: ({ request }) => prepare(request),
+    },
+  },
 });
