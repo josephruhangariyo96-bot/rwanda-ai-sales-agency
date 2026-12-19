@@ -40,6 +40,16 @@ const SOURCES = [
 
 const SOURCE_TIMEOUT_MS = 8_000;
 
+function getCheckDetail(status: "unreachable" | "redirected" | "reachable") {
+  if (status === "reachable") {
+    return "HTTP endpoint responded; reward availability and eligibility remain unverified.";
+  }
+  if (status === "redirected") {
+    return "HTTPS redirect observed; admin review is required.";
+  }
+  return "Source did not return a successful HTTP response.";
+}
+
 function json(body: unknown, status = 200) {
   return Response.json(body, {
     status,
@@ -100,11 +110,14 @@ async function run(request: Request) {
         const finalUrl = response.url.startsWith("https://")
           ? response.url
           : null;
-        const status = !response.ok
-          ? "unreachable"
-          : finalUrl !== source.url
-            ? "redirected"
-            : "reachable";
+        let status: "unreachable" | "redirected" | "reachable";
+        if (!response.ok) {
+          status = "unreachable";
+        } else if (finalUrl !== source.url) {
+          status = "redirected";
+        } else {
+          status = "reachable";
+        }
 
         // We only need response headers to establish reachability.
         try {
@@ -122,13 +135,7 @@ async function run(request: Request) {
             check_status: status,
             http_status: httpStatus,
             final_url: finalUrl,
-            detail:
-              status === "reachable"
-                ? "HTTP endpoint responded; reward availability " +
-                  "and eligibility remain unverified."
-                : status === "redirected"
-                  ? "HTTPS redirect observed; admin review is required."
-                  : "Source did not return a successful HTTP response.",
+            detail: getCheckDetail(status),
           });
 
         if (insertError) throw new Error(insertError.message);
@@ -201,9 +208,10 @@ async function run(request: Request) {
       persisted,
       failed,
       results,
-      note:
-        "HTTP reachability only; rewards, Rwanda eligibility, claims, " +
+      note: [
+        "HTTP reachability only; rewards, Rwanda eligibility, claims,",
         "token value and transfers require separate verification.",
+      ].join(" "),
     },
     failed === 0 ? 200 : 207,
   );
