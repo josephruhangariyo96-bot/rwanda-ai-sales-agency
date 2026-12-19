@@ -8,6 +8,10 @@ import { getAntPoolReadOnlyStatus } from "@/lib/antpool.functions";
 import { getF2PoolReadOnlyStatus } from "@/lib/f2pool.functions";
 import { getViaBTCReadOnlyStatus } from "@/lib/viabtc.functions";
 
+const antpoolDocsUrl =
+  "https://antpoolsupport-hc.zendesk.com/hc/en-us/articles/5984340865177-" +
+  "BTC-BCH-Mining-Tutorial";
+
 const antminerPools = {
   viabtc: {
     label: "ViaBTC",
@@ -40,7 +44,7 @@ const antminerPools = {
       "stratum+tcp://ss.antpool.com:25",
     ],
     workerFormat: "subaccount.workername",
-    docs: "https://antpoolsupport-hc.zendesk.com/hc/en-us/articles/5984340865177-BTC-BCH-Mining-Tutorial",
+    docs: antpoolDocsUrl,
   },
 } as const;
 
@@ -205,26 +209,32 @@ export function MiningProviderReadOnlyStatus() {
   const via = useQuery({
     queryKey: ["provider-readonly-status", "viabtc", "BTC"],
     queryFn: () => viaBTC({ data: { coin: "BTC" } }),
-    enabled: false,
+    enabled: true,
     retry: false,
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
+    staleTime: 0,
+    refetchInterval: 30 * 60_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
   });
   const f2 = useQuery({
     queryKey: ["provider-readonly-status", "f2pool", "bitcoin"],
     queryFn: () => f2pool({ data: { currency: "bitcoin" } }),
-    enabled: false,
+    enabled: true,
     retry: false,
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
+    staleTime: 0,
+    refetchInterval: 30 * 60_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
   });
   const ant = useQuery({
     queryKey: ["provider-readonly-status", "antpool", "BTC"],
     queryFn: () => antpool({ data: { coin: "BTC" } }),
-    enabled: false,
+    enabled: true,
     retry: false,
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
+    staleTime: 0,
+    refetchInterval: 30 * 60_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
   });
 
   const refresh = async () => {
@@ -237,8 +247,8 @@ export function MiningProviderReadOnlyStatus() {
         <div>
           <h2 className="text-xl font-bold">Mining provider sync</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Provider observations are saved as timestamped mining telemetry in the database. Pool
-            estimates and balances never credit member wallets or the 20% commission ledger.
+            Provider data refreshes on panel open and every 30 minutes while it is visible. This
+            read-only telemetry never credits member wallets or commission ledgers.
           </p>
         </div>
         <Button type="button" variant="outline" onClick={() => void refresh()}>
