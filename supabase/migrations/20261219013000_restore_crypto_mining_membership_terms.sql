@@ -1,3 +1,12 @@
+-- Ensure referenced mining plans exist in a clean migration replay.
+-- Existing production plan rows are left unchanged; only missing rows are inserted.
+insert into public.pricing_plans (slug, price_usd, billing, sort_order, active)
+values
+  ('mining_starter', 25.00, 'one_time', 10, true),
+  ('mining_professional', 50.00, 'one_time', 11, true),
+  ('mining_monthly', 100.00, 'monthly', 12, true)
+on conflict (slug) do nothing;
+
 -- Recreate the production mining membership terms table in clean migration replays.
 -- Keep the table definition aligned with the verified production schema.
 create table if not exists public.crypto_mining_membership_terms (
@@ -35,7 +44,7 @@ revoke all on table public.crypto_mining_membership_terms from anon, authenticat
 grant select on table public.crypto_mining_membership_terms to authenticated;
 grant all on table public.crypto_mining_membership_terms to service_role;
 
--- Restore only the verified production plan terms; no price or revenue is created here.
+-- Restore only the verified production plan terms; no member balances or revenue are created.
 insert into public.crypto_mining_membership_terms
   (plan_slug, duration_days, mining_access)
 values
