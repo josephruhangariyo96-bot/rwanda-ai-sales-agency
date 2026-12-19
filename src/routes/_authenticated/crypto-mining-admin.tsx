@@ -897,9 +897,9 @@ function MiningContractsAdminPage() {
                 </p>
                 <p className="text-xs text-muted-foreground">
                   The current database flow allocates the owner and member shares when profit is
-                  recorded. The approved policy requires the 5% referral and 15% platform split
-                  only when verified, withdrawable mining profit is withdrawn. Do not record a
-                  profit settlement here until the atomic withdrawal flow and its tests are ready.
+                  recorded. The approved policy requires the 5% referral and 15% platform split only
+                  when verified, withdrawable mining profit is withdrawn. Do not record a profit
+                  settlement here until the atomic withdrawal flow and its tests are ready.
                 </p>
               </div>
             ) : null}
