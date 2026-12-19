@@ -25,11 +25,7 @@ function normalize(article: Article) {
   if (!article.title?.trim() || !article.url) return null;
   try {
     const url = new URL(article.url);
-    if (
-      !["https:", "http:"].includes(url.protocol) ||
-      url.username ||
-      url.password
-    ) {
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) {
       return null;
     }
     return {
@@ -78,10 +74,7 @@ async function collectCandidates() {
 
 async function prepare(request: Request) {
   const secret = process.env.CRON_SECRET;
-  if (
-    !secret ||
-    request.headers.get("authorization") !== `Bearer ${secret}`
-  ) {
+  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
