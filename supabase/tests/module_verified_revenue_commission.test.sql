@@ -1,6 +1,6 @@
 begin;
 
-select plan(15);
+select plan(16);
 
 select has_table('public','module_verified_revenue_events','verified revenue event table exists');
 select has_function('public','admin_record_module_verified_revenue',array['text','uuid','numeric','numeric','text','text','text','text','jsonb'],'admin-only revenue verification RPC exists');
@@ -47,6 +47,11 @@ select ok(
 select ok(
   position('v_rate_bps is distinct from 2000' in pg_get_functiondef('public.capture_module_verified_owner_commission()'::regprocedure)) = 0,
   'general module revenue does not inherit the global 20 percent setting'
+);
+select ok(
+  position('module_owner_commission_rules' in pg_get_functiondef('public.capture_verified_membership_owner_commission()'::regprocedure)) > 0
+  and position('commission_rate_bps' in pg_get_functiondef('public.capture_verified_membership_owner_commission()'::regprocedure)) > 0,
+  'membership commissions use the explicit subscriptions rule, not the global rate'
 );
 select ok(
   position('member_module_access' in pg_get_functiondef('public.admin_record_module_verified_revenue(text,uuid,numeric,numeric,text,text,text,text,jsonb)'::regprocedure)) > 0,
