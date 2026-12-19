@@ -1,4 +1,9 @@
 import { readFileSync } from "node:fs";
+import { build } from "vite";
+
+// TanStack Start generates routeTree.gen.ts through its Vite plugin. Run the
+// generator/build first so this guard never validates a stale generated file.
+await build();
 
 const source = readFileSync("src/routeTree.gen.ts", "utf8");
 
@@ -61,7 +66,7 @@ if (missing.length > 0) {
     console.error(`- ${entry}`);
   }
   console.error(
-    "Regenerate routeTree.gen.ts using the TanStack Vite plugin; do not hand-edit generated output.",
+    "TanStack Vite generation did not register the required routes; do not hand-edit generated output.",
   );
   process.exit(1);
 }
