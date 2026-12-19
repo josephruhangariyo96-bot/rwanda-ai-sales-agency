@@ -1,8 +1,6 @@
 name: One-time PR 452 formatting repair
 on:
-  push:
-    branches:
-      - fix/hold-mining-profit-settlement-until-withdrawal-fees
+  pull_request:
 permissions:
   contents: write
 jobs:
