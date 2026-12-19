@@ -142,11 +142,16 @@ create policy "Sellers can read own settlements"
     or public.has_role((select auth.uid()), 'admin'::public.app_role)
   );
 
+-- Settlement rows are append-only. Admins can read them through the
+-- seller-read policy above, but cannot rewrite or delete financial history.
 drop policy if exists "Admins can manage seller settlements" on public.marketplace_seller_settlements;
-create policy "Admins can manage seller settlements"
-  on public.marketplace_seller_settlements for all to authenticated
-  using (public.has_role((select auth.uid()), 'admin'::public.app_role))
-  with check (public.has_role((select auth.uid()), 'admin'::public.app_role));
+drop policy if exists "Admins can read seller settlements" on public.marketplace_seller_settlements;
+create policy "Admins can read seller settlements"
+  on public.marketplace_seller_settlements for select to authenticated
+  using (public.has_role((select auth.uid()), 'admin'::public.app_role));
+
+revoke all on public.marketplace_seller_settlements from anon, authenticated;
+grant select on public.marketplace_seller_settlements to authenticated;
 
 comment on table public.marketplace_seller_settlements is
   'Immutable-by-policy settlement ledger. Rows must only be created by the verified marketplace payment transaction; 20% platform / 80% seller math is constrained. Checkout and payout processing remain disabled until integrated and tested.';
