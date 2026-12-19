@@ -53,7 +53,10 @@ async function run(request: Request) {
     .in("official_url", SOURCES.map((source) => source.url));
 
   if (lookupError) {
-    console.error("[Opportunity monitor] Could not load opportunity IDs", lookupError.message);
+    console.error(
+      "[Opportunity monitor] Could not load opportunity IDs",
+      lookupError.message,
+    );
     return json({ error: "Could not load opportunity records." }, 500);
   }
 
@@ -120,7 +123,9 @@ async function run(request: Request) {
         };
       } catch (error) {
         const detail =
-          error instanceof Error ? error.message.slice(0, 240) : "Unknown source check error";
+          error instanceof Error
+            ? error.message.slice(0, 240)
+            : "Unknown source check error";
 
         let persisted = false;
         try {
@@ -146,7 +151,12 @@ async function run(request: Request) {
           console.error("[Opportunity monitor] Persist failed", source.name, persistError);
         }
         console.error("[Opportunity monitor] Source check failed", source.name, detail);
-        return { source: source.name, category: source.category, status: "error", persisted };
+        return {
+          source: source.name,
+          category: source.category,
+          status: "error",
+          persisted,
+        };
       }
     }),
   );
