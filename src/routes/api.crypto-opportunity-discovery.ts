@@ -61,7 +61,10 @@ async function run(request: Request) {
   }
 
   const opportunityIds = new Map(
-    (opportunities ?? []).map((opportunity) => [opportunity.official_url, opportunity.id]),
+    (opportunities ?? []).map((opportunity) => [
+      opportunity.official_url,
+      opportunity.id,
+    ]),
   );
 
   // Check sources concurrently: seven serial network checks could exceed the
@@ -107,7 +110,8 @@ async function run(request: Request) {
             final_url: finalUrl,
             detail:
               status === "reachable"
-                ? "HTTP endpoint responded; reward availability and eligibility remain unverified."
+                ? "HTTP endpoint responded; reward availability " +
+                  "and eligibility remain unverified."
                 : status === "redirected"
                   ? "HTTPS redirect observed; admin review is required."
                   : "Source did not return a successful HTTP response.",
@@ -148,7 +152,11 @@ async function run(request: Request) {
             persisted = true;
           }
         } catch (persistError) {
-          console.error("[Opportunity monitor] Persist failed", source.name, persistError);
+          console.error(
+            "[Opportunity monitor] Persist failed",
+            source.name,
+            persistError,
+          );
         }
         console.error("[Opportunity monitor] Source check failed", source.name, detail);
         return {
@@ -176,7 +184,8 @@ async function run(request: Request) {
       failed,
       results,
       note:
-        "HTTP reachability only; rewards, Rwanda eligibility, claims, token value and transfers require separate verification.",
+        "HTTP reachability only; rewards, Rwanda eligibility, claims, " +
+          "token value and transfers require separate verification.",
     },
     failed === 0 ? 200 : 207,
   );
