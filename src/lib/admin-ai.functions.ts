@@ -133,7 +133,6 @@ export const generateAdminAi = createServerFn({ method: "POST" })
     };
   });
 
-
 /** Read-only, admin-only AI credential health check; never generates billable content. */
 export const checkAdminAiProviderHealth = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
