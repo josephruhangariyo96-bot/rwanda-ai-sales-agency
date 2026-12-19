@@ -193,6 +193,7 @@ export const submitCryptoProof = createServerFn({ method: "POST" })
   });
 
 
+// prettier-ignore
 export const createJobsEmployerRegistration = createServerFn({ method: "POST" })
   .validator((d: unknown) => jobsEmployerRegistrationSchema.parse(d))
   .handler(async ({ data }) => {
@@ -224,6 +225,7 @@ export const createJobsEmployerRegistration = createServerFn({ method: "POST" })
     }
   });
 
+// prettier-ignore
 export const lookupJobsEmployerRegistration = createServerFn({ method: "POST" })
   .validator((d: unknown) => jobsEmployerLookupSchema.parse(d))
   .handler(async ({ data }) => {
@@ -247,6 +249,7 @@ export const lookupJobsEmployerRegistration = createServerFn({ method: "POST" })
     };
   });
 
+// prettier-ignore
 export const submitJobsEmployerJobDetails = createServerFn({ method: "POST" })
   .validator((d: unknown) => jobsEmployerDetailsSchema.parse(d))
   .handler(async ({ data }) => {
