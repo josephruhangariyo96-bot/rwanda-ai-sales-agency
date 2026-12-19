@@ -1,6 +1,6 @@
 begin;
 
-select plan(9);
+select plan(8);
 
 select ok(
   exists (
@@ -85,11 +85,6 @@ select ok(
   'retired membership commission trigger function is not callable by API roles'
 );
 
-select ok(
-  position('z.literal(0)' in
-    pg_read_file('') ) = 0,
-  'placeholder'
-);
 
 select * from finish();
 rollback;
