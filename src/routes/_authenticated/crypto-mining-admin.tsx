@@ -321,7 +321,7 @@ function MiningContractsAdminPage() {
     <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:py-10">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Mining Contracts Admin</h1>
+          <h1 className="text-3xl font-bold">Crypto Harvest Hub — Admin Mining & Contracts</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Provider verification, member orders, payment proof and real platform receipts.
           </p>
