@@ -247,8 +247,8 @@ export function MiningProviderReadOnlyStatus() {
         <div>
           <h2 className="text-xl font-bold">Mining provider sync</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Provider data refreshes on panel open and every 30 minutes while it is visible.
-            This read-only telemetry never credits member wallets or commission ledgers.
+            Provider data refreshes on panel open and every 30 minutes while it is visible. This
+            read-only telemetry never credits member wallets or commission ledgers.
           </p>
         </div>
         <Button type="button" variant="outline" onClick={() => void refresh()}>
