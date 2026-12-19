@@ -1,0 +1,48 @@
+-- Recreate the production mining membership terms table in clean migration replays.
+-- Keep the table definition aligned with the verified production schema.
+create table if not exists public.crypto_mining_membership_terms (
+  plan_slug text primary key
+    references public.pricing_plans(slug)
+    on update cascade
+    on delete restrict,
+  duration_days integer not null
+    constraint crypto_mining_membership_terms_duration_days_check
+    check (duration_days >= 1 and duration_days <= 365),
+  mining_access boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.crypto_mining_membership_terms enable row level security;
+
+drop policy if exists crypto_mining_membership_terms_read_active
+  on public.crypto_mining_membership_terms;
+
+create policy crypto_mining_membership_terms_read_active
+  on public.crypto_mining_membership_terms
+  for select
+  to authenticated
+  using (
+    mining_access = true
+    and exists (
+      select 1
+      from public.pricing_plans p
+      where p.slug = crypto_mining_membership_terms.plan_slug
+        and p.active = true
+    )
+  );
+
+revoke all on table public.crypto_mining_membership_terms from anon, authenticated;
+grant select on table public.crypto_mining_membership_terms to authenticated;
+grant all on table public.crypto_mining_membership_terms to service_role;
+
+-- Restore only the verified production plan terms; no price or revenue is created here.
+insert into public.crypto_mining_membership_terms
+  (plan_slug, duration_days, mining_access)
+values
+  ('mining_starter', 30, true),
+  ('mining_monthly', 30, true),
+  ('mining_professional', 30, true)
+on conflict (plan_slug) do update
+set duration_days = excluded.duration_days,
+    mining_access = excluded.mining_access,
+    updated_at = now();
