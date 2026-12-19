@@ -25,11 +25,7 @@ function normalize(article: Article) {
   if (!article.title?.trim() || !article.url) return null;
   try {
     const url = new URL(article.url);
-    if (
-      !["https:", "http:"].includes(url.protocol) ||
-      url.username ||
-      url.password
-    ) {
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) {
       return null;
     }
     return {
