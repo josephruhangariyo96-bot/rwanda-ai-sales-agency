@@ -55,7 +55,10 @@ async function collectCandidates() {
   }).toString();
 
   const response = await fetch(endpoint, {
-    headers: { Accept: "application/json", "User-Agent": "RwandaDailyMorning/1.0" },
+    headers: {
+      Accept: "application/json",
+      "User-Agent": "RwandaDailyMorning/1.0",
+    },
     signal: AbortSignal.timeout(8_000),
   });
   if (!response.ok) throw new Error(`GDELT returned HTTP ${response.status}`);
@@ -89,7 +92,10 @@ async function prepare(request: Request) {
     .maybeSingle();
 
   if (lookupError) {
-    console.error("[Daily Morning prepare] Existing edition lookup failed", lookupError.message);
+    console.error(
+      "[Daily Morning prepare] Existing edition lookup failed",
+      lookupError.message,
+    );
     return Response.json({ error: "Could not check today's edition." }, { status: 500 });
   }
   if (existing) {
@@ -156,7 +162,10 @@ async function prepare(request: Request) {
     if (insertError.code === "23505") {
       return Response.json({ ok: true, status: "already_prepared", editionDate });
     }
-    console.error("[Daily Morning prepare] Draft insert failed", insertError.message);
+    console.error(
+      "[Daily Morning prepare] Draft insert failed",
+      insertError.message,
+    );
     return Response.json({ error: "Could not save the review draft." }, { status: 500 });
   }
 
