@@ -111,7 +111,13 @@ async function run(request: Request) {
           });
 
         if (insertError) throw new Error(insertError.message);
-        return { source: source.name, category: source.category, status, httpStatus, persisted: true };
+        return {
+          source: source.name,
+          category: source.category,
+          status,
+          httpStatus,
+          persisted: true,
+        };
       } catch (error) {
         const detail =
           error instanceof Error ? error.message.slice(0, 240) : "Unknown source check error";
@@ -159,7 +165,8 @@ async function run(request: Request) {
       persisted,
       failed,
       results,
-      note: "HTTP reachability only; rewards, Rwanda eligibility, claims, token value and transfers require separate verification.",
+      note:
+        "HTTP reachability only; rewards, Rwanda eligibility, claims, token value and transfers require separate verification.",
     },
     failed === 0 ? 200 : 207,
   );
