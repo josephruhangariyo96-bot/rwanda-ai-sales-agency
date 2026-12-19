@@ -32,6 +32,7 @@ export const Route = createFileRoute("/jobs-employers")({
 });
 
 const inputClass = "flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
+// prettier-ignore
 const copy = {
   en: {
     title: "Employer portal",
@@ -194,6 +195,7 @@ const copy = {
   },
 };
 
+// prettier-ignore
 function JobsEmployerPortal() {
   const { lang } = useI18n();
   const t = copy[lang];
