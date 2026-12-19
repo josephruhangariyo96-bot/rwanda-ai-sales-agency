@@ -146,7 +146,9 @@ async function run(request: Request) {
     }
   }
 
-  const failed = results.filter((result) => result.status === "error" || result.status === "unreachable").length;
+  const failed = results.filter(
+    (result) => result.status === "error" || result.status === "unreachable",
+  ).length;
   return json(
     {
       ok: failed === 0,
