@@ -231,3 +231,101 @@ revoke all on function public.capture_module_verified_owner_commission()
 
 comment on function public.capture_module_verified_owner_commission() is
   'Credits member net verified revenue and records an owner commission only at the explicit per-module rate. It never inherits the global 20% mining commission setting.';
+
+
+-- Membership sales use the subscriptions module rule too; do not silently
+-- inherit the global 20% rate from owner_commission_settings.
+create or replace function public.capture_verified_membership_owner_commission()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_owner_user_id uuid;
+  v_rate_bps integer;
+  v_member_user_id uuid;
+begin
+  if new.status <> 'verified' or old.status = 'verified' then
+    return new;
+  end if;
+
+  if new.amount_usd is null or new.amount_usd <= 0 then
+    raise exception 'Verified membership payments must have a positive amount';
+  end if;
+
+  select r.commission_rate_bps
+    into v_rate_bps
+  from public.module_owner_commission_rules r
+  where r.module_key = 'subscriptions';
+
+  if v_rate_bps is null then
+    raise exception 'An explicit subscriptions commission rule is required';
+  end if;
+
+  if v_rate_bps = 0 then
+    return new;
+  end if;
+
+  select s.owner_user_id
+    into v_owner_user_id
+  from public.owner_commission_settings s
+  where s.singleton = true and s.active = true;
+
+  if v_owner_user_id is null then
+    raise exception 'Active owner beneficiary is required for membership commission';
+  end if;
+
+  select coalesce(
+    new.user_id,
+    (
+      select u.id
+      from auth.users u
+      where lower(u.email) = lower(new.email)
+      order by u.created_at
+      limit 1
+    )
+  )
+  into v_member_user_id;
+
+  insert into public.owner_commission_ledger (
+    owner_user_id,
+    module_key,
+    source_table,
+    source_id,
+    member_user_id,
+    gross_amount,
+    eligible_net_amount,
+    commission_rate_bps,
+    commission_amount,
+    currency,
+    evidence
+  )
+  values (
+    v_owner_user_id,
+    'subscriptions',
+    'payment_requests',
+    new.id,
+    v_member_user_id,
+    new.amount_usd,
+    new.amount_usd,
+    v_rate_bps,
+    round(new.amount_usd * v_rate_bps / 10000.0, 2),
+    'USD',
+    jsonb_build_object(
+      'plan', new.plan,
+      'payment_method', new.method,
+      'payment_reference', new.reference,
+      'verified_by', new.verified_by,
+      'verified_at', new.verified_at,
+      'commission_basis', 'explicit_subscriptions_module_rule'
+    )
+  )
+  on conflict (owner_user_id, source_table, source_id) do nothing;
+
+  return new;
+end;
+$function$;
+
+revoke all on function public.capture_verified_membership_owner_commission()
+  from public, anon, authenticated;
