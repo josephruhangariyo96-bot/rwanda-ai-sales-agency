@@ -737,40 +737,68 @@ function AdminPage() {
             ) : (
               <div className="space-y-4">
                 {(jobsEmployerRegistrationsQuery.data ?? []).map((registration) => (
-                  <article key={registration.id} className="space-y-3 rounded-xl border bg-card p-4">
+                  <article
+                    key={registration.id}
+                    className="space-y-3 rounded-xl border bg-card p-4"
+                  >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="font-semibold">
                         {registration.job_title ?? "Job details not submitted yet"}
                       </h3>
-                      <Badge variant={registration.registration_status === "submitted" ? "default" : "secondary"}>
+                      <Badge
+                        variant={
+                          registration.registration_status === "submitted" ? "default" : "secondary"
+                        }
+                      >
                         {registration.registration_status.replaceAll("_", " ")}
                       </Badge>
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      Payment: {registration.payment_reference} · $1 USD · Employer: {registration.employer_name} ({registration.employer_email})
+                      Payment: {registration.payment_reference} · $1 USD · Employer:{" "}
+                      {registration.employer_name} ({registration.employer_email})
                     </p>
                     <p className="text-sm">
-                      Selected candidate: <strong>{registration.candidate_name}</strong> · {registration.candidate_email}
+                      Selected candidate: <strong>{registration.candidate_name}</strong> ·{" "}
+                      {registration.candidate_email}
                     </p>
-                    {registration.company_name && <p className="text-sm">Company: {registration.company_name}</p>}
-                    {registration.job_location && <p className="text-sm">Location: {registration.job_location}</p>}
-                    {registration.employment_type && <p className="text-sm">Employment: {registration.employment_type.replaceAll("_", " ")}</p>}
+                    {registration.company_name && (
+                      <p className="text-sm">Company: {registration.company_name}</p>
+                    )}
+                    {registration.job_location && (
+                      <p className="text-sm">Location: {registration.job_location}</p>
+                    )}
+                    {registration.employment_type && (
+                      <p className="text-sm">
+                        Employment: {registration.employment_type.replaceAll("_", " ")}
+                      </p>
+                    )}
                     {registration.job_description && (
                       <div>
                         <h4 className="text-sm font-semibold">Job description</h4>
-                        <p className="whitespace-pre-wrap text-sm text-muted-foreground">{registration.job_description}</p>
+                        <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+                          {registration.job_description}
+                        </p>
                       </div>
                     )}
                     {registration.job_requirements && (
                       <div>
                         <h4 className="text-sm font-semibold">Requirements</h4>
-                        <p className="whitespace-pre-wrap text-sm text-muted-foreground">{registration.job_requirements}</p>
+                        <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+                          {registration.job_requirements}
+                        </p>
                       </div>
                     )}
-                    {registration.salary_range && <p className="text-sm">Salary range: {registration.salary_range}</p>}
-                    {registration.application_deadline && <p className="text-sm">Deadline: {registration.application_deadline}</p>}
+                    {registration.salary_range && (
+                      <p className="text-sm">Salary range: {registration.salary_range}</p>
+                    )}
+                    {registration.application_deadline && (
+                      <p className="text-sm">Deadline: {registration.application_deadline}</p>
+                    )}
                     <p className="text-xs text-muted-foreground">
-                      Submitted: {registration.job_submitted_at ? dateFmt.format(new Date(registration.job_submitted_at)) : "—"}
+                      Submitted:{" "}
+                      {registration.job_submitted_at
+                        ? dateFmt.format(new Date(registration.job_submitted_at))
+                        : "—"}
                     </p>
                   </article>
                 ))}
