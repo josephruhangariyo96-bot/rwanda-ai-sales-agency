@@ -150,7 +150,7 @@ function MiningContractsAdminPage() {
           provider_terms_url: String(values.get("provider_terms_url")),
           provider_identity_evidence_url: String(values.get("provider_identity_evidence_url")),
           risk_disclosure: String(values.get("risk_disclosure")),
-          platform_fee_bps: 2000,
+          platform_fee_bps: 0,
         },
       });
       form.reset();
@@ -529,7 +529,7 @@ function MiningContractsAdminPage() {
               max="120"
             />
             <div className="rounded-lg border bg-muted/30 p-3 text-sm sm:col-span-2">
-              <p className="font-semibold">Fixed platform fee: 20%</p>
+              <p className="font-semibold">No platform commission is charged on contract purchases. Mining commissions apply only to eligible verified profit withdrawals.</p>
               <p className="mt-1 text-muted-foreground">
                 The platform fee is fixed at 2,000 basis points. The remaining 80% is allocated to
                 the provider settlement, subject to the contract terms.
@@ -719,7 +719,7 @@ function MiningContractsAdminPage() {
             </div>
             <p className="text-sm text-muted-foreground">
               {money(Number(item.price_per_unit_usd))} per unit · {item.contract_months} months ·{" "}
-              {item.hashrate_unit} · fee {item.platform_fee_bps / 100}%
+              {item.hashrate_unit} · contract purchase fee {item.platform_fee_bps / 100}%
             </p>
             <div className="flex flex-wrap gap-3 text-xs">
               <a
