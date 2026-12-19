@@ -33,6 +33,18 @@ type MarketPayment = {
   submitted_at: string | null;
   admin_notes: string | null;
 };
+type SellerSettlement = {
+  id: string;
+  order_id: string;
+  seller_id: string;
+  gross_amount: number;
+  platform_fee_amount: number;
+  seller_amount: number;
+  currency: string;
+  status: "pending" | "paid" | "reversed";
+  payout_reference: string | null;
+  created_at: string;
+};
 const db = supabase as unknown as SupabaseClient;
 const commissionDisplayClassName = [
   "flex h-10 items-center rounded-md border border-input bg-muted",
@@ -48,11 +60,12 @@ export function AdminMarketplacePayments() {
   const [unitPrices, setUnitPrices] = useState<Record<string, string>>({});
   const [quoteNotes, setQuoteNotes] = useState<Record<string, string>>({});
   const [completionEvidence, setCompletionEvidence] = useState<Record<string, string>>({});
+  const [sellerPayoutReferences, setSellerPayoutReferences] = useState<Record<string, string>>({});
 
   const dataQuery = useQuery({
     queryKey: ["admin-marketplace-payments"],
     queryFn: async () => {
-      const [ordersResult, paymentsResult] = await Promise.all([
+      const [ordersResult, paymentsResult, sellerSettlementsResult] = await Promise.all([
         db
           .from("orders")
           .select(
@@ -65,12 +78,19 @@ export function AdminMarketplacePayments() {
           .select("*")
           .order("created_at", { ascending: false })
           .limit(200),
+        db
+          .from("marketplace_seller_settlements")
+          .select("id,order_id,seller_id,gross_amount,platform_fee_amount,seller_amount,currency,status,payout_reference,created_at")
+          .order("created_at", { ascending: false })
+          .limit(200),
       ]);
       if (ordersResult.error) throw ordersResult.error;
       if (paymentsResult.error) throw paymentsResult.error;
+      if (sellerSettlementsResult.error) throw sellerSettlementsResult.error;
       return {
         orders: (ordersResult.data ?? []) as OrderOption[],
         payments: (paymentsResult.data ?? []) as MarketPayment[],
+        sellerSettlements: (sellerSettlementsResult.data ?? []) as SellerSettlement[],
       };
     },
   });
@@ -197,6 +217,31 @@ export function AdminMarketplacePayments() {
     }
   };
 
+  const markSellerSettlementPaid = async (settlement: SellerSettlement) => {
+    const payoutReference = (sellerPayoutReferences[settlement.id] ?? "").trim();
+    if (payoutReference.length < 5 || payoutReference.length > 160) {
+      toast.error("Enter the real external payout reference (5–160 characters).");
+      return;
+    }
+    setBusy("seller-payout:" + settlement.id);
+    try {
+      const { data, error } = await db.rpc("admin_mark_marketplace_seller_settlement_paid", {
+        p_settlement_id: settlement.id,
+        p_payout_reference: payoutReference,
+      } as never);
+      if (error) throw error;
+      const result = data as unknown as { ok?: boolean; status?: string };
+      if (!result?.ok || result.status !== "paid") throw new Error("Seller payout confirmation was not recorded.");
+      setSellerPayoutReferences((old) => { const next = { ...old }; delete next[settlement.id]; return next; });
+      toast.success("Seller payout evidence recorded. This confirms an external transfer; it does not send money.");
+      await refreshPayments();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not record seller payout evidence.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const refreshPayments = async () => {
     await queryClient.invalidateQueries({
       queryKey: ["admin-marketplace-payments"],
@@ -204,6 +249,7 @@ export function AdminMarketplacePayments() {
   };
   const orders = dataQuery.data?.orders ?? [];
   const payments = dataQuery.data?.payments ?? [];
+  const sellerSettlements = dataQuery.data?.sellerSettlements ?? [];
   // prettier-ignore
   return (
     <section className="space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-5">
@@ -400,6 +446,44 @@ export function AdminMarketplacePayments() {
               No AI Market payment requests yet.
             </p>
           )}
+          <section className="space-y-3 border-t pt-4">
+            <div>
+              <h3 className="font-semibold">Multi-vendor seller settlements</h3>
+              <p className="text-xs text-muted-foreground">20% platform fee and 80% seller proceeds are created only after verified payment revenue. Record a payout reference only after the seller has actually been paid externally.</p>
+            </div>
+            {sellerSettlements.map((settlement) => (
+              <article key={settlement.id} className="space-y-2 rounded-xl border bg-card p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-mono text-xs">{settlement.id}</p>
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs">{settlement.status}</span>
+                </div>
+                <p className="break-all text-xs text-muted-foreground">Order: {settlement.order_id} · Seller: {settlement.seller_id}</p>
+                <div className="grid gap-2 text-sm sm:grid-cols-3">
+                  <p>Gross: <strong>{settlement.currency} {Number(settlement.gross_amount).toFixed(2)}</strong></p>
+                  <p>Platform 20%: <strong>{settlement.currency} {Number(settlement.platform_fee_amount).toFixed(2)}</strong></p>
+                  <p>Seller 80%: <strong>{settlement.currency} {Number(settlement.seller_amount).toFixed(2)}</strong></p>
+                </div>
+                {settlement.status === "pending" ? (
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      value={sellerPayoutReferences[settlement.id] ?? ""}
+                      onChange={(event) => setSellerPayoutReferences((old) => ({ ...old, [settlement.id]: event.target.value }))}
+                      minLength={5}
+                      maxLength={160}
+                      placeholder="External seller payout reference"
+                      className="h-10 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm"
+                    />
+                    <Button size="sm" disabled={busy === "seller-payout:" + settlement.id} onClick={() => void markSellerSettlementPaid(settlement)}>
+                      {busy === "seller-payout:" + settlement.id ? "Recording…" : "Confirm seller paid"}
+                    </Button>
+                  </div>
+                ) : settlement.payout_reference ? (
+                  <p className="break-all text-xs text-muted-foreground">Payout reference: {settlement.payout_reference}</p>
+                ) : null}
+              </article>
+            ))}
+            {!sellerSettlements.length && <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">No verified seller settlements yet.</p>}
+          </section>
         </div>
       )}
       <p className="text-xs text-muted-foreground">
