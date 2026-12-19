@@ -186,7 +186,8 @@ async function prepare(request: Request) {
     editionId: inserted.id,
     candidateCount: articles.length,
     published: false,
-    note: "Admin review and manual publication are required. No AI facts or rewards were generated.",
+    note:
+      "Admin review and manual publication are required. No AI facts or rewards were generated.",
   });
 }
 
