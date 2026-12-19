@@ -6,17 +6,25 @@ import { pageHead } from "@/lib/seo";
 
 function BriefPage() {
   const { t } = useI18n();
+  const { service } = Route.useSearch();
   return (
     <>
       <PageHeader title={t.brief.title} subtitle={t.brief.subtitle} />
       <div className="mx-auto max-w-3xl px-4 py-12">
-        <LeadForm kind="brief" />
+        <LeadForm kind="brief" {...(service ? { defaultService: service } : {})} />
       </div>
     </>
   );
 }
 
 export const Route = createFileRoute("/brief")({
-  head: () => pageHead("Project Brief", "Share your project details with Rwanda AI Sales Agency to receive a suitable scope and quote.", { path: "/brief", noindex: true }),
+  validateSearch: (search: Record<string, unknown>): { service?: string } =>
+    typeof search.service === "string" ? { service: search.service } : {},
+  head: () =>
+    pageHead(
+      "Project Brief",
+      "Share your project requirements and budget with Rwanda AI Sales Agency to receive a tailored scope and quotation.",
+      { path: "/brief", noindex: true },
+    ),
   component: BriefPage,
 });
