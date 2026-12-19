@@ -1,5 +1,6 @@
 -- Separate Crypto Harvest Hub membership tiers from the agency's service packages.
 -- Payment verification remains manual; memberships activate only after verified payment.
+-- Keep the pre-existing 30-day agency monthly membership behavior intact.
 insert into public.pricing_plans (slug, price_usd, billing, sort_order, active)
 values
   ('mining_starter', 25, 'one_time', 10, true),
@@ -60,10 +61,17 @@ begin
     return new;
   end if;
 
-  select t.duration_days into v_duration_days
-  from public.crypto_mining_membership_terms t
-  join public.pricing_plans p on p.slug = t.plan_slug and p.active = true
-  where t.plan_slug = new.plan and t.mining_access = true;
+  -- Mining plans use their configured duration. Existing agency monthly plans
+  -- retain their original 30-day membership activation.
+  select case
+    when t.plan_slug is not null and t.mining_access then t.duration_days
+    when t.plan_slug is null and p.billing = 'monthly' then 30
+    else null
+  end
+  into v_duration_days
+  from public.pricing_plans p
+  left join public.crypto_mining_membership_terms t on t.plan_slug = p.slug
+  where p.slug = new.plan and p.active = true;
 
   if v_duration_days is null then
     return new;
@@ -112,15 +120,24 @@ begin
   if new.email is null then return new; end if;
 
   for v_payment in
-    select pr.id, pr.plan, t.duration_days
+    select
+      pr.id,
+      pr.plan,
+      case
+        when t.plan_slug is not null and t.mining_access then t.duration_days
+        when t.plan_slug is null and pp.billing = 'monthly' then 30
+        else null
+      end as duration_days
     from public.payment_requests pr
-    join public.crypto_mining_membership_terms t
-      on t.plan_slug = pr.plan and t.mining_access = true
-    join public.pricing_plans pp
-      on pp.slug = t.plan_slug and pp.active = true
+    join public.pricing_plans pp on pp.slug = pr.plan and pp.active = true
+    left join public.crypto_mining_membership_terms t on t.plan_slug = pp.slug
     where lower(pr.email) = lower(new.email)
       and pr.status = 'verified'
       and pr.user_id is null
+      and (
+        (t.plan_slug is not null and t.mining_access = true)
+        or (t.plan_slug is null and pp.billing = 'monthly')
+      )
     order by pr.verified_at nulls last, pr.created_at
   loop
     select greatest(coalesce(max(m.expires_at), now()), now())
