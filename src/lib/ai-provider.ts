@@ -410,7 +410,6 @@ export async function generateWithGeminiTTS(
   }
 }
 
-
 export type ProviderHealth = {
   provider: "Gemini" | "OpenRouter" | "Vercel AI Gateway";
   configured: boolean;
