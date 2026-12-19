@@ -3,9 +3,7 @@ import { readFileSync } from "node:fs";
 const source = readFileSync("src/routeTree.gen.ts", "utf8");
 
 function interfaceBody(name) {
-  const match = source.match(
-    new RegExp(`(?:export )?interface ${name} \\{([\\s\\S]*?)\\n\\}`),
-  );
+  const match = source.match(new RegExp(`(?:export )?interface ${name} \\{([\\s\\S]*?)\\n\\}`));
   if (!match) {
     console.error(`Generated route tree is missing interface ${name}.`);
     process.exitCode = 1;
