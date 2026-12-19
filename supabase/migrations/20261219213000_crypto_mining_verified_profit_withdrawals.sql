@@ -220,7 +220,7 @@ grant execute on function public.admin_record_crypto_mining_profit_settlement(
 comment on function public.admin_record_crypto_mining_profit_settlement(
   uuid, text, numeric, numeric, text
 ) is
-  'Admin-only provider-evidenced realized mining settlement. Persists net_profit_usd as gross less verified costs; does not credit wallets or commissions. Allocation occurs only through the mining-specific withdrawal RPC.';
+  'Admin-only provider-evidenced realized mining settlement. Persists net_profit_usd as gross less verified costs; does not credit member wallets or owner commissions. Allocation occurs only through the mining-specific withdrawal RPC.';
 
 create or replace function public.crypto_mining_submit_profit_withdrawal(
   p_request_reference uuid,
