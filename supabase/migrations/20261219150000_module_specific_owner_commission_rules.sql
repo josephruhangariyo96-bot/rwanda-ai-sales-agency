@@ -329,3 +329,14 @@ $function$;
 
 revoke all on function public.capture_verified_membership_owner_commission()
   from public, anon, authenticated;
+
+-- Record the subscription commission exactly when a membership payment first
+-- transitions to verified. Repeated updates cannot create a second commission.
+drop trigger if exists payment_requests_verified_membership_owner_commission
+  on public.payment_requests;
+create trigger payment_requests_verified_membership_owner_commission
+after update of status on public.payment_requests
+for each row
+when (new.status = 'verified' and old.status is distinct from new.status)
+execute function public.capture_verified_membership_owner_commission();
+
