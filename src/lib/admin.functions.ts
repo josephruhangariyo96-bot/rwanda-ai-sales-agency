@@ -9,18 +9,29 @@ import type { Database } from "@/integrations/supabase/types";
 
 type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 async function assertAdmin(ctx: Ctx) {
-  const { data } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
-  if (!data) throw new Error("Forbidden");
+  const { data, error } = await ctx.supabase.rpc("has_role", {
+    _user_id: ctx.userId,
+    _role: "admin",
+  });
+  if (error) {
+    console.error("[Admin access] Role verification failed:", error);
+    throw new Error("Unable to verify administrator access. Please refresh and try again.");
+  }
+  if (data !== true) throw new Error("Forbidden: administrator role required.");
 }
 
 export const getMyAccess = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data } = await context.supabase.rpc("has_role", {
+    const { data, error } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
       _role: "admin",
     });
-    return { isAdmin: !!data, email: (context.claims as { email?: string }).email ?? "" };
+    if (error) {
+      console.error("[Admin access] Role lookup failed:", error);
+      throw new Error("Unable to verify administrator access. Please refresh and try again.");
+    }
+    return { isAdmin: data === true, email: (context.claims as { email?: string }).email ?? "" };
   });
 
 export const listLeads = createServerFn({ method: "GET" })
