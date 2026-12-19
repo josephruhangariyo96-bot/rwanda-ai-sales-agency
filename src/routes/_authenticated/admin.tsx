@@ -1,5 +1,6 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { useServerFn } from "@tanstack/react-start";
 import {
   CheckCircle2,
@@ -90,6 +91,28 @@ type Access = "loading" | "denied" | "admin";
 type Lead = Awaited<ReturnType<typeof listLeads>>[number];
 type Payment = Awaited<ReturnType<typeof listPayments>>[number];
 type AdminOrder = Tables<"orders"> & { order_items: Tables<"order_items">[] };
+type JobsEmployerRegistration = {
+  id: string;
+  payment_reference: string;
+  employer_name: string;
+  employer_email: string;
+  employer_phone: string | null;
+  company_name: string | null;
+  candidate_name: string;
+  candidate_email: string;
+  candidate_phone: string | null;
+  registration_status: string;
+  job_title: string | null;
+  job_location: string | null;
+  employment_type: string | null;
+  job_description: string | null;
+  job_requirements: string | null;
+  salary_range: string | null;
+  application_deadline: string | null;
+  job_submitted_at: string | null;
+  created_at: string;
+};
+const adminDb = supabase as unknown as SupabaseClient;
 const dateFmt = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
 const selectCls = "flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
 
@@ -193,6 +216,20 @@ function AdminPage() {
   const leadsQuery = useQuery({
     queryKey: ["admin-leads"],
     queryFn: () => fetchLeads(),
+    enabled,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  });
+  const jobsEmployerRegistrationsQuery = useQuery({
+    queryKey: ["admin-jobs-employer-registrations"],
+    queryFn: async () => {
+      const { data, error } = await adminDb
+        .from("jobs_employer_registrations")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as JobsEmployerRegistration[];
+    },
     enabled,
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,
@@ -481,10 +518,11 @@ function AdminPage() {
       </div>
       <Tabs defaultValue="leads">
         {/* prettier-ignore */}
-        <TabsList className="grid h-auto w-full grid-cols-3 md:grid-cols-13">
+        <TabsList className="grid h-auto w-full grid-cols-3 md:grid-cols-14">
           <TabsTrigger value="leads">Leads</TabsTrigger>
           <TabsTrigger value="orders">Orders</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
+          <TabsTrigger value="jobs-careers">Jobs & Careers</TabsTrigger>
           <TabsTrigger value="wallet">Wallet</TabsTrigger>
           <TabsTrigger value="crypto">Crypto providers</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
@@ -680,6 +718,98 @@ function AdminPage() {
               )}
             </div>
           )}
+        </TabsContent>
+        <TabsContent value="jobs-careers" className="mt-6">
+          <section className="space-y-4">
+            <div>
+              <h2 className="text-xl font-semibold">Employer registrations and submitted jobs</h2>
+              <p className="text-sm text-muted-foreground">
+                The employer's one-time USD 1 registration payment is reviewed in the Payments tab.
+                Candidate applications remain free.
+              </p>
+            </div>
+            {jobsEmployerRegistrationsQuery.isPending ? (
+              <p>Loading employer registrations…</p>
+            ) : jobsEmployerRegistrationsQuery.isError ? (
+              <p role="alert" className="text-destructive">
+                Employer registrations could not be loaded.
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {(jobsEmployerRegistrationsQuery.data ?? []).map((registration) => (
+                  <article
+                    key={registration.id}
+                    className="space-y-3 rounded-xl border bg-card p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-semibold">
+                        {registration.job_title ?? "Job details not submitted yet"}
+                      </h3>
+                      <Badge
+                        variant={
+                          registration.registration_status === "submitted" ? "default" : "secondary"
+                        }
+                      >
+                        {registration.registration_status.replaceAll("_", " ")}
+                      </Badge>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Payment: {registration.payment_reference} · $1 USD · Employer:{" "}
+                      {registration.employer_name} ({registration.employer_email})
+                    </p>
+                    <p className="text-sm">
+                      Selected candidate: <strong>{registration.candidate_name}</strong> ·{" "}
+                      {registration.candidate_email}
+                    </p>
+                    {registration.company_name && (
+                      <p className="text-sm">Company: {registration.company_name}</p>
+                    )}
+                    {registration.job_location && (
+                      <p className="text-sm">Location: {registration.job_location}</p>
+                    )}
+                    {registration.employment_type && (
+                      <p className="text-sm">
+                        Employment: {registration.employment_type.replaceAll("_", " ")}
+                      </p>
+                    )}
+                    {registration.job_description && (
+                      <div>
+                        <h4 className="text-sm font-semibold">Job description</h4>
+                        <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+                          {registration.job_description}
+                        </p>
+                      </div>
+                    )}
+                    {registration.job_requirements && (
+                      <div>
+                        <h4 className="text-sm font-semibold">Requirements</h4>
+                        <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+                          {registration.job_requirements}
+                        </p>
+                      </div>
+                    )}
+                    {registration.salary_range && (
+                      <p className="text-sm">Salary range: {registration.salary_range}</p>
+                    )}
+                    {registration.application_deadline && (
+                      <p className="text-sm">Deadline: {registration.application_deadline}</p>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      Submitted:{" "}
+                      {registration.job_submitted_at
+                        ? dateFmt.format(new Date(registration.job_submitted_at))
+                        : "—"}
+                    </p>
+                  </article>
+                ))}
+                {!jobsEmployerRegistrationsQuery.data?.length && (
+                  <p className="rounded-xl border bg-card p-8 text-center text-muted-foreground">
+                    No employer registrations yet.
+                  </p>
+                )}
+              </div>
+            )}
+          </section>
         </TabsContent>
         <TabsContent value="orders" className="mt-6">
           <OrdersPanel />
