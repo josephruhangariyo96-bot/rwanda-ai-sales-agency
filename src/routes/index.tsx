@@ -69,7 +69,7 @@ function Index() {
             </Button>
             <Button asChild size="lg" variant="outline">
               <a
-                href="https://github.com/josephruhangariyo96-bot/rwanda-ai-sales-agency/actions/runs/49573935549"
+                href="https://github.com/josephruhangariyo96-bot/rwanda-ai-sales-agency/actions/runs/50507325182"
                 target="_blank"
                 rel="noopener noreferrer"
               >
