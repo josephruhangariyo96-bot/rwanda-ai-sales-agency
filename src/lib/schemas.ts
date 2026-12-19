@@ -178,7 +178,7 @@ export const paymentCreateSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(255),
   phone: optText(40),
-  plan: z.enum(PLAN_KEYS),
+  plan: z.enum([...PLAN_KEYS, "mining_starter", "mining_professional", "mining_monthly"]),
   method: z.enum(["momo", "crypto"]).default("momo"),
   consent: z.literal(true),
   website: z.string().max(0).optional(),
