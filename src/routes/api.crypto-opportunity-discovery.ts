@@ -111,30 +111,36 @@ async function run(request: Request) {
           });
 
         if (insertError) throw new Error(insertError.message);
-        return { source: source.name, category: source.category, status, httpStatus };
+        return { source: source.name, category: source.category, status, httpStatus, persisted: true };
       } catch (error) {
         const detail =
           error instanceof Error ? error.message.slice(0, 240) : "Unknown source check error";
 
-        const { error: insertError } = await admin
-          .from("crypto_opportunity_source_checks")
-          .insert({
-            opportunity_id: opportunityId,
-            source_name: source.name,
-            source_url: source.url,
-            check_status: "error",
-            detail,
-          });
-
-        if (insertError) {
-          console.error(
-            "[Opportunity monitor] Could not persist check",
-            source.name,
-            insertError.message,
-          );
+        let persisted = false;
+        try {
+          const { error: insertError } = await admin
+            .from("crypto_opportunity_source_checks")
+            .insert({
+              opportunity_id: opportunityId,
+              source_name: source.name,
+              source_url: source.url,
+              check_status: "error",
+              detail,
+            });
+          if (insertError) {
+            console.error(
+              "[Opportunity monitor] Could not persist check",
+              source.name,
+              insertError.message,
+            );
+          } else {
+            persisted = true;
+          }
+        } catch (persistError) {
+          console.error("[Opportunity monitor] Persist failed", source.name, persistError);
         }
         console.error("[Opportunity monitor] Source check failed", source.name, detail);
-        return { source: source.name, category: source.category, status: "error" };
+        return { source: source.name, category: source.category, status: "error", persisted };
       }
     }),
   );
@@ -142,7 +148,7 @@ async function run(request: Request) {
   const failed = results.filter(
     (result) => result.status === "error" || result.status === "unreachable",
   ).length;
-  const persisted = results.length - results.filter((result) => result.status === "error").length;
+  const persisted = results.filter((result) => result.persisted).length;
 
   return json(
     {
