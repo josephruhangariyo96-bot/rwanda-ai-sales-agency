@@ -17,60 +17,30 @@ function interfaceBody(name) {
   return match[1];
 }
 
-const requiredMaps = [
-  {
-    name: "FileRoutesByFullPath",
-    entries: [
-      "'/wallet': typeof AuthenticatedWalletRoute",
-      "'/crypto-mining-admin': typeof AuthenticatedCryptoMiningAdminRoute",
-    ],
-  },
-  {
-    name: "FileRoutesByTo",
-    entries: [
-      "'/wallet': typeof AuthenticatedWalletRoute",
-      "'/crypto-mining-admin': typeof AuthenticatedCryptoMiningAdminRoute",
-    ],
-  },
-  {
-    name: "FileRoutesById",
-    entries: [
-      "'/_authenticated/wallet': typeof AuthenticatedWalletRoute",
-      "'/_authenticated/crypto-mining-admin': typeof AuthenticatedCryptoMiningAdminRoute",
-    ],
-  },
-  {
-    name: "AuthenticatedRouteRouteChildren",
-    entries: [
-      "AuthenticatedWalletRoute: typeof AuthenticatedWalletRoute",
-      "AuthenticatedCryptoMiningAdminRoute: typeof AuthenticatedCryptoMiningAdminRoute",
-    ],
-  },
+const requiredRoutes = [
+  { path: "/admin", route: "AdminRoute" },
+  { path: "/crypto", route: "CryptoRoute" },
+  { path: "/crypto-admin", route: "CryptoAdminRoute" },
+  { path: "/crypto-mining-admin", route: "CryptoMiningAdminRoute" },
+  { path: "/wallet", route: "WalletRoute" },
 ];
 
+const requiredMaps = ["FileRoutesByFullPath", "FileRoutesByTo", "FileRoutesById"];
 const missing = [];
-for (const map of requiredMaps) {
-  const body = interfaceBody(map.name);
-  for (const entry of map.entries) {
-    if (!body.includes(entry)) {
-      missing.push(`${map.name}: ${entry}`);
-    }
+
+for (const mapName of requiredMaps) {
+  const body = interfaceBody(mapName);
+  for (const { path, route } of requiredRoutes) {
+    const entry = `'${path}': typeof ${route}`;
+    if (!body.includes(entry)) missing.push(`${mapName}: ${entry}`);
   }
 }
 
 if (missing.length > 0) {
-  console.error(
-    "Generated TanStack route tree is missing required authenticated route registrations:",
-  );
-  for (const entry of missing) {
-    console.error(`- ${entry}`);
-  }
-  console.error(
-    "TanStack Vite generation did not register the required routes; do not hand-edit generated output.",
-  );
+  console.error("Generated TanStack route tree is missing required top-level route registrations:");
+  for (const entry of missing) console.error(`- ${entry}`);
+  console.error("Do not hand-edit generated output; fix the file-based route definitions.");
   process.exit(1);
 }
 
-console.log(
-  "Generated TanStack route tree consistently registers /wallet and /crypto-mining-admin in all route maps.",
-);
+console.log("Generated TanStack route tree registers all authenticated routes in every route map.");

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, RefreshCw, Search, Send, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,14 @@ import { CurrencyConverter } from "@/components/payment/CurrencyConverter";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/seo";
 
-export const Route = createFileRoute("/_authenticated/wallet")({
+export const Route = createFileRoute("/wallet")({
+  ssr: false,
+  beforeLoad: async ({ location }) => {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) {
+      throw redirect({ to: "/auth", search: { redirect: location.href } });
+    }
+  },
   head: () =>
     pageHead(
       "Member Wallet & P2P | Rwanda AI Sales Agency",

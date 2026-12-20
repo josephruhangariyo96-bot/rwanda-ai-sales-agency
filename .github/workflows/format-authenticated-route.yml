@@ -1,0 +1,24 @@
+name: Check authenticated route formatting
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "src/routes/crypto.tsx"
+      - ".github/workflows/format-authenticated-route.yml"
+  push:
+    branches:
+      - fix/flatten-authenticated-routes
+    paths:
+      - "src/routes/crypto.tsx"
+      - ".github/workflows/format-authenticated-route.yml"
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --no-save
+      - run: bunx prettier --check src/routes/crypto.tsx

@@ -26,7 +26,8 @@ import { MiningProviderReadOnlyStatus } from "@/components/admin/MiningProviderR
 import { OwnerPersonalMiningPanel } from "@/components/admin/OwnerPersonalMiningPanel";
 import { supabase } from "@/integrations/supabase/client";
 
-export const Route = createFileRoute("/_authenticated/crypto-mining-admin")({
+export const Route = createFileRoute("/crypto-mining-admin")({
+  ssr: false,
   beforeLoad: async ({ location }) => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) {

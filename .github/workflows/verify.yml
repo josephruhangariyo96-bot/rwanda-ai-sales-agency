@@ -44,17 +44,19 @@ jobs:
             fi
           fi
           git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' | xargs -r bunx eslint
-      - run: bun run test
+      # TanStack Router writes the generated route tree during the Vite build.
+      # Generate it before Vitest imports app-routing.test.tsx.
       - run: bun run build
+      - run: bun run test
       - name: Validate complete generated route maps
         run: bun run check:routes
       - name: Verify generated authenticated routes
         shell: bash
         run: |
           route_tree="src/routeTree.gen.ts"
-          test -f src/routes/_authenticated/wallet.tsx
-          test -f src/routes/_authenticated/crypto-mining-admin.tsx
-          for route in "'/_authenticated/wallet'" "'/_authenticated/crypto-mining-admin'"; do
+          test -f src/routes/wallet.tsx
+          test -f src/routes/crypto-mining-admin.tsx
+          for route in "'/wallet'" "'/crypto-mining-admin'"; do
             if ! grep -Fq "$route" "$route_tree"; then
               echo "::error::Generated route tree is missing $route"
               exit 1
