@@ -287,10 +287,10 @@ export function MiningProviderReadOnlyStatus() {
               {via.error instanceof Error ? via.error.message : "ViaBTC check failed."}
             </p>
           ) : null}
-          {via.data?.message ? (
+          {via.data && "message" in via.data && via.data.message ? (
             <p className="mt-2 text-xs text-muted-foreground">{via.data.message}</p>
           ) : null}
-          {via.data?.checkedAt ? (
+          {via.data && "checkedAt" in via.data && via.data.checkedAt ? (
             <p className="mt-3 text-xs text-muted-foreground">
               Checked: {new Date(via.data.checkedAt).toLocaleString()}
             </p>
@@ -305,7 +305,9 @@ export function MiningProviderReadOnlyStatus() {
               f2.isFetched,
               f2.data?.configured,
               Boolean(
-                f2.data?.connectionStatus &&
+                f2.data &&
+                "connectionStatus" in f2.data &&
+                f2.data.connectionStatus &&
                 Object.values(f2.data.connectionStatus).some((value) => value === false),
               ),
             )}
@@ -323,7 +325,7 @@ export function MiningProviderReadOnlyStatus() {
               {f2.error instanceof Error ? f2.error.message : "F2Pool check failed."}
             </p>
           ) : null}
-          {f2.data?.connectionErrors ? (
+          {f2.data && "connectionErrors" in f2.data && f2.data.connectionErrors ? (
             <p className="mt-2 text-xs text-muted-foreground">
               Endpoint diagnostics:{" "}
               {Object.entries(f2.data.connectionErrors)
@@ -332,10 +334,10 @@ export function MiningProviderReadOnlyStatus() {
                 .join(" · ") || "No endpoint errors"}
             </p>
           ) : null}
-          {f2.data?.message ? (
+          {f2.data && "message" in f2.data && f2.data.message ? (
             <p className="mt-2 text-xs text-muted-foreground">{f2.data.message}</p>
           ) : null}
-          {f2.data?.checkedAt ? (
+          {f2.data && "checkedAt" in f2.data && f2.data.checkedAt ? (
             <p className="mt-3 text-xs text-muted-foreground">
               Checked: {new Date(f2.data.checkedAt).toLocaleString()}
             </p>
@@ -359,10 +361,10 @@ export function MiningProviderReadOnlyStatus() {
               {ant.error instanceof Error ? ant.error.message : "AntPool check failed."}
             </p>
           ) : null}
-          {ant.data?.message ? (
+          {ant.data && "message" in ant.data && ant.data.message ? (
             <p className="mt-2 text-xs text-muted-foreground">{ant.data.message}</p>
           ) : null}
-          {ant.data?.checkedAt ? (
+          {ant.data && "checkedAt" in ant.data && ant.data.checkedAt ? (
             <p className="mt-3 text-xs text-muted-foreground">
               Checked: {new Date(ant.data.checkedAt).toLocaleString()}
             </p>
