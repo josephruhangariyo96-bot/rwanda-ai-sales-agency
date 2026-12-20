@@ -37,7 +37,10 @@ export const Route = createFileRoute("/_authenticated/crypto-mining-admin")({
       _user_id: data.user.id,
       _role: "admin",
     });
-    if (roleError || isAdmin !== true) {
+    if (roleError) {
+      throw new Error("Admin access could not be verified. Please refresh and try again.");
+    }
+    if (isAdmin !== true) {
       throw redirect({ to: "/" });
     }
   },
