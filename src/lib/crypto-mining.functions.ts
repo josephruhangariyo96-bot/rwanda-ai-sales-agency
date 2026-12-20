@@ -724,17 +724,19 @@ export const recordOwnerMiningPayoutEvidence = createServerFn({ method: "POST" }
     return { ok: true };
   });
 
-
-/** Confirm or reject the administrator's own provider payout evidence.
+/**
+ * Confirm or reject the administrator's own provider payout evidence.
  * This records a verified external payout; it never transfers funds or edits a member wallet.
  */
 export const reviewOwnerMiningPayoutEvidence = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((value: unknown) =>
-    z.object({
-      id: z.string().uuid(),
-      status: z.enum(["confirmed", "rejected"]),
-    }).parse(value),
+    z
+      .object({
+        id: z.string().uuid(),
+        status: z.enum(["confirmed", "rejected"]),
+      })
+      .parse(value),
   )
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
