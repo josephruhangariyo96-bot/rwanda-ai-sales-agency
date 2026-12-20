@@ -16,7 +16,12 @@ export const Route = createFileRoute("/crypto")({
       throw redirect({ to: "/auth", search: { redirect: location.href } });
     }
   },
-  head: () => pageHead("Crypto Harvest Hub", "Track verified crypto opportunities, public wallet addresses and provider-confirmed rewards.", { noindex: true }),
+  head: () =>
+    pageHead(
+      "Crypto Harvest Hub",
+      "Track verified crypto opportunities, public wallet addresses and provider-confirmed rewards.",
+      { noindex: true },
+    ),
   component: CryptoHubPage,
 });
 
