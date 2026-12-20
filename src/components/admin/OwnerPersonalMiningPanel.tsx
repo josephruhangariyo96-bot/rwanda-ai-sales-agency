@@ -30,6 +30,8 @@ type OwnerMiningPayout = {
   asset: string;
   provider: Provider;
   provider_payout_reference: string;
+  transaction_hash?: string | null;
+  evidence_url?: string | null;
   status: string;
 };
 
