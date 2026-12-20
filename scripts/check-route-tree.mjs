@@ -17,12 +17,14 @@ function interfaceBody(name) {
   return match[1];
 }
 
+// TanStack names child routes after their full file-route ancestry. Keep the
+// generated identifiers here in sync with the actual file-based route tree.
 const requiredRoutes = [
-  { path: "/admin", route: "AdminRoute" },
-  { path: "/crypto", route: "CryptoRoute" },
-  { path: "/crypto-admin", route: "CryptoAdminRoute" },
-  { path: "/crypto-mining-admin", route: "CryptoMiningAdminRoute" },
-  { path: "/wallet", route: "WalletRoute" },
+  { path: "/admin", route: "AuthenticatedAdminRoute" },
+  { path: "/crypto", route: "AuthenticatedCryptoRoute" },
+  { path: "/crypto-admin", route: "AuthenticatedCryptoAdminRoute" },
+  { path: "/crypto-mining-admin", route: "AuthenticatedCryptoMiningAdminRoute" },
+  { path: "/wallet", route: "AuthenticatedWalletRoute" },
 ];
 
 const requiredMaps = ["FileRoutesByFullPath", "FileRoutesByTo", "FileRoutesById"];
@@ -37,7 +39,7 @@ for (const mapName of requiredMaps) {
 }
 
 if (missing.length > 0) {
-  console.error("Generated TanStack route tree is missing required top-level route registrations:");
+  console.error("Generated TanStack route tree is missing required authenticated route registrations:");
   for (const entry of missing) console.error(`- ${entry}`);
   console.error("Do not hand-edit generated output; fix the file-based route definitions.");
   process.exit(1);
