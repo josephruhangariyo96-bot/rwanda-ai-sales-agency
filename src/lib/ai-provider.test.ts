@@ -429,7 +429,6 @@ describe("generateWithFreeProviders", () => {
       "nvidia/nemotron-3.5-lightning:free",
       "nvidia/nemotron-3.5-super-vl:free",
       "z-ai/glm-5.3:free",
-      "perplexity/decider-v1.3:free",
     ]);
     expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(
       true,
