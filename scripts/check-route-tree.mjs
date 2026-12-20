@@ -17,14 +17,14 @@ function interfaceBody(name) {
   return match[1];
 }
 
-// TanStack names child routes after their full file-route ancestry. Keep the
-// generated identifiers here in sync with the actual file-based route tree.
+// FullPath/To use public paths; FileRoutesById uses the full file-route ID,
+// including the authenticated layout prefix.
 const requiredRoutes = [
-  { path: "/admin", route: "AuthenticatedAdminRoute" },
-  { path: "/crypto", route: "AuthenticatedCryptoRoute" },
-  { path: "/crypto-admin", route: "AuthenticatedCryptoAdminRoute" },
-  { path: "/crypto-mining-admin", route: "AuthenticatedCryptoMiningAdminRoute" },
-  { path: "/wallet", route: "AuthenticatedWalletRoute" },
+  { path: "/admin", id: "/_authenticated/admin", route: "AuthenticatedAdminRoute" },
+  { path: "/crypto", id: "/_authenticated/crypto", route: "AuthenticatedCryptoRoute" },
+  { path: "/crypto-admin", id: "/_authenticated/crypto-admin", route: "AuthenticatedCryptoAdminRoute" },
+  { path: "/crypto-mining-admin", id: "/_authenticated/crypto-mining-admin", route: "AuthenticatedCryptoMiningAdminRoute" },
+  { path: "/wallet", id: "/_authenticated/wallet", route: "AuthenticatedWalletRoute" },
 ];
 
 const requiredMaps = ["FileRoutesByFullPath", "FileRoutesByTo", "FileRoutesById"];
@@ -32,8 +32,9 @@ const missing = [];
 
 for (const mapName of requiredMaps) {
   const body = interfaceBody(mapName);
-  for (const { path, route } of requiredRoutes) {
-    const entry = `'${path}': typeof ${route}`;
+  for (const { path, id, route } of requiredRoutes) {
+    const key = mapName === "FileRoutesById" ? id : path;
+    const entry = `'${key}': typeof ${route}`;
     if (!body.includes(entry)) missing.push(`${mapName}: ${entry}`);
   }
 }
