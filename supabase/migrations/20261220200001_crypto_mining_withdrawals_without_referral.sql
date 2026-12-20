@@ -183,6 +183,8 @@ begin
     where s.member_user_id = v_member
       and s.net_profit_usd is not null
       and s.net_profit_usd > 0
+      and s.verified_at is not null
+      and s.verified_by is not null
     order by s.verified_at, s.id
     for update
   loop
