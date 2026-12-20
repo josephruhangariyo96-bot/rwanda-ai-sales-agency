@@ -392,7 +392,9 @@ function CryptoHarvestLanding() {
             byagenzuwe. Nta rental iriho ubu yemejwe; ntukohereze amafaranga ku muntu ku giti cye.
           </p>
           <Button asChild className="mt-4" variant="outline">
-            <Link to="/crypto-contracts">Reba rental contracts <ArrowRight className="ml-2 size-4" /></Link>
+            <Link to="/crypto-contracts">
+              Reba rental contracts <ArrowRight className="ml-2 size-4" />
+            </Link>
           </Button>
         </article>
       </section>
