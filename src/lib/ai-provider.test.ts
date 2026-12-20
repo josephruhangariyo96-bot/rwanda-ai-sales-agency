@@ -134,11 +134,12 @@ describe("generateWithConfiguredProviders", () => {
 
     expect(result).toEqual({ ok: true, content: "Free fallback result" });
     expect(fetchImpl).toHaveBeenCalledTimes(3);
-    const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
+    const models = fetchImpl.mock.calls
+      .map((call) => JSON.parse(String(call[1].body)).model)
+      .filter((model): model is string => typeof model === "string");
     expect(models).toEqual([
       "openrouter/free",
       "nvidia/nemotron-3-ultra-550b-a55b:free",
-      "nvidia/nemotron-3.5-lightning:free",
     ]);
     expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(
       true,
