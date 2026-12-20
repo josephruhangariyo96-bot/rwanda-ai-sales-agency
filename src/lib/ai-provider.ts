@@ -103,11 +103,16 @@ function readChatCompletionText(message: { content?: unknown }): string {
   const content = message.content;
   if (typeof content === "string") return content.trim();
   if (Array.isArray(content)) {
-    return content.map((part) =>
-      typeof part === "string" ? part :
-      typeof part === "object" && part !== null && "text" in part
-        ? String((part as { text?: unknown }).text ?? "") : "",
-    ).join(" ").trim();;
+    return content
+      .map((part) => {
+        if (typeof part === "string") return part;
+        if (typeof part === "object" && part !== null && "text" in part) {
+          return String((part as { text?: unknown }).text ?? "");
+        }
+        return "";
+      })
+      .join(" ")
+      .trim();
   }
   return "";
 }
