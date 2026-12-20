@@ -198,9 +198,9 @@ export function OwnerPersonalMiningPanel() {
       <div>
         <h2 className="text-2xl font-bold">Admin personal mining — separate account</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          This ledger is isolated from member balances and platform commissions. Add your own ASIC
-          and record provider payout evidence here. A saved device is not a live miner, and a
-          submitted payout is not confirmed income.
+          {
+            "This ledger is separate from member balances and platform commissions. Register rented equipment or contracted mining power here, then add provider payout evidence. A registered rental is not a live miner; submitted payout evidence is not confirmed income."
+          }
         </p>
       </div>
 
@@ -258,12 +258,12 @@ export function OwnerPersonalMiningPanel() {
             required
             minLength={2}
             maxLength={120}
-            placeholder="My Antminer"
+            placeholder="My rented mining device"
           />
         </div>
         <div className="space-y-1">
           <Label>Model (optional)</Label>
-          <Input name="device_model" placeholder="Antminer model" />
+          <Input name="device_model" placeholder="Provider device model" />
         </div>
         <div className="space-y-1">
           <Label>Worker name</Label>
