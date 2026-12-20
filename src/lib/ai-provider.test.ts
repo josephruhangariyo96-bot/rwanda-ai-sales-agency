@@ -151,7 +151,9 @@ describe("generateWithConfiguredProviders", () => {
     expect(logged).not.toContain("private OpenRouter response body");
   });
 
-  it("returns a safe timeout result when Gemini times out and no fallback is configured", async () => {
+  it(
+    "returns a safe timeout result when Gemini times out and no fallback is configured",
+    async () => {
     const timeout = Object.assign(new Error("private timeout details"), { name: "AbortError" });
     const fetchImpl = vi.fn(async (_url: string, _init: RequestInit) => {
       throw timeout;
@@ -167,7 +169,8 @@ describe("generateWithConfiguredProviders", () => {
     expect(result).toEqual({ ok: false, error: "provider_timeout" });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(warn.mock.calls)).not.toContain("private timeout details");
-  });
+    },
+  );;
 
   it("returns a safe timeout result when the final OpenRouter key times out", async () => {
     const timeout = Object.assign(new Error("private timeout details"), { name: "AbortError" });
