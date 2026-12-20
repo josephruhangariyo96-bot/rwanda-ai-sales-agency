@@ -1,5 +1,5 @@
 begin;
-select plan(10);
+select plan(9);
 
 select ok(
   to_regprocedure('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)') is not null,
@@ -12,22 +12,22 @@ select ok(
 );
 select ok(
   position('set status = ''paid''' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
-  'paid branch transitions the withdrawal request'
+  'paid branch transitions the member withdrawal request'
 );
 select ok(
-  position('crypto_referral_commissions' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
-  and position('payout_reference = v_reference' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
-  'paid branch updates linked referral commission with provider reference'
+  position('update public.crypto_referral_commissions' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0,
+  'member payout does not mark the referral commission as externally paid'
 );
 select ok(
-  position('owner_commission_ledger' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
-  and position('paid_at = now()' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
-  'paid branch updates owner commission and paid timestamp'
+  position('update public.owner_commission_ledger' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  and position('member_withdrawal_status' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  and position('set status = ''paid''' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) < position('elsif p_decision = ''reject''' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))),
+  'owner commission stays an approved credit and records member payout evidence separately'
 );
 select ok(
-  position('get diagnostics v_rows = row_count' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  position('select count(*) into v_rows' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
   and position('expected exactly one approved' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
-  'paid branch fails closed unless exactly one of each linked commission is updated'
+  'paid branch fails closed unless linked referral and owner credits exist exactly once'
 );
 select ok(
   position('idempotent_replay' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
@@ -35,16 +35,12 @@ select ok(
   'paid replay is idempotent and requires payout evidence'
 );
 select ok(
-  to_regclass('public.crypto_referral_mining_withdrawal_payout_ref_uidx') is not null,
-  'referral payout reference is unique for paid mining withdrawals'
-);
-select ok(
-  to_regclass('public.owner_mining_withdrawal_payout_ref_uidx') is not null,
-  'owner commission payout reference is unique for paid mining withdrawals'
-);
-select ok(
   position('status = ''reversed''' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
   'rejection continues to reverse unpaid commissions'
+);
+select ok(
+  position('crypto_audit_events' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
+  'withdrawal decisions continue to be audited'
 );
 
 select * from finish();
