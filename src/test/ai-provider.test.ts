@@ -168,9 +168,15 @@ describe("OpenRouter free-model generation", () => {
   });
 
   it("extracts text from multipart OpenRouter message content", async () => {
-    const fetcher = vi.fn(async () => new Response(JSON.stringify({
-      choices: [{ message: { content: [{ type: "text", text: "A polished draft." }] } }],
-    }), { status: 200 }));
+    const fetcher = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            choices: [{ message: { content: [{ type: "text", text: "A polished draft." }] } }],
+          }),
+          { status: 200 },
+        ),
+    );
     expect(await generateWithOpenRouter(INPUT, fetcher)).toEqual({
       ok: true,
       content: "A polished draft.",
@@ -309,7 +315,10 @@ describe("configured AI provider fallback", () => {
     const fetcher = vi.fn(async (_url: string, init: RequestInit) => {
       const body = JSON.parse(String(init.body));
       if (body.model === "openrouter/free") {
-        return new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), { status: 200 });
+        return new Response(
+          JSON.stringify({ choices: [{ message: { content: "" } }] }),
+          { status: 200 },
+        );
       }
       return new Response(JSON.stringify(successBody), { status: 200 });
     });
@@ -320,7 +329,9 @@ describe("configured AI provider fallback", () => {
       fetcher,
     );
     expect(result).toEqual({ ok: true, content: "A polished draft." });
-    expect(JSON.parse(String(fetcher.mock.calls[1][1].body)).model).toBe("nvidia/nemotron-3-ultra-550b-a55b:free");
+    expect(JSON.parse(String(fetcher.mock.calls[1][1].body)).model).toBe(
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+    );
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
