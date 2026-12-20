@@ -308,7 +308,7 @@ describe("configured AI provider fallback", () => {
     );
 
     expect(result).toEqual({ ok: true, content: "A polished draft." });
-    expect(fetcher).toHaveBeenCalledTimes(8);
+    expect(fetcher).toHaveBeenCalledTimes(7);
     expect(new Headers(fetcher.mock.calls.at(-1)?.[1].headers).get("Authorization")).toBe(
       "Bearer working-key",
     );
