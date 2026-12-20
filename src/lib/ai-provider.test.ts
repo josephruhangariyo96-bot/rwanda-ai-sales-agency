@@ -110,6 +110,34 @@ describe("generateWithConfiguredProviders", () => {
     });
   });
 
+
+
+  it("does not invoke Vercel AI Gateway as an implicit fallback", async () => {
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(new Response("Gemini denied", { status: 403 }))
+      .mockResolvedValueOnce(new Response("OpenRouter denied", { status: 403 }));
+
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const result = await generateWithConfiguredProviders(
+      input,
+      {
+        geminiApiKey: "gemini-key",
+        openRouterApiKeys: ["router-key"],
+        aiGatewayApiKey: "gateway-key",
+      },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({ ok: false, error: "openrouter_access_denied" });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(fetchImpl.mock.calls.map((call) => call[0])).toEqual([
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+      "https://openrouter.ai/api/v1/chat/completions",
+    ]);
+    expect(warn).toHaveBeenCalled();
+  });
+
   it("returns the last provider failure when every configured provider fails", async () => {
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
