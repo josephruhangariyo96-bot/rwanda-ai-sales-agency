@@ -18,7 +18,14 @@ select ok(
 );
 
 select ok(
-  not has_function_privilege('public','public.create_jobs_employer_registration(jsonb,text)','EXECUTE'),
+  not exists (
+    select 1
+    from pg_proc p
+    cross join lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) acl
+    where p.oid = to_regprocedure('public.create_jobs_employer_registration(jsonb,text)')
+      and acl.grantee = 0
+      and acl.privilege_type = 'EXECUTE'
+  ),
   'PUBLIC has no direct execute privilege on employer registration RPC'
 );
 
