@@ -219,7 +219,7 @@ export async function generateWithGemini(
   const timeout = setTimeout(() => controller.abort(), 25_000);
   try {
     const response = await fetchImpl(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.7-flash:generateContent",
       {
         method: "POST",
         headers: {
@@ -441,7 +441,7 @@ export async function generateWithGeminiTTS(
   const timeout = setTimeout(() => controller.abort(), 60_000);
   try {
     const response = await fetchImpl(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.7-flash-lite-tts:generateContent",
       {
         method: "POST",
         headers: {
