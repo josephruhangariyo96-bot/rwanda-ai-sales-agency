@@ -110,6 +110,41 @@ describe("generateWithConfiguredProviders", () => {
     });
   });
 
+  it("falls back to free OpenRouter models when configured generation returns empty content", async () => {
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: "Free fallback result" } }] }),
+          { status: 200 },
+        ),
+      );
+
+    const result = await generateWithConfiguredProviders(
+      input,
+      { openRouterApiKeys: ["router-key"] },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({ ok: true, content: "Free fallback result" });
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+    const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
+    expect(models).toEqual([
+      "openrouter/free",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "nvidia/nemotron-3.5-lightning:free",
+    ]);
+    expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(
+      true,
+    );
+  });
+
   it("does not invoke Vercel AI Gateway as an implicit fallback", async () => {
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
