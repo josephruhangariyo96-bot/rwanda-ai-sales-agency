@@ -82,12 +82,35 @@ export async function generateWithFreeProviders(
   for (const apiKey of keys) {
     lastResult = await generateWithOpenRouter({ ...input, apiKey }, fetchImpl);
     if (lastResult.ok) return lastResult;
+    // A few free-router endpoints may return HTTP 200 without message text.
+    // Retry once with a documented free-only model; never route to paid models.
+    if (lastResult.error === "empty_response") {
+      const fallback = await generateWithOpenRouter(
+        { ...input, apiKey, model: "nvidia/nemotron-3-ultra-550b-a55b:free" },
+        fetchImpl,
+      );
+      if (fallback.ok) return fallback;
+      lastResult = fallback;
+    }
     console.warn("[AI] Free OpenRouter provider unavailable", { error: lastResult.error });
   }
   return lastResult;
 }
 
 type GatewayFetch = (input: string, init: RequestInit) => Promise<Response>;
+
+function readChatCompletionText(message: { content?: unknown }): string {
+  const content = message.content;
+  if (typeof content === "string") return content.trim();
+  if (Array.isArray(content)) {
+    return content.map((part) =>
+      typeof part === "string" ? part :
+      typeof part === "object" && part !== null && "text" in part
+        ? String((part as { text?: unknown }).text ?? "") : "",
+    ).join("\\n").trim();
+  }
+  return "";
+}
 
 export async function generateWithGateway(
   input: { apiKey: string; systemPrompt: string; userPrompt: string },
@@ -209,7 +232,7 @@ export async function generateWithGemini(
 
 /** OpenRouter's free-model router. Requires a server-side key; free model availability and limits are provider-controlled. */
 export async function generateWithOpenRouter(
-  input: { apiKey: string; systemPrompt: string; userPrompt: string },
+  input: { apiKey: string; systemPrompt: string; userPrompt: string; model?: string },
   fetchImpl: GatewayFetch = fetch,
 ): Promise<GatewayResult> {
   const apiKey = input.apiKey.trim();
@@ -227,7 +250,7 @@ export async function generateWithOpenRouter(
         "X-Title": "AI World Studio",
       },
       body: JSON.stringify({
-        model: "openrouter/free",
+        model: input.model ?? "openrouter/free",
         temperature: 0.45,
         max_tokens: 1600,
         messages: [
@@ -248,13 +271,13 @@ export async function generateWithOpenRouter(
       return { ok: false, error: "provider_error" };
     }
 
-    let payload: { choices?: Array<{ message?: { content?: string | null } }> };
+    let payload: { choices?: Array<{ message?: { content?: unknown } }> };
     try {
       payload = (await response.json()) as typeof payload;
     } catch {
       return { ok: false, error: "provider_error" };
     }
-    const content = payload.choices?.[0]?.message?.content?.trim();
+    const content = readChatCompletionText(payload.choices?.[0]?.message ?? {});
     if (!content) return { ok: false, error: "empty_response" };
     return { ok: true, content };
   } catch (error) {
