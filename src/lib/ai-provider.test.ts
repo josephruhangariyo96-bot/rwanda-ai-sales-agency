@@ -205,7 +205,10 @@ describe("generateWithFreeProviders", () => {
         new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), { status: 200 }),
       )
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ choices: [{ message: { content: "Recovered free response" } }] }), { status: 200 }),
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: "Recovered free response" } }] }),
+          { status: 200 },
+        ),
       );
 
     const result = await generateWithFreeProviders(
@@ -223,6 +226,8 @@ describe("generateWithFreeProviders", () => {
       "nvidia/nemotron-3.5-lightning:free",
       "nvidia/nemotron-3.5-super-vl:free",
     ]);
-    expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(true);
+    expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(
+      true,
+    );
   });
 });
