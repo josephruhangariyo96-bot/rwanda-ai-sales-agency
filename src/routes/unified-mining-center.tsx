@@ -4,11 +4,36 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { pageHead } from "@/lib/seo";
 
 const items = [
-  ["Mining rentals & contracts", "Review verified provider offers, fees and payout terms.", "/crypto-contracts", "Review offers"],
-  ["Free opportunities", "Explore free learning, faucets, testnets and campaigns.", "/crypto-harvest-hub", "Explore opportunities"],
-  ["Mining memberships", "Review membership access and duration.", "/mining-memberships", "View memberships"],
-  ["Member mining account", "Review your requests, settlements and withdrawal status.", "/crypto", "Open member account"],
-  ["Admin personal mining", "Manage the owner's separate devices and payout evidence.", "/crypto-mining-admin", "Open admin mining"],
+  [
+    "Mining rentals & contracts",
+    "Review verified provider offers, fees and payout terms.",
+    "/crypto-contracts",
+    "Review offers",
+  ],
+  [
+    "Free opportunities",
+    "Explore free learning, faucets, testnets and campaigns.",
+    "/crypto-harvest-hub",
+    "Explore opportunities",
+  ],
+  [
+    "Mining memberships",
+    "Review membership access and duration.",
+    "/mining-memberships",
+    "View memberships",
+  ],
+  [
+    "Member mining account",
+    "Review your requests, settlements and withdrawal status.",
+    "/crypto",
+    "Open member account",
+  ],
+  [
+    "Admin personal mining",
+    "Manage the owner's separate devices and payout evidence.",
+    "/crypto-mining-admin",
+    "Open admin mining",
+  ],
 ] as const;
 
 const icons = [Pickaxe, Gift, ShieldCheck, UserRound, Wallet];
@@ -39,15 +64,23 @@ function UnifiedMiningCenterPage() {
             profit. No hashrate, rental availability or return is guaranteed.
           </p>
         </section>
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Mining destinations">
+        <section
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          aria-label="Mining destinations"
+        >
           {items.map(([title, description, href, action], index) => {
             const Icon = icons[index];
             return (
               <article key={href} className="flex flex-col rounded-2xl border bg-card p-5">
                 <Icon className="size-6 text-primary" />
                 <h2 className="mt-3 font-semibold">{title}</h2>
-                <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">{description}</p>
-                <Link to={href} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary">
+                <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
+                  {description}
+                </p>
+                <Link
+                  to={href}
+                  className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"
+                >
                   {action}
                   <ArrowRight className="size-4" />
                 </Link>
