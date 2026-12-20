@@ -26,7 +26,7 @@ select ok(
   and to_regprocedure('public.lookup_jobs_employer_registration(text,text,text)') is not null
   and to_regprocedure('public.submit_jobs_employer_job_details(text,text,jsonb,text)') is not null
   and to_regprocedure('public.lookup_jobs_employer_registration(text,text)') is null
-  and to_regprocedure('public.submit_jobs_employer_job_details(text,text,jsonb)') is null,
+  and to_regprocedure('public.submit_jobs_employer_job_details(text,text,jsonb,text)') is null,
   'employer registration, lookup and gated job submission RPCs exist'
 );
 select ok(
@@ -43,12 +43,12 @@ select ok(
   'employer must identify a candidate with an existing free Jobs & Careers application'
 );
 select ok(
-  position('v_payment.status <> ''verified''' in pg_get_functiondef('public.submit_jobs_employer_job_details(text,text,jsonb)'::regprocedure)) > 0,
+  position('v_payment.status <> ''verified''' in pg_get_functiondef('public.submit_jobs_employer_job_details(text,text,jsonb,text)'::regprocedure)) > 0,
   'job details cannot be submitted until the linked payment is verified'
 );
 select ok(
-  position('job_submitted_at is not null' in lower(pg_get_functiondef('public.submit_jobs_employer_job_details(text,text,jsonb)'::regprocedure))) > 0
-  and position('already_submitted' in pg_get_functiondef('public.submit_jobs_employer_job_details(text,text,jsonb)'::regprocedure)) > 0,
+  position('job_submitted_at is not null' in lower(pg_get_functiondef('public.submit_jobs_employer_job_details(text,text,jsonb,text)'::regprocedure))) > 0
+  and position('already_submitted' in pg_get_functiondef('public.submit_jobs_employer_job_details(text,text,jsonb,text)'::regprocedure)) > 0,
   'the same one-time registration cannot submit job details twice'
 );
 
