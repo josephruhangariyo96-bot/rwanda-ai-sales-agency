@@ -23,14 +23,18 @@ select ok(
 );
 select ok(
   to_regprocedure('public.create_jobs_employer_registration(jsonb,text)') is not null
-  and to_regprocedure('public.lookup_jobs_employer_registration(text,text)') is not null
-  and to_regprocedure('public.submit_jobs_employer_job_details(text,text,jsonb)') is not null,
+  and to_regprocedure('public.lookup_jobs_employer_registration(text,text,text)') is not null
+  and to_regprocedure('public.submit_jobs_employer_job_details(text,text,jsonb,text)') is not null
+  and to_regprocedure('public.lookup_jobs_employer_registration(text,text)') is null
+  and to_regprocedure('public.submit_jobs_employer_job_details(text,text,jsonb)') is null,
   'employer registration, lookup and gated job submission RPCs exist'
 );
 select ok(
   has_function_privilege('anon','public.create_jobs_employer_registration(jsonb,text)','EXECUTE')
-  and has_function_privilege('anon','public.lookup_jobs_employer_registration(text,text)','EXECUTE')
-  and has_function_privilege('anon','public.submit_jobs_employer_job_details(text,text,jsonb)','EXECUTE'),
+  and has_function_privilege('service_role','public.lookup_jobs_employer_registration(text,text,text)','EXECUTE')
+  and has_function_privilege('service_role','public.submit_jobs_employer_job_details(text,text,jsonb,text)','EXECUTE')
+  and not has_function_privilege('anon','public.lookup_jobs_employer_registration(text,text,text)','EXECUTE')
+  and not has_function_privilege('anon','public.submit_jobs_employer_job_details(text,text,jsonb,text)','EXECUTE'),
   'public RPCs expose only the validated employer workflow'
 );
 select ok(
@@ -56,7 +60,10 @@ select ok(
 select ok(
   position('consume_jobs_employer_registration_attempt' in pg_get_functiondef('public.create_jobs_employer_registration(jsonb,text)'::regprocedure)) > 0
   and position('rate_limited' in pg_get_functiondef('public.create_jobs_employer_registration(jsonb,text)'::regprocedure)) > 0
-  and position('not_found' in pg_get_functiondef('public.create_jobs_employer_registration(jsonb,text)'::regprocedure)) > 0,
+  and position('consume_jobs_employer_registration_attempt' in pg_get_functiondef('public.lookup_jobs_employer_registration(text,text,text)'::regprocedure)) > 0
+  and position('consume_jobs_employer_registration_attempt' in pg_get_functiondef('public.submit_jobs_employer_job_details(text,text,jsonb,text)'::regprocedure)) > 0
+  and position('rate_limited' in pg_get_functiondef('public.lookup_jobs_employer_registration(text,text,text)'::regprocedure)) > 0
+  and position('rate_limited' in pg_get_functiondef('public.submit_jobs_employer_job_details(text,text,jsonb,text)'::regprocedure)) > 0,
   'candidate lookup is rate limited before lookup and does not return candidate-existence details'
 );
 
