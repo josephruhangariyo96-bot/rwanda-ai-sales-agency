@@ -142,9 +142,7 @@ describe("generateWithConfiguredProviders", () => {
       "nvidia/nemotron-3-ultra-550b-a55b:free",
     ]);
     expect(
-      models.every(
-        (model) => model === "openrouter/free" || model.endsWith(":free"),
-      ),
+      models.every((model) => model === "openrouter/free" || model.endsWith(":free")),
     ).toBe(true);
   });
 
@@ -212,9 +210,7 @@ describe("generateWithConfiguredProviders", () => {
     const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
     expect(models).toEqual(["openrouter/free", "nvidia/nemotron-3-ultra-550b-a55b:free"]);
     expect(
-      models.every(
-        (model) => model === "openrouter/free" || model.endsWith(":free"),
-      ),
+      models.every((model) => model === "openrouter/free" || model.endsWith(":free")),
     ).toBe(true);
   });
 
@@ -332,9 +328,7 @@ describe("generateWithFreeProviders", () => {
       "nvidia/nemotron-3.5-super-vl:free",
     ]);
     expect(
-      models.every(
-        (model) => model === "openrouter/free" || model.endsWith(":free"),
-      ),
+      models.every((model) => model === "openrouter/free" || model.endsWith(":free")),
     ).toBe(true);
   });
 
@@ -360,9 +354,7 @@ describe("generateWithFreeProviders", () => {
     const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
     expect(models).toEqual(["openrouter/free", "nvidia/nemotron-3-ultra-550b-a55b:free"]);
     expect(
-      models.every(
-        (model) => model === "openrouter/free" || model.endsWith(":free"),
-      ),
+      models.every((model) => model === "openrouter/free" || model.endsWith(":free")),
     ).toBe(true);
   });
 
@@ -389,9 +381,7 @@ describe("generateWithFreeProviders", () => {
     const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
     expect(models).toEqual(["openrouter/free", "nvidia/nemotron-3-ultra-550b-a55b:free"]);
     expect(
-      models.every(
-        (model) => model === "openrouter/free" || model.endsWith(":free"),
-      ),
+      models.every((model) => model === "openrouter/free" || model.endsWith(":free")),
     ).toBe(true);
   });
 });
