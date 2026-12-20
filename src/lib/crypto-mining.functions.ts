@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertModuleAccess } from "@/lib/module-access";
-import { publicClient } from "@/lib/public.server";
+import { getAdmin, publicClient } from "@/lib/public.server";
 
 type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 async function assertAdmin(ctx: Ctx) {
@@ -615,8 +615,10 @@ export const listOwnerPersonalMining = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
+    // These private owner tables intentionally have no client-facing RLS policies.
+    // Use the service-role client only after verifying the caller's admin role.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const db = context.supabase as any;
+    const db = (await getAdmin()) as any;
     const [devices, payouts] = await Promise.all([
       db
         .from("owner_mining_devices")
@@ -646,8 +648,10 @@ export const createOwnerMiningDevice = createServerFn({ method: "POST" })
   .validator((value: unknown) => ownerMiningDeviceInput.parse(value))
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
+    // These private owner tables intentionally have no client-facing RLS policies.
+    // Use the service-role client only after verifying the caller's admin role.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const db = context.supabase as any;
+    const db = (await getAdmin()) as any;
     const { data: row, error } = await db
       .from("owner_mining_devices")
       .insert({
@@ -681,24 +685,28 @@ export const recordOwnerMiningPayoutEvidence = createServerFn({ method: "POST" }
           .regex(/^[A-Z0-9]{2,12}$/)
           .default("BTC"),
         provider_payout_reference: z.string().trim().min(3).max(180),
-        transaction_hash: z.string().trim().min(12).max(180).optional(),
-        evidence_url: httpsUrl.optional(),
+        transaction_hash: z.string().trim().min(12).max(180),
+        evidence_url: httpsUrl,
       })
       .parse(value),
   )
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
+    // These private owner tables intentionally have no client-facing RLS policies.
+    // Use the service-role client only after verifying the caller's admin role.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const db = context.supabase as any;
+    const db = (await getAdmin()) as any;
     if (data.device_id) {
       const { data: device, error: deviceError } = await db
         .from("owner_mining_devices")
-        .select("id")
+        .select("id,provider")
         .eq("id", data.device_id)
         .eq("owner_user_id", context.userId)
         .maybeSingle();
-      if (deviceError || !device) {
-        throw new Error("The selected device is not in your personal mining account.");
+      if (deviceError || !device || device.provider !== data.provider) {
+        throw new Error(
+          "The selected device must belong to your personal mining account and use the same provider.",
+        );
       }
     }
     const { error } = await db.from("owner_mining_payouts").insert({
@@ -714,6 +722,61 @@ export const recordOwnerMiningPayoutEvidence = createServerFn({ method: "POST" }
       );
     }
     return { ok: true };
+  });
+
+/**
+ * Confirm or reject the administrator's own provider payout evidence.
+ * This records a verified external payout; it never transfers funds or edits a member wallet.
+ */
+export const reviewOwnerMiningPayoutEvidence = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((value: unknown) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        status: z.enum(["confirmed", "rejected"]),
+      })
+      .parse(value),
+  )
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context);
+    // Confirmation requires a blockchain transaction hash and HTTPS evidence URL,
+    // enforced both here and by the database constraint.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = (await getAdmin()) as any;
+    const { data: existing, error: lookupError } = await db
+      .from("owner_mining_payouts")
+      .select("id,transaction_hash,evidence_url,status")
+      .eq("id", data.id)
+      .eq("owner_user_id", context.userId)
+      .maybeSingle();
+    if (lookupError || !existing || existing.status !== "pending_evidence") {
+      throw new Error("This personal payout is missing, or has already been reviewed.");
+    }
+    if (
+      data.status === "confirmed" &&
+      (typeof existing.transaction_hash !== "string" ||
+        existing.transaction_hash.trim().length < 12 ||
+        typeof existing.evidence_url !== "string" ||
+        !existing.evidence_url.startsWith("https://"))
+    ) {
+      throw new Error("A valid transaction hash and HTTPS provider evidence URL are required.");
+    }
+    const { data: updated, error } = await db
+      .from("owner_mining_payouts")
+      .update({
+        status: data.status,
+        confirmed_at: data.status === "confirmed" ? new Date().toISOString() : null,
+      })
+      .eq("id", data.id)
+      .eq("owner_user_id", context.userId)
+      .eq("status", "pending_evidence")
+      .select("id")
+      .maybeSingle();
+    if (error || !updated) {
+      throw new Error("Personal payout review could not be saved. Refresh and check its status.");
+    }
+    return { ok: true, status: data.status };
   });
 
 export const getMyMiningMembership = createServerFn({ method: "GET" })

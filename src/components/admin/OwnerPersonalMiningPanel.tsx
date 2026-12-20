@@ -10,6 +10,7 @@ import {
   createOwnerMiningDevice,
   listOwnerPersonalMining,
   recordOwnerMiningPayoutEvidence,
+  reviewOwnerMiningPayoutEvidence,
 } from "@/lib/crypto-mining.functions";
 
 type Provider = "viabtc" | "f2pool" | "antpool" | "other";
@@ -29,6 +30,8 @@ type OwnerMiningPayout = {
   asset: string;
   provider: Provider;
   provider_payout_reference: string;
+  transaction_hash?: string | null;
+  evidence_url?: string | null;
   status: string;
 };
 
@@ -44,6 +47,7 @@ export function OwnerPersonalMiningPanel() {
   const load = useServerFn(listOwnerPersonalMining);
   const saveDevice = useServerFn(createOwnerMiningDevice);
   const savePayout = useServerFn(recordOwnerMiningPayoutEvidence);
+  const reviewPayout = useServerFn(reviewOwnerMiningPayoutEvidence);
   const [busy, setBusy] = useState(false);
   const query = useQuery({
     queryKey: ["owner-personal-mining"],
@@ -79,6 +83,30 @@ export function OwnerPersonalMiningPanel() {
       await refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Device could not be saved.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onReviewPayout = async (id: string, status: "confirmed" | "rejected") => {
+    if (
+      status === "confirmed" &&
+      !window.confirm(
+        "Confirm that you independently checked the provider payout and the transaction on the relevant blockchain explorer?",
+      )
+    )
+      return;
+    setBusy(true);
+    try {
+      await reviewPayout({ data: { id, status } });
+      toast.success(
+        status === "confirmed"
+          ? "Personal mining payout evidence confirmed. No funds were transferred."
+          : "Personal mining payout evidence rejected.",
+      );
+      await refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Personal payout review failed.");
     } finally {
       setBusy(false);
     }
@@ -331,12 +359,12 @@ export function OwnerPersonalMiningPanel() {
           <Input name="provider_payout_reference" minLength={3} maxLength={180} required />
         </div>
         <div className="space-y-1">
-          <Label>Transaction hash (optional)</Label>
-          <Input name="transaction_hash" minLength={12} maxLength={180} />
+          <Label>Transaction hash</Label>
+          <Input name="transaction_hash" minLength={12} maxLength={180} required />
         </div>
         <div className="space-y-1">
-          <Label>Evidence URL (optional)</Label>
-          <Input name="evidence_url" type="url" placeholder="https://…" />
+          <Label>HTTPS provider / explorer evidence URL</Label>
+          <Input name="evidence_url" type="url" placeholder="https://…" required />
         </div>
         <Button type="submit" disabled={busy} className="sm:col-span-2">
           {busy ? "Saving…" : "Save payout evidence"}
@@ -355,7 +383,7 @@ export function OwnerPersonalMiningPanel() {
               key={payout.id}
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3 text-sm"
             >
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="font-medium">
                   {payout.amount} {payout.asset}
                 </p>
@@ -363,10 +391,48 @@ export function OwnerPersonalMiningPanel() {
                   {providerLabel[payout.provider as Provider]} · Ref:{" "}
                   {payout.provider_payout_reference}
                 </p>
+                {payout.transaction_hash ? (
+                  <p className="mt-1 break-all font-mono text-xs text-muted-foreground">
+                    Transaction: {payout.transaction_hash}
+                  </p>
+                ) : null}
+                {payout.evidence_url ? (
+                  <a
+                    className="mt-1 inline-block break-all text-xs text-primary underline"
+                    href={payout.evidence_url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open payout evidence
+                  </a>
+                ) : null}
               </div>
-              <Badge variant={payout.status === "confirmed" ? "default" : "secondary"}>
-                {payout.status.replaceAll("_", " ")}
-              </Badge>
+              <div className="flex items-center gap-2">
+                <Badge variant={payout.status === "confirmed" ? "default" : "secondary"}>
+                  {payout.status.replaceAll("_", " ")}
+                </Badge>
+                {payout.status === "pending_evidence" ? (
+                  <>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={busy || !payout.transaction_hash || !payout.evidence_url}
+                      onClick={() => void onReviewPayout(payout.id, "confirmed")}
+                    >
+                      Confirm verified payout
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => void onReviewPayout(payout.id, "rejected")}
+                    >
+                      Reject
+                    </Button>
+                  </>
+                ) : null}
+              </div>
             </article>
           ))
         ) : (
