@@ -15,8 +15,11 @@ type CoinMarket = {
 
 const MARKET_LIMIT = 20;
 // OpenRouter free models are capped at 50 requests/day on the free tier.
-// Keep this daily batch at 10 to leave headroom for other approved AI features.
-const AI_SUMMARIES_PER_RUN = 10;
+// A summary can use up to five model attempts per configured key (router + four
+// explicit free fallbacks). Two supported env-key names can therefore consume
+// up to ten requests per summary. Cap this batch at four to reserve at least
+// ten requests for other approved AI features in that worst-case configuration.
+const AI_SUMMARIES_PER_RUN = 4;
 const SUMMARY_REFRESH_DAYS = 7;
 const MODEL = "openrouter/free (zero-cost only)";
 
