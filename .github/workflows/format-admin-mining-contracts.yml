@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/format-admin-mining-contracts.yml
-      - src/routes/_authenticated/crypto-mining-admin.tsx
+      - src/routes/crypto-mining-admin.tsx
 
 permissions:
   contents: read
@@ -20,4 +20,4 @@ jobs:
         with:
           bun-version: 1.4.5
       - name: Check project Prettier formatting
-        run: bunx --bun prettier@3.7.3 --check 'src/routes/_authenticated/crypto-mining-admin.tsx'
+        run: bunx --bun prettier@3.7.3 --check 'src/routes/crypto-mining-admin.tsx'
