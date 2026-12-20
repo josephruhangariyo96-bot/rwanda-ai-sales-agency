@@ -311,6 +311,7 @@ describe("configured AI provider fallback", () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
+  // prettier-ignore
   it("retries an empty free-router response once with a free-only model", async () => {
     const fetcher = vi.fn(async (_url: string, init: RequestInit) => {
       const body = JSON.parse(String(init.body));
