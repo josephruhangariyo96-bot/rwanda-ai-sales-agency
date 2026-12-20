@@ -317,4 +317,45 @@ describe("generateWithFreeProviders", () => {
       true,
     );
   });
+
+  it("tries the next free model after a transient provider HTTP error", async () => {
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(new Response("upstream unavailable", { status: 503 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: "Recovered after provider error" } }] }),
+          { status: 200 },
+        ),
+      );
+
+    const result = await generateWithFreeProviders(input, { openRouterApiKeys: ["router-key"] }, fetchImpl);
+
+    expect(result).toEqual({ ok: true, content: "Recovered after provider error" });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
+    expect(models).toEqual(["openrouter/free", "nvidia/nemotron-3-ultra-550b-a55b:free"]);
+    expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(true);
+  });
+
+  it("tries the next free model after a provider timeout", async () => {
+    const timeout = Object.assign(new Error("provider timed out"), { name: "AbortError" });
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockRejectedValueOnce(timeout)
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: "Recovered after timeout" } }] }),
+          { status: 200 },
+        ),
+      );
+
+    const result = await generateWithFreeProviders(input, { openRouterApiKeys: ["router-key"] }, fetchImpl);
+
+    expect(result).toEqual({ ok: true, content: "Recovered after timeout" });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
+    expect(models).toEqual(["openrouter/free", "nvidia/nemotron-3-ultra-550b-a55b:free"]);
+    expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(true);
+  });
 });
