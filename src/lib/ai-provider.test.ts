@@ -191,7 +191,6 @@ describe("generateWithConfiguredProviders", () => {
   });
 });
 
-
 describe("generateWithFreeProviders", () => {
   it("tries a second documented free model when the router and first fallback return empty text", async () => {
     const emptyResponse = () =>
