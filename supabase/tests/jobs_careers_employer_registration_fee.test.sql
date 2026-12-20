@@ -26,7 +26,7 @@ select ok(
   and to_regprocedure('public.lookup_jobs_employer_registration(text,text,text)') is not null
   and to_regprocedure('public.submit_jobs_employer_job_details(text,text,jsonb,text)') is not null
   and to_regprocedure('public.lookup_jobs_employer_registration(text,text)') is null
-  and to_regprocedure('public.submit_jobs_employer_job_details(text,text,jsonb,text)') is null,
+  and to_regprocedure('public.submit_jobs_employer_job_details(text,text,jsonb)') is null,
   'employer registration, lookup and gated job submission RPCs exist'
 );
 select ok(
