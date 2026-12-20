@@ -12,6 +12,17 @@ export type GatewayFailure =
 
 export type GatewayResult = { ok: true; content: string } | { ok: false; error: GatewayFailure };
 
+const RETRYABLE_FREE_PROVIDER_FAILURES = new Set<GatewayFailure>([
+  "empty_response",
+  "provider_busy",
+  "provider_timeout",
+  "provider_error",
+]);
+
+function isRetryableFreeProviderFailure(error: GatewayFailure): boolean {
+  return RETRYABLE_FREE_PROVIDER_FAILURES.has(error);
+}
+
 /**
  * Try Gemini first, then each distinct configured OpenRouter key.
  * Never invoke Vercel AI Gateway implicitly; it may have separate billing.
@@ -46,8 +57,8 @@ export async function generateWithConfiguredProviders(
     const result = await generateWithOpenRouter({ ...input, apiKey }, fetchImpl);
     if (result.ok) return result;
     lastResult = result;
-    if (result.error === "empty_response" || result.error === "provider_busy") {
-      // The free router may return HTTP 200 without content. Retry only on
+    if (isRetryableFreeProviderFailure(result.error)) {
+      // Transient provider failures are retried only on
       // explicitly free models so this fallback cannot introduce paid usage.
       const fallbackModels = [
         "nvidia/nemotron-3-ultra-550b-a55b:free",
@@ -59,7 +70,7 @@ export async function generateWithConfiguredProviders(
         const fallback = await generateWithOpenRouter({ ...input, apiKey, model }, fetchImpl);
         if (fallback.ok) return fallback;
         lastResult = fallback;
-        if (fallback.error !== "empty_response" && fallback.error !== "provider_busy") break;
+        if (!isRetryableFreeProviderFailure(fallback.error)) break;
       }
     }
     console.warn("[AI] OpenRouter provider fallback", { error: lastResult.error });
@@ -95,9 +106,9 @@ export async function generateWithFreeProviders(
   for (const apiKey of keys) {
     lastResult = await generateWithOpenRouter({ ...input, apiKey }, fetchImpl);
     if (lastResult.ok) return lastResult;
-    // The free router can occasionally return HTTP 200 without message text.
+    // The free router can return empty content or transient errors.
     // Retry with documented free-only text models; never route scheduled work to paid models.
-    if (lastResult.error === "empty_response" || lastResult.error === "provider_busy") {
+    if (isRetryableFreeProviderFailure(lastResult.error)) {
       // Keep every fallback on a verified free text-generation model.
       // The catalog changes; these IDs were checked against OpenRouter's current
       // free-model collection on 2026-12-20.
@@ -111,7 +122,7 @@ export async function generateWithFreeProviders(
         const fallback = await generateWithOpenRouter({ ...input, apiKey, model }, fetchImpl);
         if (fallback.ok) return fallback;
         lastResult = fallback;
-        if (fallback.error !== "empty_response" && fallback.error !== "provider_busy") break;
+        if (!isRetryableFreeProviderFailure(fallback.error)) break;
       }
     }
     console.warn("[AI] Free OpenRouter provider unavailable", { error: lastResult.error });

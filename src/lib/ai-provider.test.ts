@@ -110,7 +110,7 @@ describe("generateWithConfiguredProviders", () => {
     });
   });
 
-  it("falls back to free OpenRouter models when configured generation returns empty content", async () => {
+  it("falls back to free models after configured empty response", async () => {
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
       .mockResolvedValueOnce(
@@ -134,7 +134,9 @@ describe("generateWithConfiguredProviders", () => {
 
     expect(result).toEqual({ ok: true, content: "Free fallback result" });
     expect(fetchImpl).toHaveBeenCalledTimes(3);
-    const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
+    const models = fetchImpl.mock.calls
+      .map((call) => JSON.parse(String(call[1].body)).model)
+      .filter((model): model is string => typeof model === "string");
     expect(models).toEqual([
       "openrouter/free",
       "nvidia/nemotron-3-ultra-550b-a55b:free",
@@ -238,7 +240,7 @@ describe("generateWithConfiguredProviders", () => {
     expect(logged).not.toContain("private OpenRouter response body");
   });
 
-  it("returns a safe timeout result when Gemini times out and no fallback is configured", async () => {
+  it("returns timeout when Gemini fails and no fallback is configured", async () => {
     const timeout = Object.assign(new Error("private timeout details"), { name: "AbortError" });
     const fetchImpl = vi.fn(async (_url: string, _init: RequestInit) => {
       throw timeout;
@@ -256,12 +258,18 @@ describe("generateWithConfiguredProviders", () => {
     expect(JSON.stringify(warn.mock.calls)).not.toContain("private timeout details");
   });
 
-  it("returns a safe timeout result when the final OpenRouter key times out", async () => {
+  it("falls back to a free model when the final OpenRouter key times out", async () => {
     const timeout = Object.assign(new Error("private timeout details"), { name: "AbortError" });
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
       .mockResolvedValueOnce(new Response("denied", { status: 403 }))
-      .mockRejectedValueOnce(timeout);
+      .mockRejectedValueOnce(timeout)
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: "Recovered after timeout" } }] }),
+          { status: 200 },
+        ),
+      );
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
     const result = await generateWithConfiguredProviders(
@@ -270,8 +278,12 @@ describe("generateWithConfiguredProviders", () => {
       fetchImpl,
     );
 
-    expect(result).toEqual({ ok: false, error: "provider_timeout" });
-    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(result).toEqual({ ok: true, content: "Recovered after timeout" });
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+    const models = fetchImpl.mock.calls
+      .map((call) => JSON.parse(String(call[1].body)).model)
+      .filter((model): model is string => typeof model === "string");
+    expect(models).toEqual(["openrouter/free", "nvidia/nemotron-3-ultra-550b-a55b:free"]);
     const logged = JSON.stringify(warn.mock.calls);
     expect(logged).not.toContain("private timeout details");
     expect(logged).not.toContain("router-key");
@@ -313,6 +325,59 @@ describe("generateWithFreeProviders", () => {
       "nvidia/nemotron-3.5-lightning:free",
       "nvidia/nemotron-3.5-super-vl:free",
     ]);
+    expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(
+      true,
+    );
+  });
+
+  it("tries the next free model after a transient provider HTTP error", async () => {
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(new Response("upstream unavailable", { status: 503 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: "Recovered after provider error" } }] }),
+          { status: 200 },
+        ),
+      );
+
+    const result = await generateWithFreeProviders(
+      input,
+      { openRouterApiKeys: ["router-key"] },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({ ok: true, content: "Recovered after provider error" });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
+    expect(models).toEqual(["openrouter/free", "nvidia/nemotron-3-ultra-550b-a55b:free"]);
+    expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(
+      true,
+    );
+  });
+
+  it("tries the next free model after a provider timeout", async () => {
+    const timeout = Object.assign(new Error("provider timed out"), { name: "AbortError" });
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockRejectedValueOnce(timeout)
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: "Recovered after timeout" } }] }),
+          { status: 200 },
+        ),
+      );
+
+    const result = await generateWithFreeProviders(
+      input,
+      { openRouterApiKeys: ["router-key"] },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({ ok: true, content: "Recovered after timeout" });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
+    expect(models).toEqual(["openrouter/free", "nvidia/nemotron-3-ultra-550b-a55b:free"]);
     expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(
       true,
     );
