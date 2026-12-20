@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
     {
+      "path": "/api/daily-morning-prepare",
+      "schedule": "0 4 * * *"
+    },
+    {
       "path": "/api/crypto-ai-scan",
       "schedule": "0 3 * * *"
     },
