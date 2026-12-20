@@ -134,52 +134,52 @@ export function LeadForm({
     const raw = Object.fromEntries(fd.entries()) as Record<string, string>;
     const sellerErrors: Errors = {};
     if (defaultService === "jobs-careers") {
-      if (!raw.career_role?.trim()) sellerErrors.career_role = f.required;
-      if (!raw.career_skills?.trim()) sellerErrors.career_skills = f.required;
-      if (!raw.career_availability?.trim()) sellerErrors.career_availability = f.required;
-      if (raw.career_portfolio?.trim()) {
+      if (!raw["career_role"]?.trim()) sellerErrors["career_role"] = f.required;
+      if (!raw["career_skills"]?.trim()) sellerErrors["career_skills"] = f.required;
+      if (!raw["career_availability"]?.trim()) sellerErrors["career_availability"] = f.required;
+      if (raw["career_portfolio"]?.trim()) {
         try {
-          const url = new URL(raw.career_portfolio.trim());
+          const url = new URL(raw["career_portfolio"].trim());
           if (url.protocol !== "https:" && url.protocol !== "http:")
-            sellerErrors.career_portfolio = f.required;
+            sellerErrors["career_portfolio"] = f.required;
         } catch {
-          sellerErrors.career_portfolio = f.required;
+          sellerErrors["career_portfolio"] = f.required;
         }
       }
     }
     if (defaultService === "seller-onboarding") {
-      if (!raw.seller_categories?.trim()) sellerErrors.seller_categories = f.required;
-      if (!raw.seller_fulfilment?.trim()) sellerErrors.seller_fulfilment = f.required;
+      if (!raw["seller_categories"]?.trim()) sellerErrors["seller_categories"] = f.required;
+      if (!raw["seller_fulfilment"]?.trim()) sellerErrors["seller_fulfilment"] = f.required;
       const hasSampleListing = Boolean(
-        raw.seller_listing_title?.trim() ||
-        raw.seller_listing_category?.trim() ||
-        raw.seller_listing_description?.trim(),
+        raw["seller_listing_title"]?.trim() ||
+        raw["seller_listing_category"]?.trim() ||
+        raw["seller_listing_description"]?.trim(),
       );
-      if (hasSampleListing && !raw.seller_listing_title?.trim())
-        sellerErrors.seller_listing_title = f.required;
-      if (hasSampleListing && !raw.seller_listing_category?.trim())
-        sellerErrors.seller_listing_category = f.required;
-      if (hasSampleListing && !raw.seller_listing_description?.trim())
-        sellerErrors.seller_listing_description = f.required;
-      if (raw.seller_listing_price?.trim() && !raw.seller_listing_currency)
-        sellerErrors.seller_listing_currency = f.required;
-      if (raw.seller_listing_image?.trim()) {
+      if (hasSampleListing && !raw["seller_listing_title"]?.trim())
+        sellerErrors["seller_listing_title"] = f.required;
+      if (hasSampleListing && !raw["seller_listing_category"]?.trim())
+        sellerErrors["seller_listing_category"] = f.required;
+      if (hasSampleListing && !raw["seller_listing_description"]?.trim())
+        sellerErrors["seller_listing_description"] = f.required;
+      if (raw["seller_listing_price"]?.trim() && !raw["seller_listing_currency"])
+        sellerErrors["seller_listing_currency"] = f.required;
+      if (raw["seller_listing_image"]?.trim()) {
         try {
-          const url = new URL(raw.seller_listing_image.trim());
+          const url = new URL(raw["seller_listing_image"].trim());
           if (url.protocol !== "https:" && url.protocol !== "http:")
-            sellerErrors.seller_listing_image = f.required;
+            sellerErrors["seller_listing_image"] = f.required;
         } catch {
-          sellerErrors.seller_listing_image = f.required;
+          sellerErrors["seller_listing_image"] = f.required;
         }
       }
-      if (raw.seller_website?.trim()) {
+      if (raw["seller_website"]?.trim()) {
         try {
-          const url = new URL(raw.seller_website.trim());
+          const url = new URL(raw["seller_website"].trim());
           if (url.protocol !== "https:" && url.protocol !== "http:") {
-            sellerErrors.seller_website = f.required;
+            sellerErrors["seller_website"] = f.required;
           }
         } catch {
-          sellerErrors.seller_website = f.required;
+          sellerErrors["seller_website"] = f.required;
         }
       }
     }
@@ -188,22 +188,22 @@ export function LeadForm({
       return;
     }
     const sellerEntries: Array<[string, string | undefined]> = [
-      [sellerFields.categories, raw.seller_categories],
-      [sellerFields.website, raw.seller_website],
-      [sellerFields.prices, raw.seller_prices],
-      [sellerFields.fulfilment, raw.seller_fulfilment],
-      [sellerFields.support, raw.seller_support],
-      [sellerFields.listingTitle, raw.seller_listing_title],
-      [sellerFields.listingCategory, raw.seller_listing_category],
-      [sellerFields.listingDescription, raw.seller_listing_description],
+      [sellerFields.categories, raw["seller_categories"]],
+      [sellerFields.website, raw["seller_website"]],
+      [sellerFields.prices, raw["seller_prices"]],
+      [sellerFields.fulfilment, raw["seller_fulfilment"]],
+      [sellerFields.support, raw["seller_support"]],
+      [sellerFields.listingTitle, raw["seller_listing_title"]],
+      [sellerFields.listingCategory, raw["seller_listing_category"]],
+      [sellerFields.listingDescription, raw["seller_listing_description"]],
       [
         sellerFields.listingPrice,
-        raw.seller_listing_price && raw.seller_listing_currency
-          ? `${raw.seller_listing_price} ${raw.seller_listing_currency}`
+        raw["seller_listing_price"] && raw["seller_listing_currency"]
+          ? `${raw["seller_listing_price"]} ${raw["seller_listing_currency"]}`
           : undefined,
       ],
-      [sellerFields.listingImage, raw.seller_listing_image],
-      [sellerFields.listingAvailability, raw.seller_listing_availability],
+      [sellerFields.listingImage, raw["seller_listing_image"]],
+      [sellerFields.listingAvailability, raw["seller_listing_availability"]],
     ];
     const sellerDetails =
       defaultService === "seller-onboarding"
@@ -213,11 +213,11 @@ export function LeadForm({
             .join("\n")
         : "";
     const careerEntries: Array<[string, string | undefined]> = [
-      [careerFields.role, raw.career_role],
-      [careerFields.skills, raw.career_skills],
-      [careerFields.experience, raw.career_experience],
-      [careerFields.availability, raw.career_availability],
-      [careerFields.portfolio, raw.career_portfolio],
+      [careerFields.role, raw["career_role"]],
+      [careerFields.skills, raw["career_skills"]],
+      [careerFields.experience, raw["career_experience"]],
+      [careerFields.availability, raw["career_availability"]],
+      [careerFields.portfolio, raw["career_portfolio"]],
     ];
     const careerDetails =
       defaultService === "jobs-careers"
@@ -226,7 +226,7 @@ export function LeadForm({
             .map(([label, value]) => `${label}: ${value.trim()}`)
             .join("\n")
         : "";
-    const composedMessage = [raw.message ?? "", sellerDetails, careerDetails]
+    const composedMessage = [raw["message"] ?? "", sellerDetails, careerDetails]
       .filter(Boolean)
       .join("\n\n");
     if (composedMessage.length > 3000) {
@@ -388,9 +388,11 @@ export function LeadForm({
               name="career_role"
               maxLength={120}
               required
-              aria-invalid={!!errors.career_role}
+              aria-invalid={!!errors["career_role"]}
             />
-            {errors.career_role && <p className="text-sm text-destructive">{errors.career_role}</p>}
+            {errors["career_role"] && (
+              <p className="text-sm text-destructive">{errors["career_role"]}</p>
+            )}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="career-availability">{careerFields.availability}</Label>
@@ -399,10 +401,10 @@ export function LeadForm({
               name="career_availability"
               maxLength={120}
               required
-              aria-invalid={!!errors.career_availability}
+              aria-invalid={!!errors["career_availability"]}
             />
-            {errors.career_availability && (
-              <p className="text-sm text-destructive">{errors.career_availability}</p>
+            {errors["career_availability"] && (
+              <p className="text-sm text-destructive">{errors["career_availability"]}</p>
             )}
           </div>
           <div className="space-y-1.5 sm:col-span-2">
@@ -413,10 +415,10 @@ export function LeadForm({
               rows={3}
               maxLength={600}
               required
-              aria-invalid={!!errors.career_skills}
+              aria-invalid={!!errors["career_skills"]}
             />
-            {errors.career_skills && (
-              <p className="text-sm text-destructive">{errors.career_skills}</p>
+            {errors["career_skills"] && (
+              <p className="text-sm text-destructive">{errors["career_skills"]}</p>
             )}
           </div>
           <div className="space-y-1.5">
@@ -431,10 +433,10 @@ export function LeadForm({
               type="url"
               maxLength={500}
               placeholder="https://"
-              aria-invalid={!!errors.career_portfolio}
+              aria-invalid={!!errors["career_portfolio"]}
             />
-            {errors.career_portfolio && (
-              <p className="text-sm text-destructive">{errors.career_portfolio}</p>
+            {errors["career_portfolio"] && (
+              <p className="text-sm text-destructive">{errors["career_portfolio"]}</p>
             )}
           </div>
           <p className="text-xs text-muted-foreground sm:col-span-2">
@@ -457,10 +459,10 @@ export function LeadForm({
                 name="seller_categories"
                 maxLength={240}
                 required
-                aria-invalid={!!errors.seller_categories}
+                aria-invalid={!!errors["seller_categories"]}
               />
-              {errors.seller_categories && (
-                <p className="text-sm text-destructive">{errors.seller_categories}</p>
+              {errors["seller_categories"] && (
+                <p className="text-sm text-destructive">{errors["seller_categories"]}</p>
               )}
             </div>
             <div className="space-y-1.5 sm:col-span-2">
@@ -471,10 +473,10 @@ export function LeadForm({
                 type="url"
                 maxLength={500}
                 placeholder="https://"
-                aria-invalid={!!errors.seller_website}
+                aria-invalid={!!errors["seller_website"]}
               />
-              {errors.seller_website && (
-                <p className="text-sm text-destructive">{errors.seller_website}</p>
+              {errors["seller_website"] && (
+                <p className="text-sm text-destructive">{errors["seller_website"]}</p>
               )}
             </div>
             <div className="space-y-1.5">
@@ -488,10 +490,10 @@ export function LeadForm({
                 name="seller_fulfilment"
                 maxLength={240}
                 required
-                aria-invalid={!!errors.seller_fulfilment}
+                aria-invalid={!!errors["seller_fulfilment"]}
               />
-              {errors.seller_fulfilment && (
-                <p className="text-sm text-destructive">{errors.seller_fulfilment}</p>
+              {errors["seller_fulfilment"] && (
+                <p className="text-sm text-destructive">{errors["seller_fulfilment"]}</p>
               )}
             </div>
             <div className="space-y-1.5 sm:col-span-2">
@@ -520,10 +522,10 @@ export function LeadForm({
                 id="seller-listing-title"
                 name="seller_listing_title"
                 maxLength={120}
-                aria-invalid={!!errors.seller_listing_title}
+                aria-invalid={!!errors["seller_listing_title"]}
               />
-              {errors.seller_listing_title && (
-                <p className="text-sm text-destructive">{errors.seller_listing_title}</p>
+              {errors["seller_listing_title"] && (
+                <p className="text-sm text-destructive">{errors["seller_listing_title"]}</p>
               )}
             </div>
             <div className="space-y-1.5">
@@ -532,10 +534,10 @@ export function LeadForm({
                 id="seller-listing-category"
                 name="seller_listing_category"
                 maxLength={100}
-                aria-invalid={!!errors.seller_listing_category}
+                aria-invalid={!!errors["seller_listing_category"]}
               />
-              {errors.seller_listing_category && (
-                <p className="text-sm text-destructive">{errors.seller_listing_category}</p>
+              {errors["seller_listing_category"] && (
+                <p className="text-sm text-destructive">{errors["seller_listing_category"]}</p>
               )}
             </div>
             <div className="space-y-1.5">
@@ -555,10 +557,10 @@ export function LeadForm({
                 name="seller_listing_description"
                 rows={3}
                 maxLength={600}
-                aria-invalid={!!errors.seller_listing_description}
+                aria-invalid={!!errors["seller_listing_description"]}
               />
-              {errors.seller_listing_description && (
-                <p className="text-sm text-destructive">{errors.seller_listing_description}</p>
+              {errors["seller_listing_description"] && (
+                <p className="text-sm text-destructive">{errors["seller_listing_description"]}</p>
               )}
             </div>
             <div className="space-y-1.5">
@@ -568,10 +570,10 @@ export function LeadForm({
                 name="seller_listing_price"
                 inputMode="decimal"
                 maxLength={16}
-                aria-invalid={!!errors.seller_listing_price}
+                aria-invalid={!!errors["seller_listing_price"]}
               />
-              {errors.seller_listing_price && (
-                <p className="text-sm text-destructive">{errors.seller_listing_price}</p>
+              {errors["seller_listing_price"] && (
+                <p className="text-sm text-destructive">{errors["seller_listing_price"]}</p>
               )}
             </div>
             <div className="space-y-1.5">
@@ -588,8 +590,8 @@ export function LeadForm({
                 <option value="EUR">EUR</option>
                 <option value="GBP">GBP</option>
               </select>
-              {errors.seller_listing_currency && (
-                <p className="text-sm text-destructive">{errors.seller_listing_currency}</p>
+              {errors["seller_listing_currency"] && (
+                <p className="text-sm text-destructive">{errors["seller_listing_currency"]}</p>
               )}
             </div>
             <div className="space-y-1.5 sm:col-span-2">
@@ -600,10 +602,10 @@ export function LeadForm({
                 type="url"
                 maxLength={500}
                 placeholder="https://"
-                aria-invalid={!!errors.seller_listing_image}
+                aria-invalid={!!errors["seller_listing_image"]}
               />
-              {errors.seller_listing_image && (
-                <p className="text-sm text-destructive">{errors.seller_listing_image}</p>
+              {errors["seller_listing_image"] && (
+                <p className="text-sm text-destructive">{errors["seller_listing_image"]}</p>
               )}
             </div>
             <p className="text-xs text-muted-foreground sm:col-span-2">
