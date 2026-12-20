@@ -147,6 +147,19 @@ describe("generateWithConfiguredProviders", () => {
     );
   });
 
+  it("does not treat an AI Gateway-only key as an active generation provider", async () => {
+    const fetchImpl = vi.fn(async (_url: string, _init: RequestInit) => new Response());
+
+    const result = await generateWithConfiguredProviders(
+      input,
+      { aiGatewayApiKey: "gateway-key" },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({ ok: false, error: "not_configured" });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
   it("does not invoke Vercel AI Gateway as an implicit fallback", async () => {
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
