@@ -54,7 +54,7 @@ function UnifiedMiningCenterPage() {
       <PageHeader
         title="Unified Mining Center"
         subtitle={
-          "One mining area inside Rwanda AI Sales Agency. Member and owner accounts stay separate."
+          "Mining tools for members and admins."
         }
       />
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
@@ -82,7 +82,7 @@ function UnifiedMiningCenterPage() {
                 <Link
                   to={href}
                   className={
-                    "mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"
+                    "mt-4 inline-flex items-center gap-2 font-semibold text-primary"
                   }
                 >
                   {action}
