@@ -144,9 +144,7 @@ describe("generateWithConfiguredProviders", () => {
 
     expect(result).toEqual({ ok: false, error: "openrouter_access_denied" });
     const logged = JSON.stringify(warn.mock.calls);
-    for (const secret of secrets) {
-      expect(logged).not.toContain(secret);
-    }
+    for (const secret of secrets) expect(logged).not.toContain(secret);
     expect(logged).not.toContain(privatePrompt);
     expect(logged).not.toContain("private-system-instruction");
     expect(logged).not.toContain("private Gemini response body");
@@ -177,9 +175,7 @@ describe("generateWithConfiguredProviders", () => {
   );
 
   it("returns a safe timeout result when the final OpenRouter key times out", async () => {
-    const timeout = Object.assign(new Error("private timeout details"), {
-      name: "AbortError",
-    });
+    const timeout = Object.assign(new Error("private timeout details"), { name: "AbortError" });
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
       .mockResolvedValueOnce(new Response("denied", { status: 403 }))
