@@ -236,7 +236,9 @@ export function OwnerPersonalMiningPanel() {
         onSubmit={(event) => void onDevice(event)}
         className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2"
       >
-        <h3 className="font-semibold sm:col-span-2">Register my rented mining device / mining-power contract</h3>
+        <h3 className="font-semibold sm:col-span-2">
+          Register my rented mining device / mining-power contract
+        </h3>
         <div className="space-y-1">
           <Label>Mining provider</Label>
           <select
