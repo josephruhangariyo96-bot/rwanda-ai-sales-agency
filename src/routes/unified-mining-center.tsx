@@ -10,18 +10,25 @@ import {
 import { PageHeader } from "@/components/site/PageHeader";
 import { pageHead } from "@/lib/seo";
 
-const unifiedMiningSubtitle =
-  "One mobile-friendly mining area inside Rwanda AI Sales Agency, with member and owner accounts kept separate.";
+const unifiedMiningSubtitle = [
+  "One mobile-friendly mining area inside Rwanda AI Sales Agency,",
+  "with member and owner accounts kept separate.",
+].join(" ");
 const miningIconContainerClass =
   "flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary";
-const destinationLinkClass =
-  "mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline";
+const destinationLinkClass = [
+  "mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold",
+  "text-primary underline-offset-4 hover:underline",
+].join(" ");
 
 export const Route = createFileRoute("/unified-mining-center")({
   head: () =>
     pageHead(
       "Unified Mining Center",
-      "One mobile-friendly place for verified mining rentals, contracts, memberships, free opportunities and separate admin mining.",
+      [
+        "One mobile-friendly place for verified mining rentals, contracts,",
+        "memberships, free opportunities and separate admin mining.",
+      ].join(" "),
       "/unified-mining-center",
     ),
   component: UnifiedMiningCenterPage,
@@ -31,7 +38,11 @@ const destinations = [
   {
     title: "Mining rentals & contracts",
     description:
-      "Review provider-backed mining power and equipment rental offers. Each offer must show its provider, algorithm, hashrate, term, price, fees, payout threshold and evidence before publication.",
+      [
+        "Review provider-backed mining power and equipment rental offers.",
+        "Each offer must show its provider, algorithm, hashrate, term, price,",
+        "fees, payout threshold and evidence before publication.",
+      ].join(" "),
     href: "/crypto-contracts",
     action: "Review verified offers",
     icon: Pickaxe,
@@ -39,7 +50,11 @@ const destinations = [
   {
     title: "Free opportunities",
     description:
-      "Explore free learning, faucets, testnets and campaigns. A source being online does not mean it has a reward, accepts Rwanda members or pays cash.",
+      [
+        "Explore free learning, faucets, testnets and campaigns.",
+        "A source being online does not mean it has a reward, accepts Rwanda",
+        "members or pays cash.",
+      ].join(" "),
     href: "/crypto-harvest-hub",
     action: "Explore free opportunities",
     icon: Gift,
@@ -47,7 +62,10 @@ const destinations = [
   {
     title: "Mining memberships",
     description:
-      "Compare membership access and duration. Membership access is separate from mining contract principal and does not guarantee mining income.",
+      [
+        "Compare membership access and duration. Membership access is",
+        "separate from mining contract principal and does not guarantee mining income.",
+      ].join(" "),
     href: "/mining-memberships",
     action: "View memberships",
     icon: ShieldCheck,
@@ -55,7 +73,10 @@ const destinations = [
   {
     title: "Member mining account",
     description:
-      "Sign in to review your own requests, payment evidence, provider-confirmed settlements, referral attribution and withdrawal status.",
+      [
+        "Sign in to review your own requests, payment evidence,",
+        "provider-confirmed settlements, referral attribution and withdrawal status.",
+      ].join(" "),
     href: "/crypto",
     action: "Open member account",
     icon: UserRound,
@@ -63,7 +84,11 @@ const destinations = [
   {
     title: "Admin personal mining",
     description:
-      "A separate, admin-protected area for the owner's own devices, pool workers, payout evidence and personal mining ledger. It is not mixed with member balances.",
+      [
+        "A separate, admin-protected area for the owner's own devices,",
+        "pool workers, payout evidence and personal mining ledger.",
+        "It is not mixed with member balances.",
+      ].join(" "),
     href: "/crypto-mining-admin",
     action: "Open admin mining",
     icon: Wallet,
