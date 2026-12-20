@@ -53,6 +53,8 @@ export function Header() {
     { to: "/pricing", label: t.nav.pricing },
     { to: "/how-it-works", label: t.nav.how },
     { to: "/crypto-market", label: "Crypto AI Market" },
+    { to: "/crypto-contracts", label: "Mining Contracts" },
+    { to: "/campaign-centre", label: "Campaign Centre" },
     { to: "/jobs-careers", label: "Jobs & Careers" },
     { to: "/daily-morning", label: "Daily Morning" },
     { to: "/studio", label: t.nav.studio },
