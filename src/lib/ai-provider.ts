@@ -82,15 +82,19 @@ export async function generateWithFreeProviders(
   for (const apiKey of keys) {
     lastResult = await generateWithOpenRouter({ ...input, apiKey }, fetchImpl);
     if (lastResult.ok) return lastResult;
-    // A few free-router endpoints may return HTTP 200 without message text.
-    // Retry once with a documented free-only model; never route to paid models.
+    // The free router can occasionally return HTTP 200 without message text.
+    // Retry with documented free-only text models; never route scheduled work to paid models.
     if (lastResult.error === "empty_response") {
-      const fallback = await generateWithOpenRouter(
-        { ...input, apiKey, model: "nvidia/nemotron-3-ultra-550b-a55b:free" },
-        fetchImpl,
-      );
-      if (fallback.ok) return fallback;
-      lastResult = fallback;
+      const fallbackModels = [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-lightning:free",
+      ];
+      for (const model of fallbackModels) {
+        const fallback = await generateWithOpenRouter({ ...input, apiKey, model }, fetchImpl);
+        if (fallback.ok) return fallback;
+        lastResult = fallback;
+        if (fallback.error !== "empty_response" && fallback.error !== "provider_busy") break;
+      }
     }
     console.warn("[AI] Free OpenRouter provider unavailable", { error: lastResult.error });
   }
