@@ -1,12 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  Gift,
-  Pickaxe,
-  ShieldCheck,
-  UserRound,
-  Wallet,
-} from "lucide-react";
+import { ArrowRight, Gift, Pickaxe, ShieldCheck, UserRound, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { pageHead } from "@/lib/seo";
 
@@ -58,10 +51,7 @@ export const Route = createFileRoute("/unified-mining-center")({
 function UnifiedMiningCenterPage() {
   return (
     <>
-      <PageHeader
-        title="Unified Mining Center"
-        subtitle="Mining tools for members and admins."
-      />
+      <PageHeader title="Unified Mining Center" subtitle="Mining tools for members and admins." />
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
         <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5">
           <h2 className="font-semibold">Verified activity, separate balances</h2>
@@ -81,9 +71,7 @@ function UnifiedMiningCenterPage() {
               <article key={href} className="flex flex-col rounded-2xl border bg-card p-5">
                 <Icon className="size-6 text-primary" />
                 <h2 className="mt-3 font-semibold">{title}</h2>
-                <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
-                  {description}
-                </p>
+                <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">{description}</p>
                 <Link
                   to={href}
                   className="mt-4 inline-flex items-center gap-2 font-semibold text-primary"
