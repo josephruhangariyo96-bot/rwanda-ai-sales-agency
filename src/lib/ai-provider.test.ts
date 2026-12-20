@@ -395,4 +395,44 @@ describe("generateWithFreeProviders", () => {
       true,
     );
   });
+
+  it("continues through the expanded free catalog after earlier models return empty content", async () => {
+    const empty = () =>
+      new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), { status: 200 });
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(empty())
+      .mockResolvedValueOnce(empty())
+      .mockResolvedValueOnce(empty())
+      .mockResolvedValueOnce(empty())
+      .mockResolvedValueOnce(empty())
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            choices: [{ message: { content: "Recovered from expanded free catalog" } }],
+          }),
+          { status: 200 },
+        ),
+      );
+
+    const result = await generateWithFreeProviders(
+      input,
+      { openRouterApiKeys: ["router-key"] },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({ ok: true, content: "Recovered from expanded free catalog" });
+    const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
+    expect(models).toEqual([
+      "openrouter/free",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "nvidia/nemotron-3.5-lightning:free",
+      "nvidia/nemotron-3.5-super-vl:free",
+      "z-ai/glm-5.3:free",
+      "liquid/lfm3-1.7b:free",
+    ]);
+    expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(
+      true,
+    );
+  });
 });
