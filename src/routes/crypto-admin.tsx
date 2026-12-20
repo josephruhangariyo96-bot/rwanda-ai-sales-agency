@@ -22,6 +22,7 @@ import {
 } from "@/lib/crypto-admin.functions";
 
 export const Route = createFileRoute("/crypto-admin")({
+  ssr: false,
   beforeLoad: async ({ location }) => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) {
