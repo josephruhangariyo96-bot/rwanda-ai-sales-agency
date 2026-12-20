@@ -61,7 +61,12 @@ function AuthPage() {
       _user_id: userData.user.id,
       _role: "admin",
     });
-    return !roleError && isAdmin === true ? "/admin" : "/crypto";
+    if (roleError) {
+      throw new Error(
+        "Your sign-in succeeded, but administrator access could not be verified. Please refresh and try again.",
+      );
+    }
+    return isAdmin === true ? "/admin" : "/crypto";
   };
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
