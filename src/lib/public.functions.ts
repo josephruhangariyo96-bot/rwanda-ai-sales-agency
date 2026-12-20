@@ -232,6 +232,7 @@ export const lookupJobsEmployerRegistration = createServerFn({ method: "POST" })
     const { data: result, error } = await db.rpc("lookup_jobs_employer_registration", {
       p_reference: data.reference,
       p_email: data.email.toLowerCase(),
+      p_ip_hash: await ipHash(getRequest()),
     });
     if (error) return { ok: false as const, error: "server" as const };
     return result as {
@@ -256,6 +257,7 @@ export const submitJobsEmployerJobDetails = createServerFn({ method: "POST" })
     const { data: result, error } = await db.rpc("submit_jobs_employer_job_details", {
       p_reference: data.reference,
       p_email: data.email.toLowerCase(),
+      p_ip_hash: await ipHash(getRequest()),
       p_payload: {
         job_title: data.jobTitle,
         job_location: data.jobLocation,
