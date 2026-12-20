@@ -62,7 +62,9 @@ function AuthPage() {
       _role: "admin",
     });
     if (roleError) {
-      throw new Error("Your sign-in succeeded, but administrator access could not be verified. Please refresh and try again.");
+      throw new Error(
+        "Your sign-in succeeded, but administrator access could not be verified. Please refresh and try again.",
+      );
     }
     return isAdmin === true ? "/admin" : "/crypto";
   };
