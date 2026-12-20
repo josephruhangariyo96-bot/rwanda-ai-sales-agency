@@ -195,4 +195,3 @@ describe("generateWithConfiguredProviders", () => {
     expect(logged).not.toContain("router-key");
   });
 });
-
