@@ -8,7 +8,7 @@ alter table public.crypto_mining_profit_withdrawal_requests
 
 alter table public.crypto_mining_profit_withdrawal_requests
   drop constraint if exists crypto_mining_profit_withdrawal_requests_referral_commission_usd_check,
-  drop constraint if exists crypto_mining_profit_withdrawal_requests_crypto_mining_profit_withdrawal_split_check;
+  drop constraint if exists crypto_mining_profit_withdrawal_split_check;
 
 alter table public.crypto_mining_profit_withdrawal_requests
   add constraint crypto_mining_profit_withdrawal_requests_referral_commission_usd_check
