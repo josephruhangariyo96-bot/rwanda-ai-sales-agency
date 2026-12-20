@@ -85,9 +85,14 @@ export async function generateWithFreeProviders(
     // The free router can occasionally return HTTP 200 without message text.
     // Retry with documented free-only text models; never route scheduled work to paid models.
     if (lastResult.error === "empty_response") {
+      // Keep every fallback on a verified free text-generation model.
+      // The catalog changes; these IDs were checked against OpenRouter's current
+      // free-model collection on 2026-12-20.
       const fallbackModels = [
         "nvidia/nemotron-3-ultra-550b-a55b:free",
         "nvidia/nemotron-3.5-lightning:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "z-ai/glm-5.3:free",
       ];
       for (const model of fallbackModels) {
         const fallback = await generateWithOpenRouter({ ...input, apiKey, model }, fetchImpl);

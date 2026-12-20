@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { generateWithConfiguredProviders } from "./ai-provider";
+import { generateWithConfiguredProviders, generateWithFreeProviders } from "./ai-provider";
 
 const input = {
   systemPrompt: "Write clear and factual copy.",
@@ -188,5 +188,46 @@ describe("generateWithConfiguredProviders", () => {
     const logged = JSON.stringify(warn.mock.calls);
     expect(logged).not.toContain("private timeout details");
     expect(logged).not.toContain("router-key");
+  });
+});
+
+describe("generateWithFreeProviders", () => {
+  it("tries verified free text models when the free router returns empty content", async () => {
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: "Recovered free response" } }] }),
+          { status: 200 },
+        ),
+      );
+
+    const result = await generateWithFreeProviders(
+      input,
+      { openRouterApiKeys: ["router-key"] },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({ ok: true, content: "Recovered free response" });
+    expect(fetchImpl).toHaveBeenCalledTimes(4);
+    const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
+    expect(models).toEqual([
+      "openrouter/free",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "nvidia/nemotron-3.5-lightning:free",
+      "nvidia/nemotron-3.5-super-vl:free",
+    ]);
+    expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(
+      true,
+    );
   });
 });
