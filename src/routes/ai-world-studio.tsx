@@ -345,8 +345,7 @@ function AIWorldStudio() {
       if (result.ok) {
         setGenerated(result.content);
         setGenerationSaved(result.saved);
-      }
-      else if (result.error === "not_configured")
+      } else if (result.error === "not_configured")
         setAiError(
           "AI generation is not configured. The site administrator must configure at least one server-side provider: OpenRouter or Gemini.",
         );
