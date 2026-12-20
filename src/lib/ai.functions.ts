@@ -113,7 +113,9 @@ Create the requested content using the instructions. Make the result coherent an
         from: (table: string) => {
           insert: (
             row: Record<string, unknown>,
-          ) => PromiseLike<{ error: { message: string } | null }>;
+          ) => PromiseLike<{
+            error: { message: string } | null;
+          }>;
         };
       };
       const { error } = await historyDb.from("ai_studio_generations").insert({
