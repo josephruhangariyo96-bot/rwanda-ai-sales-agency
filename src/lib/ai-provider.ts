@@ -46,7 +46,7 @@ export async function generateWithConfiguredProviders(
     const result = await generateWithOpenRouter({ ...input, apiKey }, fetchImpl);
     if (result.ok) return result;
     lastResult = result;
-    if (result.error === "empty_response") {
+    if (result.error === "empty_response" || result.error === "provider_busy") {
       // The free router may return HTTP 200 without content. Retry only on
       // explicitly free models so this fallback cannot introduce paid usage.
       const fallbackModels = [
@@ -97,7 +97,7 @@ export async function generateWithFreeProviders(
     if (lastResult.ok) return lastResult;
     // The free router can occasionally return HTTP 200 without message text.
     // Retry with documented free-only text models; never route scheduled work to paid models.
-    if (lastResult.error === "empty_response") {
+    if (lastResult.error === "empty_response" || lastResult.error === "provider_busy") {
       // Keep every fallback on a verified free text-generation model.
       // The catalog changes; these IDs were checked against OpenRouter's current
       // free-model collection on 2026-12-20.
