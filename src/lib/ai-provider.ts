@@ -65,6 +65,8 @@ export async function generateWithConfiguredProviders(
         "nvidia/nemotron-3.5-lightning:free",
         "nvidia/nemotron-3.5-super-vl:free",
         "z-ai/glm-5.3:free",
+        "perplexity/decider-v1.3:free",
+        "liquid/lfm3-1.7b:free",
       ];
       for (const model of fallbackModels) {
         const fallback = await generateWithOpenRouter({ ...input, apiKey, model }, fetchImpl);
@@ -117,6 +119,8 @@ export async function generateWithFreeProviders(
         "nvidia/nemotron-3.5-lightning:free",
         "nvidia/nemotron-3.5-super-vl:free",
         "z-ai/glm-5.3:free",
+        "perplexity/decider-v1.3:free",
+        "liquid/lfm3-1.7b:free",
       ];
       for (const model of fallbackModels) {
         const fallback = await generateWithOpenRouter({ ...input, apiKey, model }, fetchImpl);
