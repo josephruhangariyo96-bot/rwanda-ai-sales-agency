@@ -137,10 +137,7 @@ describe("generateWithConfiguredProviders", () => {
     const models = fetchImpl.mock.calls
       .map((call) => JSON.parse(String(call[1].body)).model)
       .filter((model): model is string => typeof model === "string");
-    expect(models).toEqual([
-      "openrouter/free",
-      "nvidia/nemotron-3-ultra-550b-a55b:free",
-    ]);
+    expect(models).toEqual(["openrouter/free", "nvidia/nemotron-3-ultra-550b-a55b:free"]);
     expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(
       true,
     );
@@ -282,10 +279,7 @@ describe("generateWithConfiguredProviders", () => {
     const models = fetchImpl.mock.calls
       .map((call) => JSON.parse(String(call[1].body)).model)
       .filter((model): model is string => typeof model === "string");
-    expect(models).toEqual([
-      "openrouter/free",
-      "nvidia/nemotron-3-ultra-550b-a55b:free",
-    ]);
+    expect(models).toEqual(["openrouter/free", "nvidia/nemotron-3-ultra-550b-a55b:free"]);
     const logged = JSON.stringify(warn.mock.calls);
     expect(logged).not.toContain("private timeout details");
     expect(logged).not.toContain("router-key");
