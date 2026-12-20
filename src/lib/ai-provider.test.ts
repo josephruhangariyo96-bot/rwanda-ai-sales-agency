@@ -110,9 +110,7 @@ describe("generateWithConfiguredProviders", () => {
     });
   });
 
-  it(
-    "falls back to free OpenRouter models when configured generation returns empty content",
-    async () => {
+  it("falls back to free models after configured empty response", async () => {
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
       .mockResolvedValueOnce(
@@ -241,9 +239,7 @@ describe("generateWithConfiguredProviders", () => {
     expect(logged).not.toContain("private OpenRouter response body");
   });
 
-  it(
-    "returns a safe timeout result when Gemini times out and no fallback is configured",
-    async () => {
+  it("returns timeout when Gemini fails and no fallback is configured", async () => {
     const timeout = Object.assign(new Error("private timeout details"), { name: "AbortError" });
     const fetchImpl = vi.fn(async (_url: string, _init: RequestInit) => {
       throw timeout;
