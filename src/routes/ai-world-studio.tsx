@@ -5,7 +5,11 @@ import { AudioLines, Copy, Download, History, Sparkles, WandSparkles } from "luc
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/PageHeader";
 import { pageHead } from "@/lib/seo";
-import { generateStudioAudio, generateStudioContent, getStudioGenerationHistory } from "@/lib/ai.functions";
+import {
+  generateStudioAudio,
+  generateStudioContent,
+  getStudioGenerationHistory,
+} from "@/lib/ai.functions";
 import { useI18n } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n-dict";
 
@@ -291,7 +295,14 @@ function AIWorldStudio() {
   const [aiError, setAiError] = useState("");
   const loadGenerationHistory = useServerFn(getStudioGenerationHistory);
   const [historyItems, setHistoryItems] = useState<
-    { id: string; kind: string; brief: string; language: string; content: string; created_at: string }[]
+    {
+      id: string;
+      kind: string;
+      brief: string;
+      language: string;
+      content: string;
+      created_at: string;
+    }[]
   >([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState("");
@@ -330,7 +341,9 @@ function AIWorldStudio() {
       else setHistoryError(lang === "rw" ? "Amateka ntiyashoboye gufunguka. Ongera ugerageze." : lang === "fr" ? "Impossible de charger l'historique. Réessayez." : "Could not load saved history. Please try again.");
     } catch {
       setHistoryError(lang === "rw" ? "Habaye ikibazo mu gufungura amateka." : lang === "fr" ? "Une erreur est survenue lors du chargement." : "An error occurred while loading history.");
-    } finally { setHistoryLoading(false); }
+    } finally {
+      setHistoryLoading(false);
+    }
   }
 
   async function runAI() {
