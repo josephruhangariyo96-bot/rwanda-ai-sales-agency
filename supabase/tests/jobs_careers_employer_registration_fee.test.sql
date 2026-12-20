@@ -30,12 +30,13 @@ select ok(
   'employer registration, lookup and gated job submission RPCs exist'
 );
 select ok(
-  has_function_privilege('anon','public.create_jobs_employer_registration(jsonb,text)','EXECUTE')
+  has_function_privilege('service_role','public.create_jobs_employer_registration(jsonb,text)','EXECUTE')
+  and not has_function_privilege('anon','public.create_jobs_employer_registration(jsonb,text)','EXECUTE')
   and has_function_privilege('service_role','public.lookup_jobs_employer_registration(text,text,text)','EXECUTE')
   and has_function_privilege('service_role','public.submit_jobs_employer_job_details(text,text,jsonb,text)','EXECUTE')
   and not has_function_privilege('anon','public.lookup_jobs_employer_registration(text,text,text)','EXECUTE')
   and not has_function_privilege('anon','public.submit_jobs_employer_job_details(text,text,jsonb,text)','EXECUTE'),
-  'public RPCs expose only the validated employer workflow'
+  'only the trusted service role can execute employer registration and portal RPCs'
 );
 select ok(
   position('public.leads' in pg_get_functiondef('public.create_jobs_employer_registration(jsonb,text)'::regprocedure)) > 0
