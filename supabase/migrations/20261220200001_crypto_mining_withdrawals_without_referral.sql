@@ -143,7 +143,10 @@ begin
   v_scale := case when p_payout_currency = 'RWF' then 0 else 6 end;
   v_referral_amount := case when v_referrer is null then 0 else round(p_source_profit_usd * 0.05, 8) end;
   v_platform_amount := round(p_source_profit_usd * 0.15, 8);
-  v_member_amount := round(p_source_profit_usd - v_platform_amount - v_referral_amount, 8);
+  v_member_amount := case
+    when v_referrer is null then round(p_source_profit_usd * 0.85, 8)
+    else round(p_source_profit_usd * 0.80, 8)
+  end;
   v_payout_amount := round(v_member_amount * v_quote.rate, v_scale);
 
   if v_platform_amount <= 0 or v_member_amount <= 0 then
