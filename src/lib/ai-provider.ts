@@ -68,7 +68,9 @@ export async function generateWithConfiguredProviders(
         "liquid/lfm-3-1.7b:free",
       ];
       for (const model of fallbackModels) {
-        const fallback = await generateWithOpenRouter({ ...input, apiKey, model }, fetchImpl);
+        const fallback = isAcceptable(
+          await generateWithOpenRouter({ ...input, apiKey, model }, fetchImpl),
+        );
         if (fallback.ok) return fallback;
         lastResult = fallback;
         if (!isRetryableFreeProviderFailure(fallback.error)) break;
@@ -91,7 +93,11 @@ export async function generateWithConfiguredProviders(
  */
 export async function generateWithFreeProviders(
   input: { systemPrompt: string; userPrompt: string },
-  config: { openRouterApiKeys?: Array<string | undefined> },
+  config: {
+    openRouterApiKeys?: Array<string | undefined>;
+    minContentLength?: number;
+    maxContentLength?: number;
+  },
   fetchImpl: GatewayFetch = fetch,
 ): Promise<GatewayResult> {
   const keys = [
@@ -104,10 +110,19 @@ export async function generateWithFreeProviders(
   if (keys.length === 0) return { ok: false, error: "not_configured" };
 
   let lastResult: GatewayResult = { ok: false, error: "not_configured" };
+  const isAcceptable = (result: GatewayResult): GatewayResult => {
+    if (!result.ok) return result;
+    const min = config.minContentLength ?? 1;
+    const max = config.maxContentLength ?? Number.POSITIVE_INFINITY;
+    return result.content.length >= min && result.content.length <= max
+      ? result
+      : { ok: false, error: "empty_response" };
+  };
   for (const apiKey of keys) {
-    lastResult = await generateWithOpenRouter({ ...input, apiKey }, fetchImpl);
+    lastResult = isAcceptable(await generateWithOpenRouter({ ...input, apiKey }, fetchImpl));
     if (lastResult.ok) return lastResult;
-    // The free router can return empty content or transient errors.
+    // Empty or out-of-policy content is treated as a failed attempt so a free
+    // model fallback can be tried before the scheduled job records a failure.
     // Retry with documented free-only text models; never route scheduled work to paid models.
     if (isRetryableFreeProviderFailure(lastResult.error)) {
       // Keep every fallback on a verified free text-generation model.
