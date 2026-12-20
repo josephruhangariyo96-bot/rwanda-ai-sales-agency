@@ -103,7 +103,81 @@ Create the requested content using the instructions. Make the result coherent an
       console.error("[AI] All configured AI providers failed", generated.error);
       return { ok: false as const, error: generated.error };
     }
-    return { ok: true as const, content: generated.content };
+
+    // Persist each successful result under the authenticated member. RLS ensures
+    // members can only read/delete their own history. A save failure must not
+    // discard the generated content; return an explicit saved=false state.
+    let saved = false;
+    try {
+      const historyDb = context.supabase as unknown as {
+        from: (table: string) => {
+          insert: (row: Record<string, unknown>) => PromiseLike<{
+            error: { message: string } | null;
+          }>;
+        };
+      };
+      const { error } = await historyDb.from("ai_studio_generations").insert({
+        user_id: context.userId,
+        kind: data.kind,
+        brief: data.brief,
+        audience: data.audience,
+        tone: data.tone,
+        language: data.language,
+        content: generated.content,
+      });
+      if (error) {
+        console.error("[AI] Generated content persistence failed", { message: error.message });
+      } else {
+        saved = true;
+      }
+    } catch (error) {
+      console.error("[AI] Generated content persistence threw", {
+        errorName: error instanceof Error ? error.name : "unknown",
+      });
+    }
+    return { ok: true as const, content: generated.content, saved };
+  });
+
+const historyInputSchema = z.object({ limit: z.number().int().min(1).max(50).default(20) });
+
+export const getStudioGenerationHistory = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((value: unknown) => historyInputSchema.parse(value))
+  .handler(async ({ context, data }) => {
+    await assertModuleAccess(context.supabase, "ai_world_studio");
+    type HistoryRow = {
+      id: string;
+      kind: string;
+      brief: string;
+      language: string;
+      content: string;
+      created_at: string;
+    };
+    const historyDb = context.supabase as unknown as {
+      from: (table: string) => {
+        select: (columns: string) => {
+          order: (
+            column: string,
+            options: { ascending: boolean },
+          ) => {
+            limit: (count: number) => PromiseLike<{
+              data: HistoryRow[] | null;
+              error: { message: string } | null;
+            }>;
+          };
+        };
+      };
+    };
+    const { data: rows, error } = await historyDb
+      .from("ai_studio_generations")
+      .select("id,kind,brief,language,content,created_at")
+      .order("created_at", { ascending: false })
+      .limit(data.limit);
+    if (error) {
+      console.error("[AI] Generation history load failed", { message: error.message });
+      return { ok: false as const, error: "load_failed" as const, items: [] as HistoryRow[] };
+    }
+    return { ok: true as const, items: rows ?? [] };
   });
 
 const audioInputSchema = z.object({

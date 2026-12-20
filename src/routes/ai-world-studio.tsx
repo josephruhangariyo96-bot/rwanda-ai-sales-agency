@@ -1,11 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { AudioLines, Copy, Download, Sparkles, WandSparkles } from "lucide-react";
+import { AudioLines, Copy, Download, History, Sparkles, WandSparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/PageHeader";
 import { pageHead } from "@/lib/seo";
-import { generateStudioAudio, generateStudioContent } from "@/lib/ai.functions";
+import {
+  generateStudioAudio,
+  generateStudioContent,
+  getStudioGenerationHistory,
+} from "@/lib/ai.functions";
 import { useI18n } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n-dict";
 
@@ -286,8 +290,22 @@ function AIWorldStudio() {
   const [details, setDetails] = useState("");
   const [copied, setCopied] = useState(false);
   const [generated, setGenerated] = useState("");
+  const [generationSaved, setGenerationSaved] = useState<boolean | null>(null);
   const [generating, setGenerating] = useState(false);
   const [aiError, setAiError] = useState("");
+  const loadGenerationHistory = useServerFn(getStudioGenerationHistory);
+  const [historyItems, setHistoryItems] = useState<
+    {
+      id: string;
+      kind: string;
+      brief: string;
+      language: string;
+      content: string;
+      created_at: string;
+    }[]
+  >([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState("");
   const generateAudio = useServerFn(generateStudioAudio);
   const [audioText, setAudioText] = useState("");
   const [audioVoice, setAudioVoice] = useState("Kore");
@@ -314,10 +332,38 @@ function AIWorldStudio() {
     return drafts[mode];
   }, [mode, business, audience, offer, tone, language, details]);
 
+  async function loadHistory() {
+    setHistoryLoading(true);
+    setHistoryError("");
+    try {
+      const result = await loadGenerationHistory({ data: { limit: 20 } });
+      if (result.ok) setHistoryItems(result.items);
+      else
+        setHistoryError(
+          lang === "rw"
+            ? "Amateka ntiyashoboye gufunguka. Ongera ugerageze."
+            : lang === "fr"
+              ? "Impossible de charger l'historique. Réessayez."
+              : "Could not load saved history. Please try again.",
+        );
+    } catch {
+      setHistoryError(
+        lang === "rw"
+          ? "Habaye ikibazo mu gufungura amateka."
+          : lang === "fr"
+            ? "Une erreur est survenue lors du chargement."
+            : "An error occurred while loading history.",
+      );
+    } finally {
+      setHistoryLoading(false);
+    }
+  }
+
   async function runAI() {
     setGenerating(true);
     setAiError("");
     setGenerated("");
+    setGenerationSaved(null);
     const kind =
       mode === "ad"
         ? "Advertisement"
@@ -340,8 +386,10 @@ function AIWorldStudio() {
           language,
         },
       });
-      if (result.ok) setGenerated(result.content);
-      else if (result.error === "not_configured")
+      if (result.ok) {
+        setGenerated(result.content);
+        setGenerationSaved(result.saved);
+      } else if (result.error === "not_configured")
         setAiError(
           "AI generation is not configured. The site administrator must configure at least one server-side provider: OpenRouter or Gemini.",
         );
@@ -555,11 +603,103 @@ function AIWorldStudio() {
           {generated && (
             <div className="mt-4">
               <h3 className="font-semibold">{t.generatedResult}</h3>
+              {generationSaved !== null && (
+                <p
+                  role="status"
+                  className={`mt-2 rounded-lg border p-3 text-sm ${generationSaved ? "border-primary/30 bg-primary/5 text-foreground" : "border-destructive/40 bg-destructive/5 text-foreground"}`}
+                >
+                  {generationSaved
+                    ? lang === "rw"
+                      ? "Igisubizo cyabitswe muri konti yawe."
+                      : lang === "fr"
+                        ? "Le résultat a été enregistré dans votre compte."
+                        : "Your result was saved to your account."
+                    : lang === "rw"
+                      ? "Igisubizo kirahari, ariko kubika byanze. Ongera ugerageze nyuma."
+                      : lang === "fr"
+                        ? "Le résultat est disponible, mais son enregistrement a échoué. Réessayez plus tard."
+                        : "Your result is available, but saving failed. Please try again later."}
+                </p>
+              )}
               <pre className="mt-2 max-h-[65vh] overflow-auto whitespace-pre-wrap rounded-xl bg-background p-4 text-sm leading-6 text-foreground">
                 {generated}
               </pre>
             </div>
           )}
+          <div className="mt-5 border-t border-border pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="font-semibold">
+                  {lang === "rw"
+                    ? "Amateka y'ibihangano"
+                    : lang === "fr"
+                      ? "Historique des créations"
+                      : "Saved generation history"}
+                </h3>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {lang === "rw"
+                    ? "Reba ibisubizo 20 uheruka kubika."
+                    : lang === "fr"
+                      ? "Consultez vos 20 dernières créations enregistrées."
+                      : "View your 20 most recently saved results."}
+                </p>
+              </div>
+              <Button size="sm" variant="outline" onClick={loadHistory} disabled={historyLoading}>
+                <History className="mr-2 size-4" />
+                {historyLoading
+                  ? lang === "rw"
+                    ? "Birafunguka..."
+                    : lang === "fr"
+                      ? "Chargement..."
+                      : "Loading..."
+                  : lang === "rw"
+                    ? "Fungura amateka"
+                    : lang === "fr"
+                      ? "Charger l'historique"
+                      : "Load history"}
+              </Button>
+            </div>
+            {historyError && (
+              <p role="alert" className="mt-3 text-sm text-destructive">
+                {historyError}
+              </p>
+            )}
+            {historyItems.length > 0 && (
+              <ul className="mt-3 space-y-2">
+                {historyItems.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGenerated(item.content);
+                        setGenerationSaved(true);
+                      }}
+                      className="w-full rounded-lg border border-border p-3 text-left transition-colors hover:bg-muted/50"
+                    >
+                      <span className="block text-sm font-medium">{item.kind}</span>
+                      <span className="mt-1 block line-clamp-2 text-xs text-muted-foreground">
+                        {item.brief}
+                      </span>
+                      <span className="mt-2 block text-xs text-muted-foreground">
+                        {new Date(item.created_at).toLocaleString(
+                          lang === "rw" ? "rw-RW" : lang === "fr" ? "fr-FR" : "en-US",
+                        )}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {historyItems.length === 0 && !historyLoading && !historyError && (
+              <p className="mt-3 text-xs text-muted-foreground">
+                {lang === "rw"
+                  ? "Kanda 'Fungura amateka' urebe ibyo wabitse."
+                  : lang === "fr"
+                    ? "Chargez l'historique pour voir vos créations."
+                    : "Load history to view your saved generations."}
+              </p>
+            )}
+          </div>
           <pre className="mt-4 max-h-[45vh] overflow-auto whitespace-pre-wrap rounded-xl bg-background p-4 text-sm leading-6 text-foreground">
             {output}
           </pre>
