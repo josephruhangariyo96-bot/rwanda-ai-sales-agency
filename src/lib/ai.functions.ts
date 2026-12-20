@@ -145,7 +145,14 @@ export const getStudioGenerationHistory = createServerFn({ method: "GET" })
   .validator((value: unknown) => historyInputSchema.parse(value))
   .handler(async ({ context, data }) => {
     await assertModuleAccess(context.supabase, "ai_world_studio");
-    type HistoryRow = { id: string; kind: string; brief: string; language: string; content: string; created_at: string };
+    type HistoryRow = {
+      id: string;
+      kind: string;
+      brief: string;
+      language: string;
+      content: string;
+      created_at: string;
+    };
     const historyDb = context.supabase as unknown as {
       from: (table: string) => {
         select: (columns: string) => {
@@ -155,9 +162,11 @@ export const getStudioGenerationHistory = createServerFn({ method: "GET" })
         };
       };
     };
-    const { data: rows, error } = await historyDb.from("ai_studio_generations")
+    const { data: rows, error } = await historyDb
+      .from("ai_studio_generations")
       .select("id,kind,brief,language,content,created_at")
-      .order("created_at", { ascending: false }).limit(data.limit);
+      .order("created_at", { ascending: false })
+      .limit(data.limit);
     if (error) {
       console.error("[AI] Generation history load failed", { message: error.message });
       return { ok: false as const, error: "load_failed" as const, items: [] as HistoryRow[] };
