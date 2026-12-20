@@ -293,8 +293,8 @@ function CryptoHarvestLanding() {
             Crypto Harvest Hub
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
-            Ahantu hamwe ho gushakisha no gukurikirana amahirwe ya crypto asuzumwe: mining
-            resources, airdrops, testnets, faucets, learn-and-earn na staking.
+            Ahantu hamwe ho gukoresha telefoni ucunga mining rentals, contracts, amahirwe ya free,
+            airdrops, testnets na learn-and-earn.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild>
@@ -357,7 +357,7 @@ function CryptoHarvestLanding() {
           </p>
           <h2 className="mt-2 text-2xl font-bold">Free Rewards</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            {`Crypto Harvest Hub igumana free mode y'uburezi, testnets, faucets na campaigns zemewe. ASIC mining izerekanwa nk'ikora gusa nyuma yo kwandikisha no kugenzura model y'igikoresho, hashrate, pool connection na payout evidence; kuba ufite ASIC ntibihita byemeza ko mining cyangwa payout byatangiye. Buri gihembo kizerekanwa gusa nyuma y'uko provider yigenga yemeje ko cyishyuwe.`}
+            {`Crypto Harvest Hub izashyiramo uburyo bwo gukodesha mining power cyangwa ibikoresho bitangwa na providers bagenzuwe. Umunyamuryango azajya abona provider, algorithm, hashrate, igihe, igiciro, fees, payout terms n'ibimenyetso mbere yo gusaba rental. Nta rental izashyirwa mu bikorwa cyangwa ngo yishyurwe mbere y'isuzuma rya admin.`}
           </p>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             <li>• Nta mafaranga yo kwinjira asabwa kuri free campaigns.</li>
@@ -376,21 +376,24 @@ function CryptoHarvestLanding() {
           <p className="mt-5 text-xs font-bold uppercase tracking-[.18em] text-primary">
             Equipment marketplace
           </p>
-          <h2 className="mt-2 text-2xl font-bold">Mining Machines Store</h2>
+          <h2 className="mt-2 text-2xl font-bold">Mining Power & Equipment Rentals</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Hazashyirwa ASIC miners, power supplies, cooling n'ibikoresho by'amashanyarazi.
-            Tuzerekana specs, seller, igiciro cyagenzuwe n'amakuru yo kohereza mu Rwanda mbere yo
-            gutanga link yo kugura.
+            Abanyamuryango bazajya bakodesha mining power cyangwa ibikoresho ku gihe cy'amasezerano
+            cyagenzuwe. Rental offer izerekana provider, algorithm, hashrate, igihe, igiciro, fees,
+            payout threshold, ibihugu yemera n'ibimenyetso by'ibikorwa.
           </p>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-            <li>• Bitcoin ASIC miners nka Antminer na WhatsMiner.</li>
-            <li>• Cooling, power protection n'ibindi bikoresho.</li>
-            <li>• Kubara umuriro, customs n'ikiguzi cyo kugeza mu Rwanda.</li>
+            <li>• Rental plans z'igihe gitandukanye n'ubunini bwa hashrate.</li>
+            <li>• Gukoresha no gukurikirana byose ukoresheje telefone.</li>
+            <li>• Admin agenzura provider, contract, payment na payout evidence.</li>
           </ul>
           <p className="mt-5 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-xs leading-5 text-muted-foreground">
-            Catalogue n'abacuruzi baracyagenzurwa. Nta stock, giciro cyangwa seller byemejwe byo
-            kuguriraho ubu. Ntukohereze amafaranga mbere yo kwemeza seller, warranty n'ubwikorezi.
+            Rental catalogue izafungurwa gusa iyo provider, amasezerano, ibiciro n'ibimenyetso
+            byagenzuwe. Nta rental iriho ubu yemejwe; ntukohereze amafaranga ku muntu ku giti cye.
           </p>
+          <Button asChild className="mt-4" variant="outline">
+            <Link to="/crypto-contracts">Reba rental contracts <ArrowRight className="ml-2 size-4" /></Link>
+          </Button>
         </article>
       </section>
 
