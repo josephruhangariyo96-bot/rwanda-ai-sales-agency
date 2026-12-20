@@ -111,9 +111,7 @@ Create the requested content using the instructions. Make the result coherent an
     try {
       const historyDb = context.supabase as unknown as {
         from: (table: string) => {
-          insert: (
-            row: Record<string, unknown>,
-          ) => PromiseLike<{
+          insert: (row: Record<string, unknown>) => PromiseLike<{
             error: { message: string } | null;
           }>;
         };
@@ -158,7 +156,10 @@ export const getStudioGenerationHistory = createServerFn({ method: "GET" })
     const historyDb = context.supabase as unknown as {
       from: (table: string) => {
         select: (columns: string) => {
-          order: (column: string, options: { ascending: boolean }) => {
+          order: (
+            column: string,
+            options: { ascending: boolean },
+          ) => {
             limit: (count: number) => PromiseLike<{
               data: HistoryRow[] | null;
               error: { message: string } | null;
