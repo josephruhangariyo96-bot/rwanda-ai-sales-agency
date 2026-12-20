@@ -21,6 +21,17 @@ function interfaceBody(name) {
 // These are file-based routes at src/routes/*.tsx. The Vite build regenerates
 // them as top-level route identifiers (not children of an old auth layout).
 const requiredRoutes = [
+  // Public navigation destinations must exist in every generated route map.
+  { path: "/ai-market", route: "AiMarketRoute" },
+  { path: "/ai-world-studio", route: "AiWorldStudioRoute" },
+  { path: "/business-hub", route: "BusinessHubRoute" },
+  { path: "/crypto-contracts", route: "CryptoContractsRoute" },
+  { path: "/crypto-harvest-hub", route: "CryptoHarvestHubRoute" },
+  { path: "/daily-morning", route: "DailyMorningRoute" },
+  { path: "/jobs-careers", route: "JobsCareersRoute" },
+  { path: "/mining-memberships", route: "MiningMembershipsRoute" },
+  { path: "/unified-mining-center", route: "UnifiedMiningCenterRoute" },
+  // Authenticated destinations must also remain registered.
   { path: "/admin", route: "AdminRoute" },
   { path: "/crypto", route: "CryptoRoute" },
   { path: "/crypto-admin", route: "CryptoAdminRoute" },
