@@ -286,6 +286,7 @@ function AIWorldStudio() {
   const [details, setDetails] = useState("");
   const [copied, setCopied] = useState(false);
   const [generated, setGenerated] = useState("");
+  const [generationSaved, setGenerationSaved] = useState<boolean | null>(null);
   const [generating, setGenerating] = useState(false);
   const [aiError, setAiError] = useState("");
   const generateAudio = useServerFn(generateStudioAudio);
@@ -318,6 +319,7 @@ function AIWorldStudio() {
     setGenerating(true);
     setAiError("");
     setGenerated("");
+    setGenerationSaved(null);
     const kind =
       mode === "ad"
         ? "Advertisement"
@@ -340,7 +342,10 @@ function AIWorldStudio() {
           language,
         },
       });
-      if (result.ok) setGenerated(result.content);
+      if (result.ok) {
+        setGenerated(result.content);
+        setGenerationSaved(result.saved);
+      }
       else if (result.error === "not_configured")
         setAiError(
           "AI generation is not configured. The site administrator must configure at least one server-side provider: OpenRouter or Gemini.",
@@ -555,6 +560,24 @@ function AIWorldStudio() {
           {generated && (
             <div className="mt-4">
               <h3 className="font-semibold">{t.generatedResult}</h3>
+              {generationSaved !== null && (
+                <p
+                  role="status"
+                  className={`mt-2 rounded-lg border p-3 text-sm ${generationSaved ? "border-primary/30 bg-primary/5 text-foreground" : "border-destructive/40 bg-destructive/5 text-foreground"}`}
+                >
+                  {generationSaved
+                    ? lang === "rw"
+                      ? "Igisubizo cyabitswe muri konti yawe."
+                      : lang === "fr"
+                        ? "Le résultat a été enregistré dans votre compte."
+                        : "Your result was saved to your account."
+                    : lang === "rw"
+                      ? "Igisubizo kirahari, ariko kubika byanze. Ongera ugerageze nyuma."
+                      : lang === "fr"
+                        ? "Le résultat est disponible, mais son enregistrement a échoué. Réessayez plus tard."
+                        : "Your result is available, but saving failed. Please try again later."}
+                </p>
+              )}
               <pre className="mt-2 max-h-[65vh] overflow-auto whitespace-pre-wrap rounded-xl bg-background p-4 text-sm leading-6 text-foreground">
                 {generated}
               </pre>
