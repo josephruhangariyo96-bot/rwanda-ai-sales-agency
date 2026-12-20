@@ -10,6 +10,13 @@ import {
 import { PageHeader } from "@/components/site/PageHeader";
 import { pageHead } from "@/lib/seo";
 
+const unifiedMiningSubtitle =
+  "One mobile-friendly mining area inside Rwanda AI Sales Agency, with member and owner accounts kept separate.";
+const miningIconContainerClass =
+  "flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary";
+const destinationLinkClass =
+  "mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline";
+
 export const Route = createFileRoute("/unified-mining-center")({
   head: () =>
     pageHead(
@@ -68,9 +75,7 @@ function UnifiedMiningCenterPage() {
     <>
       <PageHeader
         title="Unified Mining Center"
-        subtitle={
-          "One mobile-friendly mining area inside Rwanda AI Sales Agency, with member and owner accounts kept separate."
-        }
+        subtitle={unifiedMiningSubtitle}
       />
       <main className="mx-auto max-w-6xl space-y-7 px-4 py-8 sm:py-10">
         <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
@@ -95,19 +100,14 @@ function UnifiedMiningCenterPage() {
               key={href}
               className="flex h-full flex-col rounded-2xl border bg-card p-5 sm:p-6"
             >
-              <div
-                className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary"
-              >
+              <div className={miningIconContainerClass}>
                 <Icon className="size-5" />
               </div>
               <h2 className="mt-4 text-lg font-semibold">{title}</h2>
               <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
                 {description}
               </p>
-              <Link
-                to={href}
-                className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
-              >
+              <Link to={href} className={destinationLinkClass}>
                 {action}
                 <ArrowRight className="size-4" />
               </Link>
