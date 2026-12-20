@@ -1,6 +1,6 @@
 begin;
 
-select plan(10);
+select plan(12);
 
 select ok(
   (select is_nullable = 'YES' from information_schema.columns
@@ -50,6 +50,15 @@ select ok(
 select ok(
   position('wallet_ledger' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) = 0,
   'mining withdrawal does not deduct deposits or mutate general wallet principal'
+);
+
+select ok(
+  position('v_request.referrer_user_id is null' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
+  'admin payout review accepts zero referral rows when the member has no referrer'
+);
+select ok(
+  position('expected no referral commission without a referrer' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
+  'admin payout review still rejects unexpected referral commission rows'
 );
 
 select * from finish();
