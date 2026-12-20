@@ -18,6 +18,13 @@ const workflows = [
     state: "Review-only",
   },
   {
+    title: "Free opportunity source monitor",
+    module: "Crypto Harvest Hub",
+    detail:
+      "Check configured source availability daily. Reachability does not verify eligibility, claim rewards, establish cash value or confirm a payout.",
+    state: "Scheduled · source checks only",
+  },
+  {
     title: "Crypto telemetry reconciliation",
     module: "Crypto Harvest Hub",
     detail: "Compare provider observations with approved evidence.",
