@@ -54,6 +54,7 @@ function SellerShopPage() {
   const [phone, setPhone] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [method, setMethod] = useState<"momo" | "crypto">("momo");
+  const [consent, setConsent] = useState(false);
 
   const labels = useMemo(
     () => ({
@@ -70,6 +71,7 @@ function SellerShopPage() {
           : "No approved products are listed yet.",
       buy: rw ? "Gura ubu" : fr ? "Acheter" : "Buy now",
       quantity: rw ? "Umubare" : fr ? "Quantité" : "Quantity",
+      consent: rw ? "Nemeye ko amakuru yanjye akoreshwa mu gutunganya iri gurisha kandi nemeye amabwiriza yaryo." : fr ? "J’accepte l’utilisation de mes informations pour traiter cette commande et ses conditions." : "I consent to the use of my details to process this order and agree to its terms.",
       name: rw ? "Amazina yawe" : fr ? "Votre nom" : "Your name",
       email: "Email",
       phone: rw ? "Telefone (si ngombwa)" : fr ? "Téléphone (facultatif)" : "Phone (optional)",
@@ -144,7 +146,7 @@ function SellerShopPage() {
           p_customer_phone: phone.trim() || null,
           p_quantity: quantity,
           p_payment_method: method,
-          p_customer_consent: true,
+          p_customer_consent: consent,
         } as never,
       );
       if (rpcError) throw rpcError;
@@ -152,6 +154,7 @@ function SellerShopPage() {
       if (!result?.ok || !result.payment_reference) throw new Error("Order could not be created.");
       setOrder(result);
       setSelected(null);
+      setConsent(false);
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Order could not be created. Please try again.",
@@ -280,12 +283,12 @@ function SellerShopPage() {
                   </option>
                 </select>
               </label>
-              <p className="text-sm text-muted-foreground sm:col-span-2">
+              <label className="flex items-start gap-2 text-sm sm:col-span-2">\n                <input type="checkbox" required checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1" />\n                <span>{labels.consent}</span>\n              </label>\n              <p className="text-sm text-muted-foreground sm:col-span-2">
                 20% {labels.fee} · 80% {labels.share}. This split is recorded only after payment
                 verification and order completion.
               </p>
               <div className="flex flex-wrap gap-3 sm:col-span-2">
-                <Button type="submit" disabled={busy}>
+                <Button type="submit" disabled={busy || !consent}>
                   {busy ? "…" : labels.submit}
                 </Button>
                 <Button type="button" variant="outline" onClick={() => setSelected(null)}>
