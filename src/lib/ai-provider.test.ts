@@ -194,25 +194,25 @@ describe("generateWithConfiguredProviders", () => {
 
 describe("generateWithFreeProviders", () => {
   it("tries a second documented free model when the router and first fallback return empty text", async () => {
+    const emptyResponse = () =>
+      new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(emptyResponse())
+      .mockResolvedValueOnce(emptyResponse())
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        }),
-      )
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        }),
-      )
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ choices: [{ message: { content: "Recovered free AI summary." } }] }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        }),
+        new Response(
+          JSON.stringify({
+            choices: [{ message: { content: "Recovered free AI summary." } }],
+          }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          },
+        ),
       );
 
     const result = await generateWithFreeProviders(
@@ -232,26 +232,16 @@ describe("generateWithFreeProviders", () => {
   });
 
   it("does not fall back to any paid model", async () => {
+    const emptyResponse = () =>
+      new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        }),
-      )
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        }),
-      )
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        }),
-      );
+      .mockResolvedValueOnce(emptyResponse())
+      .mockResolvedValueOnce(emptyResponse())
+      .mockResolvedValueOnce(emptyResponse());
 
     const result = await generateWithFreeProviders(
       input,
@@ -261,6 +251,8 @@ describe("generateWithFreeProviders", () => {
 
     expect(result).toEqual({ ok: false, error: "empty_response" });
     const models = fetchImpl.mock.calls.map(([, init]) => JSON.parse(String(init.body)).model);
-    expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(true);
+    expect(
+      models.every((model) => model === "openrouter/free" || model.endsWith(":free")),
+    ).toBe(true);
   });
 });
