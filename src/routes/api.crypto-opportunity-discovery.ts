@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { countIncompleteSourceChecks } from "@/lib/crypto-opportunity-monitor";
 
 const SOURCES = [
   {
@@ -195,7 +196,7 @@ async function run(request: Request) {
   // A redirect is not a verified source check: it may point to a regional,
   // login, or changed destination that needs admin review. Keep the run partial
   // until the source is reachable at its configured official URL.
-  const failed = results.filter((result) => result.status !== "reachable").length;
+  const failed = countIncompleteSourceChecks(results);
   const persisted = results.filter((result) => result.persisted).length;
 
   return json(
