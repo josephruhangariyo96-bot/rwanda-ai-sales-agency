@@ -287,13 +287,13 @@ function CryptoAdminPage() {
     return (
       <main className="mx-auto max-w-5xl px-4 py-16">Checking administrator permissions…</main>
     );
-  if (dataQuery.isError || !data)
+  if (dataQuery.isError)
     return (
       <main className="mx-auto max-w-xl px-4 py-16">
         <h1 className="text-2xl font-bold">Crypto Hub admin access required</h1>
         <p className="mt-2 text-muted-foreground">
           Access was denied or secure data could not be loaded. Sign in with the account assigned
-          the admin role, then refresh this page.
+          the admin role.
         </p>
       </main>
     );
