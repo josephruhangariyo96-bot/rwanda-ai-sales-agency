@@ -192,9 +192,10 @@ async function run(request: Request) {
     }),
   );
 
-  const failed = results.filter(
-    (result) => result.status === "error" || result.status === "unreachable",
-  ).length;
+  // A redirect is not a verified source check: it may point to a regional,
+  // login, or changed destination that needs admin review. Keep the run partial
+  // until the source is reachable at its configured official URL.
+  const failed = results.filter((result) => result.status !== "reachable").length;
   const persisted = results.filter((result) => result.persisted).length;
 
   return json(
