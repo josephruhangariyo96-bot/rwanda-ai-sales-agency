@@ -41,13 +41,13 @@ export function Header() {
     { to: "/ai-market", label: "AI Market Place" },
     { to: "/wallet", label: "Member Wallet / P2P" },
     { to: "/crypto-harvest-hub", label: "Crypto Harvest Hub" },
+    { to: "/unified-mining-center", label: "Unified Mining Center" },
   ] as const;
 
   const exploreLinks = [
     { to: "/auth", label: "Sign in / Create account" },
     { to: "/admin", label: "Admin Dashboard" },
     { to: "/crypto-mining-admin", label: "Mining Admin Dashboard" },
-    { to: "/unified-mining-center", label: "Unified Mining Center" },
     { to: "/mining-memberships", label: "Mining Memberships" },
     { to: "/services", label: t.nav.services },
     { to: "/pricing", label: t.nav.pricing },
