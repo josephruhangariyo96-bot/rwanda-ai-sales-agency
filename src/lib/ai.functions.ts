@@ -157,7 +157,10 @@ export const getStudioGenerationHistory = createServerFn({ method: "GET" })
       from: (table: string) => {
         select: (columns: string) => {
           order: (column: string, options: { ascending: boolean }) => {
-            limit: (count: number) => PromiseLike<{ data: HistoryRow[] | null; error: { message: string } | null }>;
+            limit: (count: number) => PromiseLike<{
+              data: HistoryRow[] | null;
+              error: { message: string } | null;
+            }>;
           };
         };
       };
