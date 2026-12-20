@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertModuleAccess } from "@/lib/module-access";
-import { getAdmin, publicClient } from "@/lib/public.server";
+import { publicClient } from "@/lib/public.server";
 
 type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 async function assertAdmin(ctx: Ctx) {
@@ -615,10 +615,10 @@ export const listOwnerPersonalMining = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
-    // These private owner tables intentionally have no client-facing RLS policies.
-    // Use the service-role client only after verifying the caller's admin role.
+    // Use the authenticated client so the database enforces the admin-owner RLS policy.
+    // The preceding role check improves the error message; RLS remains the data boundary.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const db = (await getAdmin()) as any;
+    const db = context.supabase as any;
     const [devices, payouts] = await Promise.all([
       db
         .from("owner_mining_devices")
@@ -648,10 +648,10 @@ export const createOwnerMiningDevice = createServerFn({ method: "POST" })
   .validator((value: unknown) => ownerMiningDeviceInput.parse(value))
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
-    // These private owner tables intentionally have no client-facing RLS policies.
-    // Use the service-role client only after verifying the caller's admin role.
+    // Use the authenticated client so the database enforces the admin-owner RLS policy.
+    // The preceding role check improves the error message; RLS remains the data boundary.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const db = (await getAdmin()) as any;
+    const db = context.supabase as any;
     const { data: row, error } = await db
       .from("owner_mining_devices")
       .insert({
@@ -692,10 +692,10 @@ export const recordOwnerMiningPayoutEvidence = createServerFn({ method: "POST" }
   )
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
-    // These private owner tables intentionally have no client-facing RLS policies.
-    // Use the service-role client only after verifying the caller's admin role.
+    // Use the authenticated client so the database enforces the admin-owner RLS policy.
+    // The preceding role check improves the error message; RLS remains the data boundary.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const db = (await getAdmin()) as any;
+    const db = context.supabase as any;
     if (data.device_id) {
       const { data: device, error: deviceError } = await db
         .from("owner_mining_devices")
@@ -741,9 +741,10 @@ export const reviewOwnerMiningPayoutEvidence = createServerFn({ method: "POST" }
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
     // Confirmation requires a blockchain transaction hash and HTTPS evidence URL,
-    // enforced both here and by the database constraint.
+    // enforced both here and by the database constraint. The authenticated client
+    // is additionally constrained by the admin-owner RLS policy.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const db = (await getAdmin()) as any;
+    const db = context.supabase as any;
     const { data: existing, error: lookupError } = await db
       .from("owner_mining_payouts")
       .select("id,transaction_hash,evidence_url,status")
