@@ -187,6 +187,32 @@ describe("generateWithConfiguredProviders", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
+  it("tries free model fallbacks when the OpenRouter free router is busy", async () => {
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(new Response("busy", { status: 429 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: "Recovered while router busy" } }] }),
+          { status: 200 },
+        ),
+      );
+
+    const result = await generateWithConfiguredProviders(
+      input,
+      { openRouterApiKeys: ["router-key"] },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({ ok: true, content: "Recovered while router busy" });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
+    expect(models).toEqual(["openrouter/free", "nvidia/nemotron-3-ultra-550b-a55b:free"]);
+    expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(
+      true,
+    );
+  });
+
   it("never logs provider credentials or customer prompt content on failures", async () => {
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
