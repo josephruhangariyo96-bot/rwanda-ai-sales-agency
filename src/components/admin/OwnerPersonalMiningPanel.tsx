@@ -198,9 +198,9 @@ export function OwnerPersonalMiningPanel() {
       <div>
         <h2 className="text-2xl font-bold">Admin personal mining — separate account</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          This ledger is isolated from member balances and platform commissions. Register rented mining
-          equipment or a mining-power contract, then record provider payout evidence here. A saved
-          rental is not a live miner, and submitted payout evidence is not confirmed income.
+          This ledger is isolated from member balances and platform commissions. Register rented
+          mining equipment or a mining-power contract, then record provider payout evidence here.
+          A saved rental is not a live miner, and submitted payout evidence is not confirmed income.
         </p>
       </div>
 
