@@ -356,7 +356,11 @@ describe("generateWithFreeProviders", () => {
         ),
       );
 
-    const result = await generateWithFreeProviders(input, { openRouterApiKeys: ["router-key"] }, fetchImpl);
+    const result = await generateWithFreeProviders(
+      input,
+      { openRouterApiKeys: ["router-key"] },
+      fetchImpl,
+    );
 
     expect(result).toEqual({ ok: true, content: "Recovered after timeout" });
     expect(fetchImpl).toHaveBeenCalledTimes(2);
