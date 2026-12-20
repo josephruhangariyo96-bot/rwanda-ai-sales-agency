@@ -100,22 +100,22 @@ function UnifiedMiningCenterPage() {
         >
           {destinations.map(
             ({ title, description, href, action, icon: Icon }) => (
-            <article
-              key={href}
-              className="flex h-full flex-col rounded-2xl border bg-card p-5 sm:p-6"
-            >
-              <div className={miningIconContainerClass}>
-                <Icon className="size-5" />
-              </div>
-              <h2 className="mt-4 text-lg font-semibold">{title}</h2>
-              <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
-                {description}
-              </p>
-              <Link to={href} className={destinationLinkClass}>
-                {action}
-                <ArrowRight className="size-4" />
-              </Link>
-            </article>
+              <article
+                key={href}
+                className="flex h-full flex-col rounded-2xl border bg-card p-5 sm:p-6"
+              >
+                <div className={miningIconContainerClass}>
+                  <Icon className="size-5" />
+                </div>
+                <h2 className="mt-4 text-lg font-semibold">{title}</h2>
+                <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
+                  {description}
+                </p>
+                <Link to={href} className={destinationLinkClass}>
+                  {action}
+                  <ArrowRight className="size-4" />
+                </Link>
+              </article>
             ),
           )}
         </section>
