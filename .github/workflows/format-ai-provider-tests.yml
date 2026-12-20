@@ -7,18 +7,26 @@ on:
       - .github/workflows/format-ai-provider-tests.yml
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   format:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          persist-credentials: true
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
       - run: bunx --bun prettier@3.7.3 --write src/lib/ai-provider.test.ts
-      - uses: actions/upload-artifact@v4
-        with:
-          name: formatted-ai-provider-test
-          path: src/lib/ai-provider.test.ts
+      - name: Commit formatting
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/lib/ai-provider.test.ts
+            git commit -m "style(ai): apply Prettier formatting"
+            git push
+          fi
