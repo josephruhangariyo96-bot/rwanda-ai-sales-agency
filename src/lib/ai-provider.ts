@@ -276,6 +276,8 @@ export async function generateWithOpenRouter(
   const apiKey = input.apiKey.trim();
   if (!apiKey) return { ok: false, error: "not_configured" };
 
+  const model = input.model ?? "openrouter/free";
+  const startedAt = Date.now();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25_000);
   try {
@@ -288,7 +290,7 @@ export async function generateWithOpenRouter(
         "X-Title": "AI World Studio",
       },
       body: JSON.stringify({
-        model: input.model ?? "openrouter/free",
+        model,
         temperature: 0.45,
         max_tokens: 1600,
         messages: [
@@ -301,7 +303,8 @@ export async function generateWithOpenRouter(
 
     if (!response.ok) {
       // Log provider identity and HTTP status only; never log keys, prompts, or response bodies.
-      console.warn("[AI][OpenRouter] provider response rejected", { status: response.status });
+      const error = response.status === 401 || response.status === 403 ? "openrouter_access_denied" : response.status === 402 ? "credits" : response.status === 429 ? "provider_busy" : "provider_error";
+      console.warn("[AI][OpenRouter] generation attempt failed", { model, status: response.status, error, elapsedMs: Date.now() - startedAt });
       if (response.status === 401 || response.status === 403)
         return { ok: false, error: "openrouter_access_denied" };
       if (response.status === 402) return { ok: false, error: "credits" };
@@ -309,21 +312,25 @@ export async function generateWithOpenRouter(
       return { ok: false, error: "provider_error" };
     }
 
-    let payload: { choices?: Array<{ message?: { content?: unknown } }> };
+    let payload: { choices?: Array<{ finish_reason?: string; message?: { content?: unknown } }> };
     try {
       payload = (await response.json()) as typeof payload;
     } catch {
+      console.warn("[AI][OpenRouter] invalid JSON response", { model, status: response.status, elapsedMs: Date.now() - startedAt });
       return { ok: false, error: "provider_error" };
     }
-    const content = readChatCompletionText(payload.choices?.[0]?.message ?? {});
-    if (!content) return { ok: false, error: "empty_response" };
+    const choice = payload.choices?.[0];
+    const content = readChatCompletionText(choice?.message ?? {});
+    if (!content) {
+      console.warn("[AI][OpenRouter] empty generation response", { model, status: response.status, finishReason: choice?.finish_reason ?? "unknown", elapsedMs: Date.now() - startedAt });
+      return { ok: false, error: "empty_response" };
+    }
+    console.info("[AI][OpenRouter] generation attempt succeeded", { model, status: response.status, elapsedMs: Date.now() - startedAt, outputLength: content.length });
     return { ok: true, content };
   } catch (error) {
     const errorName =
       typeof error === "object" && error !== null && "name" in error ? error.name : undefined;
-    console.warn("[AI][OpenRouter] request failed", {
-      errorName: typeof errorName === "string" ? errorName : "unknown",
-    });
+    console.warn("[AI][OpenRouter] request failed", { model, errorName: typeof errorName === "string" ? errorName : "unknown", error: errorName === "AbortError" ? "provider_timeout" : "provider_error", elapsedMs: Date.now() - startedAt });
     if (errorName === "AbortError") return { ok: false, error: "provider_timeout" };
     return { ok: false, error: "provider_error" };
   } finally {
