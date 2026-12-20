@@ -339,7 +339,9 @@ describe("generateWithFreeProviders", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
     const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
     expect(models).toEqual(["openrouter/free", "nvidia/nemotron-3-ultra-550b-a55b:free"]);
-    expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(true);
+    expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(
+      true,
+    );
   });
 
   it("tries the next free model after a provider timeout", async () => {
@@ -364,6 +366,8 @@ describe("generateWithFreeProviders", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
     const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
     expect(models).toEqual(["openrouter/free", "nvidia/nemotron-3-ultra-550b-a55b:free"]);
-    expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(true);
+    expect(models.every((model) => model === "openrouter/free" || model.endsWith(":free"))).toBe(
+      true,
+    );
   });
 });
