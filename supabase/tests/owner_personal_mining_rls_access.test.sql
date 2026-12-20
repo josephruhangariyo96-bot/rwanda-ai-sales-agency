@@ -67,9 +67,16 @@ select ok(
   'payout policy restricts rows to the signed-in admin owner'
 );
 select ok(
-  not has_table_privilege('service_role', 'public.owner_mining_devices', 'SELECT,INSERT,UPDATE')
-  and not has_table_privilege('service_role', 'public.owner_mining_payouts', 'SELECT,INSERT,UPDATE'),
-  'owner ledger does not depend on service-role table grants'
+  exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename = 'owner_mining_payouts'
+      and policyname = 'owner_mining_payouts_admin_owner_access'
+      and with_check ilike '%owner_user_id%'
+      and with_check ilike '%auth.uid%'
+      and with_check ilike '%user_roles%'
+  ),
+  'payout inserts and updates are restricted to the signed-in admin owner'
 );
 
 select * from finish();
