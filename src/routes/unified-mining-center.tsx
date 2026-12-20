@@ -93,7 +93,9 @@ function UnifiedMiningCenterPage() {
               key={href}
               className="flex h-full flex-col rounded-2xl border bg-card p-5 sm:p-6"
             >
-              <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div
+                className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary"
+              >
                 <Icon className="size-5" />
               </div>
               <h2 className="mt-4 text-lg font-semibold">{title}</h2>
