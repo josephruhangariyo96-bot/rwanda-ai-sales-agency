@@ -107,7 +107,7 @@ function readChatCompletionText(message: { content?: unknown }): string {
       typeof part === "string" ? part :
       typeof part === "object" && part !== null && "text" in part
         ? String((part as { text?: unknown }).text ?? "") : "",
-    ).join("\\n").trim();
+    ).join(" ").trim();;
   }
   return "";
 }
