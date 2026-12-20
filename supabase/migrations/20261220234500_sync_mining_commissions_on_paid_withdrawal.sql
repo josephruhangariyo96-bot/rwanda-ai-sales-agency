@@ -1,16 +1,5 @@
--- Keep member mining withdrawal and both commission ledgers in the same paid state.
--- Only an admin-confirmed external payout reference and HTTPS evidence can mark them paid.
-create unique index if not exists crypto_referral_mining_withdrawal_payout_ref_uidx
-  on public.crypto_referral_commissions (payout_reference)
-  where source_provider = 'crypto_harvest_hub_withdrawal'
-    and status = 'paid'
-    and payout_reference is not null;
-
-create unique index if not exists owner_mining_withdrawal_payout_ref_uidx
-  on public.owner_commission_ledger (payout_reference)
-  where source_table = 'crypto_mining_profit_withdrawal_requests'
-    and status = 'paid'
-    and payout_reference is not null;
+-- A member payout settles only the member withdrawal. Referral and owner
+-- commissions remain approved ledger credits until their own beneficiaries are paid.
 
 create or replace function public.admin_review_crypto_mining_profit_withdrawal(
   p_withdrawal_request_id uuid,
@@ -119,42 +108,43 @@ begin
         using errcode = '22023';
     end if;
 
-    -- Each linked commission must exist and still be approved. Any mismatch raises
-    -- inside this transaction, rolling back all changes and preventing partial settlement.
-    update public.crypto_referral_commissions
-    set status = 'paid',
-        payout_reference = v_reference,
-        evidence_url = v_evidence,
-        paid_at = now()
+    -- The external transfer in this action pays the member only. Do not mark
+    -- referral or owner commissions as externally paid with the member's payout
+    -- reference. Keep those credits approved and available in their own ledgers.
+    select count(*) into v_rows
+    from public.crypto_referral_commissions
     where source_provider = 'crypto_harvest_hub_withdrawal'
       and provider_event_id = v_request.request_reference::text
       and referred_user_id = v_request.member_user_id
       and referrer_user_id = v_request.referrer_user_id
       and status = 'approved';
-    get diagnostics v_rows = row_count;
     if v_rows <> 1 then
       raise exception 'Expected exactly one approved referral commission; found %', v_rows
         using errcode = '55000';
     end if;
 
-    update public.owner_commission_ledger
-    set status = 'paid',
-        payout_reference = v_reference,
-        paid_at = now(),
-        evidence = coalesce(evidence, '{}'::jsonb) || jsonb_build_object(
-          'member_withdrawal_payout_reference', v_reference,
-          'member_withdrawal_payout_evidence_url', v_evidence,
-          'member_withdrawal_paid_at', now()
-        )
+    select count(*) into v_rows
+    from public.owner_commission_ledger
     where owner_user_id = v_request.owner_user_id
       and source_table = 'crypto_mining_profit_withdrawal_requests'
       and source_id = v_request.id
       and status = 'approved';
-    get diagnostics v_rows = row_count;
     if v_rows <> 1 then
       raise exception 'Expected exactly one approved owner commission; found %', v_rows
         using errcode = '55000';
     end if;
+
+    update public.owner_commission_ledger
+    set evidence = coalesce(evidence, '{}'::jsonb) || jsonb_build_object(
+      'member_withdrawal_status', 'paid',
+      'member_withdrawal_payout_reference', v_reference,
+      'member_withdrawal_payout_evidence_url', v_evidence,
+      'member_withdrawal_paid_at', now()
+    )
+    where owner_user_id = v_request.owner_user_id
+      and source_table = 'crypto_mining_profit_withdrawal_requests'
+      and source_id = v_request.id
+      and status = 'approved';
 
     update public.crypto_mining_profit_withdrawal_requests
     set status = 'paid',
@@ -199,4 +189,4 @@ grant execute on function public.admin_review_crypto_mining_profit_withdrawal(
 comment on function public.admin_review_crypto_mining_profit_withdrawal(
   uuid, text, text, text, text
 ) is
-  'Admin-only approval, rejection or evidence-backed payout confirmation for mining-specific withdrawals. A paid confirmation atomically marks the member withdrawal, referral commission and owner commission paid with one external reference and HTTPS evidence. Rejection reverses pending commissions; paid requests remain reserved.';
+  'Admin-only approval, rejection or evidence-backed payout confirmation for mining-specific withdrawals. A member payout marks only the member withdrawal paid; approved referral and owner commission credits remain separately available until their own beneficiaries are paid. Rejection reverses pending commissions; paid requests remain reserved.';
