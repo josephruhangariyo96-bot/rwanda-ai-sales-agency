@@ -110,8 +110,6 @@ describe("generateWithConfiguredProviders", () => {
     });
   });
 
-
-
   it("does not invoke Vercel AI Gateway as an implicit fallback", async () => {
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
