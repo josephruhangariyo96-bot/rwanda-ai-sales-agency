@@ -68,13 +68,13 @@ function UnifiedMiningCenterPage() {
         <section className="rounded-2xl border p-5">
           <h2 className="font-semibold">Mining provider connections</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            ViaBTC, F2Pool and AntPool data is read-only in the protected admin area. Rental providers
-            and rented devices will be tracked separately; a rented hashrate is not treated as active
-            until provider-side worker and payout evidence are verified.
+            ViaBTC, F2Pool and AntPool data is read-only in the protected admin area. Rental
+            providers and rented devices will be tracked separately; a rented hashrate is not
+            treated as active until provider-side worker and payout evidence are verified.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Owner personal mining records stay private and separate from member funds. This website
-            cannot start an ASIC without a secured local agent.
+            Owner personal mining records stay private and separate from member funds. This
+            website cannot start mining equipment without a secured local agent.
           </p>
         </section>
       </main>
