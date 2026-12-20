@@ -192,7 +192,9 @@ describe("generateWithConfiguredProviders", () => {
 });
 
 describe("generateWithFreeProviders", () => {
-  it("tries a second documented free model when the router and first fallback return empty text", async () => {
+  it(
+    "tries a second documented free model when the router and first fallback return empty text",
+    async () => {
     const emptyResponse = () =>
       new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), {
         status: 200,
@@ -228,7 +230,8 @@ describe("generateWithFreeProviders", () => {
       "nvidia/nemotron-3-ultra-550b-a55b:free",
       "nvidia/nemotron-3.5-lightning:free",
     ]);
-  });
+    },
+
 
   it("does not fall back to any paid model", async () => {
     const emptyResponse = () =>
