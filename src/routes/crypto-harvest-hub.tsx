@@ -357,7 +357,7 @@ function CryptoHarvestLanding() {
           </p>
           <h2 className="mt-2 text-2xl font-bold">Free Rewards</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            {`Crypto Harvest Hub izashyiramo uburyo bwo gukodesha mining power cyangwa ibikoresho bitangwa na providers bagenzuwe. Umunyamuryango azajya abona provider, algorithm, hashrate, igihe, igiciro, fees, payout terms n'ibimenyetso mbere yo gusaba rental. Nta rental izashyirwa mu bikorwa cyangwa ngo yishyurwe mbere y'isuzuma rya admin.`}
+            {`Crypto Harvest Hub igumana free mode y'uburezi, testnets, faucets na campaigns zemewe. Ibi bikorwa ntibihita bitanga amafaranga; reward yandikwa gusa nyuma y'uko provider yigenga yemeje ko yishyuwe.`}
           </p>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             <li>• Nta mafaranga yo kwinjira asabwa kuri free campaigns.</li>
@@ -374,7 +374,7 @@ function CryptoHarvestLanding() {
             <Pickaxe className="size-6" />
           </div>
           <p className="mt-5 text-xs font-bold uppercase tracking-[.18em] text-primary">
-            Equipment marketplace
+            Mining rentals
           </p>
           <h2 className="mt-2 text-2xl font-bold">Mining Power & Equipment Rentals</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
