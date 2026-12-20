@@ -44,8 +44,10 @@ jobs:
             fi
           fi
           git diff --name-only --diff-filter=ACMRT "$diff_range" -- '*.ts' '*.tsx' | xargs -r bunx eslint
-      - run: bun run test
+      # TanStack Router writes the generated route tree during the Vite build.
+      # Generate it before Vitest imports app-routing.test.tsx.
       - run: bun run build
+      - run: bun run test
       - name: Validate complete generated route maps
         run: bun run check:routes
       - name: Verify generated authenticated routes
