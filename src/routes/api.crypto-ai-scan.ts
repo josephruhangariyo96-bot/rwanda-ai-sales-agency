@@ -14,12 +14,14 @@ type CoinMarket = {
 };
 
 const MARKET_LIMIT = 20;
-// OpenRouter free models are capped at 50 requests/day on the free tier.
-// A summary can use up to five model attempts per configured key (router + four
-// explicit free fallbacks). Two supported env-key names can therefore consume
-// up to ten requests per summary. Cap this batch at four to reserve at least
-// ten requests for other approved AI features in that worst-case configuration.
-const AI_SUMMARIES_PER_RUN = 4;
+// OpenRouter's free variants are capped at 50 requests/day, and failed
+// attempts count toward that limit. This provider currently tries the free
+// router plus five explicit free-model fallbacks (six requests per key).
+// Two distinct supported env keys could therefore consume up to twelve
+// requests per summary. Limit this scheduled batch to two summaries (at most
+// 24 attempts in the worst case), preserving the remaining daily quota for
+// member-facing AI features. All attempts remain zero-cost model variants.
+const AI_SUMMARIES_PER_RUN = 2;
 const SUMMARY_REFRESH_DAYS = 7;
 const MODEL = "openrouter/free (zero-cost only)";
 
