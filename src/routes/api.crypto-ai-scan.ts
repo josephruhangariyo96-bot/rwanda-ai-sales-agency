@@ -39,7 +39,7 @@ async function generateSummary(coin: Record<string, unknown>) {
   const openRouterKeys = [process.env.OPENROUTER_API_KEY, process.env.OPENROUTERAPIKEY];
   const generated = await generateWithFreeProviders(
     { systemPrompt, userPrompt },
-    { openRouterApiKeys: openRouterKeys },
+    { openRouterApiKeys: openRouterKeys, minContentLength: 30, maxContentLength: 1200 },
   );
   const providerFailures = generated.ok ? [] : [generated.error];
 
