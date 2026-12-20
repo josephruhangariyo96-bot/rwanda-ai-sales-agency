@@ -1,5 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Gift, Pickaxe, ShieldCheck, UserRound, Wallet } from "lucide-react";
+import {
+  ArrowRight,
+  Gift,
+  Pickaxe,
+  ShieldCheck,
+  UserRound,
+  Wallet,
+} from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { pageHead } from "@/lib/seo";
 
@@ -77,14 +84,22 @@ function UnifiedMiningCenterPage() {
           </p>
         </section>
 
-        <section aria-label="Mining center destinations" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section
+          aria-label="Mining center destinations"
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {destinations.map(({ title, description, href, action, icon: Icon }) => (
-            <article key={href} className="flex h-full flex-col rounded-2xl border bg-card p-5 sm:p-6">
+            <article
+              key={href}
+              className="flex h-full flex-col rounded-2xl border bg-card p-5 sm:p-6"
+            >
               <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <Icon className="size-5" />
               </div>
               <h2 className="mt-4 text-lg font-semibold">{title}</h2>
-              <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">{description}</p>
+              <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
+                {description}
+              </p>
               <Link
                 to={href}
                 className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
