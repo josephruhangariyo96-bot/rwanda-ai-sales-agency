@@ -6,7 +6,7 @@ export const Route = createFileRoute("/unified-mining-center")({
   head: () =>
     pageHead(
       "Unified Mining Center",
-      "Mining contracts, Crypto Harvest Hub, free opportunities and member access.",
+      "Mining contracts, Crypto Harvest Hub, free opportunities and member account access.",
       "/unified-mining-center",
     ),
   component: UnifiedMiningCenterPage,
@@ -23,16 +23,16 @@ function UnifiedMiningCenterPage() {
         <section className="rounded-2xl border p-5">
           <h2 className="font-semibold">Verified activity and clear balances</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Mining returns are not guaranteed. Only verified payouts count as
-            income. Keep principal, net profit and commissions separate.
+            Mining returns are not guaranteed. Only verified payouts count as income. Principal, net
+            profit and platform commissions remain separate.
           </p>
         </section>
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <article className="rounded-2xl border p-5">
             <h2 className="font-semibold">Mining power rentals</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Browse verified rental terms, duration, fees and payout rules.
-              Offers appear only after admin verification.
+              Review verified rental providers, hashrate, duration, fees and payout terms before
+              applying.
             </p>
             <Link to="/crypto-contracts">View rental offers</Link>
           </article>
@@ -46,14 +46,14 @@ function UnifiedMiningCenterPage() {
           <article className="rounded-2xl border p-5">
             <h2 className="font-semibold">Crypto Harvest Hub</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Find reviewed free opportunities, testnets and learning guides.
+              Find reviewed free opportunities, faucets, testnets and guides.
             </p>
             <Link to="/crypto-harvest-hub">Open Crypto Harvest Hub</Link>
           </article>
           <article className="rounded-2xl border p-5">
             <h2 className="font-semibold">Mining memberships</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Compare available 30-day membership options.
+              Compare the available 30-day Crypto Harvest Hub membership options.
             </p>
             <Link to="/mining-memberships">View membership plans</Link>
           </article>
@@ -68,13 +68,12 @@ function UnifiedMiningCenterPage() {
         <section className="rounded-2xl border p-5">
           <h2 className="font-semibold">Mining provider connections</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            ViaBTC, F2Pool and AntPool data is read-only in the admin area.
-            Rental providers and devices are tracked separately. Rented
-            hashrate stays inactive until worker and payout evidence is checked.
+            ViaBTC, F2Pool and AntPool data is read-only in the protected admin area. Rental providers
+            and devices are tracked separately and require evidence before activation.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Admin mining records stay private and separate from member funds.
-            Equipment needs a secured local agent to run.
+            Admin personal mining records stay private and separate from member funds. Rented hashrate
+            remains inactive until provider-side worker and payout evidence are verified.
           </p>
         </section>
       </main>
