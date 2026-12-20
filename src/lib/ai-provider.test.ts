@@ -408,7 +408,9 @@ describe("generateWithFreeProviders", () => {
       .mockResolvedValueOnce(empty())
       .mockResolvedValueOnce(
         new Response(
-          JSON.stringify({ choices: [{ message: { content: "Recovered from expanded free catalog" } }] }),
+          JSON.stringify({
+            choices: [{ message: { content: "Recovered from expanded free catalog" } }],
+          }),
           { status: 200 },
         ),
       );
