@@ -53,9 +53,7 @@ function UnifiedMiningCenterPage() {
     <>
       <PageHeader
         title="Unified Mining Center"
-        subtitle={
-          "Mining tools for members and admins."
-        }
+        subtitle="Mining tools for members and admins."
       />
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
         <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5">
@@ -81,9 +79,7 @@ function UnifiedMiningCenterPage() {
                 </p>
                 <Link
                   to={href}
-                  className={
-                    "mt-4 inline-flex items-center gap-2 font-semibold text-primary"
-                  }
+                  className="mt-4 inline-flex items-center gap-2 font-semibold text-primary"
                 >
                   {action}
                   <ArrowRight className="size-4" />
