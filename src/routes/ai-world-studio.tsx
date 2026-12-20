@@ -338,9 +338,22 @@ function AIWorldStudio() {
     try {
       const result = await loadGenerationHistory({ data: { limit: 20 } });
       if (result.ok) setHistoryItems(result.items);
-      else setHistoryError(lang === "rw" ? "Amateka ntiyashoboye gufunguka. Ongera ugerageze." : lang === "fr" ? "Impossible de charger l'historique. Réessayez." : "Could not load saved history. Please try again.");
+      else
+        setHistoryError(
+          lang === "rw"
+            ? "Amateka ntiyashoboye gufunguka. Ongera ugerageze."
+            : lang === "fr"
+              ? "Impossible de charger l'historique. Réessayez."
+              : "Could not load saved history. Please try again.",
+        );
     } catch {
-      setHistoryError(lang === "rw" ? "Habaye ikibazo mu gufungura amateka." : lang === "fr" ? "Une erreur est survenue lors du chargement." : "An error occurred while loading history.");
+      setHistoryError(
+        lang === "rw"
+          ? "Habaye ikibazo mu gufungura amateka."
+          : lang === "fr"
+            ? "Une erreur est survenue lors du chargement."
+            : "An error occurred while loading history.",
+      );
     } finally {
       setHistoryLoading(false);
     }
@@ -616,25 +629,76 @@ function AIWorldStudio() {
           <div className="mt-5 border-t border-border pt-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="font-semibold">{lang === "rw" ? "Amateka y'ibihangano" : lang === "fr" ? "Historique des créations" : "Saved generation history"}</h3>
-                <p className="mt-1 text-xs text-muted-foreground">{lang === "rw" ? "Reba ibisubizo 20 uheruka kubika." : lang === "fr" ? "Consultez vos 20 dernières créations enregistrées." : "View your 20 most recently saved results."}</p>
+                <h3 className="font-semibold">
+                  {lang === "rw"
+                    ? "Amateka y'ibihangano"
+                    : lang === "fr"
+                      ? "Historique des créations"
+                      : "Saved generation history"}
+                </h3>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {lang === "rw"
+                    ? "Reba ibisubizo 20 uheruka kubika."
+                    : lang === "fr"
+                      ? "Consultez vos 20 dernières créations enregistrées."
+                      : "View your 20 most recently saved results."}
+                </p>
               </div>
               <Button size="sm" variant="outline" onClick={loadHistory} disabled={historyLoading}>
                 <History className="mr-2 size-4" />
-                {historyLoading ? (lang === "rw" ? "Birafunguka..." : lang === "fr" ? "Chargement..." : "Loading...") : (lang === "rw" ? "Fungura amateka" : lang === "fr" ? "Charger l'historique" : "Load history")}
+                {historyLoading
+                  ? lang === "rw"
+                    ? "Birafunguka..."
+                    : lang === "fr"
+                      ? "Chargement..."
+                      : "Loading..."
+                  : lang === "rw"
+                    ? "Fungura amateka"
+                    : lang === "fr"
+                      ? "Charger l'historique"
+                      : "Load history"}
               </Button>
             </div>
-            {historyError && <p role="alert" className="mt-3 text-sm text-destructive">{historyError}</p>}
-            {historyItems.length > 0 && <ul className="mt-3 space-y-2">{historyItems.map((item) => (
-              <li key={item.id}>
-                <button type="button" onClick={() => { setGenerated(item.content); setGenerationSaved(true); }} className="w-full rounded-lg border border-border p-3 text-left transition-colors hover:bg-muted/50">
-                  <span className="block text-sm font-medium">{item.kind}</span>
-                  <span className="mt-1 block line-clamp-2 text-xs text-muted-foreground">{item.brief}</span>
-                  <span className="mt-2 block text-xs text-muted-foreground">{new Date(item.created_at).toLocaleString(lang === "rw" ? "rw-RW" : lang === "fr" ? "fr-FR" : "en-US")}</span>
-                </button>
-              </li>
-            ))}</ul>}
-            {historyItems.length === 0 && !historyLoading && !historyError && <p className="mt-3 text-xs text-muted-foreground">{lang === "rw" ? "Kanda 'Fungura amateka' urebe ibyo wabitse." : lang === "fr" ? "Chargez l'historique pour voir vos créations." : "Load history to view your saved generations."}</p>}
+            {historyError && (
+              <p role="alert" className="mt-3 text-sm text-destructive">
+                {historyError}
+              </p>
+            )}
+            {historyItems.length > 0 && (
+              <ul className="mt-3 space-y-2">
+                {historyItems.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGenerated(item.content);
+                        setGenerationSaved(true);
+                      }}
+                      className="w-full rounded-lg border border-border p-3 text-left transition-colors hover:bg-muted/50"
+                    >
+                      <span className="block text-sm font-medium">{item.kind}</span>
+                      <span className="mt-1 block line-clamp-2 text-xs text-muted-foreground">
+                        {item.brief}
+                      </span>
+                      <span className="mt-2 block text-xs text-muted-foreground">
+                        {new Date(item.created_at).toLocaleString(
+                          lang === "rw" ? "rw-RW" : lang === "fr" ? "fr-FR" : "en-US",
+                        )}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {historyItems.length === 0 && !historyLoading && !historyError && (
+              <p className="mt-3 text-xs text-muted-foreground">
+                {lang === "rw"
+                  ? "Kanda 'Fungura amateka' urebe ibyo wabitse."
+                  : lang === "fr"
+                    ? "Chargez l'historique pour voir vos créations."
+                    : "Load history to view your saved generations."}
+              </p>
+            )}
           </div>
           <pre className="mt-4 max-h-[45vh] overflow-auto whitespace-pre-wrap rounded-xl bg-background p-4 text-sm leading-6 text-foreground">
             {output}
