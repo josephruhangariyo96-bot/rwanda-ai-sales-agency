@@ -45,7 +45,7 @@ function UnifiedMiningCenterPage() {
           <article className="rounded-2xl border p-5">
             <h2 className="font-semibold">Mining memberships</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Compare separate 30-day and 90-day Crypto Harvest Hub membership options.
+              Compare the available 30-day Crypto Harvest Hub membership options.
             </p>
             <Link to="/mining-memberships">View membership plans</Link>
           </article>
