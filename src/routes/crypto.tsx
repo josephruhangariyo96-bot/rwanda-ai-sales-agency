@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { ExternalLink, Wallet, ShieldCheck, CircleDollarSign, Pickaxe } from "lucide-react";
 
 export const Route = createFileRoute("/crypto")({
+  ssr: false,
   beforeLoad: async ({ location }) => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) {
