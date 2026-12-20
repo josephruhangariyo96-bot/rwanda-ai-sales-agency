@@ -14,6 +14,7 @@ export type GatewayResult = { ok: true; content: string } | { ok: false; error: 
 
 /**
  * Try Gemini first, then each distinct configured OpenRouter key.
+ * Never invoke Vercel AI Gateway implicitly; it may have separate billing.
  * Supports current and legacy environment-variable names during key rotation.
  * Credentials and prompts are never logged.
  */
@@ -48,13 +49,9 @@ export async function generateWithConfiguredProviders(
     console.warn("[AI] OpenRouter provider fallback", { error: result.error });
   }
 
-  const gatewayApiKey = config.aiGatewayApiKey?.trim();
-  if (gatewayApiKey) {
-    const result = await generateWithGateway({ ...input, apiKey: gatewayApiKey }, fetchImpl);
-    if (result.ok) return result;
-    lastResult = result;
-    console.warn("[AI] Vercel AI Gateway fallback", { error: result.error });
-  }
+  // Deliberately do not fall back to Vercel AI Gateway. This application is
+  // configured to use Gemini and OpenRouter; Gateway may have separate billing
+  // and must never be invoked implicitly by a member or admin generation request.
   return lastResult;
 }
 
