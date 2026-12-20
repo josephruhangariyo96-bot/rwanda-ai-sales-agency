@@ -95,8 +95,8 @@ function UnifiedMiningCenterPage() {
           </p>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             The daily free-source monitor checks website reachability only. It does not claim
-            rewards, convert testnet tokens or transfer money. Cash rewards require confirmation
-            and verifiable payout evidence from the provider.
+            rewards, convert testnet tokens or transfer money. Cash rewards require confirmation and
+            verifiable payout evidence from the provider.
           </p>
         </section>
       </main>
