@@ -46,7 +46,23 @@ export async function generateWithConfiguredProviders(
     const result = await generateWithOpenRouter({ ...input, apiKey }, fetchImpl);
     if (result.ok) return result;
     lastResult = result;
-    console.warn("[AI] OpenRouter provider fallback", { error: result.error });
+    if (result.error === "empty_response") {
+      // The free router may return HTTP 200 without content. Retry only on
+      // explicitly free models so this fallback cannot introduce paid usage.
+      const fallbackModels = [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-lightning:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "z-ai/glm-5.3:free",
+      ];
+      for (const model of fallbackModels) {
+        const fallback = await generateWithOpenRouter({ ...input, apiKey, model }, fetchImpl);
+        if (fallback.ok) return fallback;
+        lastResult = fallback;
+        if (fallback.error !== "empty_response" && fallback.error !== "provider_busy") break;
+      }
+    }
+    console.warn("[AI] OpenRouter provider fallback", { error: lastResult.error });
   }
 
   // Deliberately do not fall back to Vercel AI Gateway. This application is
