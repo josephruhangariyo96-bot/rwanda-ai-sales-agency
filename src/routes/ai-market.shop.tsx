@@ -71,7 +71,11 @@ function SellerShopPage() {
           : "No approved products are listed yet.",
       buy: rw ? "Gura ubu" : fr ? "Acheter" : "Buy now",
       quantity: rw ? "Umubare" : fr ? "Quantité" : "Quantity",
-      consent: rw ? "Nemeye ko amakuru yanjye akoreshwa mu gutunganya iri gurisha kandi nemeye amabwiriza yaryo." : fr ? "J’accepte l’utilisation de mes informations pour traiter cette commande et ses conditions." : "I consent to the use of my details to process this order and agree to its terms.",
+      consent: rw
+        ? "Nemeye ko amakuru yanjye akoreshwa mu gutunganya iri gurisha kandi nemeye amabwiriza yaryo."
+        : fr
+          ? "J’accepte l’utilisation de mes informations pour traiter cette commande et ses conditions."
+          : "I consent to the use of my details to process this order and agree to its terms.",
       name: rw ? "Amazina yawe" : fr ? "Votre nom" : "Your name",
       email: "Email",
       phone: rw ? "Telefone (si ngombwa)" : fr ? "Téléphone (facultatif)" : "Phone (optional)",
@@ -283,7 +287,17 @@ function SellerShopPage() {
                   </option>
                 </select>
               </label>
-              <label className="flex items-start gap-2 text-sm sm:col-span-2">\n                <input type="checkbox" required checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1" />\n                <span>{labels.consent}</span>\n              </label>\n              <p className="text-sm text-muted-foreground sm:col-span-2">
+              <label className="flex items-start gap-2 text-sm sm:col-span-2">
+                <input
+                  type="checkbox"
+                  required
+                  checked={consent}
+                  onChange={(event) => setConsent(event.target.checked)}
+                  className="mt-1"
+                />
+                <span>{labels.consent}</span>
+              </label>
+              <p className="text-sm text-muted-foreground sm:col-span-2">
                 20% {labels.fee} · 80% {labels.share}. This split is recorded only after payment
                 verification and order completion.
               </p>
