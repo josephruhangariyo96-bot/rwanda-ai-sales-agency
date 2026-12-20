@@ -118,7 +118,12 @@ begin
       and referred_user_id = v_request.member_user_id
       and referrer_user_id = v_request.referrer_user_id
       and status = 'approved';
-    if v_rows <> 1 then
+    if v_request.referrer_user_id is null then
+      if v_rows <> 0 then
+        raise exception 'Expected no referral commission without a referrer; found %', v_rows
+          using errcode = '55000';
+      end if;
+    elsif v_rows <> 1 then
       raise exception 'Expected exactly one approved referral commission; found %', v_rows
         using errcode = '55000';
     end if;
