@@ -68,7 +68,9 @@ function UnifiedMiningCenterPage() {
     <>
       <PageHeader
         title="Unified Mining Center"
-        subtitle="One mobile-friendly mining area inside Rwanda AI Sales Agency, with member and owner accounts kept separate."
+        subtitle={
+          "One mobile-friendly mining area inside Rwanda AI Sales Agency, with member and owner accounts kept separate."
+        }
       />
       <main className="mx-auto max-w-6xl space-y-7 px-4 py-8 sm:py-10">
         <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
