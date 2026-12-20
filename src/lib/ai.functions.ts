@@ -111,7 +111,9 @@ Create the requested content using the instructions. Make the result coherent an
     try {
       const historyDb = context.supabase as unknown as {
         from: (table: string) => {
-          insert: (row: Record<string, unknown>) => PromiseLike<{ error: { message: string } | null }>;
+          insert: (
+            row: Record<string, unknown>,
+          ) => PromiseLike<{ error: { message: string } | null }>;
         };
       };
       const { error } = await historyDb.from("ai_studio_generations").insert({
