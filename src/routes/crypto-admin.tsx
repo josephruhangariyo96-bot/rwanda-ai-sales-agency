@@ -84,15 +84,21 @@ function CryptoAdminPage() {
     setSaving(true);
     try {
       const result = await runAiScan();
-      if (result.skipped) toast.info("Uyu munsi AI scan yamaze kurangira; nta scan isubiwemo.");
-      else if (result.status === "partial")
+      const summaries = result.summaries_generated ?? 0;
+      const assets = result.assets_synced ?? 0;
+      if (result.skipped) {
+        toast.info("Uyu munsi AI scan yamaze kurangira; nta scan isubiwemo.");
+      } else if (result.status === "completed" && result.ok === true && summaries > 0) {
+        toast.success(`AI scan yarangiye neza. Assets: ${assets}; AI summaries: ${summaries}.`);
+      } else if (result.status === "partial" || summaries === 0 || result.ok !== true) {
         toast.warning(
-          `Market assets: ${result.assets_synced ?? 0}; AI summaries: ${result.summaries_generated ?? 0}. ${result.ai_note ?? "Hari igice kitagenze neza."}`,
+          `AI scan ntiyarangiye neza. Assets: ${assets}; AI summaries: ${summaries}. ${result.ai_note ?? "Ibisubizo biracyasaba kugenzurwa."}`,
         );
-      else
-        toast.success(
-          `AI scan yarangiye. Assets: ${result.assets_synced ?? 0}; AI summaries: ${result.summaries_generated ?? 0}.`,
+      } else {
+        toast.warning(
+          `AI scan status: ${result.status ?? "unknown"}. Assets: ${assets}; AI summaries: ${summaries}. Ntabwo byemejwe ko yarangiye neza.`,
         );
+      }
       await refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "AI scan ntiyashoboye gutangira.");
