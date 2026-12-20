@@ -2,7 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertModuleAccess } from "@/lib/module-access";
-import { generateWithConfiguredProviders, generateWithGeminiTTS } from "./ai-provider";
+import {
+  generateWithConfiguredProviders,
+  generateWithGeminiTTS,
+} from "./ai-provider";
 import { studioRequestLimiter } from "./studio-rate-limit";
 
 const inputSchema = z.object({
