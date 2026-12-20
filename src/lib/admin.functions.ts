@@ -334,7 +334,7 @@ export const listMemberModuleAccess = createServerFn({ method: "GET" })
     await assertAdmin(context);
     const { data: profiles, error: profileError } = await context.supabase
       .from("profiles")
-      .select("id, full_name, handle, phone, country, created_at")
+      .select("id, full_name, phone, country, created_at")
       .order("created_at", { ascending: false })
       .limit(500);
     if (profileError) throw new Error(profileError.message);
