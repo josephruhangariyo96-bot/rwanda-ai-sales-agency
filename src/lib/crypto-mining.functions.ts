@@ -704,7 +704,9 @@ export const recordOwnerMiningPayoutEvidence = createServerFn({ method: "POST" }
         .eq("owner_user_id", context.userId)
         .maybeSingle();
       if (deviceError || !device || device.provider !== data.provider) {
-        throw new Error("The selected device must belong to your personal mining account and use the same provider.");
+        throw new Error(
+          "The selected device must belong to your personal mining account and use the same provider.",
+        );
       }
     }
     const { error } = await db.from("owner_mining_payouts").insert({
