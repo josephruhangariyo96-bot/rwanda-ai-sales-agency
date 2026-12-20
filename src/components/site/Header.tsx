@@ -105,6 +105,12 @@ export function Header() {
 
         <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-2">
           <LanguageSwitcher />
+          <a
+            href="/auth"
+            className="inline-flex min-h-9 items-center rounded-md border border-border bg-card px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent sm:px-3 sm:text-sm"
+          >
+            Sign in
+          </a>
           <Button
             asChild
             size="sm"
