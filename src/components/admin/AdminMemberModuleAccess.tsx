@@ -73,8 +73,7 @@ export function AdminMemberModuleAccess() {
       ) : (
         <div className="space-y-3">
           {query.data.profiles.map((profile) => {
-            const displayName =
-              profile.full_name || profile.phone || "Member account";
+            const displayName = profile.full_name || profile.phone || "Member account";
             return (
               <article key={profile.id} className="space-y-3 rounded-lg border p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
