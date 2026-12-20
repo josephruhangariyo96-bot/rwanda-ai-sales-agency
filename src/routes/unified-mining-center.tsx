@@ -27,15 +27,7 @@ function UnifiedMiningCenterPage() {
             profit and platform commissions remain separate.
           </p>
         </section>
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <article className="rounded-2xl border p-5">
-            <h2 className="font-semibold">Mining power rentals</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Review verified rental providers, hashrate, duration, fees and payout terms before
-              applying.
-            </p>
-            <Link to="/crypto-contracts">View rental offers</Link>
-          </article>
+        <section className="grid gap-4 md:grid-cols-4">
           <article className="rounded-2xl border p-5">
             <h2 className="font-semibold">Mining contracts</h2>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -68,12 +60,12 @@ function UnifiedMiningCenterPage() {
         <section className="rounded-2xl border p-5">
           <h2 className="font-semibold">Mining provider connections</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            ViaBTC, F2Pool and AntPool data is read-only in the protected admin area. Rental providers
-            and devices are tracked separately and require evidence before activation.
+            ViaBTC, F2Pool and AntPool data is read-only in the protected admin area. One ASIC uses
+            one selected pool with failover, not all pools at once.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Admin personal mining records stay private and separate from member funds. Rented hashrate
-            remains inactive until provider-side worker and payout evidence are verified.
+            Owner personal mining records stay private and separate from member funds. This website
+            cannot start an ASIC without a secured local agent.
           </p>
         </section>
       </main>
