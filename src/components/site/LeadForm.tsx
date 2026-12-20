@@ -390,7 +390,9 @@ export function LeadForm({
               required
               aria-invalid={!!errors["career_role"]}
             />
-            {errors["career_role"] && <p className="text-sm text-destructive">{errors["career_role"]}</p>}
+            {errors["career_role"] && (
+              <p className="text-sm text-destructive">{errors["career_role"]}</p>
+            )}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="career-availability">{careerFields.availability}</Label>
