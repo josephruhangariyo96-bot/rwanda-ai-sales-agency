@@ -53,11 +53,7 @@ function AuthPage() {
   const { t } = useI18n();
   const search = Route.useSearch();
   const [mode, setMode] = useState<Mode>(
-    search.reset
-      ? "update"
-      : search.mode === "signup"
-        ? "signup"
-        : "signin",
+    search.reset ? "update" : search.mode === "signup" ? "signup" : "signin",
   );
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
