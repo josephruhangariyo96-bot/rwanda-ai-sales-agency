@@ -46,51 +46,61 @@ describe("mobile main navigation", () => {
     vi.clearAllMocks();
   });
 
-  it("opens the mobile menu and exposes every primary module and account entry", () => {
-    render(<Header />);
+  it(
+    "opens the mobile menu and exposes every primary module and account entry",
+    () => {
+      render(<Header />);
 
-    const toggle = screen.getByRole("button", { name: "Menu" });
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
-
-    fireEvent.click(toggle);
-
-    const navigation = screen.getByRole("navigation", { name: "Mobile" });
-    expect(screen.getByRole("button", { name: "Close menu" })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
-
-    for (const [label, href] of [
-      ["AI Africa Business Hub", "/business-hub"],
-      ["AI World Studio", "/ai-world-studio"],
-      ["AI Market Place", "/ai-market"],
-      ["Member Wallet / P2P", "/wallet"],
-      ["Crypto Harvest Hub", "/crypto-harvest-hub"],
-      ["Unified Mining Center", "/unified-mining-center"],
-      ["Sign in / Create account", "/auth"],
-      ["Admin Dashboard", "/admin"],
-      ["Mining Admin Dashboard", "/crypto-mining-admin"],
-      ["Mining Memberships", "/mining-memberships"],
-      ["Mining Contracts", "/crypto-contracts"],
-    ]) {
+      const toggle = screen.getByRole("button", { name: "Menu" });
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
       expect(
-        within(navigation).getByRole("link", { name: label }),
-      ).toHaveAttribute("href", href);
-    }
-  });
+        screen.queryByRole("navigation", { name: "Mobile" }),
+      ).not.toBeInTheDocument();
+
+      fireEvent.click(toggle);
+
+      const navigation = screen.getByRole("navigation", { name: "Mobile" });
+      expect(screen.getByRole("button", { name: "Close menu" })).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
+
+      for (const [label, href] of [
+        ["AI Africa Business Hub", "/business-hub"],
+        ["AI World Studio", "/ai-world-studio"],
+        ["AI Market Place", "/ai-market"],
+        ["Member Wallet / P2P", "/wallet"],
+        ["Crypto Harvest Hub", "/crypto-harvest-hub"],
+        ["Unified Mining Center", "/unified-mining-center"],
+        ["Sign in / Create account", "/auth"],
+        ["Admin Dashboard", "/admin"],
+        ["Mining Admin Dashboard", "/crypto-mining-admin"],
+        ["Mining Memberships", "/mining-memberships"],
+        ["Mining Contracts", "/crypto-contracts"],
+      ]) {
+        expect(
+          within(navigation).getByRole("link", { name: label }),
+        ).toHaveAttribute("href", href);
+      }
+    },
+  );
 
   it("closes after a member selects a module link", () => {
     render(<Header />);
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
 
     fireEvent.click(
-      within(screen.getByRole("navigation", { name: "Mobile" })).getByRole("link", {
-        name: "Crypto Harvest Hub",
-      }),
+      within(screen.getByRole("navigation", { name: "Mobile" })).getByRole(
+        "link",
+        {
+          name: "Crypto Harvest Hub",
+        },
+      ),
     );
 
-    expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("navigation", { name: "Mobile" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute(
       "aria-expanded",
       "false",
@@ -102,6 +112,8 @@ describe("mobile main navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     fireEvent.click(screen.getByRole("button", { name: "Close menu" }));
 
-    expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("navigation", { name: "Mobile" }),
+    ).not.toBeInTheDocument();
   });
 });
