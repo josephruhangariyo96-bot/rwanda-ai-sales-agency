@@ -18,7 +18,17 @@ export const Route = createFileRoute("/crypto")({
   beforeLoad: async ({ location }) => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) {
-      throw redirect({ to: "/auth", search: { redirect: location.href } });
+      throw redirect({ to: "/auth", search: { portal: "member", redirect: location.href } });
+    }
+    const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
+      _user_id: data.user.id,
+      _role: "admin",
+    });
+    if (roleError) {
+      throw new Error("Member access could not be verified. Please refresh and try again.");
+    }
+    if (isAdmin === true) {
+      throw redirect({ to: "/admin" });
     }
   },
   head: () =>

@@ -51,6 +51,7 @@ function AuthPage() {
   const { t, lang } = useI18n();
   const search = Route.useSearch();
   const isMemberPortal = search.portal === "member";
+  const isAdminPortal = search.portal === "admin";
   const memberCopy = {
     en: {
       title: "Member sign in",
@@ -77,8 +78,25 @@ function AuthPage() {
       toSignIn: "Usanzwe uri umunyamuryango? Injira",
     },
   }[lang];
+  const adminCopy = {
+    en: {
+      title: "Administrator sign in",
+      subtitle: "Restricted access for authorized Rwanda AI Sales Agency administrators.",
+      mismatch: "This account does not have administrator access.",
+    },
+    fr: {
+      title: "Connexion administrateur",
+      subtitle: "Accès réservé aux administrateurs autorisés de Rwanda AI Sales Agency.",
+      mismatch: "Ce compte ne dispose pas des droits administrateur.",
+    },
+    rw: {
+      title: "Kwinjira k'umuyobozi",
+      subtitle: "Ubu buryo bugenewe abayobozi bemerewe gusa ba Rwanda AI Sales Agency.",
+      mismatch: "Iyi konti ntiyemerewe uburenganzira bw'ubuyobozi.",
+    },
+  }[lang];
   const [mode, setMode] = useState<Mode>(
-    search.reset ? "update" : search.signup ? "signup" : "signin",
+    search.reset ? "update" : !isAdminPortal && search.signup ? "signup" : "signin",
   );
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -91,19 +109,32 @@ function AuthPage() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  const defaultDestination = async () => {
-    const { data: userData } = await supabase.auth.getUser();
-    if (!userData.user) return "/auth";
+  const resolveDestination = async () => {
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError || !userData.user) {
+      throw new Error("Your session could not be verified. Please sign in again.");
+    }
     const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
       _user_id: userData.user.id,
       _role: "admin",
     });
     if (roleError) {
-      throw new Error(
-        "Your sign-in succeeded, but administrator access could not be verified. Please refresh and try again.",
-      );
+      await supabase.auth.signOut();
+      throw new Error("Your sign-in could not be safely authorized. Please refresh and try again.");
     }
-    return isAdmin === true ? "/admin" : "/crypto";
+    if (isAdminPortal && isAdmin !== true) {
+      await supabase.auth.signOut();
+      throw new Error(adminCopy.mismatch);
+    }
+    if (isMemberPortal && isAdmin === true) {
+      await supabase.auth.signOut();
+      throw new Error("Please use the administrator sign-in page for this account.");
+    }
+    // Preserve validated internal deep links after the requested portal has
+    // been authorized. Route guards still enforce the destination's own access.
+    if (isAdminPortal) return search.redirect ?? "/admin";
+    if (isMemberPortal) return search.redirect ?? "/crypto";
+    return search.redirect ?? (isAdmin === true ? "/admin" : "/crypto");
   };
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -127,13 +158,18 @@ function AuthPage() {
       if (mode === "signin") {
         const { error: err } = await supabase.auth.signInWithPassword({ email, password });
         if (err) throw err;
-        window.location.assign(search.redirect ?? (await defaultDestination()));
+        window.location.assign(await resolveDestination());
       } else if (mode === "signup") {
+        if (isAdminPortal) {
+          throw new Error("Administrator accounts cannot be created from this page.");
+        }
         const { error: err } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            emailRedirectTo: `${AUTH_REDIRECT_URL}${isMemberPortal ? "?portal=member" : ""}`,
+            emailRedirectTo: `${AUTH_REDIRECT_URL}${
+              isAdminPortal ? "?portal=admin" : isMemberPortal ? "?portal=member" : ""
+            }`,
             data: search.ref ? { referral_code: search.ref } : {},
           },
         });
@@ -142,7 +178,9 @@ function AuthPage() {
         setMode("signin");
       } else if (mode === "forgot") {
         const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${AUTH_REDIRECT_URL}?reset=true${isMemberPortal ? "&portal=member" : ""}`,
+          redirectTo: `${AUTH_REDIRECT_URL}?reset=true${
+            isAdminPortal ? "&portal=admin" : isMemberPortal ? "&portal=member" : ""
+          }`,
         });
         if (err) throw err;
         setMessage(t.auth.resetSent);
@@ -150,7 +188,7 @@ function AuthPage() {
         const { error: err } = await supabase.auth.updateUser({ password });
         if (err) throw err;
         setMessage(t.auth.passwordUpdated);
-        window.location.assign(search.redirect ?? (await defaultDestination()));
+        window.location.assign(await resolveDestination());
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t.form.error);
@@ -168,13 +206,24 @@ function AuthPage() {
           ? isMemberPortal
             ? memberCopy.signUp
             : t.auth.signUp
-          : isMemberPortal
-            ? memberCopy.title
-            : t.auth.title;
+          : isAdminPortal
+            ? adminCopy.title
+            : isMemberPortal
+              ? memberCopy.title
+              : t.auth.title;
 
   return (
     <>
-      <PageHeader title={title} subtitle={isMemberPortal ? memberCopy.subtitle : t.auth.subtitle} />
+      <PageHeader
+        title={title}
+        subtitle={
+          isAdminPortal
+            ? adminCopy.subtitle
+            : isMemberPortal
+              ? memberCopy.subtitle
+              : t.auth.subtitle
+        }
+      />
       <form
         onSubmit={submit}
         className="mx-auto my-10 max-w-md space-y-4 rounded-2xl border border-border bg-card p-6 sm:my-16"
@@ -224,17 +273,19 @@ function AuthPage() {
         <div className="flex flex-col gap-2 text-center text-sm">
           {mode === "signin" && (
             <>
-              <button
-                type="button"
-                className="text-primary hover:underline"
-                onClick={() => {
-                  setMode("signup");
-                  setError(null);
-                  setMessage(null);
-                }}
-              >
-                {isMemberPortal ? memberCopy.toSignUp : t.auth.toSignUp}
-              </button>
+              {!isAdminPortal && (
+                <button
+                  type="button"
+                  className="text-primary hover:underline"
+                  onClick={() => {
+                    setMode("signup");
+                    setError(null);
+                    setMessage(null);
+                  }}
+                >
+                  {isMemberPortal ? memberCopy.toSignUp : t.auth.toSignUp}
+                </button>
+              )}
               <button
                 type="button"
                 className="text-muted-foreground hover:underline"
@@ -248,7 +299,7 @@ function AuthPage() {
               </button>
             </>
           )}
-          {mode === "signup" && (
+          {mode === "signup" && !isAdminPortal && (
             <button
               type="button"
               className="text-primary hover:underline"
