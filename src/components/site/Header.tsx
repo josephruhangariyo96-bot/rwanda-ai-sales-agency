@@ -146,7 +146,7 @@ export function Header() {
                 className="absolute right-0 top-full z-[70] mt-2 max-h-[calc(100dvh-5rem)] w-[min(92vw,24rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-3 shadow-xl"
               >
                 <div className="mb-2 grid grid-cols-2 gap-2">
-                  <a href="/auth?mode=signin" onClick={() => setMobileMenuOpen(false)} className="flex min-h-11 items-center justify-center rounded-lg border border-border px-2 text-center text-sm font-semibold">Member sign in</a>
+                  <a href="/auth?account=member&mode=signin" onClick={() => setMobileMenuOpen(false)} className="flex min-h-11 items-center justify-center rounded-lg border border-border px-2 text-center text-sm font-semibold">Member sign in</a>
                   <a href="/auth?account=member&mode=signup" onClick={() => setMobileMenuOpen(false)} className="flex min-h-11 items-center justify-center rounded-lg bg-primary px-2 text-center text-sm font-semibold text-primary-foreground">Create account</a>
                 </div>
                 <a href="/auth?account=admin&redirect=%2Fadmin" onClick={() => setMobileMenuOpen(false)} className="mb-2 block min-h-10 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-accent">Admin access</a>
