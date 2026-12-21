@@ -1,0 +1,33 @@
+/* Mobile-first readability improvements for the public site and member portals. */
+@layer base {
+  html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    font-size: 1rem;
+    line-height: 1.6;
+    letter-spacing: 0.005em;
+  }
+
+  p,
+  li {
+    line-height: 1.65;
+  }
+
+  label,
+  input,
+  textarea,
+  select,
+  button {
+    line-height: 1.5;
+  }
+}
+
+/* Keep helper text legible on narrow phone screens. */
+.text-xs {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
