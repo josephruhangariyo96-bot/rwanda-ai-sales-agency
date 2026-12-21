@@ -160,12 +160,16 @@ function AuthPage() {
         if (err) throw err;
         window.location.assign(await resolveDestination());
       } else if (mode === "signup") {
-        if (isAdminPortal) throw new Error("Administrator accounts cannot be created from this page.");
+        if (isAdminPortal) {
+          throw new Error("Administrator accounts cannot be created from this page.");
+        }
         const { error: err } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            emailRedirectTo: `${AUTH_REDIRECT_URL}${isAdminPortal ? "?portal=admin" : isMemberPortal ? "?portal=member" : ""}`,
+            emailRedirectTo: `${AUTH_REDIRECT_URL}${
+              isAdminPortal ? "?portal=admin" : isMemberPortal ? "?portal=member" : ""
+            }`,
             data: search.ref ? { referral_code: search.ref } : {},
           },
         });
@@ -174,7 +178,9 @@ function AuthPage() {
         setMode("signin");
       } else if (mode === "forgot") {
         const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${AUTH_REDIRECT_URL}?reset=true${isAdminPortal ? "&portal=admin" : isMemberPortal ? "&portal=member" : ""}`,
+          redirectTo: `${AUTH_REDIRECT_URL}?reset=true${
+            isAdminPortal ? "&portal=admin" : isMemberPortal ? "&portal=member" : ""
+          }`,
         });
         if (err) throw err;
         setMessage(t.auth.resetSent);
@@ -261,7 +267,8 @@ function AuthPage() {
         <div className="flex flex-col gap-2 text-center text-sm">
           {mode === "signin" && (
             <>
-              {!isAdminPortal && <button
+              {!isAdminPortal && (
+                <button
                 type="button"
                 className="text-primary hover:underline"
                 onClick={() => {
@@ -271,7 +278,8 @@ function AuthPage() {
                 }}
               >
                 {isMemberPortal ? memberCopy.toSignUp : t.auth.toSignUp}
-              </button>}
+                </button>
+              )}
               <button
                 type="button"
                 className="text-muted-foreground hover:underline"
