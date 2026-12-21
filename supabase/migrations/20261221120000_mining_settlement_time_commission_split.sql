@@ -90,6 +90,11 @@ begin
 
   v_expected_member := round(new.net_profit_usd - v_expected_owner - v_expected_referral, 8);
 
+  if v_expected_owner <= 0 or v_expected_member <= 0 then
+    raise exception 'Verified net mining profit is too small to allocate positive owner and member shares'
+      using errcode = '22023';
+  end if;
+
   if new.owner_commission_usd is distinct from v_expected_owner
     or new.member_profit_usd is distinct from v_expected_member then
     raise exception 'Mining settlement allocation does not match the verified referral split'
