@@ -72,7 +72,7 @@ describe("mobile main navigation", () => {
       ["Member Wallet / P2P", "/wallet"],
       ["Crypto Harvest Hub", "/crypto-harvest-hub"],
       ["Unified Mining Center", "/unified-mining-center"],
-      ["Admin sign in", "/auth"],
+      ["Admin sign in", "/auth?portal=admin"],
       ["Admin Dashboard", "/admin"],
       ["Mining Admin Dashboard", "/crypto-mining-admin"],
       ["Mining Memberships", "/mining-memberships"],
