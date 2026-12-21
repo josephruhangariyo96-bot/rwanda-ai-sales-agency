@@ -168,7 +168,9 @@ function AuthPage() {
       </p>
       <form
         onSubmit={submit}
-        className="mx-auto my-10 max-w-md space-y-4 rounded-2xl border border-border bg-card p-6 sm:my-16"
+        className={
+          "mx-auto my-10 max-w-md space-y-4 rounded-2xl border border-border bg-card p-6 sm:my-16"
+        }
       >
         {mode !== "update" && (
           <div className="space-y-1.5">
