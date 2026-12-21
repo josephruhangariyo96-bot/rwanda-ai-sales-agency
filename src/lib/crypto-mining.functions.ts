@@ -751,7 +751,8 @@ export const reviewOwnerMiningPayoutEvidence = createServerFn({ method: "POST" }
     });
     if (error || reviewed !== data.status) {
       throw new Error(
-        error?.message ?? "Personal payout review could not be saved. Refresh and check its status.",
+        error?.message ??
+          "Personal payout review could not be saved. Refresh and check its status.",
       );
     }
     return { ok: true, status: data.status };
