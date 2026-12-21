@@ -106,9 +106,7 @@ export function OwnerPersonalMiningPanel() {
       );
       await refresh();
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Personal payout review failed.",
-      );
+      toast.error(error instanceof Error ? error.message : "Personal payout review failed.");
     } finally {
       setBusy(false);
     }
@@ -137,9 +135,7 @@ export function OwnerPersonalMiningPanel() {
       );
       await refresh();
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Payout evidence could not be saved.",
-      );
+      toast.error(error instanceof Error ? error.message : "Payout evidence could not be saved.");
     } finally {
       setBusy(false);
     }
