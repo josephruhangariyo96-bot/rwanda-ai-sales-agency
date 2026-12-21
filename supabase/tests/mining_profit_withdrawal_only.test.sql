@@ -31,10 +31,11 @@ select ok(
   and position('crypto_referral_commissions' in lower(pg_get_functiondef(
     'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
   ))) > 0
-  and position('module_earning' in lower(pg_get_functiondef(
+  and to_regclass('public.crypto_mining_member_profit_balances') is not null
+  and position('wallet_ledger' in lower(pg_get_functiondef(
     'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
-  ))) > 0,
-  'settlement trigger posts owner/referrer ledgers and member share with supported wallet type'
+  ))) = 0,
+  'settlement trigger records owner/referrer commissions and exposes member share in separate mining balance'
 );
 
 select * from finish();
