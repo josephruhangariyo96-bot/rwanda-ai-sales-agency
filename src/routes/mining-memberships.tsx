@@ -33,10 +33,10 @@ const plans = [
     slug: "mining_professional" as const,
     name: "Mining Professional",
     price: "$50",
-    duration: "30 days",
-    description: "A 30-day membership period for members who want continued platform access.",
+    duration: "90 days",
+    description: "A 90-day membership period for members who want continued platform access.",
     features: [
-      "30 days of membership access",
+      "90 days of membership access",
       "Crypto Harvest Hub member dashboard",
       "Access to eligible verified opportunities",
       "Contract purchases remain separate",
