@@ -147,6 +147,46 @@ describe("generateWithConfiguredProviders", () => {
     );
   });
 
+  it("retries a free model when a scheduled summary is shorter than its minimum", async () => {
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ choices: [{ message: { content: "Too short" } }] }), {
+          status: 200,
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: "A sufficiently detailed and useful summary for this asset.",
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        ),
+      );
+
+    const result = await generateWithFreeProviders(
+      input,
+      { openRouterApiKeys: ["router-key"], minContentLength: 30, maxContentLength: 1200 },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({
+      ok: true,
+      content: "A sufficiently detailed and useful summary for this asset.",
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    const models = fetchImpl.mock.calls
+      .map((call) => JSON.parse(String(call[1].body)).model)
+      .filter((model): model is string => typeof model === "string");
+    expect(models).toEqual(["openrouter/free", "nvidia/nemotron-3-ultra-550b-a55b:free"]);
+  });
+
   it("does not treat an AI Gateway-only key as an active generation provider", async () => {
     const fetchImpl = vi.fn(async (_url: string, _init: RequestInit) => new Response());
 
