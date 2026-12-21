@@ -181,7 +181,13 @@ function AuthPage() {
         {mode !== "update" && (
           <div className="space-y-1.5">
             <Label htmlFor="auth-email">{t.auth.email}</Label>
-            <Input id="auth-email" name="email" type="email" autoComplete="email" required />
+            <Input
+              id="auth-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+            />
           </div>
         )}
         {mode !== "forgot" && (
@@ -205,7 +211,10 @@ function AuthPage() {
           </p>
         )}
         {error && (
-          <p role="alert" className="rounded-lg bg-destructive/15 p-3 text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-lg bg-destructive/15 p-3 text-sm text-destructive"
+          >
             {error}
           </p>
         )}
