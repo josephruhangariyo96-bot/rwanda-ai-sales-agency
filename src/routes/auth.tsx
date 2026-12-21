@@ -130,8 +130,10 @@ function AuthPage() {
       await supabase.auth.signOut();
       throw new Error("Please use the administrator sign-in page for this account.");
     }
-    if (isAdminPortal) return "/admin";
-    if (isMemberPortal) return "/crypto";
+    // Preserve validated internal deep links after the requested portal has
+    // been authorized. Route guards still enforce the destination's own access.
+    if (isAdminPortal) return search.redirect ?? "/admin";
+    if (isMemberPortal) return search.redirect ?? "/crypto";
     return search.redirect ?? (isAdmin === true ? "/admin" : "/crypto");
   };
 
