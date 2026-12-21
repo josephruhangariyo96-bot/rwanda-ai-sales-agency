@@ -367,6 +367,23 @@ function CryptoHarvestLanding() {
           <p className="mt-5 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-xs leading-5 text-muted-foreground">
             {`Free learning mode: telefoni yonyine ntikora BTC mining ifite profitability yizewe, kandi nta mafaranga yikora. Testnet tokens, points cyangwa faucet claims ntibifatwa nk'amafaranga ashobora kubikuzwa. Cash reward izafungurwa gusa iyo hari sponsor/provider, eligibility yo mu Rwanda, amategeko n'ikimenyetso cya payout byagenzuwe.`}
           </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button asChild>
+              <Link to="/unified-mining-center">
+                Reba mining zose <ArrowRight className="ml-2 size-4" />
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/crypto">
+                Injira muri Free Mining <Pickaxe className="ml-2 size-4" />
+              </Link>
+            </Button>
+          </div>
+          <p className="mt-3 text-xs leading-5 text-muted-foreground">
+            Izi buto zifungura aho kurebera amahirwe no gucunga ibikorwa. Ntizitangiza BTC mining
+            kuri telefoni cyangwa ngo zemeze payout; mining nyayo izagaragazwa gusa iyo provider
+            n'ibimenyetso byayo byagenzuwe.
+          </p>
         </article>
 
         <article className="rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
