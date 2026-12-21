@@ -17,7 +17,13 @@ const AUTH_REDIRECT_URL = "https://rwanda-ai-sales-agency.vercel.app/auth";
 export const Route = createFileRoute("/auth")({
   validateSearch: (
     s: Record<string, unknown>,
-  ): { reset?: boolean; redirect?: string; ref?: string; mode?: "signin" | "signup"; account?: "member" | "admin" } => ({
+  ): {
+    reset?: boolean;
+    redirect?: string;
+    ref?: string;
+    mode?: "signin" | "signup";
+    account?: "member" | "admin";
+  } => ({
     ...(s["reset"] === true || s["reset"] === "true" ? { reset: true } : {}),
     ...(s["mode"] === "signup" ? { mode: "signup" as const } : {}),
     ...(s["account"] === "admin" ? { account: "admin" as const } : { account: "member" as const }),
@@ -71,10 +77,14 @@ function AuthPage() {
       );
     }
     if (search.account === "admin" && isAdmin !== true) {
-      throw new Error("This account does not have administrator access. Use a member account or contact the site owner.");
+      throw new Error(
+        "This account does not have administrator access. Use a member account or contact the site owner.",
+      );
     }
     if (search.account !== "admin" && isAdmin === true) {
-      throw new Error("This is an administrator account. Please use the separate Admin access sign-in.");
+      throw new Error(
+        "This is an administrator account. Please use the separate Admin access sign-in.",
+      );
     }
     return search.account === "admin" ? "/admin" : "/crypto";
   };
@@ -110,7 +120,10 @@ function AuthPage() {
             emailRedirectTo: AUTH_REDIRECT_URL,
             // Public self-registration always creates a member account. Admin privileges
             // are assigned only through the protected database role-management workflow.
-            data: { account_type: "member", ...(search.ref ? { referral_code: search.ref } : {}) },
+            data: {
+              account_type: "member",
+              ...(search.ref ? { referral_code: search.ref } : {}),
+            },
           },
         });
         if (err) throw err;
@@ -148,7 +161,8 @@ function AuthPage() {
     <>
       <PageHeader title={title} subtitle={t.auth.subtitle} />
       <p className="mx-auto mt-5 max-w-md px-4 text-center text-sm text-muted-foreground">
-        This is the member account area. Creating a member account never grants administrator access. Admins must use the separate Admin access entry.
+        This is the member account area. Creating a member account never grants
+        administrator access. Admins must use the separate Admin access entry.
       </p>
       <form
         onSubmit={submit}
