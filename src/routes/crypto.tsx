@@ -65,6 +65,12 @@ type WalletRow = {
   public_address: string;
   is_default: boolean;
 };
+type MiningProfitBalance = {
+  currency: string;
+  settled_member_profit_usd: number | string;
+  reserved_member_profit_usd: number | string;
+  available_member_profit_usd: number | string;
+};
 type Commission = {
   id: string;
   source_provider: string;
@@ -160,6 +166,7 @@ function CryptoHubPage() {
   const [opportunityCategory, setOpportunityCategory] = useState("all");
   const [wallets, setWallets] = useState<WalletRow[]>([]);
   const [commissions, setCommissions] = useState<Commission[]>([]);
+  const [miningProfitBalance, setMiningProfitBalance] = useState<MiningProfitBalance[]>([]);
   const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
   const [referralCode, setReferralCode] = useState("");
   const [referralCount, setReferralCount] = useState(0);
@@ -201,6 +208,7 @@ function CryptoHubPage() {
       w,
       c,
       withdrawalRows,
+      miningBalanceRows,
       code,
       referrals,
       participationRows,
@@ -235,6 +243,10 @@ function CryptoHubPage() {
         )
         .eq("user_id", auth.user.id)
         .order("created_at", { ascending: false }),
+      db
+        .from("crypto_mining_member_profit_balances")
+        .select("currency,settled_member_profit_usd,reserved_member_profit_usd,available_member_profit_usd")
+        .eq("member_user_id", auth.user.id),
       db
         .from("crypto_referral_codes")
         .select("referral_code")
@@ -280,6 +292,7 @@ function CryptoHubPage() {
     if (w.error) toast.error("Wallet addresses ntizibashije kwinjira.");
     if (c.error) toast.error("Commissions ntizibashije kwinjira.");
     if (withdrawalRows.error) toast.error("Withdrawal requests ntizibashije kwinjira.");
+    if (miningBalanceRows.error) toast.error("Mining profit balance ntishoboye kwinjira.");
     if (code.error) toast.error("Referral code ntishoboye kwinjira.");
     if (participationRows.error) toast.error("Daily activity ntishoboye kwinjira.");
     if (claimRows.error) toast.error("Reward claims ntizashoboye kwinjira.");
@@ -296,6 +309,7 @@ function CryptoHubPage() {
     setWallets(w.data ?? []);
     setCommissions(c.data ?? []);
     setWithdrawals(withdrawalRows.data ?? []);
+    setMiningProfitBalance(miningBalanceRows.data ?? []);
     setLoading(false);
   }
 
@@ -639,6 +653,41 @@ function CryptoHubPage() {
         </div>
       </section>
 
+      <section className="mt-8 rounded-2xl border bg-card p-5">
+        <h2 className="text-xl font-bold">Your verified mining profit</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          This mining-only balance contains verified net profit allocated to you after platform
+          and referral commissions. It is separate from your general wallet.
+        </p>
+        {miningProfitBalance.length === 0 ? (
+          <p className="mt-4 text-sm text-muted-foreground">
+            No verified mining profit has been settled to your account yet.
+          </p>
+        ) : (
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            {miningProfitBalance.map((balance) => (
+              <div key={balance.currency} className="rounded-xl bg-muted/50 p-4">
+                <p className="text-xs text-muted-foreground">Settled member share · {balance.currency}</p>
+                <p className="mt-1 font-semibold">
+                  {new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 }).format(Number(balance.settled_member_profit_usd))}
+                </p>
+                <p className="mt-3 text-xs text-muted-foreground">Reserved in withdrawals</p>
+                <p className="font-medium">
+                  {new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 }).format(Number(balance.reserved_member_profit_usd))}
+                </p>
+                <p className="mt-3 text-xs text-muted-foreground">Available mining profit</p>
+                <p className="text-lg font-bold">
+                  {new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 }).format(Number(balance.available_member_profit_usd))}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="mt-3 text-xs text-muted-foreground">
+          Estimates, points, testnet rewards and pending claims are not cash. Withdrawals reserve
+          only the available member share; commissions are not recalculated at withdrawal.
+        </p>
+      </section>
       <section className="mt-8 rounded-2xl border bg-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
