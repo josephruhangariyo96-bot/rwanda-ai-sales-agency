@@ -10,7 +10,7 @@ export const PLAN_KEYS = ["starter", "professional", "monthly"] as const;
 export type PlanKey = (typeof PLAN_KEYS)[number];
 
 const en = {
-  nav: { home: "Home", services: "Services", pricing: "Pricing", how: "How it works", about: "About", contact: "Contact", studio: "AI Studio", brief: "Project brief", pay: "Payment options", admin: "Admin", menu: "Menu", language: "Language" },
+  nav: { home: "Home", services: "Services", pricing: "Pricing", how: "How it works", about: "About", contact: "Contact", studio: "AI Studio", brief: "Project brief", pay: "Payment options", admin: "Admin", memberLogin: "Member sign in", adminLogin: "Admin sign in", menu: "Menu", language: "Language" },
   cta: { whatsapp: "Chat on WhatsApp", enquire: "Send an enquiry", brief: "Start a project brief", pricing: "View pricing" },
   home: {
     eyebrow: "Rwanda AI Sales Agency · Kigali & international",
@@ -170,7 +170,7 @@ const en = {
 export type Dict = typeof en;
 
 const fr: Dict = {
-  nav: { home: "Accueil", services: "Services", pricing: "Tarifs", how: "Fonctionnement", about: "À propos", contact: "Contact", studio: "Studio IA", brief: "Brief de projet", pay: "Options de paiement", admin: "Admin", menu: "Menu", language: "Langue" },
+  nav: { home: "Accueil", services: "Services", pricing: "Tarifs", how: "Fonctionnement", about: "À propos", contact: "Contact", studio: "Studio IA", brief: "Brief de projet", pay: "Options de paiement", admin: "Admin", memberLogin: "Connexion membre", adminLogin: "Connexion admin", menu: "Menu", language: "Langue" },
   cta: { whatsapp: "Discuter sur WhatsApp", enquire: "Envoyer une demande", brief: "Démarrer un brief", pricing: "Voir les tarifs" },
   home: {
     eyebrow: "Rwanda AI Sales Agency · Kigali et international",
