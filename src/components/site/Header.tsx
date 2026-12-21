@@ -84,9 +84,11 @@ export function Header() {
               Explore <ChevronDown className="size-4" aria-hidden="true" />
             </summary>
             <div className="absolute right-0 top-full z-[70] mt-2 w-64 rounded-xl border border-border bg-background p-2 shadow-xl">
-              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Explore Rwanda AI
-              </p>
+              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Member account</p>
+              <a href="/auth?portal=member" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">Member sign in</a>
+              <a href="/auth?portal=member&signup=true" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">Create member account</a>
+              <div className="my-2 border-t border-border" />
+              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Explore Rwanda AI</p>
               {exploreLinks.map((item) => (
                 <a
                   key={item.to}
@@ -96,6 +98,11 @@ export function Header() {
                   {item.label}
                 </a>
               ))}
+              <div className="my-2 border-t border-border" />
+              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Administrator access</p>
+              <a href="/auth?portal=admin" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">Admin sign in</a>
+              <a href="/admin" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">Admin Dashboard</a>
+              <a href="/crypto-mining-admin" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">Mining Admin Dashboard</a>
             </div>
           </details>
         </nav>
