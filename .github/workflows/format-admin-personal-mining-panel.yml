@@ -8,6 +8,7 @@ on:
       - "src/components/admin/OwnerPersonalMiningPanel.tsx"
       - ".github/workflows/format-admin-personal-mining-panel.yml"
 
+# Re-run the repository checks on the formatted PR head.
 permissions:
   contents: write
 
