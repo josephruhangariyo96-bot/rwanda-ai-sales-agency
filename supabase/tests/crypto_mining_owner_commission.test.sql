@@ -53,7 +53,7 @@ select ok(
   position('module_earning' in pg_get_functiondef(
     'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
   )) > 0
-  and position('mining_profit' in pg_get_functiondef(
+  and position(chr(39) || 'mining_profit' || chr(39) in pg_get_functiondef(
     'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
   )) = 0,
   'member share uses the supported wallet entry type, not unsupported mining_profit'
