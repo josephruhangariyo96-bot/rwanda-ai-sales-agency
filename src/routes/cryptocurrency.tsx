@@ -31,7 +31,11 @@ function CryptocurrencyGuidePage() {
       "An educational guide to cryptocurrency market information, mining concepts, reviewed opportunities and wallet safety.",
     url: `${siteUrl}/cryptocurrency`,
     inLanguage: ["en", "fr", "rw"],
-    isPartOf: { "@type": "WebSite", name: "Rwanda AI Sales Agency", url: siteUrl },
+    isPartOf: {
+      "@type": "WebSite",
+      name: "Rwanda AI Sales Agency",
+      url: siteUrl,
+    },
     about: [
       { "@type": "Thing", name: "Cryptocurrency" },
       { "@type": "Thing", name: "Proof-of-work mining" },
@@ -109,7 +113,10 @@ function CryptocurrencyGuidePage() {
               conditions before requesting a contract. No return is guaranteed; do not pay for an
               offer that has not passed review.
             </p>
-            <Link className="mt-4 inline-flex items-center text-sm font-semibold text-primary hover:underline" to="/crypto-contracts">
+            <Link
+              className="mt-4 inline-flex items-center text-sm font-semibold text-primary hover:underline"
+              to="/crypto-contracts"
+            >
               Review mining contracts <ArrowRight className="ml-2 size-4" />
             </Link>
           </article>
