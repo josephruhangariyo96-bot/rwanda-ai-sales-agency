@@ -70,7 +70,7 @@ export const Route = createFileRoute("/admin")({
   beforeLoad: async ({ location }) => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) {
-      throw redirect({ to: "/auth", search: { redirect: location.href } });
+      throw redirect({ to: "/auth", search: { account: "admin", redirect: location.href } });
     }
     const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
       _user_id: data.user.id,
