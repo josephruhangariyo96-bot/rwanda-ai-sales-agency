@@ -30,13 +30,10 @@ export const Route = createFileRoute("/auth")({
     !s["redirect"].startsWith("//")
       ? { redirect: s["redirect"] }
       : {}),
-    ...(typeof s["ref"] === "string" &&
-    /^[A-Z0-9]{10}$/.test(s["ref"].toUpperCase())
+    ...(typeof s["ref"] === "string" && /^[A-Z0-9]{10}$/.test(s["ref"].toUpperCase())
       ? { ref: s["ref"].toUpperCase() }
       : {}),
-    ...(s["portal"] === "member" || s["portal"] === "admin"
-      ? { portal: s["portal"] }
-      : {}),
+    ...(s["portal"] === "member" || s["portal"] === "admin" ? { portal: s["portal"] } : {}),
     ...(s["signup"] === true || s["signup"] === "true" ? { signup: true } : {}),
   }),
   head: () =>
@@ -123,9 +120,7 @@ function AuthPage() {
     });
     if (roleError) {
       await supabase.auth.signOut();
-      throw new Error(
-        "Your sign-in could not be safely authorized. Please refresh and try again.",
-      );
+      throw new Error("Your sign-in could not be safely authorized. Please refresh and try again.");
     }
     if (isAdminPortal && isAdmin !== true) {
       await supabase.auth.signOut();
