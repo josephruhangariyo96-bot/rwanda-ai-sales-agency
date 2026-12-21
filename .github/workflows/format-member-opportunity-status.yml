@@ -1,0 +1,30 @@
+name: Format member opportunity status route
+on:
+  push:
+    branches:
+      - feat/member-opportunity-source-status
+    paths:
+      - "src/routes/crypto.tsx"
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/member-opportunity-source-status
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --no-save
+      - run: bunx prettier --write src/routes/crypto.tsx
+      - name: Commit formatting
+        run: |
+          if git diff --quiet; then
+            echo "No formatting changes required."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/routes/crypto.tsx
+          git commit -m "style(crypto): format opportunity dashboard"
+          git push origin HEAD:feat/member-opportunity-source-status
