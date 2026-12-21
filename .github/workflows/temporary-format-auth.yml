@@ -1,0 +1,29 @@
+name: Format auth route (temporary)
+on:
+  push:
+    branches:
+      - fix/mobile-menu-member-auth-entry
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/mobile-menu-member-auth-entry
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --no-save
+      - run: bunx prettier --write src/routes/auth.tsx
+      - name: Commit formatter output
+        run: |
+          if git diff --quiet; then
+            echo "No formatter changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/routes/auth.tsx
+          git commit -m "style(auth): apply repository Prettier formatting"
+          git push origin HEAD:fix/mobile-menu-member-auth-entry
