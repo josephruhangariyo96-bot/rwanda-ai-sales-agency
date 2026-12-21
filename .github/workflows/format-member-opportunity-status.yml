@@ -5,6 +5,7 @@ on:
       - feat/member-opportunity-source-status
     paths:
       - "src/routes/crypto.tsx"
+      - ".github/workflows/format-member-opportunity-status.yml"
 permissions:
   contents: write
 jobs:
