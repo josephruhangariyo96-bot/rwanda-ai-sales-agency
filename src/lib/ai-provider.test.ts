@@ -220,7 +220,7 @@ describe("generateWithConfiguredProviders", () => {
     expect(result).toEqual({ ok: false, error: "openrouter_access_denied" });
     expect(fetchImpl).toHaveBeenCalledTimes(2);
     expect(fetchImpl.mock.calls.map((call) => call[0])).toEqual([
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.7-flash:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
       "https://openrouter.ai/api/v1/chat/completions",
     ]);
     expect(warn).toHaveBeenCalled();
