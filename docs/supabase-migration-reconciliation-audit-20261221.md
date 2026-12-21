@@ -72,7 +72,6 @@ No production SQL was applied during this audit.
 - Prefer the existing free-tier setup; do not create a paid Supabase branch or
   incur new compute charges without explicit cost approval.
 
-
 ## Additional production verification — 2026-12-21
 
 ### Live schema and permission checks
@@ -115,7 +114,7 @@ These figures mean the database structures exist, but there is not yet evidence 
   `f60e4206950ba5b038c989e2c59f1877b0a97742` is `READY`.
 - The latest one-hour runtime error scan for the main project returned no errors.
 - Earlier permission errors were associated with a previous deployment; current database privilege checks confirm the required service-role grants now exist.
-- A second Vercel project named `crypto-harvest-hub` is still linked to the same GitHub repository and its latest production deployment is `BLOCKED`. This is a duplicate deployment target, not the desired in-site module. It has not been deleted or changed in this audit because project deletion requires explicit owner confirmation.
+- The user subsequently deleted the duplicate Vercel project named `crypto-harvest-hub`; a fresh Vercel project lookup returned `404 Project not found`. The Crypto Harvest Hub route remains part of the main site's source tree. Production route behavior still requires a real browser/mobile test.
 - The main site's production domains are attached to the main project and verified.
 
 ### Remaining release blockers
@@ -125,8 +124,7 @@ These figures mean the database structures exist, but there is not yet evidence 
 3. Review and test the independent owner payout review and mining commission settlement proposals (#546 and #532) in isolated test data before any production activation.
 4. Verify actual F2Pool, ViaBTC and AntPool credentials/connectivity and real provider payout evidence; configured environment-variable names alone do not prove an active connection.
 5. Verify marketplace checkout and settlement using controlled test payments; production currently has no seller/payment/revenue records.
-6. Resolve the duplicate `crypto-harvest-hub` Vercel project through an owner-confirmed deletion action; keep the module in the main site.
 
 ## Current status
 
-Read-only inventory and privilege checks complete. SQL-body and historical migration mapping remain pending. Production migration history and user/payment data are intentionally unchanged.
+Read-only inventory and privilege checks complete. SQL-body and historical migration mapping remain pending. The duplicate Vercel project was deleted by the user; keep the in-site module in the main project. Production migration history and user/payment data are intentionally unchanged.
