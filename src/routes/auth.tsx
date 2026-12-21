@@ -180,7 +180,7 @@ function AuthPage() {
           {mode === "signin"
             ? t.auth.signIn
             : mode === "signup"
-              ? t.auth.signUp
+              ? (isMemberPortal ? memberCopy.signUp : t.auth.signUp)
               : mode === "forgot"
                 ? t.auth.sendReset
                 : t.auth.setPassword}
