@@ -77,7 +77,9 @@ function AuthPage() {
       toSignIn: "Usanzwe uri umunyamuryango? Injira",
     },
   }[lang];
-  const [mode, setMode] = useState<Mode>(search.reset ? "update" : search.signup ? "signup" : "signin");
+  const [mode, setMode] = useState<Mode>(
+    search.reset ? "update" : search.signup ? "signup" : "signin",
+  );
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
