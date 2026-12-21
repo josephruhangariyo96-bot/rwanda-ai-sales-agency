@@ -170,10 +170,7 @@ function AuthPage() {
 
   return (
     <>
-      <PageHeader
-        title={title}
-        subtitle={isMemberPortal ? memberCopy.subtitle : t.auth.subtitle}
-      />
+      <PageHeader title={title} subtitle={isMemberPortal ? memberCopy.subtitle : t.auth.subtitle} />
       <form
         onSubmit={submit}
         className="mx-auto my-10 max-w-md space-y-4 rounded-2xl border border-border bg-card p-6 sm:my-16"
