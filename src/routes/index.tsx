@@ -67,15 +67,6 @@ function Index() {
             <Button asChild size="lg" variant="outline">
               <Link to="/pricing">{t.cta.pricing}</Link>
             </Button>
-            <Button asChild size="lg" variant="outline">
-              <a
-                href="https://github.com/josephruhangariyo96-bot/rwanda-ai-sales-agency/actions/runs/50507325182"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Download Android APK
-              </a>
-            </Button>
           </div>
         </div>
       </section>
