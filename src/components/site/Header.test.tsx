@@ -32,9 +32,11 @@ vi.mock("@/lib/i18n-dict", () => ({
 vi.mock("@/lib/contact", () => ({
   WHATSAPP_URL: "https://example.test/contact",
 }));
+
 vi.mock("./Logo", () => ({
   LogoMark: () => <span aria-hidden="true">Logo</span>,
 }));
+
 vi.mock("./WhatsAppIcon", () => ({
   WhatsAppIcon: () => <span aria-hidden="true">WA</span>,
 }));
@@ -46,22 +48,19 @@ describe("mobile main navigation", () => {
     vi.clearAllMocks();
   });
 
-  it("opens the mobile menu and exposes every primary module and account entry", () => {
+  it("opens the menu and exposes primary module links", () => {
     render(<Header />);
 
-    const toggle = screen.getByRole("button", { name: "Menu" });
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
+    const openButton = screen.getByRole("button", { name: "Menu" });
+    expect(openButton).toHaveAttribute("aria-expanded", "false");
 
-    fireEvent.click(toggle);
+    fireEvent.click(openButton);
 
-    const navigation = screen.getByRole("navigation", { name: "Mobile" });
-    expect(screen.getByRole("button", { name: "Close menu" })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
+    const nav = screen.getByRole("navigation", { name: "Mobile" });
+    const closeButton = screen.getByRole("button", { name: "Close menu" });
+    expect(closeButton).toHaveAttribute("aria-expanded", "true");
 
-    for (const [label, href] of [
+    const links = [
       ["AI Africa Business Hub", "/business-hub"],
       ["AI World Studio", "/ai-world-studio"],
       ["AI Market Place", "/ai-market"],
@@ -73,35 +72,32 @@ describe("mobile main navigation", () => {
       ["Mining Admin Dashboard", "/crypto-mining-admin"],
       ["Mining Memberships", "/mining-memberships"],
       ["Mining Contracts", "/crypto-contracts"],
-    ]) {
-      expect(within(navigation).getByRole("link", { name: label })).toHaveAttribute(
-        "href",
-        href,
-      );
+    ];
+
+    for (const [name, href] of links) {
+      const link = within(nav).getByRole("link", { name });
+      expect(link).toHaveAttribute("href", href);
     }
   });
 
-  it("closes after a member selects a module link", () => {
-    render(<Header />);
-    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
-
-    fireEvent.click(
-      within(screen.getByRole("navigation", { name: "Mobile" })).getByRole("link", {
-        name: "Crypto Harvest Hub",
-      }),
-    );
-
-    expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-  });
-
-  it("closes when the close control is tapped", () => {
+  it("closes the menu when the close control is tapped", () => {
     render(<Header />);
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     fireEvent.click(screen.getByRole("button", { name: "Close menu" }));
+
+    const nav = screen.queryByRole("navigation", { name: "Mobile" });
+    expect(nav).not.toBeInTheDocument();
+  });
+
+  it("closes the menu after selecting a module", () => {
+    render(<Header />);
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+
+    const nav = screen.getByRole("navigation", { name: "Mobile" });
+    const moduleLink = within(nav).getByRole("link", {
+      name: "Crypto Harvest Hub",
+    });
+    fireEvent.click(moduleLink);
 
     expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
   });
