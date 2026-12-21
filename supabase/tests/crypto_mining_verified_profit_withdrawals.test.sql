@@ -52,8 +52,8 @@ select ok((select is_nullable='YES' from information_schema.columns
     and column_name='referrer_user_id'),
   'no-referrer members are allowed to withdraw');
 select ok(
-  (select position('referral_commission_usd = 0' in lower(pg_get_constraintdef(oid))) > 0
-    and position('platform_commission_usd = 0' in lower(pg_get_constraintdef(oid))) > 0
+  (select pg_get_constraintdef(oid) ilike '%referral_commission_usd = (0)%'
+    and pg_get_constraintdef(oid) ilike '%platform_commission_usd = (0)%'
    from pg_constraint
    where conrelid='public.crypto_mining_profit_withdrawal_requests'::regclass
      and conname='crypto_mining_profit_withdrawal_zero_new_commissions_check'),
