@@ -105,7 +105,9 @@ export function Header() {
         </nav>
 
         <div className="ml-auto flex min-w-0 shrink items-center gap-1.5 xl:ml-2 sm:gap-2">
-          <div className="hidden sm:block"><LanguageSwitcher /></div>
+          <div className="hidden sm:block">
+            <LanguageSwitcher />
+          </div>
           <a
             href="/auth?account=member&mode=signin"
             className="hidden min-h-9 items-center rounded-md border border-border bg-card px-2 text-[11px] font-semibold text-foreground transition-colors hover:bg-accent sm:px-3 sm:text-sm md:inline-flex"
@@ -146,10 +148,28 @@ export function Header() {
                 className="absolute right-0 top-full z-[70] mt-2 max-h-[calc(100dvh-5rem)] w-[min(92vw,24rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-3 shadow-xl"
               >
                 <div className="mb-2 grid grid-cols-2 gap-2">
-                  <a href="/auth?account=member&mode=signin" onClick={() => setMobileMenuOpen(false)} className="flex min-h-11 items-center justify-center rounded-lg border border-border px-2 text-center text-sm font-semibold">Member sign in</a>
-                  <a href="/auth?account=member&mode=signup" onClick={() => setMobileMenuOpen(false)} className="flex min-h-11 items-center justify-center rounded-lg bg-primary px-2 text-center text-sm font-semibold text-primary-foreground">Create account</a>
+                  <a
+                    href="/auth?account=member&mode=signin"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex min-h-11 items-center justify-center rounded-lg border border-border px-2 text-center text-sm font-semibold"
+                  >
+                    Member sign in
+                  </a>
+                  <a
+                    href="/auth?account=member&mode=signup"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex min-h-11 items-center justify-center rounded-lg bg-primary px-2 text-center text-sm font-semibold text-primary-foreground"
+                  >
+                    Create account
+                  </a>
                 </div>
-                <a href="/auth?account=admin&redirect=%2Fadmin" onClick={() => setMobileMenuOpen(false)} className="mb-2 block min-h-10 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-accent">Admin access</a>
+                <a
+                  href="/auth?account=admin&redirect=%2Fadmin"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="mb-2 block min-h-10 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-accent"
+                >
+                  Admin access
+                </a>
                 <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Main modules
                 </p>
