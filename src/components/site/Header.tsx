@@ -45,7 +45,7 @@ export function Header() {
   ] as const;
 
   const exploreLinks = [
-    { to: "/auth", label: "Sign in / Create account" },
+    { to: "/auth", label: "Admin sign in" },
     { to: "/admin", label: "Admin Dashboard" },
     { to: "/crypto-mining-admin", label: "Mining Admin Dashboard" },
     { to: "/mining-memberships", label: "Mining Memberships" },
@@ -106,10 +106,10 @@ export function Header() {
         <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-2">
           <LanguageSwitcher />
           <a
-            href="/auth"
-            className="inline-flex min-h-9 items-center rounded-md border border-border bg-card px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent sm:px-3 sm:text-sm"
+            href="/auth?portal=member"
+            className="inline-flex min-h-9 items-center rounded-md border border-primary/50 bg-primary/10 px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-primary/15 sm:px-3 sm:text-sm"
           >
-            Sign in
+            Member sign in
           </a>
           <Button
             asChild

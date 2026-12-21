@@ -17,7 +17,12 @@ const AUTH_REDIRECT_URL = "https://rwanda-ai-sales-agency.vercel.app/auth";
 export const Route = createFileRoute("/auth")({
   validateSearch: (
     s: Record<string, unknown>,
-  ): { reset?: boolean; redirect?: string; ref?: string } => ({
+  ): {
+    reset?: boolean;
+    redirect?: string;
+    ref?: string;
+    portal?: "member" | "admin";
+  } => ({
     ...(s["reset"] === true || s["reset"] === "true" ? { reset: true } : {}),
     ...(typeof s["redirect"] === "string" &&
     s["redirect"].startsWith("/") &&
@@ -27,6 +32,7 @@ export const Route = createFileRoute("/auth")({
     ...(typeof s["ref"] === "string" && /^[A-Z0-9]{10}$/.test(s["ref"].toUpperCase())
       ? { ref: s["ref"].toUpperCase() }
       : {}),
+    ...(s["portal"] === "member" || s["portal"] === "admin" ? { portal: s["portal"] } : {}),
   }),
   head: () =>
     pageHead(
@@ -40,8 +46,35 @@ export const Route = createFileRoute("/auth")({
 type Mode = "signin" | "signup" | "forgot" | "update";
 
 function AuthPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const search = Route.useSearch();
+  const isMemberPortal = search.portal === "member";
+  const memberCopy = {
+    en: {
+      title: "Member sign in",
+      subtitle:
+        "Sign in or create your member account to access your dashboard and agency modules.",
+      signUp: "Create member account",
+      toSignUp: "New here? Create a member account",
+      toSignIn: "Already a member? Sign in",
+    },
+    fr: {
+      title: "Connexion membre",
+      subtitle:
+        "Connectez-vous ou créez votre compte membre pour accéder à votre tableau de bord et aux modules de l’agence.",
+      signUp: "Créer un compte membre",
+      toSignUp: "Nouveau ici ? Créez un compte membre",
+      toSignIn: "Déjà membre ? Connectez-vous",
+    },
+    rw: {
+      title: "Kwinjira k’umunyamuryango",
+      subtitle:
+        "Injira cyangwa ufungure konti y’umunyamuryango kugira ngo ubone dashboard yawe na modules z’ikigo.",
+      signUp: "Fungura konti y’umunyamuryango",
+      toSignUp: "Nta konti ufite? Fungura konti y’umunyamuryango",
+      toSignIn: "Usanzwe uri umunyamuryango? Injira",
+    },
+  }[lang];
   const [mode, setMode] = useState<Mode>(search.reset ? "update" : "signin");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -96,7 +129,7 @@ function AuthPage() {
           email,
           password,
           options: {
-            emailRedirectTo: AUTH_REDIRECT_URL,
+            emailRedirectTo: `${AUTH_REDIRECT_URL}${isMemberPortal ? "?portal=member" : ""}`,
             data: search.ref ? { referral_code: search.ref } : {},
           },
         });
@@ -105,7 +138,7 @@ function AuthPage() {
         setMode("signin");
       } else if (mode === "forgot") {
         const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${AUTH_REDIRECT_URL}?reset=true`,
+          redirectTo: `${AUTH_REDIRECT_URL}?reset=true${isMemberPortal ? "&portal=member" : ""}`,
         });
         if (err) throw err;
         setMessage(t.auth.resetSent);
@@ -128,12 +161,16 @@ function AuthPage() {
       : mode === "forgot"
         ? t.auth.forgot
         : mode === "signup"
-          ? t.auth.signUp
-          : t.auth.title;
+          ? isMemberPortal
+            ? memberCopy.signUp
+            : t.auth.signUp
+          : isMemberPortal
+            ? memberCopy.title
+            : t.auth.title;
 
   return (
     <>
-      <PageHeader title={title} subtitle={t.auth.subtitle} />
+      <PageHeader title={title} subtitle={isMemberPortal ? memberCopy.subtitle : t.auth.subtitle} />
       <form
         onSubmit={submit}
         className="mx-auto my-10 max-w-md space-y-4 rounded-2xl border border-border bg-card p-6 sm:my-16"
@@ -173,7 +210,9 @@ function AuthPage() {
           {mode === "signin"
             ? t.auth.signIn
             : mode === "signup"
-              ? t.auth.signUp
+              ? isMemberPortal
+                ? memberCopy.signUp
+                : t.auth.signUp
               : mode === "forgot"
                 ? t.auth.sendReset
                 : t.auth.setPassword}
@@ -190,7 +229,7 @@ function AuthPage() {
                   setMessage(null);
                 }}
               >
-                {t.auth.toSignUp}
+                {isMemberPortal ? memberCopy.toSignUp : t.auth.toSignUp}
               </button>
               <button
                 type="button"
@@ -211,7 +250,7 @@ function AuthPage() {
               className="text-primary hover:underline"
               onClick={() => setMode("signin")}
             >
-              {t.auth.toSignIn}
+              {isMemberPortal ? memberCopy.toSignIn : t.auth.toSignIn}
             </button>
           )}
           {(mode === "forgot" || mode === "update") && (

@@ -51,6 +51,11 @@ describe("mobile main navigation", () => {
   it("opens the menu and exposes primary module links", () => {
     render(<Header />);
 
+    expect(screen.getByRole("link", { name: "Member sign in" })).toHaveAttribute(
+      "href",
+      "/auth?portal=member",
+    );
+
     const openButton = screen.getByRole("button", { name: "Menu" });
     expect(openButton).toHaveAttribute("aria-expanded", "false");
 
@@ -67,7 +72,7 @@ describe("mobile main navigation", () => {
       ["Member Wallet / P2P", "/wallet"],
       ["Crypto Harvest Hub", "/crypto-harvest-hub"],
       ["Unified Mining Center", "/unified-mining-center"],
-      ["Sign in / Create account", "/auth"],
+      ["Admin sign in", "/auth"],
       ["Admin Dashboard", "/admin"],
       ["Mining Admin Dashboard", "/crypto-mining-admin"],
       ["Mining Memberships", "/mining-memberships"],
