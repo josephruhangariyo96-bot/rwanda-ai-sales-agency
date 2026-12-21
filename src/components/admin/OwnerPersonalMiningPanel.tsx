@@ -92,7 +92,7 @@ export function OwnerPersonalMiningPanel() {
     if (
       status === "confirmed" &&
       !window.confirm(
-        "Confirm that you independently checked the provider payout and the transaction on the relevant blockchain explorer?",
+        "Confirm independent provider and blockchain verification of this payout?",
       )
     )
       return;
@@ -106,7 +106,9 @@ export function OwnerPersonalMiningPanel() {
       );
       await refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Personal payout review failed.");
+      toast.error(
+        error instanceof Error ? error.message : "Personal payout review failed.",
+      );
     } finally {
       setBusy(false);
     }
@@ -135,7 +137,9 @@ export function OwnerPersonalMiningPanel() {
       );
       await refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Payout evidence could not be saved.");
+      toast.error(
+        error instanceof Error ? error.message : "Payout evidence could not be saved.",
+      );
     } finally {
       setBusy(false);
     }
@@ -199,8 +203,8 @@ export function OwnerPersonalMiningPanel() {
         <h2 className="text-2xl font-bold">Admin personal mining — separate account</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           This ledger is separate from member balances and platform commissions. Register rented
-          equipment or contracted mining power here, then add provider payout evidence. A
-          registered rental is not a live miner; submitted payout evidence is not confirmed income.
+          equipment or contracted mining power here, then add provider payout evidence. A registered
+          rental is not a live miner; submitted payout evidence is not confirmed income.
         </p>
       </div>
 
@@ -228,8 +232,8 @@ export function OwnerPersonalMiningPanel() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Confirmed totals are grouped by coin and remain separate from member mining allocations
-        and Marketplace seller fees. Pending evidence is excluded.
+        Confirmed totals are grouped by coin and remain separate from member mining allocations and
+        Marketplace seller fees. Pending evidence is excluded.
       </p>
 
       <form
