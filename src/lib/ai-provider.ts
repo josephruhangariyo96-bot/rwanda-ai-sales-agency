@@ -23,6 +23,17 @@ function isRetryableFreeProviderFailure(error: GatewayFailure): boolean {
   return RETRYABLE_FREE_PROVIDER_FAILURES.has(error);
 }
 
+function enforceContentLength(
+  result: GatewayResult,
+  minContentLength = 1,
+  maxContentLength = Number.POSITIVE_INFINITY,
+): GatewayResult {
+  if (!result.ok) return result;
+  return result.content.length >= minContentLength && result.content.length <= maxContentLength
+    ? result
+    : { ok: false, error: "empty_response" };
+}
+
 /**
  * Try Gemini first, then each distinct configured OpenRouter key.
  * Never invoke Vercel AI Gateway implicitly; it may have separate billing.
@@ -68,8 +79,10 @@ export async function generateWithConfiguredProviders(
         "liquid/lfm-3-1.7b:free",
       ];
       for (const model of fallbackModels) {
-        const fallback = isAcceptable(
+        const fallback = enforceContentLength(
           await generateWithOpenRouter({ ...input, apiKey, model }, fetchImpl),
+          config.minContentLength,
+          config.maxContentLength,
         );
         if (fallback.ok) return fallback;
         lastResult = fallback;
@@ -110,16 +123,12 @@ export async function generateWithFreeProviders(
   if (keys.length === 0) return { ok: false, error: "not_configured" };
 
   let lastResult: GatewayResult = { ok: false, error: "not_configured" };
-  const isAcceptable = (result: GatewayResult): GatewayResult => {
-    if (!result.ok) return result;
-    const min = config.minContentLength ?? 1;
-    const max = config.maxContentLength ?? Number.POSITIVE_INFINITY;
-    return result.content.length >= min && result.content.length <= max
-      ? result
-      : { ok: false, error: "empty_response" };
-  };
   for (const apiKey of keys) {
-    lastResult = isAcceptable(await generateWithOpenRouter({ ...input, apiKey }, fetchImpl));
+    lastResult = enforceContentLength(
+      await generateWithOpenRouter({ ...input, apiKey }, fetchImpl),
+      config.minContentLength,
+      config.maxContentLength,
+    );
     if (lastResult.ok) return lastResult;
     // Empty or out-of-policy content is treated as a failed attempt so a free
     // model fallback can be tried before the scheduled job records a failure.
