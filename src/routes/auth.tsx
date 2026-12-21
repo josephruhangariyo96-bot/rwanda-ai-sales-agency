@@ -22,6 +22,7 @@ export const Route = createFileRoute("/auth")({
     redirect?: string;
     ref?: string;
     portal?: "member" | "admin";
+    signup?: boolean;
   } => ({
     ...(s["reset"] === true || s["reset"] === "true" ? { reset: true } : {}),
     ...(typeof s["redirect"] === "string" &&
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/auth")({
       ? { ref: s["ref"].toUpperCase() }
       : {}),
     ...(s["portal"] === "member" || s["portal"] === "admin" ? { portal: s["portal"] } : {}),
+    ...(s["signup"] === true || s["signup"] === "true" ? { signup: true } : {}),
   }),
   head: () =>
     pageHead(
@@ -75,7 +77,7 @@ function AuthPage() {
       toSignIn: "Usanzwe uri umunyamuryango? Injira",
     },
   }[lang];
-  const [mode, setMode] = useState<Mode>(search.reset ? "update" : "signin");
+  const [mode, setMode] = useState<Mode>(search.reset ? "update" : search.signup ? "signup" : "signin");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
