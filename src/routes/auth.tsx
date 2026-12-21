@@ -216,7 +216,9 @@ function AuthPage() {
     <>
       <PageHeader
         title={title}
-        subtitle={isAdminPortal ? adminCopy.subtitle : isMemberPortal ? memberCopy.subtitle : t.auth.subtitle}
+        subtitle={
+          isAdminPortal ? adminCopy.subtitle : isMemberPortal ? memberCopy.subtitle : t.auth.subtitle
+        }
       />
       <form
         onSubmit={submit}
@@ -269,15 +271,15 @@ function AuthPage() {
             <>
               {!isAdminPortal && (
                 <button
-                type="button"
-                className="text-primary hover:underline"
-                onClick={() => {
-                  setMode("signup");
-                  setError(null);
-                  setMessage(null);
-                }}
-              >
-                {isMemberPortal ? memberCopy.toSignUp : t.auth.toSignUp}
+                  type="button"
+                  className="text-primary hover:underline"
+                  onClick={() => {
+                    setMode("signup");
+                    setError(null);
+                    setMessage(null);
+                  }}
+                >
+                  {isMemberPortal ? memberCopy.toSignUp : t.auth.toSignUp}
                 </button>
               )}
               <button
