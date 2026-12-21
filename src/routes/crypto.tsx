@@ -156,6 +156,8 @@ const categories: Record<string, string> = {
 function CryptoHubPage() {
   const [userId, setUserId] = useState("");
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const [sourceChecks, setSourceChecks] = useState<Array<{ opportunityId: string; status: string; httpStatus: number | null; checkedAt: string; detail: string | null; sourceName: string }>>([]);
+  const [sourceChecksError, setSourceChecksError] = useState(false);
   const [opportunitySearch, setOpportunitySearch] = useState("");
   const [opportunityCategory, setOpportunityCategory] = useState("all");
   const [wallets, setWallets] = useState<WalletRow[]>([]);
@@ -293,6 +295,26 @@ function CryptoHubPage() {
     setParticipations(participationRows.data ?? []);
     setRewardClaims(claimRows.data ?? []);
     setOpportunities(o.data ?? []);
+    const { data: sessionData } = await supabase.auth.getSession();
+    const accessToken = sessionData.session?.access_token;
+    if (accessToken) {
+      try {
+        const response = await fetch("/api/member-opportunity-source-status", {
+          headers: { Authorization: "Bearer " + accessToken },
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error("Source status unavailable");
+        const payload = await response.json();
+        setSourceChecks(payload.checks ?? []);
+        setSourceChecksError(false);
+      } catch {
+        setSourceChecks([]);
+        setSourceChecksError(true);
+      }
+    } else {
+      setSourceChecks([]);
+      setSourceChecksError(true);
+    }
     setWallets(w.data ?? []);
     setCommissions(c.data ?? []);
     setWithdrawals(withdrawalRows.data ?? []);
@@ -711,14 +733,11 @@ function CryptoHubPage() {
             disabled={saving || loading || opportunities.length === 0}
           >
             <Pickaxe className="mr-2 size-4" />
-            {saving ? "Starting session…" : "Start Global Daily Session"}
+            {saving ? "Starting tracker…" : "Start Daily Opportunity Tracker"}
           </Button>
         </div>
         <p className="mb-4 max-w-3xl text-sm text-muted-foreground">
-          A single daily session records today's participation for every verified opportunity
-          available to your account. It does not mine coins or claim rewards automatically: follow
-          each official provider's permitted steps and submit proof when a reward is actually
-          received.
+          Button imwe yandika participation yawe kuri opportunities zemejwe. Ntabwo itangiza mining, itanga hashrate cyangwa ngo yishyure rewards; mining nyayo itangizwa gusa na provider/device yemerewe.
         </p>
         <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_220px]">
           <Input
@@ -848,6 +867,25 @@ function CryptoHubPage() {
                 {o.fees_note && (
                   <p className="mt-2 text-sm text-muted-foreground">Fees: {o.fees_note}</p>
                 )}
+                {(() => {
+                  const check = sourceChecks.find((item) => item.opportunityId === o.id);
+                  return (
+                    <div className="mt-3 rounded-lg border bg-muted/40 p-3 text-xs">
+                      <p className="font-semibold">Source reachability (not reward verification)</p>
+                      {sourceChecksError ? (
+                        <p className="mt-1 text-muted-foreground">Source status could not be loaded.</p>
+                      ) : check ? (
+                        <>
+                          <p className="mt-1">Latest HTTP check: {check.status}{check.httpStatus ? " · HTTP " + check.httpStatus : ""}</p>
+                          <p className="mt-1 text-muted-foreground">{check.detail || "Reachability only; Rwanda eligibility and payout are not verified."}</p>
+                          <p className="mt-1 text-muted-foreground">Checked: {new Date(check.checkedAt).toLocaleString()}</p>
+                        </>
+                      ) : (
+                        <p className="mt-1 text-muted-foreground">No source check recorded for this opportunity.</p>
+                      )}
+                    </div>
+                  );
+                })()}
                 <p className="mt-2 text-xs text-muted-foreground">
                   Last checked:{" "}
                   {o.last_verified_at
