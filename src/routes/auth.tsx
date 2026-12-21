@@ -45,9 +45,30 @@ function AuthPage() {
   const search = Route.useSearch();
   const isMemberPortal = search.portal === "member";
   const memberCopy = {
-    en: { title: "Member sign in", subtitle: "Sign in or create your member account to access your dashboard and agency modules.", signUp: "Create member account", toSignUp: "New here? Create a member account", toSignIn: "Already a member? Sign in" },
-    fr: { title: "Connexion membre", subtitle: "Connectez-vous ou créez votre compte membre pour accéder à votre tableau de bord et aux modules de l’agence.", signUp: "Créer un compte membre", toSignUp: "Nouveau ici ? Créez un compte membre", toSignIn: "Déjà membre ? Connectez-vous" },
-    rw: { title: "Kwinjira k’umunyamuryango", subtitle: "Injira cyangwa ufungure konti y’umunyamuryango kugira ngo ubone dashboard yawe na modules z’ikigo.", signUp: "Fungura konti y’umunyamuryango", toSignUp: "Nta konti ufite? Fungura konti y’umunyamuryango", toSignIn: "Usanzwe uri umunyamuryango? Injira" },
+    en: {
+      title: "Member sign in",
+      subtitle:
+        "Sign in or create your member account to access your dashboard and agency modules.",
+      signUp: "Create member account",
+      toSignUp: "New here? Create a member account",
+      toSignIn: "Already a member? Sign in",
+    },
+    fr: {
+      title: "Connexion membre",
+      subtitle:
+        "Connectez-vous ou créez votre compte membre pour accéder à votre tableau de bord et aux modules de l’agence.",
+      signUp: "Créer un compte membre",
+      toSignUp: "Nouveau ici ? Créez un compte membre",
+      toSignIn: "Déjà membre ? Connectez-vous",
+    },
+    rw: {
+      title: "Kwinjira k’umunyamuryango",
+      subtitle:
+        "Injira cyangwa ufungure konti y’umunyamuryango kugira ngo ubone dashboard yawe na modules z’ikigo.",
+      signUp: "Fungura konti y’umunyamuryango",
+      toSignUp: "Nta konti ufite? Fungura konti y’umunyamuryango",
+      toSignIn: "Usanzwe uri umunyamuryango? Injira",
+    },
   }[lang];
   const [mode, setMode] = useState<Mode>(search.reset ? "update" : "signin");
   const [busy, setBusy] = useState(false);
@@ -135,12 +156,19 @@ function AuthPage() {
       : mode === "forgot"
         ? t.auth.forgot
         : mode === "signup"
-          ? isMemberPortal ? memberCopy.signUp : t.auth.signUp
-          : isMemberPortal ? memberCopy.title : t.auth.title;
+          ? isMemberPortal
+            ? memberCopy.signUp
+            : t.auth.signUp
+          : isMemberPortal
+            ? memberCopy.title
+            : t.auth.title;
 
   return (
     <>
-      <PageHeader title={title} subtitle={isMemberPortal ? memberCopy.subtitle : t.auth.subtitle} />
+      <PageHeader
+        title={title}
+        subtitle={isMemberPortal ? memberCopy.subtitle : t.auth.subtitle}
+      />
       <form
         onSubmit={submit}
         className="mx-auto my-10 max-w-md space-y-4 rounded-2xl border border-border bg-card p-6 sm:my-16"
