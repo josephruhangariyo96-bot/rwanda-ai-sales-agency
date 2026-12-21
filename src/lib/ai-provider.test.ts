@@ -181,7 +181,9 @@ describe("generateWithConfiguredProviders", () => {
       content: "A sufficiently detailed and useful summary for this asset.",
     });
     expect(fetchImpl).toHaveBeenCalledTimes(2);
-    const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
+    const models = fetchImpl.mock.calls
+      .map((call) => JSON.parse(String(call[1].body)).model)
+      .filter((model): model is string => typeof model === "string");
     expect(models).toEqual(["openrouter/free", "nvidia/nemotron-3-ultra-550b-a55b:free"]);
   });
 
