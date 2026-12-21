@@ -415,9 +415,7 @@ export function OwnerPersonalMiningPanel() {
                 </Badge>
                 {payout.status === "pending_evidence" ? (
                   <>
-                    <Badge variant="outline">
-                      Independent review required
-                    </Badge>
+                    <Badge variant="outline">Independent review required</Badge>
                     <Button
                       type="button"
                       size="sm"
