@@ -96,7 +96,7 @@ describe("mobile main navigation", () => {
 
   it("closes the menu after selecting a module", () => {
     render(<Header />);
-    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
 
     const nav = screen.getByRole("navigation", { name: "Mobile" });
     const moduleLink = within(nav).getByRole("link", {
