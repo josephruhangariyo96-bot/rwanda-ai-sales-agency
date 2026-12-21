@@ -160,11 +160,12 @@ function AuthPage() {
         if (err) throw err;
         window.location.assign(await resolveDestination());
       } else if (mode === "signup") {
+        if (isAdminPortal) throw new Error("Administrator accounts cannot be created from this page.");
         const { error: err } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            emailRedirectTo: `${AUTH_REDIRECT_URL}${isMemberPortal ? "?portal=member" : ""}`,
+            emailRedirectTo: `${AUTH_REDIRECT_URL}${isAdminPortal ? "?portal=admin" : isMemberPortal ? "?portal=member" : ""}`,
             data: search.ref ? { referral_code: search.ref } : {},
           },
         });
@@ -173,7 +174,7 @@ function AuthPage() {
         setMode("signin");
       } else if (mode === "forgot") {
         const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${AUTH_REDIRECT_URL}?reset=true${isMemberPortal ? "&portal=member" : ""}`,
+          redirectTo: `${AUTH_REDIRECT_URL}?reset=true${isAdminPortal ? "&portal=admin" : isMemberPortal ? "&portal=member" : ""}`,
         });
         if (err) throw err;
         setMessage(t.auth.resetSent);
@@ -207,7 +208,10 @@ function AuthPage() {
 
   return (
     <>
-      <PageHeader title={title} subtitle={isAdminPortal ? adminCopy.subtitle : isMemberPortal ? memberCopy.subtitle : t.auth.subtitle} />
+      <PageHeader
+        title={title}
+        subtitle={isAdminPortal ? adminCopy.subtitle : isMemberPortal ? memberCopy.subtitle : t.auth.subtitle}
+      />
       <form
         onSubmit={submit}
         className="mx-auto my-10 max-w-md space-y-4 rounded-2xl border border-border bg-card p-6 sm:my-16"
@@ -257,7 +261,7 @@ function AuthPage() {
         <div className="flex flex-col gap-2 text-center text-sm">
           {mode === "signin" && (
             <>
-              <button
+              {!isAdminPortal && <button
                 type="button"
                 className="text-primary hover:underline"
                 onClick={() => {
@@ -267,7 +271,7 @@ function AuthPage() {
                 }}
               >
                 {isMemberPortal ? memberCopy.toSignUp : t.auth.toSignUp}
-              </button>
+              </button>}
               <button
                 type="button"
                 className="text-muted-foreground hover:underline"
@@ -281,7 +285,7 @@ function AuthPage() {
               </button>
             </>
           )}
-          {mode === "signup" && (
+          {mode === "signup" && !isAdminPortal && (
             <button
               type="button"
               className="text-primary hover:underline"
