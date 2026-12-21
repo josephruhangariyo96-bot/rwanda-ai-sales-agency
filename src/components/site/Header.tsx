@@ -117,7 +117,7 @@ export function Header() {
                 Administrator access
               </p>
               <a
-                href="/auth"
+                href="/auth?portal=admin"
                 className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 Admin sign in
@@ -222,7 +222,7 @@ export function Header() {
                   Administrator access
                 </p>
                 <a
-                  href="/auth"
+                  href="/auth?portal=admin"
                   onClick={() => setMobileMenuOpen(false)}
                   className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent"
                 >
