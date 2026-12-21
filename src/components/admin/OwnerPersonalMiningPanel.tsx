@@ -228,8 +228,8 @@ export function OwnerPersonalMiningPanel() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Confirmed totals are grouped by coin and are separate from the platform&apos;s 20%
-        commissions. Pending evidence is excluded.
+        Confirmed totals are grouped by coin and remain separate from member mining allocations
+        and Marketplace seller fees. Pending evidence is excluded.
       </p>
 
       <form
