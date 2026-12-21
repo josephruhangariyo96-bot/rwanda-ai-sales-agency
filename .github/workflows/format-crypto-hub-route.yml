@@ -1,0 +1,43 @@
+name: Format Crypto Harvest Hub member route
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/routes/crypto.tsx"
+      - ".github/workflows/format-crypto-hub-route.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: format-crypto-hub-route-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --no-save
+      - name: Format Crypto Harvest Hub member route
+        run: bunx --bun prettier@3.7.3 --write src/routes/crypto.tsx
+      - name: Commit formatting when needed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          if git diff --quiet -- src/routes/crypto.tsx; then
+            echo "Crypto Harvest Hub member route is already formatted."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/routes/crypto.tsx
+          git commit -m "style(crypto): format member mining balance panel"
+          git push origin "HEAD:$BRANCH"
