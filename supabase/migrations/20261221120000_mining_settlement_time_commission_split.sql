@@ -60,7 +60,6 @@ declare
   v_expected_referral numeric(24,8);
   v_expected_member numeric(24,8);
   v_rate_bps integer;
-  v_account_id uuid;
 begin
   select s.owner_user_id into v_owner
   from public.owner_commission_settings s
@@ -137,31 +136,9 @@ begin
     on conflict (source_provider, provider_event_id) do nothing;
   end if;
 
-  -- The member's share is credited once to the existing USD wallet ledger.
-  -- module_earning is the permitted production entry type.
-  insert into public.wallet_accounts (user_id, currency)
-  values (new.member_user_id, 'USD')
-  on conflict (user_id, currency) do nothing;
-
-  select a.id into v_account_id
-  from public.wallet_accounts a
-  where a.user_id = new.member_user_id and a.currency = 'USD'
-  for update;
-
-  if v_account_id is null then
-    raise exception 'Member USD wallet account could not be created';
-  end if;
-
-  insert into public.wallet_ledger (
-    account_id, user_id, currency, entry_type, amount,
-    reference, description, created_by
-  ) values (
-    v_account_id, new.member_user_id, 'USD', 'module_earning',
-    new.member_profit_usd, 'mining-member-share:' || new.id::text,
-    'Member share of independently verified net mining profit; commissions allocated at settlement',
-    new.verified_by
-  )
-  on conflict (entry_type, reference) do nothing;
+  -- The member's share remains in the mining-specific settlement ledger.
+  -- Do not duplicate-credit the general wallet: mining withdrawals reserve these
+  -- settlement allocations directly, so a wallet credit would enable double spending.
 
   return new;
 end;
@@ -175,6 +152,37 @@ for each row execute function public.capture_crypto_mining_profit_owner_commissi
 
 revoke all on function public.capture_crypto_mining_profit_owner_commission()
   from public, anon, authenticated;
+
+
+-- Member mining balance is a dedicated view over settled member shares minus active reservations.
+-- It is not mixed into the general wallet ledger, preventing double-spend across withdrawal paths.
+create or replace view public.crypto_mining_member_profit_balances
+with (security_invoker = true)
+as
+with earned as (
+  select s.member_user_id, s.currency,
+    sum(s.member_profit_usd)::numeric(24,8) as settled_member_profit_usd
+  from public.crypto_mining_profit_settlements s
+  group by s.member_user_id, s.currency
+), reserved as (
+  select s.member_user_id, s.currency,
+    sum(a.allocated_usd)::numeric(24,8) as reserved_member_profit_usd
+  from public.crypto_mining_profit_withdrawal_allocations a
+  join public.crypto_mining_profit_withdrawal_requests r on r.id=a.withdrawal_request_id
+  join public.crypto_mining_profit_settlements s on s.id=a.profit_settlement_id
+  where r.status in ('pending','approved','paid')
+  group by s.member_user_id, s.currency
+)
+select e.member_user_id, e.currency, e.settled_member_profit_usd,
+  coalesce(r.reserved_member_profit_usd,0)::numeric(24,8) as reserved_member_profit_usd,
+  greatest(e.settled_member_profit_usd-coalesce(r.reserved_member_profit_usd,0),0)::numeric(24,8)
+    as available_member_profit_usd
+from earned e
+left join reserved r on r.member_user_id=e.member_user_id and r.currency=e.currency;
+
+grant select on public.crypto_mining_member_profit_balances to authenticated;
+comment on view public.crypto_mining_member_profit_balances is
+  'Mining-only member balance: verified settlement member shares less pending, approved and paid withdrawal allocations. Kept separate from general wallet to prevent double spending.';
 
 -- Admin-only settlement RPC. Provider event replay is idempotent only when the
 -- original payload matches exactly; conflicting reuse is rejected.
