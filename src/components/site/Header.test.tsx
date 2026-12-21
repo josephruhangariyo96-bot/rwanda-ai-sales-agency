@@ -67,9 +67,10 @@ describe("mobile main navigation", () => {
       ["Member Wallet / P2P", "/wallet"],
       ["Crypto Harvest Hub", "/crypto-harvest-hub"],
       ["Unified Mining Center", "/unified-mining-center"],
-      ["Sign in / Create account", "/auth"],
-      ["Admin Dashboard", "/admin"],
-      ["Mining Admin Dashboard", "/crypto-mining-admin"],
+      ["Member sign in", "/auth?account=member&mode=signin"],
+      ["Create account", "/auth?account=member&mode=signup"],
+      ["Admin access", "/auth?account=admin&redirect=%2Fadmin"],
+      ["Mining Admin Dashboard", "/auth?account=admin&redirect=%2Fcrypto-mining-admin"],
       ["Mining Memberships", "/mining-memberships"],
       ["Mining Contracts", "/crypto-contracts"],
     ];
