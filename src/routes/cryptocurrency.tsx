@@ -1,5 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, ChartNoAxesCombined, Pickaxe, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  ChartNoAxesCombined,
+  Pickaxe,
+  ShieldCheck,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/PageHeader";
 import { pageHead } from "@/lib/seo";
@@ -71,7 +77,10 @@ function CryptocurrencyGuidePage() {
               Review market data and educational asset profiles. Prices can move quickly, and
               market listings do not establish that an asset can be mined or earned for free.
             </p>
-            <Link className="mt-4 inline-flex items-center text-sm font-semibold text-primary hover:underline" to="/crypto-market">
+            <Link
+              className="mt-4 inline-flex items-center text-sm font-semibold text-primary hover:underline"
+              to="/crypto-market"
+            >
               Open Global Crypto Market <ArrowRight className="ml-2 size-4" />
             </Link>
           </article>
@@ -84,7 +93,10 @@ function CryptocurrencyGuidePage() {
               and promotional campaigns. A phone can manage accounts, but it is not a practical
               Bitcoin mining machine.
             </p>
-            <Link className="mt-4 inline-flex items-center text-sm font-semibold text-primary hover:underline" to="/crypto-harvest-hub">
+            <Link
+              className="mt-4 inline-flex items-center text-sm font-semibold text-primary hover:underline"
+              to="/crypto-harvest-hub"
+            >
               Explore Crypto Harvest Hub <ArrowRight className="ml-2 size-4" />
             </Link>
           </article>
@@ -118,10 +130,20 @@ function CryptocurrencyGuidePage() {
         <section className="rounded-2xl border bg-muted/30 p-6 sm:p-8">
           <h2 className="text-2xl font-bold">Important safety notes</h2>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
-            <li>Do not treat estimates, points, deposits or unverified claims as withdrawable profit.</li>
-            <li>Confirm the official provider domain and check whether services are available in your country.</li>
-            <li>Never send funds to an individual wallet based only on a chat message or social post.</li>
-            <li>Mining involves costs and risks; equipment, hashrate, electricity and pool fees affect results.</li>
+            <li>
+              Do not treat estimates, points, deposits or unverified claims as withdrawable profit.
+            </li>
+            <li>
+              Confirm the official provider domain and check whether services are available in your
+              country.
+            </li>
+            <li>
+              Never send funds to an individual wallet based only on a chat message or social post.
+            </li>
+            <li>
+              Mining involves costs and risks; equipment, hashrate, electricity and pool fees affect
+              results.
+            </li>
           </ul>
           <p className="mt-4 text-xs leading-5 text-muted-foreground">
             This page is educational information, not investment, tax or legal advice. Digital
