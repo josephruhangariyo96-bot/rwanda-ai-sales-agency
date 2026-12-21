@@ -154,18 +154,17 @@ export function Header() {
           <div className="relative xl:hidden">
             <button
               type="button"
-              aria-label={mobileMenuOpen ? "Close menu" : t.nav.menu}
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-main-navigation"
               onClick={() => setMobileMenuOpen((open) => !open)}
-              className="flex min-h-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-sm font-semibold hover:bg-accent"
+              className="flex size-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-md border border-border bg-card hover:bg-accent"
             >
               {mobileMenuOpen ? (
                 <X className="size-5" aria-hidden="true" />
               ) : (
                 <Menu className="size-5" aria-hidden="true" />
               )}
-              <span>{mobileMenuOpen ? "Close" : t.nav.menu}</span>
             </button>
             {mobileMenuOpen && (
               <nav
