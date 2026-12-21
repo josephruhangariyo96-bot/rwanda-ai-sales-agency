@@ -119,8 +119,9 @@ function AuthPage() {
       _role: "admin",
     });
     if (roleError) {
+      await supabase.auth.signOut();
       throw new Error(
-        "Your sign-in succeeded, but administrator access could not be verified. Please refresh and try again.",
+        "Your sign-in could not be safely authorized. Please refresh and try again.",
       );
     }
     if (isAdminPortal && isAdmin !== true) {
