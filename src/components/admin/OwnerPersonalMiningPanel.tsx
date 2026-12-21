@@ -415,14 +415,7 @@ export function OwnerPersonalMiningPanel() {
                 </Badge>
                 {payout.status === "pending_evidence" ? (
                   <>
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={busy || !payout.transaction_hash || !payout.evidence_url}
-                      onClick={() => void onReviewPayout(payout.id, "confirmed")}
-                    >
-                      Confirm verified payout
-                    </Button>
+                    <Badge variant="outline">Independent review required</Badge>
                     <Button
                       type="button"
                       size="sm"
