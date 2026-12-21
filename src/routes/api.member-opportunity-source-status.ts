@@ -24,7 +24,10 @@ async function run(request: Request) {
     .eq("verification_status", "verified");
 
   if (opportunityError) {
-    console.error("[Member opportunity checks] Opportunity lookup failed", opportunityError.message);
+    console.error(
+      "[Member opportunity checks] Opportunity lookup failed",
+      opportunityError.message,
+    );
     return json({ error: "Opportunity status is temporarily unavailable." }, 500);
   }
 
@@ -53,23 +56,27 @@ async function run(request: Request) {
   const safeChecks = (opportunities ?? []).flatMap((opportunity) => {
     const check = latestByOpportunity.get(opportunity.id);
     return check
-      ? [{
-          opportunityId: opportunity.id,
-          opportunityTitle: opportunity.title,
-          officialUrl: opportunity.official_url,
-          category: opportunity.category,
-          sourceName: check.source_name,
-          status: check.check_status,
-          httpStatus: check.http_status,
-          checkedAt: check.checked_at,
-          detail: check.detail,
-        }]
+      ? [
+          {
+            opportunityId: opportunity.id,
+            opportunityTitle: opportunity.title,
+            officialUrl: opportunity.official_url,
+            category: opportunity.category,
+            sourceName: check.source_name,
+            status: check.check_status,
+            httpStatus: check.http_status,
+            checkedAt: check.checked_at,
+            detail: check.detail,
+          },
+        ]
       : [];
   });
 
   return json({
-    checkedAt: safeChecks.reduce<string | null>((latest, check) =>
-      !latest || check.checkedAt > latest ? check.checkedAt : latest, null),
+    checkedAt: safeChecks.reduce<string | null>(
+      (latest, check) => (!latest || check.checkedAt > latest ? check.checkedAt : latest),
+      null,
+    ),
     checks: safeChecks,
     note: "HTTP reachability only. This does not verify Rwanda eligibility, reward value, mining activity, or payout.",
   });

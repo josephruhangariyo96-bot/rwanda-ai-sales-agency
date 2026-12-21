@@ -156,7 +156,16 @@ const categories: Record<string, string> = {
 function CryptoHubPage() {
   const [userId, setUserId] = useState("");
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
-  const [sourceChecks, setSourceChecks] = useState<Array<{ opportunityId: string; status: string; httpStatus: number | null; checkedAt: string; detail: string | null; sourceName: string }>>([]);
+  const [sourceChecks, setSourceChecks] = useState<
+    Array<{
+      opportunityId: string;
+      status: string;
+      httpStatus: number | null;
+      checkedAt: string;
+      detail: string | null;
+      sourceName: string;
+    }>
+  >([]);
   const [sourceChecksError, setSourceChecksError] = useState(false);
   const [opportunitySearch, setOpportunitySearch] = useState("");
   const [opportunityCategory, setOpportunityCategory] = useState("all");
@@ -737,7 +746,9 @@ function CryptoHubPage() {
           </Button>
         </div>
         <p className="mb-4 max-w-3xl text-sm text-muted-foreground">
-          Button imwe yandika participation yawe kuri opportunities zemejwe. Ntabwo itangiza mining, itanga hashrate cyangwa ngo yishyure rewards; mining nyayo itangizwa gusa na provider/device yemerewe.
+          Button imwe yandika participation yawe kuri opportunities zemejwe. Ntabwo itangiza mining,
+          itanga hashrate cyangwa ngo yishyure rewards; mining nyayo itangizwa gusa na
+          provider/device yemerewe.
         </p>
         <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_220px]">
           <Input
@@ -873,15 +884,27 @@ function CryptoHubPage() {
                     <div className="mt-3 rounded-lg border bg-muted/40 p-3 text-xs">
                       <p className="font-semibold">Source reachability (not reward verification)</p>
                       {sourceChecksError ? (
-                        <p className="mt-1 text-muted-foreground">Source status could not be loaded.</p>
+                        <p className="mt-1 text-muted-foreground">
+                          Source status could not be loaded.
+                        </p>
                       ) : check ? (
                         <>
-                          <p className="mt-1">Latest HTTP check: {check.status}{check.httpStatus ? " · HTTP " + check.httpStatus : ""}</p>
-                          <p className="mt-1 text-muted-foreground">{check.detail || "Reachability only; Rwanda eligibility and payout are not verified."}</p>
-                          <p className="mt-1 text-muted-foreground">Checked: {new Date(check.checkedAt).toLocaleString()}</p>
+                          <p className="mt-1">
+                            Latest HTTP check: {check.status}
+                            {check.httpStatus ? " · HTTP " + check.httpStatus : ""}
+                          </p>
+                          <p className="mt-1 text-muted-foreground">
+                            {check.detail ||
+                              "Reachability only; Rwanda eligibility and payout are not verified."}
+                          </p>
+                          <p className="mt-1 text-muted-foreground">
+                            Checked: {new Date(check.checkedAt).toLocaleString()}
+                          </p>
                         </>
                       ) : (
-                        <p className="mt-1 text-muted-foreground">No source check recorded for this opportunity.</p>
+                        <p className="mt-1 text-muted-foreground">
+                          No source check recorded for this opportunity.
+                        </p>
                       )}
                     </div>
                   );
