@@ -51,7 +51,9 @@ function CryptocurrencyGuidePage() {
       />
       <PageHeader
         title="Cryptocurrency: Learn, Explore & Check Opportunities"
-        subtitle="A clear starting point for cryptocurrency market information, mining education and safer participation — from Rwanda to the world."
+        subtitle={
+          "A clear starting point for cryptocurrency market information, mining education and safer participation — from Rwanda to the world."
+        }
       />
       <main className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:py-14">
         <section className="max-w-3xl space-y-4">
@@ -91,7 +93,9 @@ function CryptocurrencyGuidePage() {
 
           <article className="rounded-2xl border bg-card p-6">
             <Pickaxe className="size-7 text-primary" />
-            <h2 className="mt-4 text-xl font-semibold">Mining education and reviewed opportunities</h2>
+            <h2 className="mt-4 text-xl font-semibold">
+              Mining education and reviewed opportunities
+            </h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Learn the difference between proof-of-work mining, cloud services, staking, testnets
               and promotional campaigns. A phone can manage accounts, but it is not a practical
