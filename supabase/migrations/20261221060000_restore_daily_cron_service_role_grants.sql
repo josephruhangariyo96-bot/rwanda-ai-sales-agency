@@ -19,7 +19,8 @@ begin
   if not has_table_privilege('service_role', 'public.crypto_opportunity_source_checks', 'insert') then
     raise exception 'service_role must be able to persist crypto opportunity source checks';
   end if;
-  if not has_table_privilege('service_role', 'public.daily_morning_editions', 'select,insert') then
+  if not has_table_privilege('service_role', 'public.daily_morning_editions', 'select')
+    or not has_table_privilege('service_role', 'public.daily_morning_editions', 'insert') then
     raise exception 'service_role must be able to read and prepare daily morning editions';
   end if;
 end;
