@@ -6,7 +6,7 @@ select ok(to_regprocedure('public.admin_review_crypto_mining_profit_withdrawal(u
 select ok(has_function_privilege('authenticated','public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)','EXECUTE')
   and not has_function_privilege('anon','public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)','EXECUTE'),
   'only authenticated callers can invoke admin RPC; function enforces admin role');
-select ok(position('set status = ''paid''' in lower(pg_get_functiondef(
+select ok(position('status=''paid''' in lower(pg_get_functiondef(
   'public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure
 ))) > 0, 'paid branch transitions the member withdrawal request');
 select ok(position('update public.crypto_referral_commissions' in lower(pg_get_functiondef(
