@@ -17,8 +17,9 @@ const AUTH_REDIRECT_URL = "https://rwanda-ai-sales-agency.vercel.app/auth";
 export const Route = createFileRoute("/auth")({
   validateSearch: (
     s: Record<string, unknown>,
-  ): { reset?: boolean; redirect?: string; ref?: string } => ({
+  ): { reset?: boolean; redirect?: string; ref?: string; mode?: "signin" | "signup" } => ({
     ...(s["reset"] === true || s["reset"] === "true" ? { reset: true } : {}),
+    ...(s["mode"] === "signup" ? { mode: "signup" as const } : {}),
     ...(typeof s["redirect"] === "string" &&
     s["redirect"].startsWith("/") &&
     !s["redirect"].startsWith("//")
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/auth")({
   head: () =>
     pageHead(
       "Sign in or create an account",
-      "Secure member and administrator access for Rwanda AI Sales Agency.",
+      "Member registration and sign-in. Administrator access is granted separately by a protected role.",
       { noindex: true },
     ),
   component: AuthPage,
@@ -42,7 +43,9 @@ type Mode = "signin" | "signup" | "forgot" | "update";
 function AuthPage() {
   const { t } = useI18n();
   const search = Route.useSearch();
-  const [mode, setMode] = useState<Mode>(search.reset ? "update" : "signin");
+  const [mode, setMode] = useState<Mode>(
+    search.reset ? "update" : search.mode === "signup" ? "signup" : "signin",
+  );
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -97,7 +100,9 @@ function AuthPage() {
           password,
           options: {
             emailRedirectTo: AUTH_REDIRECT_URL,
-            data: search.ref ? { referral_code: search.ref } : {},
+            // Public self-registration always creates a member account. Admin privileges
+            // are assigned only through the protected database role-management workflow.
+            data: { account_type: "member", ...(search.ref ? { referral_code: search.ref } : {}) },
           },
         });
         if (err) throw err;
@@ -134,6 +139,9 @@ function AuthPage() {
   return (
     <>
       <PageHeader title={title} subtitle={t.auth.subtitle} />
+      <p className="mx-auto mt-5 max-w-md px-4 text-center text-sm text-muted-foreground">
+        Member accounts are separate from administrator permissions. Creating an account here never grants admin access.
+      </p>
       <form
         onSubmit={submit}
         className="mx-auto my-10 max-w-md space-y-4 rounded-2xl border border-border bg-card p-6 sm:my-16"
