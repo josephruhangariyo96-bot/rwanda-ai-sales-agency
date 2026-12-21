@@ -56,11 +56,10 @@ function CryptocurrencyGuidePage() {
       <main className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:py-14">
         <section className="max-w-3xl space-y-4">
           <p className="text-lg leading-8 text-muted-foreground">
-            Cryptocurrency services differ widely. Market prices are not mining income,
-            an opportunity listing is not a guaranteed reward, and a wallet address alone
-            does not prove that a payment has arrived. Check official provider terms, country
-            eligibility, fees and withdrawal rules before committing money or personal
-            information.
+            Cryptocurrency services differ widely. Market prices are not mining income, an
+            opportunity listing is not a guaranteed reward, and a wallet address alone does not
+            prove that a payment has arrived. Check official provider terms, country eligibility,
+            fees and withdrawal rules before committing money or personal information.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild>
@@ -79,8 +78,8 @@ function CryptocurrencyGuidePage() {
             <ChartNoAxesCombined className="size-7 text-primary" />
             <h2 className="mt-4 text-xl font-semibold">Cryptocurrency market information</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Review market data and educational asset profiles. Prices can move quickly, and
-              market listings do not establish that an asset can be mined or earned for free.
+              Review market data and educational asset profiles. Prices can move quickly, and market
+              listings do not establish that an asset can be mined or earned for free.
             </p>
             <Link
               className="mt-4 inline-flex items-center text-sm font-semibold text-primary hover:underline"
@@ -96,9 +95,9 @@ function CryptocurrencyGuidePage() {
               Mining education and reviewed opportunities
             </h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Learn the difference between proof-of-work mining, cloud services, staking, testnets
-              and promotional campaigns. A phone can manage accounts, but it is not a practical
-              Bitcoin mining machine.
+              Learn the difference between proof-of-work mining, cloud services, staking,
+              testnets and promotional campaigns. A phone can manage accounts, but it is not a
+              practical Bitcoin mining machine.
             </p>
             <Link
               className="mt-4 inline-flex items-center text-sm font-semibold text-primary hover:underline"
@@ -113,8 +112,8 @@ function CryptocurrencyGuidePage() {
             <h2 className="mt-4 text-xl font-semibold">Mining contracts and payment checks</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Review provider evidence, equipment, electricity costs, contract terms and payout
-              conditions before requesting a contract. No return is guaranteed; do not pay for an
-              offer that has not passed review.
+              conditions before requesting a contract. No return is guaranteed; do not pay for
+              an offer that has not passed review.
             </p>
             <Link
               className="mt-4 inline-flex items-center text-sm font-semibold text-primary hover:underline"
@@ -144,18 +143,20 @@ function CryptocurrencyGuidePage() {
           <h2 className="text-2xl font-bold">Important safety notes</h2>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
             <li>
-              Do not treat estimates, points, deposits or unverified claims as withdrawable profit.
+              Do not treat estimates, points, deposits or unverified claims as withdrawable
+              profit.
             </li>
             <li>
-              Confirm the official provider domain and check whether services are available in your
-              country.
+              Confirm the official provider domain and check whether services are available in
+              your country.
             </li>
             <li>
-              Never send funds to an individual wallet based only on a chat message or social post.
+              Never send funds to an individual wallet based only on a chat message or social
+              post.
             </li>
             <li>
-              Mining involves costs and risks; equipment, hashrate, electricity and pool fees affect
-              results.
+              Mining involves costs and risks; equipment, hashrate, electricity and pool fees
+              affect results.
             </li>
           </ul>
           <p className="mt-4 text-xs leading-5 text-muted-foreground">
