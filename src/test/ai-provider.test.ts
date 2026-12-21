@@ -113,7 +113,7 @@ describe("Gemini content generation", () => {
     expect(result).toEqual({ ok: true, content: "A Gemini draft." });
     const [url, init] = fetcher.mock.calls[0];
     expect(url).toBe(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.7-flash:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
     );
     expect(new Headers(init.headers).get("x-goog-api-key")).toBe("server-only-test-key");
   });
