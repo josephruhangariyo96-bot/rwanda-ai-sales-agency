@@ -56,16 +56,14 @@ describe("mobile main navigation", () => {
       "/auth?portal=member",
     );
 
-    const openButton = screen.getByRole("button", { name: "Menu" });
+    const openButton = screen.getByRole("button", { name: "Open menu" });
     expect(openButton).toHaveAttribute("aria-expanded", "false");
-    expect(within(openButton).getByText("Menu")).toBeVisible();
 
     fireEvent.click(openButton);
 
     const nav = screen.getByRole("navigation", { name: "Mobile" });
     const closeButton = screen.getByRole("button", { name: "Close menu" });
     expect(closeButton).toHaveAttribute("aria-expanded", "true");
-    expect(within(closeButton).getByText("Close")).toBeVisible();
 
     const links = [
       ["AI Africa Business Hub", "/business-hub"],
@@ -89,7 +87,7 @@ describe("mobile main navigation", () => {
 
   it("closes the menu when the close control is tapped", () => {
     render(<Header />);
-    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
     fireEvent.click(screen.getByRole("button", { name: "Close menu" }));
 
     const nav = screen.queryByRole("navigation", { name: "Mobile" });
@@ -98,7 +96,7 @@ describe("mobile main navigation", () => {
 
   it("closes the menu after selecting a module", () => {
     render(<Header />);
-    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
 
     const nav = screen.getByRole("navigation", { name: "Mobile" });
     const moduleLink = within(nav).getByRole("link", {
