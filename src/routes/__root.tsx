@@ -16,6 +16,7 @@ import { Footer } from "@/components/site/Footer";
 import { Assistant } from "@/components/site/Assistant";
 import { LanguageProvider } from "@/lib/i18n";
 import appCss from "../styles.css?url";
+import readabilityCss from "../readability.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 const structuredData = {
@@ -117,6 +118,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "stylesheet", href: readabilityCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
