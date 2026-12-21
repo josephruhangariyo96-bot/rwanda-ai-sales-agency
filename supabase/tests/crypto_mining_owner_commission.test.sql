@@ -50,13 +50,11 @@ select ok(
 );
 
 select ok(
-  position('module_earning' in pg_get_functiondef(
+  position('wallet_ledger' in lower(pg_get_functiondef(
     'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
-  )) > 0
-  and position(chr(39) || 'mining_profit' || chr(39) in pg_get_functiondef(
-    'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
-  )) = 0,
-  'member share uses the supported wallet entry type, not unsupported mining_profit'
+  ))) = 0
+  and to_regclass('public.crypto_mining_member_profit_balances') is not null,
+  'member share is kept in a dedicated mining balance, avoiding double-credit to general wallet'
 );
 
 select ok(
