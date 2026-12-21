@@ -1,4 +1,4 @@
-name: Format admin personal mining panel
+name: Check admin personal mining panel formatting
 
 on:
   pull_request:
@@ -8,34 +8,21 @@ on:
       - "src/components/admin/OwnerPersonalMiningPanel.tsx"
       - ".github/workflows/format-admin-personal-mining-panel.yml"
 
-# Re-run the repository checks on the formatted PR head.
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: format-admin-personal-mining-panel-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   format:
-    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
-      - name: Format the complete panel with the project's Prettier version
-        run: bunx --bun prettier@3.7.3 --write src/components/admin/OwnerPersonalMiningPanel.tsx
-      - name: Commit formatting only when needed
-        env:
-          BRANCH_NAME: ${{ github.event.pull_request.head.ref }}
-        run: |
-          if git diff --quiet; then
-            echo "The file is already formatted."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/components/admin/OwnerPersonalMiningPanel.tsx
-          git commit -m "style(admin): apply Prettier to personal mining panel"
-          git push origin "HEAD:${BRANCH_NAME}"
+      - run: bun install --no-save
+      - name: Check admin personal mining panel formatting
+        run: bunx --bun prettier@3.7.3 --check src/components/admin/OwnerPersonalMiningPanel.tsx
