@@ -217,7 +217,11 @@ function AuthPage() {
       <PageHeader
         title={title}
         subtitle={
-          isAdminPortal ? adminCopy.subtitle : isMemberPortal ? memberCopy.subtitle : t.auth.subtitle
+          isAdminPortal
+            ? adminCopy.subtitle
+            : isMemberPortal
+              ? memberCopy.subtitle
+              : t.auth.subtitle
         }
       />
       <form
