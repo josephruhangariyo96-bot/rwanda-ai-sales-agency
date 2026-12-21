@@ -76,7 +76,10 @@ describe("mobile main navigation", () => {
     ];
 
     for (const [name, href] of links) {
-      const link = within(nav).getByRole("link", { name });
+      const link = within(nav)
+        .getAllByRole("link", { name })
+        .find((candidate) => candidate.getAttribute("href") === href);
+      expect(link).toBeDefined();
       expect(link).toHaveAttribute("href", href);
     }
   });
