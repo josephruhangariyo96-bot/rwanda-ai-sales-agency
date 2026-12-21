@@ -468,7 +468,7 @@ function AdminPage() {
         </Button>
         <Button asChild variant="outline">
           <Link to="/crypto-mining-admin">
-            Mining Contracts administration
+            Owner personal mining & contracts
             <ExternalLink className="ml-2 size-4" />
           </Link>
         </Button>
