@@ -199,14 +199,19 @@ function AuthPage() {
               id="auth-password"
               name="password"
               type="password"
-              autoComplete={mode === "signin" ? "current-password" : "new-password"}
+              autoComplete={
+                mode === "signin" ? "current-password" : "new-password"
+              }
               minLength={mode === "signin" ? 1 : 14}
               required
             />
           </div>
         )}
         {message && (
-          <p role="status" className="rounded-lg bg-success/10 p-3 text-sm text-success">
+          <p
+            role="status"
+            className="rounded-lg bg-success/10 p-3 text-sm text-success"
+          >
             {message}
           </p>
         )}
