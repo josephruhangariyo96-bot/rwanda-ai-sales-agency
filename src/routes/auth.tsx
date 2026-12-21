@@ -163,7 +163,9 @@ function AuthPage() {
   return (
     <>
       <PageHeader title={title} subtitle={t.auth.subtitle} />
-      <p className="mx-auto mt-5 max-w-md px-4 text-center text-sm text-muted-foreground">
+      <p
+        className="mx-auto mt-5 max-w-md px-4 text-center text-sm text-muted-foreground"
+      >
         This is the member account area. Creating a member account never grants
         administrator access. Admins must use the separate Admin access entry.
       </p>
