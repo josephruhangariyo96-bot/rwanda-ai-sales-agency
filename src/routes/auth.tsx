@@ -27,7 +27,9 @@ export const Route = createFileRoute("/auth")({
     ...(typeof s["ref"] === "string" && /^[A-Z0-9]{10}$/.test(s["ref"].toUpperCase())
       ? { ref: s["ref"].toUpperCase() }
       : {}),
-    ...(s["portal"] === "member" || s["portal"] === "admin" ? { portal: s["portal"] } : {}),
+    ...(s["portal"] === "member" || s["portal"] === "admin"
+      ? { portal: s["portal"] }
+      : {}),
   }),
   head: () =>
     pageHead(
@@ -208,7 +210,9 @@ function AuthPage() {
           {mode === "signin"
             ? t.auth.signIn
             : mode === "signup"
-              ? (isMemberPortal ? memberCopy.signUp : t.auth.signUp)
+              ? isMemberPortal
+                ? memberCopy.signUp
+                : t.auth.signUp
               : mode === "forgot"
                 ? t.auth.sendReset
                 : t.auth.setPassword}
