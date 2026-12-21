@@ -35,9 +35,9 @@ export const Route = createFileRoute("/auth")({
       ? { redirect: s["redirect"] }
       : {}),
     ...(typeof s["ref"] === "string" &&
-    /^[A-Z0-9]{10}$/.test(s["ref"].toUpperCase())
-      ? { ref: s["ref"].toUpperCase() }
-      : {}),
+      /^[A-Z0-9]{10}$/.test(s["ref"].toUpperCase())
+        ? { ref: s["ref"].toUpperCase() }
+        : {}),
   }),
   head: () =>
     pageHead(
