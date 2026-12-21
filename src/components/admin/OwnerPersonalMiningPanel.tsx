@@ -91,9 +91,7 @@ export function OwnerPersonalMiningPanel() {
   const onReviewPayout = async (id: string, status: "confirmed" | "rejected") => {
     if (
       status === "confirmed" &&
-      !window.confirm(
-        "Confirm independent provider and blockchain verification of this payout?",
-      )
+      !window.confirm("Confirm independent provider and blockchain verification of this payout?")
     )
       return;
     setBusy(true);
