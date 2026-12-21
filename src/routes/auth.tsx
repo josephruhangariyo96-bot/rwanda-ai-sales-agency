@@ -26,18 +26,15 @@ export const Route = createFileRoute("/auth")({
   } => ({
     ...(s["reset"] === true || s["reset"] === "true" ? { reset: true } : {}),
     ...(s["mode"] === "signup" ? { mode: "signup" as const } : {}),
-    ...(s["account"] === "admin"
-      ? { account: "admin" as const }
-      : { account: "member" as const }),
+    ...(s["account"] === "admin" ? { account: "admin" as const } : { account: "member" as const }),
     ...(typeof s["redirect"] === "string" &&
     s["redirect"].startsWith("/") &&
     !s["redirect"].startsWith("//")
       ? { redirect: s["redirect"] }
       : {}),
-    ...(typeof s["ref"] === "string" &&
-      /^[A-Z0-9]{10}$/.test(s["ref"].toUpperCase())
-        ? { ref: s["ref"].toUpperCase() }
-        : {}),
+    ...(typeof s["ref"] === "string" && /^[A-Z0-9]{10}$/.test(s["ref"].toUpperCase())
+      ? { ref: s["ref"].toUpperCase() }
+      : {}),
   }),
   head: () =>
     pageHead(
