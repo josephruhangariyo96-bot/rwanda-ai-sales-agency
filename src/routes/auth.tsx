@@ -54,7 +54,11 @@ function AuthPage() {
   const { t } = useI18n();
   const search = Route.useSearch();
   const [mode, setMode] = useState<Mode>(
-    search.reset ? "update" : search.mode === "signup" ? "signup" : "signin",
+    search.reset
+      ? "update"
+      : search.mode === "signup"
+        ? "signup"
+        : "signin",
   );
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -163,9 +167,7 @@ function AuthPage() {
   return (
     <>
       <PageHeader title={title} subtitle={t.auth.subtitle} />
-      <p
-        className="mx-auto mt-5 max-w-md px-4 text-center text-sm text-muted-foreground"
-      >
+      <p className="mx-auto mt-5 max-w-md px-4 text-center text-sm text-muted-foreground">
         This is the member account area. Creating a member account never grants
         administrator access. Admins must use the separate Admin access entry.
       </p>
