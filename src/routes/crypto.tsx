@@ -245,7 +245,9 @@ function CryptoHubPage() {
         .order("created_at", { ascending: false }),
       db
         .from("crypto_mining_member_profit_balances")
-        .select("currency,settled_member_profit_usd,reserved_member_profit_usd,available_member_profit_usd")
+        .select(
+          "currency,settled_member_profit_usd,reserved_member_profit_usd,available_member_profit_usd",
+        )
         .eq("member_user_id", auth.user.id),
       db
         .from("crypto_referral_codes")
@@ -656,8 +658,8 @@ function CryptoHubPage() {
       <section className="mt-8 rounded-2xl border bg-card p-5">
         <h2 className="text-xl font-bold">Your verified mining profit</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          This mining-only balance contains verified net profit allocated to you after platform
-          and referral commissions. It is separate from your general wallet.
+          This mining-only balance contains verified net profit allocated to you after platform and
+          referral commissions. It is separate from your general wallet.
         </p>
         {miningProfitBalance.length === 0 ? (
           <p className="mt-4 text-sm text-muted-foreground">
@@ -667,17 +669,25 @@ function CryptoHubPage() {
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             {miningProfitBalance.map((balance) => (
               <div key={balance.currency} className="rounded-xl bg-muted/50 p-4">
-                <p className="text-xs text-muted-foreground">Settled member share · {balance.currency}</p>
+                <p className="text-xs text-muted-foreground">
+                  Settled member share · {balance.currency}
+                </p>
                 <p className="mt-1 font-semibold">
-                  {new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 }).format(Number(balance.settled_member_profit_usd))}
+                  {new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 }).format(
+                    Number(balance.settled_member_profit_usd),
+                  )}
                 </p>
                 <p className="mt-3 text-xs text-muted-foreground">Reserved in withdrawals</p>
                 <p className="font-medium">
-                  {new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 }).format(Number(balance.reserved_member_profit_usd))}
+                  {new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 }).format(
+                    Number(balance.reserved_member_profit_usd),
+                  )}
                 </p>
                 <p className="mt-3 text-xs text-muted-foreground">Available mining profit</p>
                 <p className="text-lg font-bold">
-                  {new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 }).format(Number(balance.available_member_profit_usd))}
+                  {new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 }).format(
+                    Number(balance.available_member_profit_usd),
+                  )}
                 </p>
               </div>
             ))}
