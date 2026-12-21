@@ -108,7 +108,7 @@ export function Header() {
           <div className="hidden sm:block"><LanguageSwitcher /></div>
           <a
             href="/auth?account=member&mode=signin"
-            className="inline-flex min-h-9 items-center rounded-md border border-border bg-card px-2 text-[11px] font-semibold text-foreground transition-colors hover:bg-accent sm:px-3 sm:text-sm"
+            className="hidden min-h-9 items-center rounded-md border border-border bg-card px-2 text-[11px] font-semibold text-foreground transition-colors hover:bg-accent sm:px-3 sm:text-sm md:inline-flex"
           >
             Member sign in
           </a>
