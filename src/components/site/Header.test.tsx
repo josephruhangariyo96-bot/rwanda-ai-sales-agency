@@ -29,9 +29,15 @@ vi.mock("@/lib/i18n-dict", () => ({
   LANG_NAMES: { en: "English" },
 }));
 
-vi.mock("@/lib/contact", () => ({ WHATSAPP_URL: "https://example.test/contact" }));
-vi.mock("./Logo", () => ({ LogoMark: () => <span aria-hidden="true">Logo</span> }));
-vi.mock("./WhatsAppIcon", () => ({ WhatsAppIcon: () => <span aria-hidden="true">WA</span> }));
+vi.mock("@/lib/contact", () => ({
+  WHATSAPP_URL: "https://example.test/contact",
+}));
+vi.mock("./Logo", () => ({
+  LogoMark: () => <span aria-hidden="true">Logo</span>,
+}));
+vi.mock("./WhatsAppIcon", () => ({
+  WhatsAppIcon: () => <span aria-hidden="true">WA</span>,
+}));
 
 import { Header } from "./Header";
 
@@ -45,7 +51,9 @@ describe("mobile main navigation", () => {
 
     const toggle = screen.getByRole("button", { name: "Menu" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("navigation", { name: "Mobile" }),
+    ).not.toBeInTheDocument();
 
     fireEvent.click(toggle);
 
@@ -68,9 +76,10 @@ describe("mobile main navigation", () => {
       ["Mining Memberships", "/mining-memberships"],
       ["Mining Contracts", "/crypto-contracts"],
     ]) {
-      expect(
-        within(navigation).getByRole("link", { name: label }),
-      ).toHaveAttribute("href", href);
+      expect(within(navigation).getByRole("link", { name: label })).toHaveAttribute(
+        "href",
+        href,
+      );
     }
   });
 
@@ -84,7 +93,9 @@ describe("mobile main navigation", () => {
       }),
     );
 
-    expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("navigation", { name: "Mobile" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute(
       "aria-expanded",
       "false",
@@ -96,6 +107,8 @@ describe("mobile main navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     fireEvent.click(screen.getByRole("button", { name: "Close menu" }));
 
-    expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("navigation", { name: "Mobile" }),
+    ).not.toBeInTheDocument();
   });
 });
