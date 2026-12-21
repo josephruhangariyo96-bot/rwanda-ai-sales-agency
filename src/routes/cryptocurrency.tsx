@@ -51,17 +51,16 @@ function CryptocurrencyGuidePage() {
       />
       <PageHeader
         title="Cryptocurrency: Learn, Explore & Check Opportunities"
-        subtitle={
-          "A clear starting point for cryptocurrency market information, mining education and safer participation — from Rwanda to the world."
-        }
+        subtitle="A clear starting point for cryptocurrency market information, mining education and safer participation — from Rwanda to the world."
       />
       <main className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:py-14">
         <section className="max-w-3xl space-y-4">
           <p className="text-lg leading-8 text-muted-foreground">
-            Cryptocurrency services differ widely. Market prices are not mining income, an
-            opportunity listing is not a guaranteed reward, and a wallet address alone does not
-            prove that a payment has arrived. Check official provider terms, country eligibility,
-            fees and withdrawal rules before committing money or personal information.
+            Cryptocurrency services differ widely. Market prices are not mining income,
+            an opportunity listing is not a guaranteed reward, and a wallet address alone
+            does not prove that a payment has arrived. Check official provider terms, country
+            eligibility, fees and withdrawal rules before committing money or personal
+            information.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild>
