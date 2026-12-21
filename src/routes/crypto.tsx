@@ -162,7 +162,6 @@ function CryptoHubPage() {
       status: string;
       httpStatus: number | null;
       checkedAt: string;
-      detail: string | null;
       sourceName: string;
     }>
   >([]);
@@ -894,8 +893,7 @@ function CryptoHubPage() {
                             {check.httpStatus ? " · HTTP " + check.httpStatus : ""}
                           </p>
                           <p className="mt-1 text-muted-foreground">
-                            {check.detail ||
-                              "Reachability only; Rwanda eligibility and payout are not verified."}
+                            "Reachability only; Rwanda eligibility and payout are not verified."
                           </p>
                           <p className="mt-1 text-muted-foreground">
                             Checked: {new Date(check.checkedAt).toLocaleString()}
