@@ -32,9 +32,7 @@ export const Route = createFileRoute("/auth")({
     ...(typeof s["ref"] === "string" && /^[A-Z0-9]{10}$/.test(s["ref"].toUpperCase())
       ? { ref: s["ref"].toUpperCase() }
       : {}),
-    ...(s["portal"] === "member" || s["portal"] === "admin"
-      ? { portal: s["portal"] }
-      : {}),
+    ...(s["portal"] === "member" || s["portal"] === "admin" ? { portal: s["portal"] } : {}),
   }),
   head: () =>
     pageHead(
