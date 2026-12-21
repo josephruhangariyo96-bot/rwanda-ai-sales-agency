@@ -115,7 +115,10 @@ function AuthPage() {
         }
       }
       if (mode === "signin") {
-        const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+        const { error: err } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
         if (err) throw err;
         const destination = await defaultDestination();
         window.location.assign(search.redirect ?? destination);
