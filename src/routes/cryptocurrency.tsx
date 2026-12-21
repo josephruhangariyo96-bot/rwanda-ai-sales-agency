@@ -128,7 +128,10 @@ function CryptocurrencyGuidePage() {
               Understand network fees, custody, private keys, volatility, scams and withdrawal
               restrictions. Never share a seed phrase, private key, password or one-time code.
             </p>
-            <Link className="mt-4 inline-flex items-center text-sm font-semibold text-primary hover:underline" to="/services">
+            <Link
+              className="mt-4 inline-flex items-center text-sm font-semibold text-primary hover:underline"
+              to="/services"
+            >
               Explore digital services <ArrowRight className="ml-2 size-4" />
             </Link>
           </article>
