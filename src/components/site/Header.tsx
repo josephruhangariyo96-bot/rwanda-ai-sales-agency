@@ -45,9 +45,6 @@ export function Header() {
   ] as const;
 
   const exploreLinks = [
-    { to: "/auth", label: "Admin sign in" },
-    { to: "/admin", label: "Admin Dashboard" },
-    { to: "/crypto-mining-admin", label: "Mining Admin Dashboard" },
     { to: "/mining-memberships", label: "Mining Memberships" },
     { to: "/services", label: t.nav.services },
     { to: "/pricing", label: t.nav.pricing },
@@ -105,12 +102,6 @@ export function Header() {
 
         <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-2">
           <LanguageSwitcher />
-          <a
-            href="/auth?portal=member"
-            className="inline-flex min-h-9 items-center rounded-md border border-primary/50 bg-primary/10 px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-primary/15 sm:px-3 sm:text-sm"
-          >
-            Member sign in
-          </a>
           <Button
             asChild
             size="sm"
@@ -158,6 +149,12 @@ export function Header() {
                 ))}
                 <div className="my-2 border-t border-border" />
                 <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Member account
+                </p>
+                <a href="/auth?portal=member" onClick={() => setMobileMenuOpen(false)} className="block min-h-11 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-accent">Member sign in</a>
+                <a href="/auth?portal=member&signup=true" onClick={() => setMobileMenuOpen(false)} className="block min-h-11 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-accent">Create member account</a>
+                <div className="my-2 border-t border-border" />
+                <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Explore
                 </p>
                 {exploreLinks.map((item) => (
@@ -170,6 +167,11 @@ export function Header() {
                     {item.label}
                   </a>
                 ))}
+                <div className="my-2 border-t border-border" />
+                <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Administrator access</p>
+                <a href="/auth?portal=admin" onClick={() => setMobileMenuOpen(false)} className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent">Admin sign in</a>
+                <a href="/admin" onClick={() => setMobileMenuOpen(false)} className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent">Admin Dashboard</a>
+                <a href="/crypto-mining-admin" onClick={() => setMobileMenuOpen(false)} className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent">Mining Admin Dashboard</a>
                 <div className="my-2 border-t border-border" />
                 <a
                   href="/brief"
