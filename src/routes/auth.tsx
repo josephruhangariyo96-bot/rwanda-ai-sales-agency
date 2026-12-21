@@ -17,9 +17,10 @@ const AUTH_REDIRECT_URL = "https://rwanda-ai-sales-agency.vercel.app/auth";
 export const Route = createFileRoute("/auth")({
   validateSearch: (
     s: Record<string, unknown>,
-  ): { reset?: boolean; redirect?: string; ref?: string; mode?: "signin" | "signup" } => ({
+  ): { reset?: boolean; redirect?: string; ref?: string; mode?: "signin" | "signup"; account?: "member" | "admin" } => ({
     ...(s["reset"] === true || s["reset"] === "true" ? { reset: true } : {}),
     ...(s["mode"] === "signup" ? { mode: "signup" as const } : {}),
+    ...(s["account"] === "admin" ? { account: "admin" as const } : { account: "member" as const }),
     ...(typeof s["redirect"] === "string" &&
     s["redirect"].startsWith("/") &&
     !s["redirect"].startsWith("//")
@@ -32,7 +33,7 @@ export const Route = createFileRoute("/auth")({
   head: () =>
     pageHead(
       "Sign in or create an account",
-      "Member registration and sign-in. Administrator access is granted separately by a protected role.",
+      "Member registration and sign-in are separate from administrator sign-in and protected admin permissions.",
       { noindex: true },
     ),
   component: AuthPage,
@@ -69,7 +70,13 @@ function AuthPage() {
         "Your sign-in succeeded, but administrator access could not be verified. Please refresh and try again.",
       );
     }
-    return isAdmin === true ? "/admin" : "/crypto";
+    if (search.account === "admin" && isAdmin !== true) {
+      throw new Error("This account does not have administrator access. Use a member account or contact the site owner.");
+    }
+    if (search.account !== "admin" && isAdmin === true) {
+      throw new Error("This is an administrator account. Please use the separate Admin access sign-in.");
+    }
+    return search.account === "admin" ? "/admin" : "/crypto";
   };
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -93,7 +100,8 @@ function AuthPage() {
       if (mode === "signin") {
         const { error: err } = await supabase.auth.signInWithPassword({ email, password });
         if (err) throw err;
-        window.location.assign(search.redirect ?? (await defaultDestination()));
+        const destination = await defaultDestination();
+        window.location.assign(search.redirect ?? destination);
       } else if (mode === "signup") {
         const { error: err } = await supabase.auth.signUp({
           email,
@@ -118,7 +126,7 @@ function AuthPage() {
         const { error: err } = await supabase.auth.updateUser({ password });
         if (err) throw err;
         setMessage(t.auth.passwordUpdated);
-        window.location.assign(search.redirect ?? (await defaultDestination()));
+        window.location.assign(await defaultDestination());
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t.form.error);
@@ -140,7 +148,7 @@ function AuthPage() {
     <>
       <PageHeader title={title} subtitle={t.auth.subtitle} />
       <p className="mx-auto mt-5 max-w-md px-4 text-center text-sm text-muted-foreground">
-        Member accounts are separate from administrator permissions. Creating an account here never grants admin access.
+        This is the member account area. Creating a member account never grants administrator access. Admins must use the separate Admin access entry.
       </p>
       <form
         onSubmit={submit}
