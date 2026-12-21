@@ -17,7 +17,12 @@ const AUTH_REDIRECT_URL = "https://rwanda-ai-sales-agency.vercel.app/auth";
 export const Route = createFileRoute("/auth")({
   validateSearch: (
     s: Record<string, unknown>,
-  ): { reset?: boolean; redirect?: string; ref?: string; portal?: "member" | "admin" } => ({
+  ): {
+    reset?: boolean;
+    redirect?: string;
+    ref?: string;
+    portal?: "member" | "admin";
+  } => ({
     ...(s["reset"] === true || s["reset"] === "true" ? { reset: true } : {}),
     ...(typeof s["redirect"] === "string" &&
     s["redirect"].startsWith("/") &&
