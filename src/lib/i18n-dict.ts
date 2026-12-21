@@ -328,7 +328,7 @@ const fr: Dict = {
 };
 
 const rw: Dict = {
-  nav: { home: "Ahabanza", services: "Serivisi", pricing: "Ibiciro", how: "Uko bikorwa", about: "Abo turi bo", contact: "Twandikire", studio: "AI Studio", brief: "Ibisobanuro by'umushinga", pay: "Uburyo bwo kwishyura", admin: "Ubuyobozi", menu: "Menu", language: "Ururimi" },
+  nav: { home: "Ahabanza", services: "Serivisi", pricing: "Ibiciro", how: "Uko bikorwa", about: "Abo turi bo", contact: "Twandikire", studio: "AI Studio", brief: "Ibisobanuro by'umushinga", pay: "Uburyo bwo kwishyura", admin: "Ubuyobozi", memberLogin: "Kwinjira kw’abanyamuryango", adminLogin: "Kwinjira k’ubuyobozi", menu: "Menu", language: "Ururimi" },
   cta: { whatsapp: "Tuvugane kuri WhatsApp", enquire: "Ohereza ubutumwa", brief: "Tangira ibisobanuro by'umushinga", pricing: "Reba ibiciro" },
   home: {
     eyebrow: "Rwanda AI Sales Agency · Kigali no mu mahanga",
