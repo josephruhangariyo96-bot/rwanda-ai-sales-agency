@@ -31,7 +31,7 @@ export const Route = createFileRoute("/crypto-mining-admin")({
   beforeLoad: async ({ location }) => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) {
-      throw redirect({ to: "/auth", search: { redirect: location.href } });
+      throw redirect({ to: "/auth", search: { portal: "admin", redirect: location.href } });
     }
 
     const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
