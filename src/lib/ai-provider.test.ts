@@ -158,7 +158,13 @@ describe("generateWithConfiguredProviders", () => {
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
-            choices: [{ message: { content: "A sufficiently detailed and useful summary for this asset." } }],
+            choices: [
+              {
+                message: {
+                  content: "A sufficiently detailed and useful summary for this asset.",
+                },
+              },
+            ],
           }),
           { status: 200 },
         ),
