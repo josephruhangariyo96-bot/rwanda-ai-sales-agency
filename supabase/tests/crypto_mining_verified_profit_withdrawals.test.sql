@@ -51,10 +51,12 @@ select ok((select is_nullable='YES' from information_schema.columns
   where table_schema='public' and table_name='crypto_mining_profit_withdrawal_requests'
     and column_name='referrer_user_id'),
   'no-referrer members are allowed to withdraw');
-select ok(position('referral_commission_usd = 0' in lower(pg_get_constraintdef(oid))) > 0
-  and position('platform_commission_usd = 0' in lower(pg_get_constraintdef(oid))) > 0
-  from pg_constraint where conrelid='public.crypto_mining_profit_withdrawal_requests'::regclass
-    and conname='crypto_mining_profit_withdrawal_zero_new_commissions_check',
+select ok(
+  (select position('referral_commission_usd = 0' in lower(pg_get_constraintdef(oid))) > 0
+    and position('platform_commission_usd = 0' in lower(pg_get_constraintdef(oid))) > 0
+   from pg_constraint
+   where conrelid='public.crypto_mining_profit_withdrawal_requests'::regclass
+     and conname='crypto_mining_profit_withdrawal_zero_new_commissions_check'),
   'withdrawal records zero new commissions because they were allocated at settlement');
 select ok(position('crypto_referral_commissions' in lower(pg_get_functiondef(
   'public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure
