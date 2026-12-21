@@ -58,12 +58,14 @@ describe("mobile main navigation", () => {
 
     const openButton = screen.getByRole("button", { name: "Menu" });
     expect(openButton).toHaveAttribute("aria-expanded", "false");
+    expect(within(openButton).getByText("Menu")).toBeVisible();
 
     fireEvent.click(openButton);
 
     const nav = screen.getByRole("navigation", { name: "Mobile" });
     const closeButton = screen.getByRole("button", { name: "Close menu" });
     expect(closeButton).toHaveAttribute("aria-expanded", "true");
+    expect(within(closeButton).getByText("Close")).toBeVisible();
 
     const links = [
       ["AI Africa Business Hub", "/business-hub"],
