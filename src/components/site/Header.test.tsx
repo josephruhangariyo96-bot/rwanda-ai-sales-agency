@@ -74,7 +74,9 @@ describe("mobile main navigation", () => {
       ["Mining Memberships", "/mining-memberships"],
       ["Mining Contracts", "/crypto-contracts"],
     ]) {
-      expect(within(navigation).getByRole("link", { name: label })).toHaveAttribute("href", href);
+      expect(
+        within(navigation).getByRole("link", { name: label }),
+      ).toHaveAttribute("href", href);
     }
   });
 
