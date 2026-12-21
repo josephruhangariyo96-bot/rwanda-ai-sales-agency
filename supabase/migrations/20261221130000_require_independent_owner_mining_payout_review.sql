@@ -38,7 +38,7 @@ begin
     raise exception 'Authentication required';
   end if;
 
-  if p_status not in ('confirmed', 'rejected') then
+  if p_status is null or p_status not in ('confirmed', 'rejected') then
     raise exception 'Invalid payout review decision';
   end if;
 
