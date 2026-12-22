@@ -218,16 +218,17 @@ describe("Daily Morning prepare API", () => {
     async () => {
       const request = () =>
         new Request("https://example.test/api/daily-morning-prepare");
-    delete process.env.CRON_SECRET;
-    expect((await prepareDailyMorningEdition(request())).status).toBe(401);
+      delete process.env.CRON_SECRET;
+      expect((await prepareDailyMorningEdition(request())).status).toBe(401);
 
-    process.env.CRON_SECRET = "test-cron-secret";
+      process.env.CRON_SECRET = "test-cron-secret";
       const wrong = new Request("https://example.test/api/daily-morning-prepare", {
-      headers: { authorization: "Bearer wrong-secret" },
-    });
-    expect((await prepareDailyMorningEdition(wrong)).status).toBe(401);
-    expect(getAdminMock).not.toHaveBeenCalled();
-  });
+        headers: { authorization: "Bearer wrong-secret" },
+      });
+      expect((await prepareDailyMorningEdition(wrong)).status).toBe(401);
+      expect(getAdminMock).not.toHaveBeenCalled();
+    },
+  );
 
   it("returns the existing edition without contacting news providers", async () => {
     const { admin } = makeAdmin({
@@ -289,35 +290,37 @@ describe("Daily Morning prepare API", () => {
   it(
     "stores only an unpublished draft after successful source collection",
     async () => {
-    const { admin, chain, insertedRows } = makeAdmin();
-    getAdminMock.mockResolvedValue(admin);
-    vi.mocked(globalThis.fetch)
-      .mockResolvedValueOnce(
+      const { admin, chain, insertedRows } = makeAdmin();
+      getAdminMock.mockResolvedValue(admin);
+      vi.mocked(globalThis.fetch).mockResolvedValueOnce(
         response(
           JSON.stringify({
-            articles: [{ title: "Rwanda update", url: "https://example.com/story" }],
+            articles: [
+              { title: "Rwanda update", url: "https://example.com/story" },
+            ],
           }),
         ),
       );
-    const request = new Request("https://example.test/api/daily-morning-prepare", {
-      headers: { authorization: "Bearer test-cron-secret" },
-    });
+      const request = new Request("https://example.test/api/daily-morning-prepare", {
+        headers: { authorization: "Bearer test-cron-secret" },
+      });
 
-    const result = await prepareDailyMorningEdition(request);
-    expect(result.status).toBe(200);
-    expect(insertedRows).toHaveLength(1);
-    expect(insertedRows[0]).toMatchObject({
-      status: "draft",
-      published_at: null,
-      created_by: null,
-      language: "en",
-    });
-    expect(chain.insert).toHaveBeenCalledTimes(1);
-    await expect(result.json()).resolves.toMatchObject({
-      status: "draft_prepared",
-      published: false,
-    });
-  });
+      const result = await prepareDailyMorningEdition(request);
+      expect(result.status).toBe(200);
+      expect(insertedRows).toHaveLength(1);
+      expect(insertedRows[0]).toMatchObject({
+        status: "draft",
+        published_at: null,
+        created_by: null,
+        language: "en",
+      });
+      expect(chain.insert).toHaveBeenCalledTimes(1);
+      await expect(result.json()).resolves.toMatchObject({
+        status: "draft_prepared",
+        published: false,
+      });
+    },
+  );
 
   it("returns 500 for non-duplicate draft insert failures", async () => {
     const { admin } = makeAdmin({
