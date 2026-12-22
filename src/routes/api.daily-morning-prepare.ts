@@ -17,7 +17,9 @@ function kigaliDate() {
     month: "2-digit",
     day: "2-digit",
   }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value]),
+  );
   return `${values.year}-${values.month}-${values.day}`;
 }
 
@@ -25,7 +27,11 @@ function normalize(article: Article) {
   if (!article.title?.trim() || !article.url) return null;
   try {
     const url = new URL(article.url);
-    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) {
+    if (
+      !["https:", "http:"].includes(url.protocol) ||
+      url.username ||
+      url.password
+    ) {
       return null;
     }
     return {
@@ -78,7 +84,9 @@ function parseGoogleNewsRss(xml: string) {
         : undefined;
       return normalize({ title, url, domain: source || undefined, seendate });
     })
-    .filter((article): article is NonNullable<typeof article> => article !== null)
+    .filter(
+      (article): article is NonNullable<typeof article> => article !== null,
+    )
     .slice(0, 30);
 
   return deduplicate(articles);
@@ -107,7 +115,9 @@ async function collectFromGdelt() {
   return deduplicate(
     (Array.isArray(payload.articles) ? payload.articles : [])
       .map(normalize)
-      .filter((article): article is NonNullable<typeof article> => article !== null)
+      .filter(
+        (article): article is NonNullable<typeof article> => article !== null,
+      )
       .slice(0, 30),
   );
 }
@@ -128,7 +138,9 @@ async function collectFromGoogleNews() {
     },
     signal: AbortSignal.timeout(2_500),
   });
-  if (!response.ok) throw new Error(`Google News RSS returned HTTP ${response.status}`);
+  if (!response.ok) {
+    throw new Error(`Google News RSS returned HTTP ${response.status}`);
+  }
   return parseGoogleNewsRss(await response.text());
 }
 
@@ -136,7 +148,9 @@ async function collectCandidates() {
   try {
     const articles = await collectFromGdelt();
     if (articles.length > 0) return articles;
-    console.warn("[Daily Morning prepare] GDELT returned no valid candidates; trying RSS.");
+    console.warn(
+      "[Daily Morning prepare] GDELT returned no valid candidates; trying RSS.",
+    );
   } catch (error) {
     console.warn(
       "[Daily Morning prepare] GDELT unavailable; trying RSS.",
@@ -165,7 +179,10 @@ async function prepare(request: Request) {
 
   if (lookupError) {
     console.error("[Daily Morning prepare] Lookup failed", lookupError.message);
-    return Response.json({ error: "Could not check today's edition." }, { status: 500 });
+    return Response.json(
+      { error: "Could not check today's edition." },
+      { status: 500 },
+    );
   }
   if (existing) {
     return Response.json({
@@ -190,7 +207,10 @@ async function prepare(request: Request) {
     );
   }
   if (articles.length === 0) {
-    return Response.json({ ok: false, status: "no_valid_sources", editionDate }, { status: 502 });
+    return Response.json(
+      { ok: false, status: "no_valid_sources", editionDate },
+      { status: 502 },
+    );
   }
 
   const sourceUrls = articles.map((article) => article.url);
@@ -224,10 +244,20 @@ async function prepare(request: Request) {
 
   if (insertError) {
     if (insertError.code === "23505") {
-      return Response.json({ ok: true, status: "already_prepared", editionDate });
+      return Response.json({
+        ok: true,
+        status: "already_prepared",
+        editionDate,
+      });
     }
-    console.error("[Daily Morning prepare] Draft insert failed", insertError.message);
-    return Response.json({ error: "Could not save the review draft." }, { status: 500 });
+    console.error(
+      "[Daily Morning prepare] Draft insert failed",
+      insertError.message,
+    );
+    return Response.json(
+      { error: "Could not save the review draft." },
+      { status: 500 },
+    );
   }
 
   return Response.json({
