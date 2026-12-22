@@ -7,8 +7,10 @@ type Article = {
   seendate?: string;
 };
 
-const QUERY =
-  '(Rwanda OR Kigali OR "East Africa" OR "African economy" OR "Africa business" OR "Africa technology")';
+const QUERY = [
+  '(Rwanda OR Kigali OR "East Africa" OR',
+  '"African economy" OR "Africa business" OR "Africa technology")',
+].join(" ");
 
 function kigaliDate() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -223,7 +225,10 @@ async function prepare(request: Request) {
   const body = [
     `Automatic source-review draft for ${editionDate} (Africa/Kigali).`,
     "This is an editorial review queue, not a published news article.",
-    "Verify every headline against its original publisher, check relevance to Rwanda, and rewrite or remove items before publication.",
+    [
+      "Verify every headline against its original publisher, check relevance to Rwanda,",
+      "and rewrite or remove items before publication.",
+    ].join(" "),
     "",
     ...articles.map(
       (article, index) =>
@@ -237,7 +242,10 @@ async function prepare(request: Request) {
       edition_date: editionDate,
       language: "en",
       title: `Daily Morning source review — ${editionDate}`,
-      summary: `${articles.length} candidate headlines collected for admin verification. Not published.`,
+      summary: [
+        `${articles.length} candidate headlines collected`,
+        "for admin verification. Not published.",
+      ].join(" "),
       content: [{ type: "text", body }],
       source_urls: sourceUrls,
       status: "draft",
