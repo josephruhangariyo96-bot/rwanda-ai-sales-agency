@@ -13,8 +13,7 @@ type ItemFields = {
   source?: string;
 };
 
-const rss = (items: string) =>
-  `<?xml version="1.0"?><rss><channel>${items}</channel></rss>`;
+const rss = (items: string) => `<?xml version="1.0"?><rss><channel>${items}</channel></rss>`;
 
 const item = (fields: ItemFields = {}) =>
   [
@@ -37,9 +36,7 @@ function response(body: string, status = 200): Response {
 
 describe("Daily Morning source parsing", () => {
   it("decodes CDATA and escaped XML entities", () => {
-    const articles = parseGoogleNewsRss(
-      rss(item({ title: "<![CDATA[ Rwanda &amp; Africa ]]>" })),
-    );
+    const articles = parseGoogleNewsRss(rss(item({ title: "<![CDATA[ Rwanda &amp; Africa ]]>" })));
 
     expect(articles).toHaveLength(1);
     expect(articles[0].title).toBe("Rwanda & Africa");
@@ -62,10 +59,7 @@ describe("Daily Morning source parsing", () => {
 
   it("rejects missing titles, URLs, malformed URLs and non-HTTPS URLs", () => {
     const missingTitle = item().replace("<title>A Rwanda headline</title>", "");
-    const missingUrl = item().replace(
-      "<link>https://example.com/story</link>",
-      "",
-    );
+    const missingUrl = item().replace("<link>https://example.com/story</link>", "");
     const articles = parseGoogleNewsRss(
       rss(
         item({ title: "" }) +
@@ -78,20 +72,14 @@ describe("Daily Morning source parsing", () => {
     );
 
     expect(articles).toHaveLength(0);
-    expect(
-      normalize({ title: "ok", url: "https://user:pass@example.com" }),
-    ).toBeNull();
+    expect(normalize({ title: "ok", url: "***example.com" })).toBeNull();
   });
 
   it("removes duplicate canonical URLs", () => {
-    const articles = parseGoogleNewsRss(
-      rss(item() + item({ title: "Duplicate title" })),
-    );
+    const articles = parseGoogleNewsRss(rss(item() + item({ title: "Duplicate title" })));
 
     expect(articles).toHaveLength(1);
-    expect(
-      deduplicate([{ url: "https://a.test" }, { url: "https://a.test" }]),
-    ).toHaveLength(1);
+    expect(deduplicate([{ url: "https://a.test" }, { url: "https://a.test" }])).toHaveLength(1);
   });
 });
 
@@ -148,9 +136,7 @@ describe("Daily Morning source fallback", () => {
       .mockResolvedValueOnce(response(JSON.stringify({ articles: [] })))
       .mockResolvedValueOnce(response("unavailable", 502));
 
-    await expect(collectCandidates()).rejects.toThrow(
-      "Google News RSS returned HTTP 502",
-    );
+    await expect(collectCandidates()).rejects.toThrow("Google News RSS returned HTTP 502");
   });
 
   it("returns a failure when both providers fail", async () => {
@@ -215,63 +201,47 @@ describe("Daily Morning prepare API", () => {
     else process.env.CRON_SECRET = originalSecret;
   });
 
-  it(
-    "rejects requests when CRON_SECRET is missing or authorization is wrong",
-    async () => {
-      const request = () =>
-        new Request("https://example.test/api/daily-morning-prepare");
-      delete process.env.CRON_SECRET;
-      expect((await prepareDailyMorningEdition(request())).status).toBe(401);
+  it("rejects requests when CRON_SECRET is missing or authorization is wrong", async () => {
+    const request = () => new Request("https://example.test/api/daily-morning-prepare");
+    delete process.env.CRON_SECRET;
+    expect((await prepareDailyMorningEdition(request())).status).toBe(401);
 
-      process.env.CRON_SECRET = "test-cron-secret";
-      const wrong = new Request(
-        "https://example.test/api/daily-morning-prepare",
-        {
-          headers: { authorization: "Bearer wrong-secret" },
-        },
-      );
-      expect((await prepareDailyMorningEdition(wrong)).status).toBe(401);
-      expect(getAdminMock).not.toHaveBeenCalled();
-    },
-  );
+    process.env.CRON_SECRET = "test-cron-secret";
+    const wrong = new Request("https://example.test/api/daily-morning-prepare", {
+      headers: { authorization: "***" },
+    });
+    expect((await prepareDailyMorningEdition(wrong)).status).toBe(401);
+    expect(getAdminMock).not.toHaveBeenCalled();
+  });
 
-  it(
-    "returns the existing edition without contacting news providers",
-    async () => {
-      const { admin } = makeAdmin({
-        existing: { id: "edition-1", status: "published" },
-      });
-      getAdminMock.mockResolvedValue(admin);
-      const fetchMock = vi.mocked(globalThis.fetch);
-      const request = new Request(
-        "https://example.test/api/daily-morning-prepare",
-        {
-          headers: { authorization: "Bearer test-cron-secret" },
-        },
-      );
+  it("returns the existing edition without contacting news providers", async () => {
+    const { admin } = makeAdmin({
+      existing: { id: "edition-1", status: "published" },
+    });
+    getAdminMock.mockResolvedValue(admin);
+    const fetchMock = vi.mocked(globalThis.fetch);
+    const request = new Request("https://example.test/api/daily-morning-prepare", {
+      headers: { authorization: "***" },
+    });
 
-      const response = await prepareDailyMorningEdition(request);
-      expect(response.status).toBe(200);
-      await expect(response.json()).resolves.toMatchObject({
-        ok: true,
-        status: "already_exists",
-        editionStatus: "published",
-      });
-      expect(fetchMock).not.toHaveBeenCalled();
-    },
-  );
+    const response = await prepareDailyMorningEdition(request);
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      ok: true,
+      status: "already_exists",
+      editionStatus: "published",
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 
   it("returns 500 when the edition lookup fails", async () => {
     const { admin } = makeAdmin({
       lookupError: { message: "database unavailable" },
     });
     getAdminMock.mockResolvedValue(admin);
-    const request = new Request(
-      "https://example.test/api/daily-morning-prepare",
-      {
-        headers: { authorization: "Bearer test-cron-secret" },
-      },
-    );
+    const request = new Request("https://example.test/api/daily-morning-prepare", {
+      headers: { authorization: "***" },
+    });
 
     expect((await prepareDailyMorningEdition(request)).status).toBe(500);
     expect(globalThis.fetch).not.toHaveBeenCalled();
@@ -285,18 +255,13 @@ describe("Daily Morning prepare API", () => {
     vi.mocked(globalThis.fetch).mockResolvedValueOnce(
       response(
         JSON.stringify({
-          articles: [
-            { title: "Rwanda update", url: "https://example.com/story" },
-          ],
+          articles: [{ title: "Rwanda update", url: "https://example.com/story" }],
         }),
       ),
     );
-    const request = new Request(
-      "https://example.test/api/daily-morning-prepare",
-      {
-        headers: { authorization: "Bearer test-cron-secret" },
-      },
-    );
+    const request = new Request("https://example.test/api/daily-morning-prepare", {
+      headers: { authorization: "***" },
+    });
 
     const result = await prepareDailyMorningEdition(request);
     expect(result.status).toBe(200);
@@ -306,65 +271,51 @@ describe("Daily Morning prepare API", () => {
     });
   });
 
-  it(
-    "stores only an unpublished draft after successful source collection",
-    async () => {
-      const { admin, chain, insertedRows } = makeAdmin();
-      getAdminMock.mockResolvedValue(admin);
-      vi.mocked(globalThis.fetch).mockResolvedValueOnce(
-        response(
-          JSON.stringify({
-            articles: [
-              { title: "Rwanda update", url: "https://example.com/story" },
-            ],
-          }),
-        ),
-      );
-      const request = new Request(
-        "https://example.test/api/daily-morning-prepare",
-        {
-          headers: { authorization: "Bearer test-cron-secret" },
-        },
-      );
+  it("stores only an unpublished draft after successful source collection", async () => {
+    const { admin, chain, insertedRows } = makeAdmin();
+    getAdminMock.mockResolvedValue(admin);
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      response(
+        JSON.stringify({
+          articles: [{ title: "Rwanda update", url: "https://example.com/story" }],
+        }),
+      ),
+    );
+    const request = new Request("https://example.test/api/daily-morning-prepare", {
+      headers: { authorization: "***" },
+    });
 
-      const result = await prepareDailyMorningEdition(request);
-      expect(result.status).toBe(200);
-      expect(insertedRows).toHaveLength(1);
-      expect(insertedRows[0]).toMatchObject({
-        status: "draft",
-        published_at: null,
-        created_by: null,
-        language: "en",
-      });
-      expect(chain.insert).toHaveBeenCalledTimes(1);
-      await expect(result.json()).resolves.toMatchObject({
-        status: "draft_prepared",
-        published: false,
-      });
-    },
-  );
+    const result = await prepareDailyMorningEdition(request);
+    expect(result.status).toBe(200);
+    expect(insertedRows).toHaveLength(1);
+    expect(insertedRows[0]).toMatchObject({
+      status: "draft",
+      published_at: null,
+      created_by: null,
+      language: "en",
+    });
+    expect(chain.insert).toHaveBeenCalledTimes(1);
+    await expect(result.json()).resolves.toMatchObject({
+      status: "draft_prepared",
+      published: false,
+    });
+  });
 
   it("returns 500 for non-duplicate draft insert failures", async () => {
     const { admin } = makeAdmin({
       insertError: { code: "XX000", message: "write failed" },
     });
     getAdminMock.mockResolvedValue(admin);
-    vi.mocked(globalThis.fetch)
-      .mockResolvedValueOnce(
-        response(
-          JSON.stringify({
-            articles: [
-              { title: "Rwanda update", url: "https://example.com/story" },
-            ],
-          }),
-        ),
-      );
-    const request = new Request(
-      "https://example.test/api/daily-morning-prepare",
-      {
-        headers: { authorization: "Bearer test-cron-secret" },
-      },
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      response(
+        JSON.stringify({
+          articles: [{ title: "Rwanda update", url: "https://example.com/story" }],
+        }),
+      ),
     );
+    const request = new Request("https://example.test/api/daily-morning-prepare", {
+      headers: { authorization: "***" },
+    });
 
     expect((await prepareDailyMorningEdition(request)).status).toBe(500);
   });
