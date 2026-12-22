@@ -58,10 +58,14 @@ describe("Daily Morning source parsing", () => {
   });
 
   it("rejects missing titles, URLs, malformed URLs and non-HTTPS URLs", () => {
+    const missingTitle = item().replace("<title>A Rwanda headline</title>", "");
+    const missingUrl = item().replace("<link>https://example.com/story</link>", "");
     const articles = parseGoogleNewsRss(
       rss(
         item({ title: "" }) +
           item({ link: "" }) +
+          missingTitle +
+          missingUrl +
           item({ link: "not a URL" }) +
           item({ link: "http://example.com/insecure" }),
       ),
