@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bell, BriefcaseBusiness, CreditCard, MessageSquareText, Volume2, VolumeX } from "lucide-react";
+import {
+  Bell,
+  BriefcaseBusiness,
+  CreditCard,
+  MessageSquareText,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Lead = Tables<"leads">;
@@ -79,7 +86,10 @@ export function AdminNotificationsPanel({
           .map((registration) => ({
             id: `employer-registration:${registration.id}`,
             title: "Jobs & Careers registration submitted",
-            detail: `${registration.company_name || registration.employer_name} · ${registration.job_title || "Job details submitted"}`,
+            detail: [
+              registration.company_name || registration.employer_name,
+              registration.job_title || "Job details submitted",
+            ].join(" · "),
             createdAt: registration.job_submitted_at ?? registration.created_at,
             kind: "employer-registration" as const,
           })),
