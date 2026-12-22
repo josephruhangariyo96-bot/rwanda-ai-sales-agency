@@ -456,7 +456,11 @@ function AdminPage() {
         </Button>
       </div>
       <SetupChecklist />
-      <AdminNotificationsPanel leads={leads} payments={payments} />
+      <AdminNotificationsPanel
+        leads={leads}
+        payments={payments}
+        employerRegistrations={jobsEmployerRegistrationsQuery.data ?? []}
+      />
       <AdminPlatformModules />
       <AdminMemberModuleAccess />
       <div className="mb-6 flex flex-wrap gap-3">
