@@ -19,9 +19,7 @@ function kigaliDate() {
     month: "2-digit",
     day: "2-digit",
   }).formatToParts(new Date());
-  const values = Object.fromEntries(
-    parts.map((part) => [part.type, part.value]),
-  );
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return `${values.year}-${values.month}-${values.day}`;
 }
 
@@ -29,11 +27,7 @@ function normalize(article: Article) {
   if (!article.title?.trim() || !article.url) return null;
   try {
     const url = new URL(article.url);
-    if (
-      !["https:", "http:"].includes(url.protocol) ||
-      url.username ||
-      url.password
-    ) {
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) {
       return null;
     }
     return {
@@ -67,9 +61,7 @@ function decodeXml(value: string) {
 }
 
 function readXmlTag(item: string, tag: string) {
-  const match = item.match(
-    new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i"),
-  );
+  const match = item.match(new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i"));
   return match?.[1] ? decodeXml(match[1].trim()) : "";
 }
 
@@ -86,9 +78,7 @@ function parseGoogleNewsRss(xml: string) {
         : undefined;
       return normalize({ title, url, domain: source || undefined, seendate });
     })
-    .filter(
-      (article): article is NonNullable<typeof article> => article !== null,
-    )
+    .filter((article): article is NonNullable<typeof article> => article !== null)
     .slice(0, 30);
 
   return deduplicate(articles);
@@ -117,9 +107,7 @@ async function collectFromGdelt() {
   return deduplicate(
     (Array.isArray(payload.articles) ? payload.articles : [])
       .map(normalize)
-      .filter(
-        (article): article is NonNullable<typeof article> => article !== null,
-      )
+      .filter((article): article is NonNullable<typeof article> => article !== null)
       .slice(0, 30),
   );
 }
@@ -150,9 +138,7 @@ async function collectCandidates() {
   try {
     const articles = await collectFromGdelt();
     if (articles.length > 0) return articles;
-    console.warn(
-      "[Daily Morning prepare] GDELT returned no valid candidates; trying RSS.",
-    );
+    console.warn("[Daily Morning prepare] GDELT returned no valid candidates; trying RSS.");
   } catch (error) {
     console.warn(
       "[Daily Morning prepare] GDELT unavailable; trying RSS.",
@@ -165,10 +151,7 @@ async function collectCandidates() {
 
 async function prepare(request: Request) {
   const secret = process.env.CRON_SECRET;
-  if (
-    !secret ||
-    request.headers.get("authorization") !== `Bearer ${secret}`
-  ) {
+  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -183,14 +166,8 @@ async function prepare(request: Request) {
     .maybeSingle();
 
   if (lookupError) {
-    console.error(
-      "[Daily Morning prepare] Lookup failed",
-      lookupError.message,
-    );
-    return Response.json(
-      { error: "Could not check today's edition." },
-      { status: 500 },
-    );
+    console.error("[Daily Morning prepare] Lookup failed", lookupError.message);
+    return Response.json({ error: "Could not check today's edition." }, { status: 500 });
   }
   if (existing) {
     return Response.json({
@@ -209,16 +186,10 @@ async function prepare(request: Request) {
       "[Daily Morning prepare] All source providers failed",
       error instanceof Error ? error.message : "unknown error",
     );
-    return Response.json(
-      { ok: false, status: "source_unavailable", editionDate },
-      { status: 502 },
-    );
+    return Response.json({ ok: false, status: "source_unavailable", editionDate }, { status: 502 });
   }
   if (articles.length === 0) {
-    return Response.json(
-      { ok: false, status: "no_valid_sources", editionDate },
-      { status: 502 },
-    );
+    return Response.json({ ok: false, status: "no_valid_sources", editionDate }, { status: 502 });
   }
 
   const sourceUrls = articles.map((article) => article.url);
@@ -263,14 +234,8 @@ async function prepare(request: Request) {
         editionDate,
       });
     }
-    console.error(
-      "[Daily Morning prepare] Draft insert failed",
-      insertError.message,
-    );
-    return Response.json(
-      { error: "Could not save the review draft." },
-      { status: 500 },
-    );
+    console.error("[Daily Morning prepare] Draft insert failed", insertError.message);
+    return Response.json({ error: "Could not save the review draft." }, { status: 500 });
   }
 
   return Response.json({
