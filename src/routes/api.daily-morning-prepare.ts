@@ -23,11 +23,11 @@ function kigaliDate() {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
-function normalize(article: Article) {
+export function normalize(article: Article) {
   if (!article.title?.trim() || !article.url) return null;
   try {
     const url = new URL(article.url);
-    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) {
+    if (url.protocol !== "https:" || url.username || url.password) {
       return null;
     }
     return {
@@ -41,7 +41,7 @@ function normalize(article: Article) {
   }
 }
 
-function deduplicate<T extends { url: string }>(articles: T[]) {
+export function deduplicate<T extends { url: string }>(articles: T[]) {
   const seen = new Set<string>();
   return articles.filter((article) => {
     if (seen.has(article.url)) return false;
@@ -65,7 +65,7 @@ function readXmlTag(item: string, tag: string) {
   return match?.[1] ? decodeXml(match[1].trim()) : "";
 }
 
-function parseGoogleNewsRss(xml: string) {
+export function parseGoogleNewsRss(xml: string) {
   const articles = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)]
     .map((match) => {
       const item = match[1];
@@ -134,7 +134,7 @@ async function collectFromGoogleNews() {
   return parseGoogleNewsRss(await response.text());
 }
 
-async function collectCandidates() {
+export async function collectCandidates() {
   try {
     const articles = await collectFromGdelt();
     if (articles.length > 0) return articles;
