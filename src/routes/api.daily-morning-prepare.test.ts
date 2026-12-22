@@ -236,25 +236,26 @@ describe("Daily Morning prepare API", () => {
   it(
     "returns the existing edition without contacting news providers",
     async () => {
-    const { admin } = makeAdmin({
-      existing: { id: "edition-1", status: "published" },
-    });
-    getAdminMock.mockResolvedValue(admin);
-    const fetchMock = vi.mocked(globalThis.fetch);
-    const request = new Request(
-      "https://example.test/api/daily-morning-prepare",
-      { headers: { authorization: "Bearer test-cron-secret" } },
-    );
+      const { admin } = makeAdmin({
+        existing: { id: "edition-1", status: "published" },
+      });
+      getAdminMock.mockResolvedValue(admin);
+      const fetchMock = vi.mocked(globalThis.fetch);
+      const request = new Request(
+        "https://example.test/api/daily-morning-prepare",
+        { headers: { authorization: "Bearer test-cron-secret" } },
+      );
 
-    const response = await prepareDailyMorningEdition(request);
-    expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toMatchObject({
-      ok: true,
-      status: "already_exists",
-      editionStatus: "published",
-    });
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
+      const response = await prepareDailyMorningEdition(request);
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toMatchObject({
+        ok: true,
+        status: "already_exists",
+        editionStatus: "published",
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
 
   it("returns 500 when the edition lookup fails", async () => {
     const { admin } = makeAdmin({
