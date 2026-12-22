@@ -12,13 +12,15 @@ select ok(
     join pg_constraint fk
       on fk.conrelid = a.attrelid
      and fk.contype = 'f'
-     and a.attnum = any (fk.conkey)
+     and cardinality(fk.conkey) = 1
+     and fk.conkey[1] = a.attnum
     join pg_index i
       on i.indrelid = a.attrelid
      and i.indisvalid
      and i.indisready
      and i.indpred is null
-     and i.indkey[0] = a.attnum
+     and i.indnkeyatts >= cardinality(fk.conkey)
+     and i.indkey[0] = fk.conkey[1]
     where a.attrelid = expected.table_name::regclass
       and a.attname = expected.column_name
       and not a.attisdropped
