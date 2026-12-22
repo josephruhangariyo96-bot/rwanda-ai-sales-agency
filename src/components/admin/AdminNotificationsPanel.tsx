@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Bell, CreditCard, MessageSquareText, Volume2, VolumeX } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -32,35 +32,40 @@ export function AdminNotificationsPanel({
   const audioContextRef = useRef<AudioContext | null>(null);
   const previousNoticeIdsRef = useRef<Set<string> | null>(null);
   const now = Date.now();
-  const notices: Notice[] = [
-    ...leads
-      .filter((lead) => lead.status === "new")
-      .map((lead) => ({
-        id: `lead:${lead.id}`,
-        title: "New customer enquiry",
-        detail: `${lead.name} · ${lead.service || "General enquiry"}`,
-        createdAt: lead.created_at,
-        kind: "lead" as const,
-      })),
-    ...leads
-      .filter((lead) => isFollowUpDue(lead, now))
-      .map((lead) => ({
-        id: `follow-up:${lead.id}`,
-        title: "Customer follow-up overdue",
-        detail: `${lead.name} · received more than 24 hours ago`,
-        createdAt: lead.updated_at ?? lead.created_at,
-        kind: "follow-up" as const,
-      })),
-    ...payments
-      .filter((payment) => payment.status === "submitted")
-      .map((payment) => ({
-        id: `payment:${payment.id}`,
-        title: "Payment awaiting verification",
-        detail: `${payment.name} · ${payment.reference} · $${Number(payment.amount_usd).toFixed(2)}`,
-        createdAt: payment.created_at,
-        kind: "payment" as const,
-      })),
-  ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const minuteBucket = Math.floor(now / 60_000);
+  const notices = useMemo<Notice[]>(
+    () =>
+      [
+        ...leads
+          .filter((lead) => lead.status === "new")
+          .map((lead) => ({
+            id: `lead:${lead.id}`,
+            title: "New customer enquiry",
+            detail: `${lead.name} · ${lead.service || "General enquiry"}`,
+            createdAt: lead.created_at,
+            kind: "lead" as const,
+          })),
+        ...leads
+          .filter((lead) => isFollowUpDue(lead, now))
+          .map((lead) => ({
+            id: `follow-up:${lead.id}`,
+            title: "Customer follow-up overdue",
+            detail: `${lead.name} · received more than 24 hours ago`,
+            createdAt: lead.updated_at ?? lead.created_at,
+            kind: "follow-up" as const,
+          })),
+        ...payments
+          .filter((payment) => payment.status === "submitted")
+          .map((payment) => ({
+            id: `payment:${payment.id}`,
+            title: "Payment awaiting verification",
+            detail: `${payment.name} · ${payment.reference} · ${Number(payment.amount_usd).toFixed(2)}`,
+            createdAt: payment.created_at,
+            kind: "payment" as const,
+          })),
+      ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
+    [leads, payments, minuteBucket],
+  );
 
   useEffect(() => {
     const currentIds = new Set(notices.map((notice) => notice.id));
