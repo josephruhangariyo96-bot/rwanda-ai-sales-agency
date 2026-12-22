@@ -226,7 +226,9 @@ function AdminPage() {
     queryFn: async () => {
       const { data, error } = await adminDb
         .from("jobs_employer_registrations")
-        .select("*")
+        .select(
+          "id, payment_reference, employer_name, employer_email, company_name, candidate_name, candidate_email, registration_status, job_title, job_location, employment_type, job_description, job_requirements, salary_range, application_deadline, job_submitted_at, created_at",
+        )
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as JobsEmployerRegistration[];
