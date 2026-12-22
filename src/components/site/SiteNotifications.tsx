@@ -191,18 +191,12 @@ export function SiteNotifications() {
         (payload) => {
           const incoming = payload.new as NotificationRow;
 
-          if (
-            soundEnabled &&
-            (!quietUntil || new Date(quietUntil).getTime() <= Date.now())
-          ) {
+          if (soundEnabled && (!quietUntil || new Date(quietUntil).getTime() <= Date.now())) {
             playNotificationTone();
           }
 
           setItems((current) =>
-            [
-              incoming,
-              ...current.filter((item) => item.id !== incoming.id),
-            ].slice(0, 30),
+            [incoming, ...current.filter((item) => item.id !== incoming.id)].slice(0, 30),
           );
         },
       )
@@ -252,9 +246,7 @@ export function SiteNotifications() {
 
     if (!error) {
       setItems((current) =>
-        current.map((item) =>
-          item.id === id ? { ...item, is_read: true } : item,
-        ),
+        current.map((item) => (item.id === id ? { ...item, is_read: true } : item)),
       );
     }
   };
@@ -298,11 +290,7 @@ export function SiteNotifications() {
             aria-pressed={soundEnabled}
             className="inline-flex min-h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium hover:bg-accent"
           >
-            {soundEnabled ? (
-              <Volume2 className="size-4" />
-            ) : (
-              <VolumeX className="size-4" />
-            )}
+            {soundEnabled ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
             {soundEnabled ? copy.disable : copy.enable}
           </button>
         </div>
@@ -315,23 +303,16 @@ export function SiteNotifications() {
         ) : (
           <ul className="max-h-[min(65vh,28rem)] divide-y divide-border overflow-y-auto">
             {items.map((item) => (
-              <li
-                key={item.id}
-                className={
-                  item.is_read ? "p-3 opacity-70" : "bg-primary/5 p-3"
-                }
-              >
+              <li key={item.id} className={item.is_read ? "p-3 opacity-70" : "bg-primary/5 p-3"}>
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold">
-                      {item.title_key ===
-                      "notifications.request_status_changed"
+                      {item.title_key === "notifications.request_status_changed"
                         ? copy.changed
                         : copy.received}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {moduleLabel(item.module_key)} · {copy.status}:{" "}
-                      {item.metadata?.status ?? "—"}
+                      {moduleLabel(item.module_key)} · {copy.status}: {item.metadata?.status ?? "—"}
                     </p>
                     <time
                       className="mt-1 block text-[11px] text-muted-foreground"
