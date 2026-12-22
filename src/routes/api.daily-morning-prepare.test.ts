@@ -261,9 +261,10 @@ describe("Daily Morning prepare API", () => {
       lookupError: { message: "database unavailable" },
     });
     getAdminMock.mockResolvedValue(admin);
-    const request = new Request("https://example.test/api/daily-morning-prepare", {
-      headers: { authorization: "Bearer test-cron-secret" },
-    });
+    const request = new Request(
+      "https://example.test/api/daily-morning-prepare",
+      { headers: { authorization: "Bearer test-cron-secret" } },
+    );
 
     expect((await prepareDailyMorningEdition(request)).status).toBe(500);
     expect(globalThis.fetch).not.toHaveBeenCalled();
@@ -283,9 +284,10 @@ describe("Daily Morning prepare API", () => {
         }),
       ),
     );
-    const request = new Request("https://example.test/api/daily-morning-prepare", {
-      headers: { authorization: "Bearer test-cron-secret" },
-    });
+    const request = new Request(
+      "https://example.test/api/daily-morning-prepare",
+      { headers: { authorization: "Bearer test-cron-secret" } },
+    );
 
     const result = await prepareDailyMorningEdition(request);
     expect(result.status).toBe(200);
@@ -345,9 +347,10 @@ describe("Daily Morning prepare API", () => {
           }),
         ),
       );
-    const request = new Request("https://example.test/api/daily-morning-prepare", {
-      headers: { authorization: "Bearer test-cron-secret" },
-    });
+    const request = new Request(
+      "https://example.test/api/daily-morning-prepare",
+      { headers: { authorization: "Bearer test-cron-secret" } },
+    );
 
     expect((await prepareDailyMorningEdition(request)).status).toBe(500);
   });
