@@ -71,6 +71,7 @@ const COPY = {
   },
 } as const;
 
+// Browser audio playback is started only after the user enables sound.
 function playNotificationTone() {
   const AudioContextConstructor = window.AudioContext;
   if (!AudioContextConstructor) return;
