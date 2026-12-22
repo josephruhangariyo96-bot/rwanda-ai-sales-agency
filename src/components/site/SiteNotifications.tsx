@@ -1,0 +1,255 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Bell, CheckCheck, Volume2, VolumeX } from "lucide-react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
+
+type NotificationRow = {
+  id: string;
+  title_key: string;
+  module_key: string;
+  event_type: string;
+  metadata: { status?: string } | null;
+  is_read: boolean;
+  created_at: string;
+};
+
+const COPY = {
+  en: {
+    title: "Notifications", empty: "You're all caught up.", enable: "Enable sound",
+    disable: "Mute sound", markRead: "Mark as read", received: "A new request was received",
+    changed: "A request status changed", status: "Status", soundHelp: "Sound plays only while this site is open.",
+    unavailable: "Sign in to see your notifications.", error: "Notifications are temporarily unavailable.",
+    agency: "Agency", wallet: "Wallet", market: "AI Market Place", mining: "Crypto Harvest Hub", jobs: "Jobs & Careers",
+  },
+  fr: {
+    title: "Notifications", empty: "Vous êtes à jour.", enable: "Activer le son",
+    disable: "Couper le son", markRead: "Marquer comme lu", received: "Une nouvelle demande a été reçue",
+    changed: "Le statut d'une demande a changé", status: "Statut", soundHelp: "Le son fonctionne uniquement lorsque ce site est ouvert.",
+    unavailable: "Connectez-vous pour voir vos notifications.", error: "Notifications temporairement indisponibles.",
+    agency: "Agence", wallet: "Portefeuille", market: "AI Market Place", mining: "Crypto Harvest Hub", jobs: "Emplois et carrières",
+  },
+  rw: {
+    title: "Ubutumwa n'ibimenyeshwa", empty: "Nta bindi bimenyetso bishya ufite.",
+    enable: "Fungura ijwi", disable: "Zimya ijwi", markRead: "Shyira ko wasomye",
+    received: "Hari ubusabe bushya bwakiriwe", changed: "Imiterere y'ubusabe yarahindutse",
+    status: "Imiterere", soundHelp: "Ijwi rikora gusa igihe uru rubuga rufunguye.",
+    unavailable: "Injira muri konti yawe urebe ibimenyeshwa.", error: "Ibimenyeshwa ntibibashije kuboneka ubu.",
+    agency: "Ikigo", wallet: "Wallet", market: "AI Market Place", mining: "Crypto Harvest Hub", jobs: "Imirimo",
+  },
+} as const;
+
+function playNotificationTone() {
+  const AudioContextConstructor = window.AudioContext;
+  if (!AudioContextConstructor) return;
+  const context = new AudioContextConstructor();
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  const start = context.currentTime;
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(880, start);
+  oscillator.frequency.setValueAtTime(1174.66, start + 0.12);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(0.09, start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.34);
+  oscillator.connect(gain);
+  gain.connect(context.destination);
+  oscillator.start(start);
+  oscillator.stop(start + 0.35);
+  window.setTimeout(() => void context.close(), 700);
+}
+
+export function SiteNotifications() {
+  const { lang } = useI18n();
+  const copy = COPY[lang];
+  const db = supabase as unknown as SupabaseClient;
+  const [userId, setUserId] = useState<string | null>(null);
+  const [items, setItems] = useState<NotificationRow[]>([]);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [quietUntil, setQuietUntil] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
+  const previousIds = useRef<Set<string> | null>(null);
+
+  const loadNotifications = useCallback(async (recipientId: string) => {
+    const { data, error } = await db
+      .from("user_notifications")
+      .select("id,title_key,module_key,event_type,metadata,is_read,created_at")
+      .eq("recipient_user_id", recipientId)
+      .order("created_at", { ascending: false })
+      .limit(30);
+    if (error) {
+      setUnavailable(true);
+      return;
+    }
+    setUnavailable(false);
+    setItems((data ?? []) as NotificationRow[]);
+  }, [db]);
+
+  useEffect(() => {
+    let active = true;
+    db.auth.getUser().then(({ data }) => {
+      if (active) setUserId(data.user?.id ?? null);
+    });
+    const { data } = db.auth.onAuthStateChange((_event, session) => {
+      if (active) setUserId(session?.user?.id ?? null);
+    });
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, [db]);
+
+  useEffect(() => {
+    if (!userId) {
+      setItems([]);
+      previousIds.current = null;
+      return;
+    }
+    let active = true;
+    const load = async () => {
+      const [notifications, preferences] = await Promise.all([
+        db.from("user_notifications")
+          .select("id,title_key,module_key,event_type,metadata,is_read,created_at")
+          .eq("recipient_user_id", userId)
+          .order("created_at", { ascending: false })
+          .limit(30),
+        db.from("notification_preferences")
+          .select("sound_enabled,quiet_until")
+          .eq("user_id", userId)
+          .maybeSingle(),
+      ]);
+      if (!active) return;
+      if (notifications.error) {
+        setUnavailable(true);
+        return;
+      }
+      setUnavailable(false);
+      const rows = (notifications.data ?? []) as NotificationRow[];
+      setItems(rows);
+      previousIds.current = new Set(rows.map((item) => item.id));
+      setSoundEnabled(Boolean(preferences.data?.sound_enabled));
+      setQuietUntil(preferences.data?.quiet_until ?? null);
+    };
+    void load();
+    const channel = db
+      .channel("site-notifications-" + userId)
+      .on("postgres_changes", {
+        event: "INSERT",
+        schema: "public",
+        table: "user_notifications",
+        filter: "recipient_user_id=eq." + userId,
+      }, (payload) => {
+        const incoming = payload.new as NotificationRow;
+        if (soundEnabled && (!quietUntil || new Date(quietUntil).getTime() <= Date.now())) {
+          playNotificationTone();
+        }
+        setItems((current) => [incoming, ...current.filter((item) => item.id !== incoming.id)].slice(0, 30));
+        previousIds.current?.add(incoming.id);
+      })
+      .on("postgres_changes", {
+        event: "UPDATE",
+        schema: "public",
+        table: "user_notifications",
+        filter: "recipient_user_id=eq." + userId,
+      }, () => void loadNotifications(userId))
+      .subscribe();
+    return () => {
+      active = false;
+      void db.removeChannel(channel);
+    };
+  }, [db, userId, soundEnabled, quietUntil, loadNotifications]);
+
+  const toggleSound = async () => {
+    if (!userId) return;
+    const next = !soundEnabled;
+    const { error } = await db.from("notification_preferences").upsert({
+      user_id: userId,
+      sound_enabled: next,
+      quiet_until: quietUntil,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "user_id" });
+    if (!error) {
+      setSoundEnabled(next);
+      if (next) playNotificationTone();
+    }
+  };
+
+  const markRead = async (id: string) => {
+    const { error } = await db.from("user_notifications")
+      .update({ is_read: true, read_at: new Date().toISOString() })
+      .eq("id", id);
+    if (!error) setItems((current) => current.map((item) => item.id === id ? { ...item, is_read: true } : item));
+  };
+
+  const unread = items.filter((item) => !item.is_read).length;
+  const moduleLabel = (moduleKey: string) => {
+    if (moduleKey === "wallet") return copy.wallet;
+    if (moduleKey === "ai_market_place") return copy.market;
+    if (moduleKey === "crypto_harvest_hub") return copy.mining;
+    if (moduleKey === "jobs_careers") return copy.jobs;
+    return copy.agency;
+  };
+
+  if (!userId) return null;
+
+  return (
+    <details className="relative">
+      <summary
+        aria-label={copy.title + (unread ? ": " + unread : "")}
+        className="relative flex size-10 cursor-pointer list-none items-center justify-center rounded-full border border-border bg-card text-foreground hover:bg-accent [&::-webkit-details-marker]:hidden"
+      >
+        <Bell className="size-5" aria-hidden="true" />
+        {unread > 0 && (
+          <span className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-5 text-destructive-foreground">
+            {unread > 99 ? "99+" : unread}
+          </span>
+        )}
+      </summary>
+      <section className="absolute right-0 top-full z-[80] mt-2 w-[min(92vw,24rem)] overflow-hidden rounded-xl border border-border bg-background shadow-xl">
+        <div className="flex items-center justify-between gap-2 border-b border-border p-3">
+          <div>
+            <h2 className="text-sm font-semibold">{copy.title}</h2>
+            <p className="text-xs text-muted-foreground">{unread} {copy.title.toLowerCase()}</p>
+          </div>
+          <button type="button" onClick={() => void toggleSound()} aria-pressed={soundEnabled}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium hover:bg-accent">
+            {soundEnabled ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+            {soundEnabled ? copy.disable : copy.enable}
+          </button>
+        </div>
+        {unavailable ? (
+          <p role="status" className="p-4 text-sm text-muted-foreground">{copy.error}</p>
+        ) : items.length === 0 ? (
+          <p className="p-4 text-sm text-muted-foreground">{copy.empty}</p>
+        ) : (
+          <ul className="max-h-[min(65vh,28rem)] divide-y divide-border overflow-y-auto">
+            {items.map((item) => (
+              <li key={item.id} className={item.is_read ? "p-3 opacity-70" : "bg-primary/5 p-3"}>
+                <div className="flex items-start gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold">
+                      {item.title_key === "notifications.request_status_changed" ? copy.changed : copy.received}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {moduleLabel(item.module_key)} · {copy.status}: {item.metadata?.status ?? "—"}
+                    </p>
+                    <time className="mt-1 block text-[11px] text-muted-foreground" dateTime={item.created_at}>
+                      {new Intl.DateTimeFormat(lang === "rw" ? "rw" : lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.created_at))}
+                    </time>
+                  </div>
+                  {!item.is_read && (
+                    <button type="button" onClick={() => void markRead(item.id)} aria-label={copy.markRead}
+                      className="flex size-8 shrink-0 items-center justify-center rounded-full hover:bg-accent">
+                      <CheckCheck className="size-4" />
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="border-t border-border px-3 py-2 text-[11px] text-muted-foreground">{copy.soundHelp}</p>
+      </section>
+    </details>
+  );
+}
