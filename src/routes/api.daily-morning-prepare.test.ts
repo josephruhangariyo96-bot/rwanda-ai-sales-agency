@@ -268,7 +268,13 @@ describe("Daily Morning prepare API", () => {
     const { admin, chain, insertedRows } = makeAdmin();
     getAdminMock.mockResolvedValue(admin);
     vi.mocked(globalThis.fetch)
-      .mockResolvedValueOnce(response(JSON.stringify({ articles: [{ title: "Rwanda update", url: "https://example.com/story" }] })));
+      .mockResolvedValueOnce(
+        response(
+          JSON.stringify({
+            articles: [{ title: "Rwanda update", url: "https://example.com/story" }],
+          }),
+        ),
+      );
     const request = new Request("https://example.test/api/daily-morning-prepare", {
       headers: { authorization: "Bearer test-cron-secret" },
     });
@@ -293,7 +299,13 @@ describe("Daily Morning prepare API", () => {
     const { admin } = makeAdmin({ insertError: { code: "XX000", message: "write failed" } });
     getAdminMock.mockResolvedValue(admin);
     vi.mocked(globalThis.fetch)
-      .mockResolvedValueOnce(response(JSON.stringify({ articles: [{ title: "Rwanda update", url: "https://example.com/story" }] })));
+      .mockResolvedValueOnce(
+        response(
+          JSON.stringify({
+            articles: [{ title: "Rwanda update", url: "https://example.com/story" }],
+          }),
+        ),
+      );
     const request = new Request("https://example.test/api/daily-morning-prepare", {
       headers: { authorization: "Bearer test-cron-secret" },
     });
