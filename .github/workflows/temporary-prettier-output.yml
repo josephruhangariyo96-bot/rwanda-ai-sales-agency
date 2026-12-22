@@ -1,0 +1,16 @@
+name: Temporary Prettier output
+on:
+  push:
+    branches:
+      - fix/daily-morning-source-fallback
+permissions:
+  contents: read
+jobs:
+  format-output:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --no-save
+      - name: Print Prettier-normalized Daily Morning route
+        run: bunx prettier src/routes/api.daily-morning-prepare.ts
