@@ -57,12 +57,14 @@ describe("mobile main navigation", () => {
     );
 
     const openButton = screen.getByRole("button", { name: "Open menu" });
+    expect(openButton).toHaveTextContent("Menu");
     expect(openButton).toHaveAttribute("aria-expanded", "false");
 
     fireEvent.click(openButton);
 
     const nav = screen.getByRole("navigation", { name: "Mobile" });
     const closeButton = screen.getByRole("button", { name: "Close menu" });
+    expect(closeButton).toHaveTextContent("Close");
     expect(closeButton).toHaveAttribute("aria-expanded", "true");
 
     const links = [
