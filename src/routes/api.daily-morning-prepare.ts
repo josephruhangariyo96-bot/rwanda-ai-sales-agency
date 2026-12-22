@@ -41,7 +41,7 @@ function normalize(article: Article) {
 
 function decodeXml(value: string) {
   return value
-    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
     .replace(/&amp;/g, "&")
@@ -51,7 +51,7 @@ function decodeXml(value: string) {
 
 function readXmlTag(item: string, tag: string) {
   const match = item.match(
-    new RegExp("<" + tag + "(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</" + tag + ">", "i"),
+    new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i"),
   );
   return match?.[1] ? decodeXml(match[1].trim()) : "";
 }
@@ -89,7 +89,7 @@ async function collectFromGdelt() {
       Accept: "application/json",
       "User-Agent": "RwandaDailyMorning/1.0",
     },
-    signal: AbortSignal.timeout(3_500),
+    signal: AbortSignal.timeout(2_500),
   });
   if (!response.ok) throw new Error(`GDELT returned HTTP ${response.status}`);
   const payload = (await response.json()) as { articles?: Article[] };
