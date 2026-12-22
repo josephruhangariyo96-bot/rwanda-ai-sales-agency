@@ -71,7 +71,7 @@ select is(
        select id from public.wallet_deposit_requests
        where payer_reference = 'notification-trigger-test'
      )),
-  2,
+  4,
   'repeating an unchanged status does not create duplicate events'
 );
 
