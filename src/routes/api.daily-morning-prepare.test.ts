@@ -165,7 +165,14 @@ function makeAdmin(
   } = {},
 ) {
   const insertedRows: Record<string, unknown>[] = [];
-  const chain: Record<string, any> = {};
+  type QueryChain = {
+    select: ReturnType<typeof vi.fn>;
+    eq: ReturnType<typeof vi.fn>;
+    maybeSingle: ReturnType<typeof vi.fn>;
+    insert: ReturnType<typeof vi.fn>;
+    single: ReturnType<typeof vi.fn>;
+  };
+  const chain = {} as QueryChain;
   Object.assign(chain, {
     select: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
