@@ -13,8 +13,7 @@ type ItemFields = {
   source?: string;
 };
 
-const rss = (items: string) =>
-  `<?xml version="1.0"?><rss><channel>${items}</channel></rss>`;
+const rss = (items: string) => `<?xml version="1.0"?><rss><channel>${items}</channel></rss>`;
 
 const item = (fields: ItemFields = {}) =>
   [
