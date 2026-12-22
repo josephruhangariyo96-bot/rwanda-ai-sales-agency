@@ -13,8 +13,7 @@ type ItemFields = {
   source?: string;
 };
 
-const rss = (items: string) =>
-  `<?xml version="1.0"?><rss><channel>${items}</channel></rss>`;
+const rss = (items: string) => `<?xml version="1.0"?><rss><channel>${items}</channel></rss>`;
 
 const item = (fields: ItemFields = {}) =>
   [
@@ -36,9 +35,7 @@ const response = (body: string, status = 200) =>
 
 describe("Daily Morning source parsing", () => {
   it("decodes CDATA and escaped XML entities", () => {
-    const articles = parseGoogleNewsRss(
-      rss(item({ title: "<![CDATA[ Rwanda &amp; Africa ]]>" })),
-    );
+    const articles = parseGoogleNewsRss(rss(item({ title: "<![CDATA[ Rwanda &amp; Africa ]]>" })));
 
     expect(articles).toHaveLength(1);
     expect(articles[0].title).toBe("Rwanda & Africa");
@@ -70,20 +67,14 @@ describe("Daily Morning source parsing", () => {
     );
 
     expect(articles).toHaveLength(0);
-    expect(
-      normalize({ title: "ok", url: "https://user:pass@example.com" }),
-    ).toBeNull();
+    expect(normalize({ title: "ok", url: "https://user:pass@example.com" })).toBeNull();
   });
 
   it("removes duplicate canonical URLs", () => {
-    const articles = parseGoogleNewsRss(
-      rss(item() + item({ title: "Duplicate title" })),
-    );
+    const articles = parseGoogleNewsRss(rss(item() + item({ title: "Duplicate title" })));
 
     expect(articles).toHaveLength(1);
-    expect(
-      deduplicate([{ url: "https://a.test" }, { url: "https://a.test" }]),
-    ).toHaveLength(1);
+    expect(deduplicate([{ url: "https://a.test" }, { url: "https://a.test" }])).toHaveLength(1);
   });
 });
 
