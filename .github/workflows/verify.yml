@@ -14,9 +14,6 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --no-save
-      - name: Print Prettier-normalized auth route for diagnosis
-        if: always()
-        run: bunx prettier src/routes/auth.tsx
       - name: Check formatting of changed files
         shell: bash
         run: |
