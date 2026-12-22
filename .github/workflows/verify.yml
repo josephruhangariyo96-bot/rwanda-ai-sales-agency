@@ -14,8 +14,6 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --no-save
-      - name: Temporary Prettier output for cryptocurrency page
-        run: bunx prettier src/routes/cryptocurrency.tsx
       - name: Check formatting of changed files
         shell: bash
         run: |
