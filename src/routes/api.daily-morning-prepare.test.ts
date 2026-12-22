@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { collectCandidates, deduplicate, normalize, parseGoogleNewsRss } from "./api.daily-morning-prepare";
+import {
+  collectCandidates,
+  deduplicate,
+  normalize,
+  parseGoogleNewsRss,
+} from "./api.daily-morning-prepare";
 
 type ItemFields = {
   title?: string;
