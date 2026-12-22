@@ -57,7 +57,7 @@ function readXmlTag(item: string, tag: string) {
 }
 
 function parseGoogleNewsRss(xml: string) {
-  return [...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)]
+  return [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)]
     .map((match) => {
       const item = match[1];
       const title = readXmlTag(item, "title");
@@ -185,9 +185,9 @@ async function prepare(request: Request) {
     "",
     ...articles.map(
       (article, index) =>
-        `${index + 1}. ${article.title}\\nPublisher: ${article.publisher}\\nSource: ${article.url}`,
+        `${index + 1}. ${article.title}\nPublisher: ${article.publisher}\nSource: ${article.url}`,
     ),
-  ].join("\\n\\n");
+  ].join("\n\n");
 
   const { data: inserted, error: insertError } = await admin
     .from("daily_morning_editions")
