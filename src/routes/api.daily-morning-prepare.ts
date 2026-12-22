@@ -184,7 +184,10 @@ async function prepare(request: Request) {
       "[Daily Morning prepare] All source providers failed",
       error instanceof Error ? error.message : "unknown error",
     );
-    return Response.json({ ok: false, status: "source_unavailable", editionDate }, { status: 502 });
+    return Response.json(
+      { ok: false, status: "source_unavailable", editionDate },
+      { status: 502 },
+    );
   }
   if (articles.length === 0) {
     return Response.json({ ok: false, status: "no_valid_sources", editionDate }, { status: 502 });
@@ -208,7 +211,8 @@ async function prepare(request: Request) {
       edition_date: editionDate,
       language: "en",
       title: `Daily Morning source review — ${editionDate}`,
-      summary: `${articles.length} candidate headlines collected for admin verification. Not published.`,
+      summary:
+        `${articles.length} candidate headlines collected for admin verification. Not published.`,
       content: [{ type: "text", body }],
       source_urls: sourceUrls,
       status: "draft",
