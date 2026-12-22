@@ -1,16 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bell, CreditCard, MessageSquareText, Volume2, VolumeX } from "lucide-react";
+import { Bell, BriefcaseBusiness, CreditCard, MessageSquareText, Volume2, VolumeX } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Lead = Tables<"leads">;
 type Payment = Tables<"payment_requests">;
+type EmployerRegistration = {
+  id: string;
+  employer_name: string;
+  company_name: string | null;
+  job_title: string | null;
+  registration_status: string;
+  created_at: string;
+  job_submitted_at: string | null;
+};
 
 type Notice = {
   id: string;
   title: string;
   detail: string;
   createdAt: string;
-  kind: "lead" | "payment" | "follow-up";
+  kind: "lead" | "payment" | "follow-up" | "employer-registration";
 };
 
 function isFollowUpDue(lead: Lead, now: number) {
@@ -24,9 +33,11 @@ function isFollowUpDue(lead: Lead, now: number) {
 export function AdminNotificationsPanel({
   leads,
   payments,
+  employerRegistrations,
 }: {
   leads: Lead[];
   payments: Payment[];
+  employerRegistrations: EmployerRegistration[];
 }) {
   const [soundEnabled, setSoundEnabled] = useState(false);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -63,8 +74,17 @@ export function AdminNotificationsPanel({
             createdAt: payment.created_at,
             kind: "payment" as const,
           })),
+        ...employerRegistrations
+          .filter((registration) => registration.registration_status === "submitted")
+          .map((registration) => ({
+            id: `employer-registration:${registration.id}`,
+            title: "Jobs & Careers registration submitted",
+            detail: `${registration.company_name || registration.employer_name} · ${registration.job_title || "Job details submitted"}`,
+            createdAt: registration.job_submitted_at ?? registration.created_at,
+            kind: "employer-registration" as const,
+          })),
       ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
-    [leads, payments, minuteBucket],
+    [leads, payments, employerRegistrations, minuteBucket],
   );
 
   useEffect(() => {
@@ -169,7 +189,12 @@ export function AdminNotificationsPanel({
       ) : (
         <ul className="mt-4 grid gap-2 md:grid-cols-2">
           {visible.map((notice) => {
-            const Icon = notice.kind === "payment" ? CreditCard : MessageSquareText;
+            const Icon =
+              notice.kind === "payment"
+                ? CreditCard
+                : notice.kind === "employer-registration"
+                  ? BriefcaseBusiness
+                  : MessageSquareText;
             return (
               <li key={notice.id} className="flex min-w-0 items-start gap-3 rounded-xl border p-3">
                 <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
