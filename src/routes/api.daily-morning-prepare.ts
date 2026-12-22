@@ -66,7 +66,7 @@ function readXmlTag(item: string, tag: string) {
 }
 
 function parseGoogleNewsRss(xml: string) {
-  return [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)]
+  const articles = [...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)]
     .map((match) => {
       const item = match[1];
       const title = readXmlTag(item, "title");
@@ -79,7 +79,9 @@ function parseGoogleNewsRss(xml: string) {
       return normalize({ title, url, domain: source || undefined, seendate });
     })
     .filter((article): article is NonNullable<typeof article> => article !== null)
-    .slice(0, 30));
+    .slice(0, 30);
+
+  return deduplicate(articles);
 }
 
 async function collectFromGdelt() {
