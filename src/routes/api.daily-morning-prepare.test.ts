@@ -62,7 +62,10 @@ describe("Daily Morning source parsing", () => {
 
   it("rejects missing titles, URLs, malformed URLs and non-HTTPS URLs", () => {
     const missingTitle = item().replace("<title>A Rwanda headline</title>", "");
-    const missingUrl = item().replace("<link>https://example.com/story</link>", "");
+    const missingUrl = item().replace(
+      "<link>https://example.com/story</link>",
+      "",
+    );
     const articles = parseGoogleNewsRss(
       rss(
         item({ title: "" }) +
@@ -81,7 +84,9 @@ describe("Daily Morning source parsing", () => {
   });
 
   it("removes duplicate canonical URLs", () => {
-    const articles = parseGoogleNewsRss(rss(item() + item({ title: "Duplicate title" })));
+    const articles = parseGoogleNewsRss(
+      rss(item() + item({ title: "Duplicate title" })),
+    );
 
     expect(articles).toHaveLength(1);
     expect(
@@ -143,7 +148,9 @@ describe("Daily Morning source fallback", () => {
       .mockResolvedValueOnce(response(JSON.stringify({ articles: [] })))
       .mockResolvedValueOnce(response("unavailable", 502));
 
-    await expect(collectCandidates()).rejects.toThrow("Google News RSS returned HTTP 502");
+    await expect(collectCandidates()).rejects.toThrow(
+      "Google News RSS returned HTTP 502",
+    );
   });
 
   it("returns a failure when both providers fail", async () => {
@@ -206,13 +213,16 @@ describe("Daily Morning prepare API", () => {
     else process.env.CRON_SECRET = originalSecret;
   });
 
-  it("rejects requests when CRON_SECRET is missing or authorization is wrong", async () => {
-    const request = () => new Request("https://example.test/api/daily-morning-prepare");
+  it(
+    "rejects requests when CRON_SECRET is missing or authorization is wrong",
+    async () => {
+      const request = () =>
+        new Request("https://example.test/api/daily-morning-prepare");
     delete process.env.CRON_SECRET;
     expect((await prepareDailyMorningEdition(request())).status).toBe(401);
 
     process.env.CRON_SECRET = "test-cron-secret";
-    const wrong = new Request("https://example.test/api/daily-morning-prepare", {
+      const wrong = new Request("https://example.test/api/daily-morning-prepare", {
       headers: { authorization: "Bearer wrong-secret" },
     });
     expect((await prepareDailyMorningEdition(wrong)).status).toBe(401);
@@ -220,7 +230,9 @@ describe("Daily Morning prepare API", () => {
   });
 
   it("returns the existing edition without contacting news providers", async () => {
-    const { admin } = makeAdmin({ existing: { id: "edition-1", status: "published" } });
+    const { admin } = makeAdmin({
+      existing: { id: "edition-1", status: "published" },
+    });
     getAdminMock.mockResolvedValue(admin);
     const fetchMock = vi.mocked(globalThis.fetch);
     const request = new Request("https://example.test/api/daily-morning-prepare", {
@@ -238,7 +250,9 @@ describe("Daily Morning prepare API", () => {
   });
 
   it("returns 500 when the edition lookup fails", async () => {
-    const { admin } = makeAdmin({ lookupError: { message: "database unavailable" } });
+    const { admin } = makeAdmin({
+      lookupError: { message: "database unavailable" },
+    });
     getAdminMock.mockResolvedValue(admin);
     const request = new Request("https://example.test/api/daily-morning-prepare", {
       headers: { authorization: "Bearer test-cron-secret" },
@@ -249,7 +263,9 @@ describe("Daily Morning prepare API", () => {
   });
 
   it("treats a unique-key race as already prepared", async () => {
-    const { admin } = makeAdmin({ insertError: { code: "23505", message: "duplicate" } });
+    const { admin } = makeAdmin({
+      insertError: { code: "23505", message: "duplicate" },
+    });
     getAdminMock.mockResolvedValue(admin);
     vi.mocked(globalThis.fetch).mockResolvedValueOnce(
       response(
@@ -270,7 +286,9 @@ describe("Daily Morning prepare API", () => {
     });
   });
 
-  it("stores only an unpublished draft after successful source collection", async () => {
+  it(
+    "stores only an unpublished draft after successful source collection",
+    async () => {
     const { admin, chain, insertedRows } = makeAdmin();
     getAdminMock.mockResolvedValue(admin);
     vi.mocked(globalThis.fetch)
@@ -302,7 +320,9 @@ describe("Daily Morning prepare API", () => {
   });
 
   it("returns 500 for non-duplicate draft insert failures", async () => {
-    const { admin } = makeAdmin({ insertError: { code: "XX000", message: "write failed" } });
+    const { admin } = makeAdmin({
+      insertError: { code: "XX000", message: "write failed" },
+    });
     getAdminMock.mockResolvedValue(admin);
     vi.mocked(globalThis.fetch)
       .mockResolvedValueOnce(
