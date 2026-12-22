@@ -226,7 +226,9 @@ describe("Daily Morning prepare API", () => {
       process.env.CRON_SECRET = "test-cron-secret";
       const wrong = new Request(
         "https://example.test/api/daily-morning-prepare",
-        { headers: { authorization: "Bearer wrong-secret" } },
+        {
+          headers: { authorization: "Bearer wrong-secret" },
+        },
       );
       expect((await prepareDailyMorningEdition(wrong)).status).toBe(401);
       expect(getAdminMock).not.toHaveBeenCalled();
@@ -243,7 +245,9 @@ describe("Daily Morning prepare API", () => {
       const fetchMock = vi.mocked(globalThis.fetch);
       const request = new Request(
         "https://example.test/api/daily-morning-prepare",
-        { headers: { authorization: "Bearer test-cron-secret" } },
+        {
+        headers: { authorization: "Bearer test-cron-secret" },
+      },
       );
 
       const response = await prepareDailyMorningEdition(request);
@@ -264,7 +268,9 @@ describe("Daily Morning prepare API", () => {
     getAdminMock.mockResolvedValue(admin);
     const request = new Request(
       "https://example.test/api/daily-morning-prepare",
-      { headers: { authorization: "Bearer test-cron-secret" } },
+      {
+        headers: { authorization: "Bearer test-cron-secret" },
+      },
     );
 
     expect((await prepareDailyMorningEdition(request)).status).toBe(500);
@@ -287,7 +293,9 @@ describe("Daily Morning prepare API", () => {
     );
     const request = new Request(
       "https://example.test/api/daily-morning-prepare",
-      { headers: { authorization: "Bearer test-cron-secret" } },
+      {
+        headers: { authorization: "Bearer test-cron-secret" },
+      },
     );
 
     const result = await prepareDailyMorningEdition(request);
@@ -314,7 +322,9 @@ describe("Daily Morning prepare API", () => {
       );
       const request = new Request(
         "https://example.test/api/daily-morning-prepare",
-        { headers: { authorization: "Bearer test-cron-secret" } },
+        {
+        headers: { authorization: "Bearer test-cron-secret" },
+      },
       );
 
       const result = await prepareDailyMorningEdition(request);
@@ -351,7 +361,9 @@ describe("Daily Morning prepare API", () => {
       );
     const request = new Request(
       "https://example.test/api/daily-morning-prepare",
-      { headers: { authorization: "Bearer test-cron-secret" } },
+      {
+        headers: { authorization: "Bearer test-cron-secret" },
+      },
     );
 
     expect((await prepareDailyMorningEdition(request)).status).toBe(500);
