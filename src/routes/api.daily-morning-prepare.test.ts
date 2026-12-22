@@ -170,7 +170,7 @@ function makeAdmin(options: {
   insertError?: { code?: string; message: string } | null;
 } = {}) {
   const insertedRows: Record<string, unknown>[] = [];
-  const chain: Record<string, unknown> = {};
+  const chain: Record<string, any> = {};
   Object.assign(chain, {
     select: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
