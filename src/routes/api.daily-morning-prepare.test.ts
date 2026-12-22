@@ -171,11 +171,13 @@ vi.mock("@/lib/public.server", () => ({ getAdmin: getAdminMock }));
 
 import { prepareDailyMorningEdition } from "./api.daily-morning-prepare";
 
-function makeAdmin(options: {
-  existing?: { id: string; status: string } | null;
-  lookupError?: { message: string } | null;
-  insertError?: { code?: string; message: string } | null;
-} = {}) {
+function makeAdmin(
+  options: {
+    existing?: { id: string; status: string } | null;
+    lookupError?: { message: string } | null;
+    insertError?: { code?: string; message: string } | null;
+  } = {},
+) {
   const insertedRows: Record<string, unknown>[] = [];
   const chain: Record<string, any> = {};
   Object.assign(chain, {
