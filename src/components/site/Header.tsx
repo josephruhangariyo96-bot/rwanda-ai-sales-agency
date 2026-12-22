@@ -138,8 +138,10 @@ export function Header() {
           </details>
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-2">
-          <LanguageSwitcher />
+        <div className="ml-auto flex min-w-0 shrink items-center gap-1.5 xl:ml-2 sm:gap-2">
+          <div className="hidden sm:block">
+            <LanguageSwitcher />
+          </div>
           <Button
             asChild
             size="sm"
@@ -158,13 +160,14 @@ export function Header() {
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-main-navigation"
               onClick={() => setMobileMenuOpen((open) => !open)}
-              className="flex size-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-md border border-border bg-card hover:bg-accent"
+              className="flex min-h-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-md border border-primary bg-primary px-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
             >
               {mobileMenuOpen ? (
                 <X className="size-5" aria-hidden="true" />
               ) : (
                 <Menu className="size-5" aria-hidden="true" />
               )}
+              <span>{mobileMenuOpen ? "Close" : "Menu"}</span>
             </button>
             {mobileMenuOpen && (
               <nav
