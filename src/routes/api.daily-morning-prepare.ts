@@ -126,7 +126,7 @@ async function collectFromGoogleNews() {
       Accept: "application/rss+xml, application/xml, text/xml",
       "User-Agent": "RwandaDailyMorning/1.0",
     },
-    signal: AbortSignal.timeout(3_500),
+    signal: AbortSignal.timeout(2_500),
   });
   if (!response.ok) throw new Error(`Google News RSS returned HTTP ${response.status}`);
   return parseGoogleNewsRss(await response.text());
