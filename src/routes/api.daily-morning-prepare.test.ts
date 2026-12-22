@@ -164,7 +164,8 @@ function makeAdmin(options: {
   insertError?: { code?: string; message: string } | null;
 } = {}) {
   const insertedRows: Record<string, unknown>[] = [];
-  const chain = {
+  const chain: Record<string, any> = {};
+  Object.assign(chain, {
     select: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
     maybeSingle: vi.fn().mockResolvedValue({
@@ -179,7 +180,7 @@ function makeAdmin(options: {
       data: options.insertError ? null : { id: "draft-123" },
       error: options.insertError ?? null,
     }),
-  };
+  });
   return { admin: { from: vi.fn(() => chain) }, chain, insertedRows };
 }
 
@@ -187,11 +188,14 @@ describe("Daily Morning prepare API", () => {
   const originalSecret = process.env.CRON_SECRET;
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
+    vi.stubGlobal("fetch", vi.fn());
     process.env.CRON_SECRET = "test-cron-secret";
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     if (originalSecret === undefined) delete process.env.CRON_SECRET;
     else process.env.CRON_SECRET = originalSecret;
   });
