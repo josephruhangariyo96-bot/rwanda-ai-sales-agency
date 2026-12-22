@@ -57,10 +57,10 @@ function CryptocurrencyGuidePage() {
         <section className="max-w-3xl space-y-4">
           <p className="text-lg leading-8 text-muted-foreground">
             Cryptocurrency services differ widely. Market prices are not mining
-            income, an opportunity listing is not a guaranteed reward, and a wallet
-            address alone does not prove that a payment has arrived. Check official
-            provider terms, country eligibility, fees and withdrawal rules before
-            committing money or personal information.
+            income, an opportunity listing is not a guaranteed reward, and a
+            wallet address alone does not prove that a payment has arrived. Check
+            official provider terms, country eligibility, fees and withdrawal
+            rules before committing money or personal information.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild>
@@ -136,8 +136,8 @@ function CryptocurrencyGuidePage() {
             </h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Understand network fees, custody, private keys, volatility, scams
-              and withdrawal restrictions. Never share a seed phrase, private key,
-              password or one-time code.
+              and withdrawal restrictions. Never share a seed phrase, private
+              key, password or one-time code.
             </p>
             <Link
               className="mt-4 inline-flex items-center text-sm font-semibold text-primary hover:underline"
@@ -156,8 +156,8 @@ function CryptocurrencyGuidePage() {
               withdrawable profit.
             </li>
             <li>
-              Confirm the official provider domain and check whether services are available in your
-              country.
+              Confirm the official provider domain and check whether services
+              are available in your country.
             </li>
             <li>
               Never send funds to an individual wallet based only on a chat
@@ -169,8 +169,9 @@ function CryptocurrencyGuidePage() {
             </li>
           </ul>
           <p className="mt-4 text-xs leading-5 text-muted-foreground">
-            This page is educational information, not investment, tax or legal advice. Digital
-            assets can lose value, and you may lose all money committed.
+            This page is educational information, not investment, tax or legal
+            advice. Digital assets can lose value, and you may lose all money
+            committed.
           </p>
         </section>
       </main>
