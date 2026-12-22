@@ -1,5 +1,5 @@
 begin;
-select plan(15);
+select plan(20);
 
 select has_table('public', 'user_notifications', 'notification event table exists');
 select has_table('public', 'notification_preferences', 'notification preferences table exists');
@@ -109,6 +109,46 @@ select ok(
       and attname = 'metadata' and not attisdropped
   ),
   'notification metadata column exists for non-sensitive status hints'
+);
+
+select ok(
+  not has_table_privilege('authenticated', 'public.user_notifications', 'DELETE')
+  and not has_table_privilege('authenticated', 'public.notification_preferences', 'DELETE'),
+  'authenticated users cannot delete notification events or preferences'
+);
+
+select ok(
+  has_column_privilege('authenticated', 'public.notification_preferences', 'sound_enabled', 'UPDATE')
+  and has_column_privilege('authenticated', 'public.notification_preferences', 'tone_key', 'UPDATE')
+  and has_column_privilege('authenticated', 'public.notification_preferences', 'volume', 'UPDATE')
+  and not has_column_privilege('authenticated', 'public.notification_preferences', 'user_id', 'UPDATE'),
+  'users can change notification preferences but cannot reassign ownership'
+);
+
+select ok(
+  not has_table_privilege('anon', 'public.user_notifications', 'INSERT,UPDATE,DELETE')
+  and not has_table_privilege('anon', 'public.notification_preferences', 'INSERT,UPDATE,DELETE'),
+  'anonymous users cannot mutate notification data or preferences'
+);
+
+select ok(
+  exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'user_notifications'
+      and policyname = 'Recipients mark their own notifications read'
+      and qual like '%auth.uid%'
+      and with_check like '%auth.uid%'
+  ),
+  'notification read-state updates are constrained to the recipient'
+);
+
+select ok(
+  exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.user_notifications'::regclass
+      and conname = 'user_notifications_metadata_object'
+  ),
+  'notification metadata is constrained to JSON objects'
 );
 
 select * from finish();
