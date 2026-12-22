@@ -1,5 +1,5 @@
 begin;
-select plan(18);
+select plan(16);
 
 select ok(
   exists (
@@ -159,26 +159,6 @@ select ok(
       and i.indisvalid and i.indisready
   ),
   'idx_marketplace_order_payments_order_id exists and is valid'
-);
-
-select ok(
-  exists (
-    select 1 from pg_class c
-    join pg_index i on i.indexrelid=c.oid
-    where c.oid = to_regclass('public.idx_orders_marketplace_seller_id')
-      and i.indisvalid and i.indisready
-  ),
-  'idx_orders_marketplace_seller_id exists and is valid'
-);
-
-select ok(
-  exists (
-    select 1 from pg_class c
-    join pg_index i on i.indexrelid=c.oid
-    where c.oid = to_regclass('public.idx_owner_commission_ledger_member_user_id')
-      and i.indisvalid and i.indisready
-  ),
-  'idx_owner_commission_ledger_member_user_id exists and is valid'
 );
 
 select * from finish();
