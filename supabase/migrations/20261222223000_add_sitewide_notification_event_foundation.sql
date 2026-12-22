@@ -110,9 +110,12 @@ begin
   v_status := coalesce(
     nullif(v_row ->> 'status', ''),
     nullif(v_row ->> 'registration_status', ''),
-    nullif(v_row ->> 'quote_status', ''),
     'created'
-  );
+  ) || case
+    when nullif(v_row ->> 'quote_status', '') is not null
+      then ':quote:' || (v_row ->> 'quote_status')
+    else ''
+  end;
 
   if tg_op = 'INSERT' then
     v_event_key := 'created';
