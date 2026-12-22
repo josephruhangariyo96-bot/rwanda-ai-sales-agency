@@ -46,12 +46,8 @@ CREATE INDEX IF NOT EXISTS idx_wallet_conversion_quotes_created_by
 CREATE INDEX IF NOT EXISTS idx_wallet_withdrawal_requests_conversion_quote_id
   ON public.wallet_withdrawal_requests (conversion_quote_id);
 
--- Additional uncovered foreign keys found by the production catalog audit.
+-- Additional uncovered foreign key found by the production catalog audit.
+-- Existing partial indexes cover the non-null seller/member FK values.
+-- Marketplace payment indexes are status-filtered, so they do not cover every order_id.
 CREATE INDEX IF NOT EXISTS idx_marketplace_order_payments_order_id
   ON public.marketplace_order_payments (order_id);
-
-CREATE INDEX IF NOT EXISTS idx_orders_marketplace_seller_id
-  ON public.orders (marketplace_seller_id);
-
-CREATE INDEX IF NOT EXISTS idx_owner_commission_ledger_member_user_id
-  ON public.owner_commission_ledger (member_user_id);
