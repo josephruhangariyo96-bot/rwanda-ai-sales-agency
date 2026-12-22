@@ -178,7 +178,10 @@ async function prepare(request: Request) {
     .maybeSingle();
 
   if (lookupError) {
-    console.error("[Daily Morning prepare] Lookup failed", lookupError.message);
+    console.error(
+      "[Daily Morning prepare] Lookup failed",
+      lookupError.message,
+    );
     return Response.json(
       { error: "Could not check today's edition." },
       { status: 500 },
