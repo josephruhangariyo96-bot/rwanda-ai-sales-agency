@@ -26,13 +26,14 @@ const item = (fields: ItemFields = {}) =>
     "</item>",
   ].join("");
 
-const response = (body: string, status = 200) =>
-  ({
+function response(body: string, status = 200): Response {
+  return {
     ok: status >= 200 && status < 300,
     status,
     json: async () => JSON.parse(body),
     text: async () => body,
-  }) as Response;
+  } as Response;
+}
 
 describe("Daily Morning source parsing", () => {
   it("decodes CDATA and escaped XML entities", () => {
