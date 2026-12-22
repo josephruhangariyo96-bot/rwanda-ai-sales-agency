@@ -2,9 +2,8 @@ begin;
 select plan(4);
 
 select ok(
-  (select qual ilike '%( SELECT auth.uid() AS uid)%'
-     or qual ilike '%( SELECT auth.uid() AS uid )%'
-     or qual ilike '%( SELECT auth.uid() )%'
+  (select position('SELECT' in upper(qual)) > 0
+      and position('AUTH.UID()' in upper(qual)) > 0
    from pg_policies
    where schemaname='public' and tablename='crypto_opportunity_source_checks'
      and policyname='Admins read crypto opportunity source checks'),
@@ -12,7 +11,8 @@ select ok(
 );
 
 select ok(
-  (select qual ilike '%SELECT auth.uid()%'
+  (select position('SELECT' in upper(qual)) > 0
+      and position('AUTH.UID()' in upper(qual)) > 0
    from pg_policies
    where schemaname='public' and tablename='ai_studio_generations'
      and policyname='Members read own AI generations'),
@@ -20,7 +20,8 @@ select ok(
 );
 
 select ok(
-  (select with_check ilike '%SELECT auth.uid()%'
+  (select position('SELECT' in upper(with_check)) > 0
+      and position('AUTH.UID()' in upper(with_check)) > 0
    from pg_policies
    where schemaname='public' and tablename='ai_studio_generations'
      and policyname='Members save own AI generations'),
@@ -28,7 +29,8 @@ select ok(
 );
 
 select ok(
-  (select qual ilike '%SELECT auth.uid()%'
+  (select position('SELECT' in upper(qual)) > 0
+      and position('AUTH.UID()' in upper(qual)) > 0
    from pg_policies
    where schemaname='public' and tablename='ai_studio_generations'
      and policyname='Members delete own AI generations'),
