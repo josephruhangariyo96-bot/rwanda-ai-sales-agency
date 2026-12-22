@@ -14,6 +14,8 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --no-save
+      - name: Temporary Prettier output for Daily Morning test diagnosis
+        run: bunx prettier src/routes/api.daily-morning-prepare.test.ts
       - name: Check formatting of changed files
         shell: bash
         run: |
