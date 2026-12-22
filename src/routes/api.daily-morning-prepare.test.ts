@@ -245,15 +245,23 @@ describe("Daily Morning prepare API", () => {
   it("treats a unique-key race as already prepared", async () => {
     const { admin } = makeAdmin({ insertError: { code: "23505", message: "duplicate" } });
     getAdminMock.mockResolvedValue(admin);
-    vi.mocked(globalThis.fetch)
-      .mockResolvedValueOnce(response(JSON.stringify({ articles: [{ title: "Rwanda update", url: "https://example.com/story" }] })));
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+      response(
+        JSON.stringify({
+          articles: [{ title: "Rwanda update", url: "https://example.com/story" }],
+        }),
+      ),
+    );
     const request = new Request("https://example.test/api/daily-morning-prepare", {
       headers: { authorization: "Bearer test-cron-secret" },
     });
 
     const result = await prepareDailyMorningEdition(request);
     expect(result.status).toBe(200);
-    await expect(result.json()).resolves.toMatchObject({ ok: true, status: "already_prepared" });
+    await expect(result.json()).resolves.toMatchObject({
+      ok: true,
+      status: "already_prepared",
+    });
   });
 
   it("stores only an unpublished draft after successful source collection", async () => {
