@@ -15,7 +15,13 @@ const item = (fields: {
   pubDate?: string;
   source?: string;
 }) =>
-  `<item><title>${fields.title ?? "A Rwanda headline"}</title><link>${fields.link ?? "https://example.com/story"}</link><pubDate>${fields.pubDate ?? "Mon, 21 Dec 2026 10:00:00 GMT"}</pubDate><source>${fields.source ?? "Example News"}</source></item>`;
+  `<item><title>${fields.title ?? "A Rwanda headline"}</title><link>${
+    fields.link ?? "https://example.com/story"
+  }</link><pubDate>${
+    fields.pubDate ?? "Mon, 21 Dec 2026 10:00:00 GMT"
+  }</pubDate><source>${
+    fields.source ?? "Example News"
+  }</source></item>`;
 
 const jsonResponse = (payload: unknown, status = 200) =>
   new Response(JSON.stringify(payload), { status });
