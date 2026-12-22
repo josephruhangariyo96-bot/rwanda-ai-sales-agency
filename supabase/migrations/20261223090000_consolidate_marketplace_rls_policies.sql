@@ -107,6 +107,8 @@ DROP POLICY IF EXISTS "Admins can manage seller settlements"
   ON public.marketplace_seller_settlements;
 DROP POLICY IF EXISTS "Sellers can read own settlements"
   ON public.marketplace_seller_settlements;
+DROP POLICY IF EXISTS "Admins can read seller settlements"
+  ON public.marketplace_seller_settlements;
 CREATE POLICY "Sellers and admins read own settlements"
   ON public.marketplace_seller_settlements
   FOR SELECT TO authenticated
