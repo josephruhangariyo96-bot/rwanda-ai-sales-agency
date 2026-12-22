@@ -68,9 +68,7 @@ describe("Daily Morning source parsing", () => {
     );
 
     expect(articles).toHaveLength(0);
-    expect(
-      normalize({ title: "ok", url: "https://user:pass@example.com" }),
-    ).toBeNull();
+    expect(normalize({ title: "ok", url: "https://user:pass@example.com" })).toBeNull();
   });
 
   it("removes duplicate canonical URLs", () => {
@@ -134,9 +132,7 @@ describe("Daily Morning source fallback", () => {
       .mockResolvedValueOnce(response(JSON.stringify({ articles: [] })))
       .mockResolvedValueOnce(response("unavailable", 502));
 
-    await expect(collectCandidates()).rejects.toThrow(
-      "Google News RSS returned HTTP 502",
-    );
+    await expect(collectCandidates()).rejects.toThrow("Google News RSS returned HTTP 502");
   });
 
   it("returns a failure when both providers fail", async () => {
