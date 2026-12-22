@@ -41,6 +41,10 @@ vi.mock("./WhatsAppIcon", () => ({
   WhatsAppIcon: () => <span aria-hidden="true">WA</span>,
 }));
 
+vi.mock("./SiteNotifications", () => ({
+  SiteNotifications: () => null,
+}));
+
 import { Header } from "./Header";
 
 describe("mobile main navigation", () => {
