@@ -1,11 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  BookOpen,
-  ChartNoAxesCombined,
-  Pickaxe,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, BookOpen, ChartNoAxesCombined, Pickaxe, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/site/PageHeader";
 import { pageHead } from "@/lib/seo";
@@ -56,11 +49,10 @@ function CryptocurrencyGuidePage() {
       <main className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:py-14">
         <section className="max-w-3xl space-y-4">
           <p className="text-lg leading-8 text-muted-foreground">
-            Cryptocurrency services differ widely. Market prices are not mining income,
-            an opportunity listing is not a guaranteed reward, and a wallet address alone
-            does not prove that a payment has arrived. Check official provider terms, country
-            eligibility, fees and withdrawal rules before committing money or personal
-            information.
+            Cryptocurrency services differ widely. Market prices are not mining income, an
+            opportunity listing is not a guaranteed reward, and a wallet address alone does not
+            prove that a payment has arrived. Check official provider terms, country eligibility,
+            fees and withdrawal rules before committing money or personal information.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild>
@@ -79,8 +71,8 @@ function CryptocurrencyGuidePage() {
             <ChartNoAxesCombined className="size-7 text-primary" />
             <h2 className="mt-4 text-xl font-semibold">Cryptocurrency market information</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Review market data and educational asset profiles. Prices can move quickly, and
-              market listings do not establish that an asset can be mined or earned for free.
+              Review market data and educational asset profiles. Prices can move quickly, and market
+              listings do not establish that an asset can be mined or earned for free.
             </p>
             <Link
               className="mt-4 inline-flex items-center text-sm font-semibold text-primary hover:underline"
