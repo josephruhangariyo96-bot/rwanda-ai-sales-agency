@@ -149,7 +149,7 @@ export async function collectCandidates() {
   return collectFromGoogleNews();
 }
 
-async function prepare(request: Request) {
+export async function prepareDailyMorningEdition(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
@@ -252,8 +252,8 @@ async function prepare(request: Request) {
 export const Route = createFileRoute("/api/daily-morning-prepare")({
   server: {
     handlers: {
-      GET: ({ request }) => prepare(request),
-      POST: ({ request }) => prepare(request),
+      GET: ({ request }) => prepareDailyMorningEdition(request),
+      POST: ({ request }) => prepareDailyMorningEdition(request),
     },
   },
 });
