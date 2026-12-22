@@ -39,7 +39,41 @@ function normalize(article: Article) {
   }
 }
 
-async function collectCandidates() {
+function decodeXml(value: string) {
+  return value
+    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
+function readXmlTag(item: string, tag: string) {
+  const match = item.match(
+    new RegExp("<" + tag + "(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</" + tag + ">", "i"),
+  );
+  return match?.[1] ? decodeXml(match[1].trim()) : "";
+}
+
+function parseGoogleNewsRss(xml: string) {
+  return [...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)]
+    .map((match) => {
+      const item = match[1];
+      const title = readXmlTag(item, "title");
+      const url = readXmlTag(item, "link");
+      const source = readXmlTag(item, "source");
+      const publishedAt = Date.parse(readXmlTag(item, "pubDate"));
+      const seendate = Number.isFinite(publishedAt)
+        ? new Date(publishedAt).toISOString()
+        : undefined;
+      return normalize({ title, url, domain: source || undefined, seendate });
+    })
+    .filter((article): article is NonNullable<typeof article> => article !== null)
+    .slice(0, 30);
+}
+
+async function collectFromGdelt() {
   const endpoint = new URL("https://api.gdeltproject.org/api/v2/doc/doc");
   endpoint.search = new URLSearchParams({
     query: QUERY,
@@ -55,19 +89,49 @@ async function collectCandidates() {
       Accept: "application/json",
       "User-Agent": "RwandaDailyMorning/1.0",
     },
-    signal: AbortSignal.timeout(8_000),
+    signal: AbortSignal.timeout(3_500),
   });
   if (!response.ok) throw new Error(`GDELT returned HTTP ${response.status}`);
   const payload = (await response.json()) as { articles?: Article[] };
-  const seen = new Set<string>();
   return (Array.isArray(payload.articles) ? payload.articles : [])
     .map(normalize)
-    .filter((article): article is NonNullable<typeof article> => {
-      if (!article || seen.has(article.url)) return false;
-      seen.add(article.url);
-      return true;
-    })
+    .filter((article): article is NonNullable<typeof article> => article !== null)
     .slice(0, 30);
+}
+
+async function collectFromGoogleNews() {
+  const endpoint = new URL("https://news.google.com/rss/search");
+  endpoint.search = new URLSearchParams({
+    q: QUERY,
+    hl: "en",
+    gl: "RW",
+    ceid: "RW:en",
+  }).toString();
+
+  const response = await fetch(endpoint, {
+    headers: {
+      Accept: "application/rss+xml, application/xml, text/xml",
+      "User-Agent": "RwandaDailyMorning/1.0",
+    },
+    signal: AbortSignal.timeout(3_500),
+  });
+  if (!response.ok) throw new Error(`Google News RSS returned HTTP ${response.status}`);
+  return parseGoogleNewsRss(await response.text());
+}
+
+async function collectCandidates() {
+  try {
+    const articles = await collectFromGdelt();
+    if (articles.length > 0) return articles;
+    console.warn("[Daily Morning prepare] GDELT returned no valid candidates; trying RSS.");
+  } catch (error) {
+    console.warn(
+      "[Daily Morning prepare] GDELT unavailable; trying RSS.",
+      error instanceof Error ? error.message : "unknown error",
+    );
+  }
+
+  return collectFromGoogleNews();
 }
 
 async function prepare(request: Request) {
@@ -99,12 +163,12 @@ async function prepare(request: Request) {
     });
   }
 
-  let articles: ReturnType<typeof normalize>[];
+  let articles: NonNullable<ReturnType<typeof normalize>>[];
   try {
     articles = await collectCandidates();
   } catch (error) {
     console.error(
-      "[Daily Morning prepare] Source collection failed",
+      "[Daily Morning prepare] All source providers failed",
       error instanceof Error ? error.message : "unknown error",
     );
     return Response.json({ ok: false, status: "source_unavailable", editionDate }, { status: 502 });
@@ -113,7 +177,7 @@ async function prepare(request: Request) {
     return Response.json({ ok: false, status: "no_valid_sources", editionDate }, { status: 502 });
   }
 
-  const sourceUrls = articles.map((article) => article!.url);
+  const sourceUrls = articles.map((article) => article.url);
   const body = [
     `Automatic source-review draft for ${editionDate} (Africa/Kigali).`,
     "This is an editorial review queue, not a published news article.",
@@ -121,9 +185,9 @@ async function prepare(request: Request) {
     "",
     ...articles.map(
       (article, index) =>
-        `${index + 1}. ${article!.title}\nPublisher: ${article!.publisher}\nSource: ${article!.url}`,
+        `${index + 1}. ${article.title}\\nPublisher: ${article.publisher}\\nSource: ${article.url}`,
     ),
-  ].join("\n\n");
+  ].join("\\n\\n");
 
   const { data: inserted, error: insertError } = await admin
     .from("daily_morning_editions")
