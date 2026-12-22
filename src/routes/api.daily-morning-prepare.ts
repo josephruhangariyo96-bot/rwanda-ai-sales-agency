@@ -39,6 +39,15 @@ function normalize(article: Article) {
   }
 }
 
+function deduplicate<T extends { url: string }>(articles: T[]) {
+  const seen = new Set<string>();
+  return articles.filter((article) => {
+    if (seen.has(article.url)) return false;
+    seen.add(article.url);
+    return true;
+  });
+}
+
 function decodeXml(value: string) {
   return value
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
@@ -70,7 +79,7 @@ function parseGoogleNewsRss(xml: string) {
       return normalize({ title, url, domain: source || undefined, seendate });
     })
     .filter((article): article is NonNullable<typeof article> => article !== null)
-    .slice(0, 30);
+    .slice(0, 30));
 }
 
 async function collectFromGdelt() {
@@ -93,10 +102,12 @@ async function collectFromGdelt() {
   });
   if (!response.ok) throw new Error(`GDELT returned HTTP ${response.status}`);
   const payload = (await response.json()) as { articles?: Article[] };
-  return (Array.isArray(payload.articles) ? payload.articles : [])
-    .map(normalize)
-    .filter((article): article is NonNullable<typeof article> => article !== null)
-    .slice(0, 30);
+  return deduplicate(
+    (Array.isArray(payload.articles) ? payload.articles : [])
+      .map(normalize)
+      .filter((article): article is NonNullable<typeof article> => article !== null)
+      .slice(0, 30),
+  );
 }
 
 async function collectFromGoogleNews() {
