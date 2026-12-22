@@ -1,5 +1,5 @@
 begin;
-select plan(18);
+select plan(15);
 
 select has_table('public', 'user_notifications', 'notification event table exists');
 select has_table('public', 'notification_preferences', 'notification preferences table exists');
