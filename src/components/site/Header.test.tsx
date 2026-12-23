@@ -58,35 +58,15 @@ import { Header } from "./Header";
 describe("site navigation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockUseRouterState.mockImplementation(
-      ({
-        select,
-      }: {
-        select: (state: { location: { pathname: string } }) => boolean;
-      }) => select({ location: { pathname: "/wallet" } }),
-    );
+    mockUseRouterState.mockReturnValue(false);
   });
 
   it("hides desktop and mobile navigation on the homepage", () => {
-    mockUseRouterState.mockImplementation(
-      ({
-        select,
-      }: {
-        select: (state: { location: { pathname: string } }) => boolean;
-      }) => select({ location: { pathname: "/" } }),
-    );
-
+    mockUseRouterState.mockReturnValue(true);
     render(<Header />);
-
-    expect(
-      screen.queryByRole("button", { name: "Open menu" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("navigation", { name: "Main" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("navigation", { name: "Mobile" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Open menu" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Main" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
   });
 
   it("opens the menu and exposes primary module links", () => {
@@ -147,8 +127,6 @@ describe("site navigation", () => {
     });
     fireEvent.click(moduleLink);
 
-    expect(
-      screen.queryByRole("navigation", { name: "Mobile" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
   });
 });
