@@ -84,7 +84,7 @@ export function Header() {
         </a>
 
         {!isHomePage && (
-        <nav aria-label="Main" className="ml-auto hidden items-center gap-1 xl:flex">
+          <nav aria-label="Main" className="ml-auto hidden items-center gap-1 xl:flex">
             {modules.map((item) => (
               <a
                 key={item.to}
@@ -151,7 +151,7 @@ export function Header() {
                 </a>
               </div>
             </details>
-        </nav>
+          </nav>
         )}
 
         <div className="ml-auto flex min-w-0 shrink items-center gap-1.5 xl:ml-2 sm:gap-2">
