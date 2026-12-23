@@ -33,7 +33,7 @@ export function LanguageSwitcher() {
 }
 
 export function Header() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const modules = [
@@ -43,6 +43,15 @@ export function Header() {
     { to: "/wallet", label: "Member Wallet / P2P" },
     { to: "/crypto-harvest-hub", label: "Crypto Harvest Hub" },
     { to: "/unified-mining-center", label: "Unified Mining Center" },
+    {
+      to: "/messages",
+      label:
+        lang === "rw"
+          ? "Ubutumwa bwihariye"
+          : lang === "fr"
+            ? "Messages privés"
+            : "Private Messages",
+    },
   ] as const;
 
   const exploreLinks = [
