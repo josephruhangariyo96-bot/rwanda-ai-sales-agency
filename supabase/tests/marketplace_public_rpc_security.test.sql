@@ -62,7 +62,7 @@ select ok(
   'payment lookup requires both the payment reference and matching customer email'
 );
 select ok(
-  position('pg_advisory_xact_lock' in lower(pg_get_functiondef('public.lookup_marketplace_order_payment(text,text)'::regprocedure)))
+  position('pg_advisory_xact_lock' in lower(pg_get_functiondef('public.lookup_marketplace_order_payment(text,text)'::regprocedure))) > 0
   and position('rate_limited' in lower(pg_get_functiondef('public.lookup_marketplace_order_payment(text,text)'::regprocedure))) > 0,
   'payment lookup serializes and enforces per-email rate limits'
 );
