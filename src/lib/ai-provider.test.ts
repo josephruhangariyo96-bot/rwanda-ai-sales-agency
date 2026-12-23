@@ -419,28 +419,14 @@ describe("generateWithFreeProviders", () => {
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
       .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({ choices: [{ message: { content: "" } }] }),
-          { status: 200 },
-        ),
+        new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ choices: [{ message: { content: "tiny" } }] }), { status: 200 }),
       )
       .mockResolvedValueOnce(
         new Response(
-          JSON.stringify({ choices: [{ message: { content: "tiny" } }] }),
-          { status: 200 },
-        ),
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            choices: [
-              {
-                message: {
-                  content: "A sufficiently complete response.",
-                },
-              },
-            ],
-          }),
+          JSON.stringify({ choices: [{ message: { content: "A sufficiently complete response." } }] }),
           { status: 200 },
         ),
       );
