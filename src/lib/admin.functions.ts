@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseFunctionAuth } from "@/lib/supabase-function-auth";
 import { TRON_ADDRESS } from "./payments";
 import { generateWithConfiguredProviders } from "./ai-provider";
 
@@ -21,7 +21,7 @@ async function assertAdmin(ctx: Ctx) {
 }
 
 export const getMyAccess = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -35,7 +35,7 @@ export const getMyAccess = createServerFn({ method: "GET" })
   });
 
 export const listLeads = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const { data, error } = await context.supabase
@@ -50,7 +50,7 @@ export const listLeads = createServerFn({ method: "GET" })
   });
 
 export const updateLead = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .inputValidator((d: unknown) =>
     z
       .object({
@@ -76,7 +76,7 @@ export const updateLead = createServerFn({ method: "POST" })
   });
 
 export const deleteLead = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
@@ -86,7 +86,7 @@ export const deleteLead = createServerFn({ method: "POST" })
   });
 
 export const listPayments = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const { data, error } = await context.supabase
@@ -101,7 +101,7 @@ export const listPayments = createServerFn({ method: "GET" })
   });
 
 export const setPaymentStatus = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .inputValidator((d: unknown) =>
     z
       .object({
@@ -127,7 +127,7 @@ export const setPaymentStatus = createServerFn({ method: "POST" })
   });
 
 export const getAdminSettings = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const [plans, settings] = await Promise.all([
@@ -161,7 +161,7 @@ export const getAdminSettings = createServerFn({ method: "GET" })
   });
 
 export const updatePlan = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .inputValidator((d: unknown) =>
     z
       .object({
@@ -186,7 +186,7 @@ export const updatePlan = createServerFn({ method: "POST" })
   });
 
 export const updateSettings = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .inputValidator((d: unknown) =>
     z
       .object({
@@ -219,7 +219,7 @@ export const updateSettings = createServerFn({ method: "POST" })
   });
 
 export const updateCryptoSettings = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .inputValidator((d: unknown) =>
     z
       .object({
@@ -257,7 +257,7 @@ const leadFollowUpInputSchema = z.object({ id: z.string().uuid() });
 const recentLeadFollowUpCalls = new Map<string, number[]>();
 
 export const generateLeadFollowUpDraft = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .inputValidator((value: unknown) => leadFollowUpInputSchema.parse(value))
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
@@ -329,7 +329,7 @@ const moduleAccessKeySchema = z.enum([
 ]);
 
 export const listMemberModuleAccess = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const { data: profiles, error: profileError } = await context.supabase
@@ -359,7 +359,7 @@ export const listMemberModuleAccess = createServerFn({ method: "GET" })
   });
 
 export const setMemberModuleAccess = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .inputValidator((value: unknown) =>
     z
       .object({
