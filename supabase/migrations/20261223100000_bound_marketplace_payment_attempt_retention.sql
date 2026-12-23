@@ -15,7 +15,7 @@ declare
   v_settings public.site_settings%rowtype;
   v_hash text;
 begin
-  if length(v_email)>254 or v_email !~* '^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$' then
+  if length(v_email)>254 or v_email !~* '^[A-Z0-9._%+\\-]+@[A-Z0-9.\\-]+\\.[A-Z]{2,}$' then
     return jsonb_build_object('ok',false,'error','not_found');
   end if;
   v_hash := encode(extensions.digest(v_email,'sha256'),'hex');
@@ -73,7 +73,7 @@ declare
   v_payer text := regexp_replace(btrim(coalesce(p_payer_number,'')), '[[:space:]-]', '', 'g');
 begin
   if length(v_email)>254
-     or v_email !~* '^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$'
+     or v_email !~* '^[A-Z0-9._%+\\-]+@[A-Z0-9.\\-]+\\.[A-Z]{2,}$'
      or length(v_tx)<8 or length(v_tx)>180 then
     return jsonb_build_object('ok',false,'error','invalid_input');
   end if;
@@ -110,29 +110,10 @@ begin
   if v_payment.status <> 'pending' then
     return jsonb_build_object('ok',false,'error','invalid_state');
   end if;
-  -- Method-specific proof rules: MoMo must include a valid Rwanda mobile
-  -- number; crypto must not carry a MoMo payer number.
-  if v_payment.method = 'momo' and v_payer !~ '^(\\+2507[0-9]{8}|07[0-9]{8})
-    select 1 from public.marketplace_order_payments
-    where lower(transaction_reference)=lower(v_tx)
-  ) then
-    return jsonb_build_object('ok',false,'error','duplicate_reference');
-  end if;
-  update public.marketplace_order_payments
-  set status='submitted',
-      payer_number=case when v_payment.method='momo' then v_payer else null end,
-      transaction_reference=v_tx,
-      submitted_at=now()
-  where id=v_payment.id;
-  return jsonb_build_object('ok',true,'status','submitted');
-end;
-$$;
 
-revoke all on function public.lookup_marketplace_order_payment(text,text) from public;
-revoke all on function public.submit_marketplace_order_payment_proof(text,text,text,text) from public;
-grant execute on function public.lookup_marketplace_order_payment(text,text) to anon, authenticated;
-grant execute on function public.submit_marketplace_order_payment_proof(text,text,text,text) to anon, authenticated;
- then
+  -- Method-specific proof rules: MoMo requires a valid Rwanda mobile number;
+  -- crypto proofs must not contain a MoMo payer number.
+  if v_payment.method = 'momo' and v_payer !~ '^(\\+2507[0-9]{8}|07[0-9]{8})$' then
     return jsonb_build_object('ok',false,'error','invalid_payer_number');
   end if;
   if v_payment.method = 'crypto' and v_payer <> '' then
@@ -146,7 +127,7 @@ grant execute on function public.submit_marketplace_order_payment_proof(text,tex
   end if;
   update public.marketplace_order_payments
   set status='submitted',
-      payer_number=nullif(btrim(coalesce(p_payer_number,'')),''),
+      payer_number=case when v_payment.method='momo' then v_payer else null end,
       transaction_reference=v_tx,
       submitted_at=now()
   where id=v_payment.id;
