@@ -223,6 +223,11 @@ export function SiteNotifications() {
     if (!userId) return;
 
     const next = !soundEnabled;
+
+    // Start the preview synchronously in the click gesture. Waiting for the
+    // network first can lose the browser's transient audio permission.
+    if (next) playNotificationTone();
+
     const { error } = await db.from("notification_preferences").upsert(
       {
         user_id: userId,
@@ -235,7 +240,6 @@ export function SiteNotifications() {
 
     if (!error) {
       setSoundEnabled(next);
-      if (next) playNotificationTone();
     }
   };
 
