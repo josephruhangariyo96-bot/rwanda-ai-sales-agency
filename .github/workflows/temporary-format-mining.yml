@@ -1,0 +1,30 @@
+name: Temporary format mining route
+
+on:
+  push:
+    branches:
+      - feat/mining-center-member-quick-start
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/mining-center-member-quick-start
+      - uses: oven-sh/setup-bun@v2
+      - name: Format mining route
+        run: bunx prettier --write src/routes/unified-mining-center.tsx
+      - name: Commit formatting
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/routes/unified-mining-center.tsx
+            git commit -m "style(mining): apply repository Prettier formatting [skip ci]"
+            git push
+          fi
