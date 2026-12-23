@@ -27,7 +27,7 @@ const COPY = {
     changed: "A request status changed",
     status: "Status",
     soundHelp: "Sound plays only while this site is open.",
-    tone: "Tone", volume: "Volume", quietHours: "Quiet until", saveError: "Could not save sound preferences.",
+    tone: "Tone",\n    volume: "Volume",\n    quietHours: "Quiet until",\n    saveError: "Could not save sound preferences.",
     unavailable: "Sign in to see your notifications.",
     error: "Notifications are temporarily unavailable.",
     agency: "Agency",
@@ -48,7 +48,7 @@ const COPY = {
     changed: "Le statut d'une demande a changé",
     status: "Statut",
     soundHelp: "Le son fonctionne uniquement lorsque ce site est ouvert.",
-    tone: "Sonnerie", volume: "Volume", quietHours: "Silence jusqu’à", saveError: "Impossible d’enregistrer les préférences sonores.",
+    tone: "Sonnerie",\n    volume: "Volume",\n    quietHours: "Silence jusqu’à",\n    saveError: "Impossible d’enregistrer les préférences sonores.",
     unavailable: "Connectez-vous pour voir vos notifications.",
     error: "Notifications temporairement indisponibles.",
     agency: "Agence",
@@ -69,7 +69,7 @@ const COPY = {
     changed: "Imiterere y'ubusabe yarahindutse",
     status: "Imiterere",
     soundHelp: "Ijwi rikora gusa igihe uru rubuga rufunguye.",
-    tone: "Ubwoko bw’ijwi", volume: "Urwego rw’ijwi", quietHours: "Zimya kugeza", saveError: "Ntibyashobotse kubika igenamiterere ry’ijwi.",
+    tone: "Ubwoko bw’ijwi",\n    volume: "Urwego rw’ijwi",\n    quietHours: "Zimya kugeza",\n    saveError: "Ntibyashobotse kubika igenamiterere ry’ijwi.",
     unavailable: "Injira muri konti yawe urebe ibimenyeshwa.",
     error: "Ibimenyeshwa ntibibashije kuboneka ubu.",
     agency: "Ikigo",
@@ -90,9 +90,9 @@ function playNotificationTone(toneKey = "default", volume = 0.65) {
   const gain = context.createGain();
   const start = context.currentTime;
 
-  oscillator.type = toneKey === "soft" ? "triangle" : toneKey === "pulse" ? "square" : "sine";
-  const firstTone = toneKey === "soft" ? 660 : toneKey === "pulse" ? 740 : 880;
-  const secondTone = toneKey === "soft" ? 880 : toneKey === "pulse" ? 988 : 1174.66;
+  oscillator.type = toneKey === "soft" ? "triangle" : toneKey === "chime" ? "sine" : "sine";
+  const firstTone = toneKey === "soft" ? 660 : toneKey === "chime" ? 1046 : 880;
+  const secondTone = toneKey === "soft" ? 880 : toneKey === "chime" ? 1318.51 : 1174.66;
   oscillator.frequency.setValueAtTime(firstTone, start);
   oscillator.frequency.setValueAtTime(secondTone, start + 0.12);
   gain.gain.setValueAtTime(0.0001, start);
@@ -262,11 +262,23 @@ export function SiteNotifications() {
 
   const saveSoundPreferences = async (patch: Record<string, unknown>) => {
     if (!userId) return;
+
     const { error } = await db.from("notification_preferences").upsert(
-      { user_id: userId, sound_enabled: soundEnabled, tone_key: toneKey, volume, quiet_until: quietUntil, ...patch, updated_at: new Date().toISOString() },
+      {
+        user_id: userId,
+        sound_enabled: soundEnabled,
+        tone_key: toneKey,
+        volume,
+        quiet_until: quietUntil,
+        ...patch,
+        updated_at: new Date().toISOString(),
+      },
       { onConflict: "user_id" },
     );
-    if (error) setUnavailable(true);
+
+    if (error) {
+      setUnavailable(true);
+    }
   };
 
   const markRead = async (id: string) => {
@@ -385,17 +397,61 @@ export function SiteNotifications() {
         <div className="grid gap-3 border-t border-border p-3 text-xs">
           <label className="flex items-center justify-between gap-3">
             <span>{copy.tone}</span>
-            <select value={toneKey} onChange={(event) => { const value = event.target.value; setToneKey(value); void saveSoundPreferences({ tone_key: value }); }} className="min-h-9 rounded-md border border-border bg-background px-2 text-foreground">
-              <option value="default">Classic</option><option value="soft">Soft</option><option value="pulse">Pulse</option>
+            <select
+              value={toneKey}
+              onChange={(event) => {
+                const value = event.target.value;
+                setToneKey(value);
+                void saveSoundPreferences({ tone_key: value });
+              }}
+              className="min-h-9 rounded-md border border-border bg-background px-2 text-foreground"
+            >
+              <option value="default">Classic</option>
+              <option value="soft">Soft</option>
+              <option value="chime">Chime</option>
             </select>
           </label>
           <label className="grid gap-1">
             <span className="flex justify-between"><span>{copy.volume}</span><span>{Math.round(volume * 100)}%</span></span>
-            <input aria-label={copy.volume} type="range" min="0" max="1" step="0.05" value={volume} onChange={(event) => { const value = Number(event.target.value); setVolume(value); }} onPointerUp={() => void saveSoundPreferences({ volume })} onKeyUp={() => void saveSoundPreferences({ volume })} />
+            <input
+              aria-label={copy.volume}
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={volume}
+              onChange={(event) => setVolume(Number(event.target.value))}
+              onPointerUp={(event) =>
+                void saveSoundPreferences({ volume: Number(event.currentTarget.value) })
+              }
+              onKeyUp={(event) =>
+                void saveSoundPreferences({ volume: Number(event.currentTarget.value) })
+              }
+            />
           </label>
           <label className="flex items-center justify-between gap-3">
             <span>{copy.quietHours}</span>
-            <input aria-label={copy.quietHours} type="datetime-local" value={quietUntil ? new Date(new Date(quietUntil).getTime() - new Date(quietUntil).getTimezoneOffset() * 60000).toISOString().slice(0,16) : ""} onChange={(event) => { const value = event.target.value; const next = value ? new Date(value).toISOString() : null; setQuietUntil(next); void saveSoundPreferences({ quiet_until: next }); }} className="min-h-9 min-w-0 max-w-[11rem] rounded-md border border-border bg-background px-2 text-foreground" />
+            <input
+              aria-label={copy.quietHours}
+              type="datetime-local"
+              value={
+                quietUntil
+                  ? new Date(
+                      new Date(quietUntil).getTime() -
+                        new Date(quietUntil).getTimezoneOffset() * 60000,
+                    )
+                      .toISOString()
+                      .slice(0, 16)
+                  : ""
+              }
+              onChange={(event) => {
+                const value = event.target.value;
+                const next = value ? new Date(value).toISOString() : null;
+                setQuietUntil(next);
+                void saveSoundPreferences({ quiet_until: next });
+              }}
+              className="min-h-9 min-w-0 max-w-[11rem] rounded-md border border-border bg-background px-2 text-foreground"
+            />
           </label>
         </div>
         <p className="border-t border-border px-3 py-2 text-[11px] text-muted-foreground">
