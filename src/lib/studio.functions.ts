@@ -1,11 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseFunctionAuth } from "@/lib/supabase-function-auth";
 import { assertModuleAccess } from "@/lib/module-access";
 import { studioInputSchema, type StudioResult } from "./studio";
 import { studioRequestLimiter } from "./studio-rate-limit";
 
 export const getStudioAdvice = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .inputValidator((d: unknown) => studioInputSchema.parse(d))
   .handler(async ({ context, data }): Promise<StudioResult> => {
     await assertModuleAccess(context.supabase, "ai_world_studio");
