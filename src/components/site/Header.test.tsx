@@ -61,6 +61,15 @@ describe("mobile main navigation", () => {
     mockUseRouterState.mockReturnValue(false);
   });
 
+  it("hides desktop and mobile navigation on the homepage", () => {
+    mockUseRouterState.mockReturnValue(true);
+    render(<Header />);
+
+    expect(screen.queryByRole("navigation", { name: "Main" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Open menu" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Rwanda AI Sales Agency/ })).toHaveAttribute("href", "/");
+  });
+
   it("opens the menu and exposes primary module links", () => {
     render(<Header />);
 
