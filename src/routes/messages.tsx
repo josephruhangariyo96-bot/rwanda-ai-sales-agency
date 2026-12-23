@@ -412,7 +412,9 @@ function PrivateMessagesPage() {
               </form>
             </>
           ) : (
-            <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted-foreground">
+            <div
+              className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted-foreground"
+            >
               Choose a conversation or start a new one.
             </div>
           )}
