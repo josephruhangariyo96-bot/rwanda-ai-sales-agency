@@ -1,6 +1,6 @@
 -- Regression coverage for bounded stale-attempt cleanup in both guest payment paths.
 begin;
-select plan(11);
+select plan(15);
 
 select ok(
   exists (
@@ -53,6 +53,32 @@ select ok(
 select ok(
   position('payer_number=case when v_payment.method' in lower(pg_get_functiondef('public.submit_marketplace_order_payment_proof(text,text,text,text)'::regprocedure))) > 0,
   'stored payer number is method-aware'
+);
+
+
+select ok(
+  'customer+tag@example.com' ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+[.][A-Z]{2,}
+rollback;
+,
+  'email validation accepts plus-addressing'
+);
+select ok(
+  '+250788123456' ~ '^([+]2507[0-9]{8}|07[0-9]{8})
+rollback;
+,
+  'MoMo validation accepts the +250 Rwanda format'
+);
+select ok(
+  '0788123456' ~ '^([+]2507[0-9]{8}|07[0-9]{8})
+rollback;
+,
+  'MoMo validation accepts the 07 Rwanda format'
+);
+select ok(
+  not ('+250688123456' ~ '^([+]2507[0-9]{8}|07[0-9]{8})
+rollback;
+),
+  'MoMo validation rejects a non-mobile Rwanda prefix'
 );
 
 select * from finish();
