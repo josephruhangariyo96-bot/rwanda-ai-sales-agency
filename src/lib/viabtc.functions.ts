@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseFunctionAuth } from "@/lib/supabase-function-auth";
 import {
   persistMiningProviderFailure,
   persistMiningProviderSnapshot,
@@ -61,7 +61,7 @@ export const getViaBTCReadOnlyStatus = createServerFn({ method: "GET" })
     }
     return { coin: data.coin as Coin };
   })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .handler(async ({ data, context }) => {
     const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,

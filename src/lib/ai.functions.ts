@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseFunctionAuth } from "@/lib/supabase-function-auth";
 import { assertModuleAccess } from "@/lib/module-access";
 import { generateWithConfiguredProviders, generateWithGeminiTTS } from "./ai-provider";
 import { studioRequestLimiter } from "./studio-rate-limit";
@@ -24,7 +24,7 @@ const inputSchema = z.object({
 });
 
 export const generateStudioContent = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((value: unknown) => inputSchema.parse(value))
   .handler(async ({ context, data }) => {
     await assertModuleAccess(context.supabase, "ai_world_studio");
@@ -141,7 +141,7 @@ Create the requested content using the instructions. Make the result coherent an
 const historyInputSchema = z.object({ limit: z.number().int().min(1).max(50).default(20) });
 
 export const getStudioGenerationHistory = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((value: unknown) => historyInputSchema.parse(value))
   .handler(async ({ context, data }) => {
     await assertModuleAccess(context.supabase, "ai_world_studio");
@@ -187,7 +187,7 @@ const audioInputSchema = z.object({
 });
 
 export const generateStudioAudio = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((value: unknown) => audioInputSchema.parse(value))
   .handler(async ({ context, data }) => {
     await assertModuleAccess(context.supabase, "ai_world_studio");
