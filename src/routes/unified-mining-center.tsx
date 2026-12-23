@@ -58,6 +58,7 @@ export const Route = createFileRoute("/unified-mining-center")({
   component: UnifiedMiningCenterPage,
 });
 
+// prettier-ignore
 function UnifiedMiningCenterPage() {
   return (
     <>
