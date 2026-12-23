@@ -37,23 +37,33 @@ alter table public.direct_conversation_participants enable row level security;
 alter table public.direct_messages enable row level security;
 
 revoke all on public.direct_conversations, public.direct_conversation_participants, public.direct_messages from public, anon, authenticated;
+create or replace function public.is_direct_conversation_participant(p_conversation_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.direct_conversation_participants p
+    where p.conversation_id = p_conversation_id
+      and p.user_id = auth.uid()
+  );
+$;
+revoke all on function public.is_direct_conversation_participant(uuid) from public, anon;
+grant execute on function public.is_direct_conversation_participant(uuid) to authenticated;
+
 grant select on public.direct_conversations, public.direct_conversation_participants, public.direct_messages to authenticated;
 grant update (last_read_at) on public.direct_conversation_participants to authenticated;
 grant all on public.direct_conversations, public.direct_conversation_participants, public.direct_messages to service_role;
 
 create policy "Participants read their conversations"
   on public.direct_conversations for select to authenticated
-  using (exists (
-    select 1 from public.direct_conversation_participants p
-    where p.conversation_id = id and p.user_id = (select auth.uid())
-  ));
+  using (public.is_direct_conversation_participant(id));
 
 create policy "Participants read conversation membership"
   on public.direct_conversation_participants for select to authenticated
-  using (exists (
-    select 1 from public.direct_conversation_participants mine
-    where mine.conversation_id = conversation_id and mine.user_id = (select auth.uid())
-  ));
+  using (public.is_direct_conversation_participant(conversation_id));
 
 create policy "Participants update their own read cursor"
   on public.direct_conversation_participants for update to authenticated
@@ -62,11 +72,7 @@ create policy "Participants update their own read cursor"
 
 create policy "Participants read messages"
   on public.direct_messages for select to authenticated
-  using (exists (
-    select 1 from public.direct_conversation_participants p
-    where p.conversation_id = direct_messages.conversation_id
-      and p.user_id = (select auth.uid())
-  ));
+  using (public.is_direct_conversation_participant(conversation_id));
 
 create or replace function public.start_direct_conversation(p_recipient_user_id uuid)
 returns uuid
