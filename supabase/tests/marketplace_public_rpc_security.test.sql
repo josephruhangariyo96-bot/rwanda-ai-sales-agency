@@ -57,10 +57,9 @@ select ok(
 );
 
 select ok(
-  position('customer_email' in lower(pg_get_functiondef('public.lookup_marketplace_order_payment(text,text)'::regprocedure))) > 0
-  and position('v_email' in lower(pg_get_functiondef('public.lookup_marketplace_order_payment(text,text)'::regprocedure))) > 0
-  and position('p.reference' in lower(pg_get_functiondef('public.lookup_marketplace_order_payment(text,text)'::regprocedure))) > 0,
-  'payment lookup requires both the payment reference and matching customer email'
+  lower(pg_get_functiondef('public.lookup_marketplace_order_payment(text,text)'::regprocedure))
+    ~ '(?s)p\\.reference\\s*=.*lower\\(o\\.customer_email\\)\\s*=\\s*v_email',
+  'payment lookup matches the payment reference and customer email in the same query'
 );
 select ok(
   position('pg_advisory_xact_lock' in lower(pg_get_functiondef('public.lookup_marketplace_order_payment(text,text)'::regprocedure))) > 0
