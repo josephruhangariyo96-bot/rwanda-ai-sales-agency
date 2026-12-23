@@ -257,14 +257,12 @@ export function SiteNotifications() {
       {
         user_id: userId,
         sound_enabled: next,
-        tone_key: toneKey,
-        volume,
-        quiet_until: quietUntil,
         updated_at: new Date().toISOString(),
       },
       { onConflict: "user_id" },
     );
 
+    setPreferenceSaveError(Boolean(error));
     if (!error) {
       setSoundEnabled(next);
     }
