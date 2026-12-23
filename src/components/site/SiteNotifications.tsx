@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell, CheckCheck, Volume2, VolumeX } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,6 +27,10 @@ const COPY = {
     changed: "A request status changed",
     status: "Status",
     soundHelp: "Sound plays only while this site is open.",
+    tone: "Tone",
+    volume: "Volume",
+    quietHours: "Quiet until",
+    saveError: "Could not save sound preferences.",
     unavailable: "Sign in to see your notifications.",
     error: "Notifications are temporarily unavailable.",
     agency: "Agency",
@@ -47,6 +51,10 @@ const COPY = {
     changed: "Le statut d'une demande a changé",
     status: "Statut",
     soundHelp: "Le son fonctionne uniquement lorsque ce site est ouvert.",
+    tone: "Sonnerie",
+    volume: "Volume",
+    quietHours: "Silence jusqu’à",
+    saveError: "Impossible d’enregistrer les préférences sonores.",
     unavailable: "Connectez-vous pour voir vos notifications.",
     error: "Notifications temporairement indisponibles.",
     agency: "Agence",
@@ -67,6 +75,10 @@ const COPY = {
     changed: "Imiterere y'ubusabe yarahindutse",
     status: "Imiterere",
     soundHelp: "Ijwi rikora gusa igihe uru rubuga rufunguye.",
+    tone: "Ubwoko bw’ijwi",
+    volume: "Urwego rw’ijwi",
+    quietHours: "Zimya kugeza",
+    saveError: "Ntibyashobotse kubika igenamiterere ry’ijwi.",
     unavailable: "Injira muri konti yawe urebe ibimenyeshwa.",
     error: "Ibimenyeshwa ntibibashije kuboneka ubu.",
     agency: "Ikigo",
@@ -78,7 +90,7 @@ const COPY = {
 } as const;
 
 // Browser audio playback is started only after the user enables sound.
-function playNotificationTone() {
+function playNotificationTone(toneKey = "default", volume = 0.65) {
   const AudioContextConstructor = window.AudioContext;
   if (!AudioContextConstructor) return;
 
@@ -87,11 +99,13 @@ function playNotificationTone() {
   const gain = context.createGain();
   const start = context.currentTime;
 
-  oscillator.type = "sine";
-  oscillator.frequency.setValueAtTime(880, start);
-  oscillator.frequency.setValueAtTime(1174.66, start + 0.12);
+  oscillator.type = toneKey === "soft" ? "triangle" : "sine";
+  const firstTone = toneKey === "soft" ? 660 : toneKey === "chime" ? 1046 : 880;
+  const secondTone = toneKey === "soft" ? 880 : toneKey === "chime" ? 1318.51 : 1174.66;
+  oscillator.frequency.setValueAtTime(firstTone, start);
+  oscillator.frequency.setValueAtTime(secondTone, start + 0.12);
   gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(0.09, start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.005, Math.min(1, volume)) * 0.14, start + 0.02);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.34);
   oscillator.connect(gain);
   gain.connect(context.destination);
@@ -108,7 +122,11 @@ export function SiteNotifications() {
   const [items, setItems] = useState<NotificationRow[]>([]);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [quietUntil, setQuietUntil] = useState<string | null>(null);
+  const [toneKey, setToneKey] = useState("default");
+  const [volume, setVolume] = useState(0.65);
   const [unavailable, setUnavailable] = useState(false);
+  const [preferenceSaveError, setPreferenceSaveError] = useState(false);
+  const preferenceSaveQueue = useRef<Promise<void>>(Promise.resolve());
 
   const loadNotifications = useCallback(
     async (recipientId: string) => {
@@ -165,7 +183,7 @@ export function SiteNotifications() {
           .limit(30),
         db
           .from("notification_preferences")
-          .select("sound_enabled,quiet_until")
+          .select("sound_enabled,tone_key,volume,quiet_until")
           .eq("user_id", userId)
           .maybeSingle(),
       ]);
@@ -180,6 +198,8 @@ export function SiteNotifications() {
       setUnavailable(false);
       setItems((notifications.data ?? []) as NotificationRow[]);
       setSoundEnabled(Boolean(preferences.data?.sound_enabled));
+      setToneKey(preferences.data?.tone_key ?? "default");
+      setVolume(Number(preferences.data?.volume ?? 0.65));
       setQuietUntil(preferences.data?.quiet_until ?? null);
     };
 
@@ -199,7 +219,7 @@ export function SiteNotifications() {
           const incoming = payload.new as NotificationRow;
 
           if (soundEnabled && (!quietUntil || new Date(quietUntil).getTime() <= Date.now())) {
-            playNotificationTone();
+            playNotificationTone(toneKey, volume);
           }
 
           setItems((current) =>
@@ -223,7 +243,39 @@ export function SiteNotifications() {
       active = false;
       void db.removeChannel(channel);
     };
-  }, [db, userId, soundEnabled, quietUntil, loadNotifications]);
+  }, [db, userId, soundEnabled, quietUntil, toneKey, volume, loadNotifications]);
+
+  const saveSoundPreferences = async (patch: Record<string, unknown>) => {
+    if (!userId) return false;
+
+    // Serialize writes so rapid tone, volume and quiet-time changes cannot
+    // finish out of order and overwrite a newer preference.
+    const write = preferenceSaveQueue.current
+      .catch(() => undefined)
+      .then(async () => {
+        const { error } = await db.from("notification_preferences").upsert(
+          {
+            user_id: userId,
+            ...patch,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id" },
+        );
+
+        if (error) throw error;
+      });
+
+    preferenceSaveQueue.current = write.catch(() => undefined);
+
+    try {
+      await write;
+      setPreferenceSaveError(false);
+      return true;
+    } catch {
+      setPreferenceSaveError(true);
+      return false;
+    }
+  };
 
   const toggleSound = async () => {
     if (!userId) return;
@@ -232,21 +284,10 @@ export function SiteNotifications() {
 
     // Start the preview synchronously in the click gesture. Waiting for the
     // network first can lose the browser's transient audio permission.
-    if (next) playNotificationTone();
+    if (next) playNotificationTone(toneKey, volume);
 
-    const { error } = await db.from("notification_preferences").upsert(
-      {
-        user_id: userId,
-        sound_enabled: next,
-        quiet_until: quietUntil,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "user_id" },
-    );
-
-    if (!error) {
-      setSoundEnabled(next);
-    }
+    const saved = await saveSoundPreferences({ sound_enabled: next });
+    if (saved) setSoundEnabled(next);
   };
 
   const markRead = async (id: string) => {
@@ -362,6 +403,74 @@ export function SiteNotifications() {
             ))}
           </ul>
         )}
+        {preferenceSaveError && (
+          <p role="alert" className="px-3 pt-2 text-xs text-destructive">
+            {copy.saveError}
+          </p>
+        )}
+        <div className="grid gap-3 border-t border-border p-3 text-xs">
+          <label className="flex items-center justify-between gap-3">
+            <span>{copy.tone}</span>
+            <select
+              value={toneKey}
+              onChange={(event) => {
+                const value = event.target.value;
+                setToneKey(value);
+                void saveSoundPreferences({ tone_key: value });
+              }}
+              className="min-h-9 rounded-md border border-border bg-background px-2 text-foreground"
+            >
+              <option value="default">Classic</option>
+              <option value="soft">Soft</option>
+              <option value="chime">Chime</option>
+            </select>
+          </label>
+          <label className="grid gap-1">
+            <span className="flex justify-between">
+              <span>{copy.volume}</span>
+              <span>{Math.round(volume * 100)}%</span>
+            </span>
+            <input
+              aria-label={copy.volume}
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={volume}
+              onChange={(event) => setVolume(Number(event.target.value))}
+              onPointerUp={(event) =>
+                void saveSoundPreferences({ volume: Number(event.currentTarget.value) })
+              }
+              onKeyUp={(event) =>
+                void saveSoundPreferences({ volume: Number(event.currentTarget.value) })
+              }
+            />
+          </label>
+          <label className="flex items-center justify-between gap-3">
+            <span>{copy.quietHours}</span>
+            <input
+              aria-label={copy.quietHours}
+              type="datetime-local"
+              value={
+                quietUntil
+                  ? new Date(
+                      new Date(quietUntil).getTime() -
+                        new Date(quietUntil).getTimezoneOffset() * 60000,
+                    )
+                      .toISOString()
+                      .slice(0, 16)
+                  : ""
+              }
+              onChange={(event) => {
+                const value = event.target.value;
+                const next = value ? new Date(value).toISOString() : null;
+                setQuietUntil(next);
+                void saveSoundPreferences({ quiet_until: next });
+              }}
+              className="min-h-9 min-w-0 max-w-[11rem] rounded-md border border-border bg-background px-2 text-foreground"
+            />
+          </label>
+        </div>
         <p className="border-t border-border px-3 py-2 text-[11px] text-muted-foreground">
           {copy.soundHelp}
         </p>
