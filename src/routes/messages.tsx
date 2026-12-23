@@ -70,9 +70,7 @@ function PrivateMessagesPage() {
       return;
     }
 
-    const { data, error } = await callRpc<Conversation[]>(
-      "list_direct_conversations",
-    );
+    const { data, error } = await callRpc<Conversation[]>("list_direct_conversations");
     if (error) {
       setNotice("Messages could not be loaded. Please refresh.");
       setLoading(false);
