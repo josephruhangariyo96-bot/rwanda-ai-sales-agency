@@ -94,7 +94,17 @@ function playNotificationTone(toneKey = "default", volume = 0.65) {
   const AudioContextConstructor = window.AudioContext;
   if (!AudioContextConstructor) return;
 
-  const context = new AudioContextConstructor();
+  let context: AudioContext;
+  try {
+    context = new AudioContextConstructor();
+    // Mobile browsers may create AudioContext in a suspended state. Request
+    // resume synchronously in the user's gesture or active-tab event path.
+    if (context.state === "suspended") {
+      void context.resume().catch(() => void context.close());
+    }
+  } catch {
+    return;
+  }
   const oscillator = context.createOscillator();
   const gain = context.createGain();
   const start = context.currentTime;
