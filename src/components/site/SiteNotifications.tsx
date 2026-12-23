@@ -265,17 +265,17 @@ export function SiteNotifications() {
     const write = preferenceSaveQueue.current
       .catch(() => undefined)
       .then(async () => {
-      const { error } = await db.from("notification_preferences").upsert(
-        {
-          user_id: userId,
-          ...patch,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id" },
-      );
+        const { error } = await db.from("notification_preferences").upsert(
+          {
+            user_id: userId,
+            ...patch,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id" },
+        );
 
-      if (error) throw error;
-    });
+        if (error) throw error;
+      });
 
     preferenceSaveQueue.current = write.catch(() => undefined);
 
