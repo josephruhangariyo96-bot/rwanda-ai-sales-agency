@@ -125,6 +125,7 @@ export function SiteNotifications() {
   const [toneKey, setToneKey] = useState("default");
   const [volume, setVolume] = useState(0.65);
   const [unavailable, setUnavailable] = useState(false);
+  const [preferenceSaveError, setPreferenceSaveError] = useState(false);
 
   const loadNotifications = useCallback(
     async (recipientId: string) => {
@@ -275,19 +276,13 @@ export function SiteNotifications() {
     const { error } = await db.from("notification_preferences").upsert(
       {
         user_id: userId,
-        sound_enabled: soundEnabled,
-        tone_key: toneKey,
-        volume,
-        quiet_until: quietUntil,
         ...patch,
         updated_at: new Date().toISOString(),
       },
       { onConflict: "user_id" },
     );
 
-    if (error) {
-      setUnavailable(true);
-    }
+    setPreferenceSaveError(Boolean(error));
   };
 
   const markRead = async (id: string) => {
@@ -402,6 +397,11 @@ export function SiteNotifications() {
               </li>
             ))}
           </ul>
+        )}
+        {preferenceSaveError && (
+          <p role="alert" className="px-3 pt-2 text-xs text-destructive">
+            {copy.saveError}
+          </p>
         )}
         <div className="grid gap-3 border-t border-border p-3 text-xs">
           <label className="flex items-center justify-between gap-3">
