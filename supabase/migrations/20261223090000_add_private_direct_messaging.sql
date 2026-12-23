@@ -74,6 +74,194 @@ create policy "Participants read messages"
   on public.direct_messages for select to authenticated
   using (public.is_direct_conversation_participant(conversation_id));
 
+
+create or replace function public.find_direct_message_recipient(p_handle text)
+returns table (user_id uuid, display_name text, handle text)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $
+declare
+  v_requester uuid := auth.uid();
+  v_handle text := lower(btrim(coalesce(p_handle, '')));
+begin
+  if v_requester is null then
+    raise exception 'Authentication required' using errcode = '28000';
+  end if;
+  if char_length(v_handle) < 3 or char_length(v_handle) > 32
+     or v_handle !~ '^[a-z0-9_.-]+
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_sender uuid := auth.uid();
+  v_conversation_id uuid;
+begin
+  if v_sender is null then
+    raise exception 'Authentication required' using errcode = '28000';
+  end if;
+  if p_recipient_user_id is null or p_recipient_user_id = v_sender then
+    raise exception 'Choose another valid member' using errcode = '22023';
+  end if;
+  if not exists (select 1 from auth.users u where u.id = p_recipient_user_id) then
+    raise exception 'Member not found' using errcode = '22023';
+  end if;
+
+  perform pg_advisory_xact_lock(
+    hashtextextended(
+      least(v_sender::text, p_recipient_user_id::text) || ':' ||
+      greatest(v_sender::text, p_recipient_user_id::text),
+      0
+    )
+  );
+
+  select c.id into v_conversation_id
+  from public.direct_conversations c
+  where exists (
+    select 1 from public.direct_conversation_participants p
+    where p.conversation_id = c.id and p.user_id = v_sender
+  )
+  and exists (
+    select 1 from public.direct_conversation_participants p
+    where p.conversation_id = c.id and p.user_id = p_recipient_user_id
+  )
+  and (
+    select count(*) from public.direct_conversation_participants p
+    where p.conversation_id = c.id
+  ) = 2
+  order by c.created_at desc
+  limit 1;
+
+  if v_conversation_id is not null then
+    return v_conversation_id;
+  end if;
+
+  if (select count(*) from public.direct_conversations c
+      where c.created_by = v_sender and c.created_at > now() - interval '1 hour') >= 10 then
+    raise exception 'Conversation rate limit reached' using errcode = '54000';
+  end if;
+
+  insert into public.direct_conversations (created_by)
+  values (v_sender) returning id into v_conversation_id;
+
+  insert into public.direct_conversation_participants (conversation_id, user_id)
+  values (v_conversation_id, v_sender), (v_conversation_id, p_recipient_user_id);
+
+  return v_conversation_id;
+end;
+$$;
+
+create or replace function public.send_direct_message(p_conversation_id uuid, p_body text)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_sender uuid := auth.uid();
+  v_message_id uuid;
+  v_body text := btrim(coalesce(p_body, ''));
+begin
+  if v_sender is null then
+    raise exception 'Authentication required' using errcode = '28000';
+  end if;
+  if p_conversation_id is null or char_length(v_body) not between 1 and 4000 then
+    raise exception 'Message must contain 1 to 4000 characters' using errcode = '22023';
+  end if;
+  if not exists (
+    select 1 from public.direct_conversation_participants p
+    where p.conversation_id = p_conversation_id and p.user_id = v_sender
+  ) then
+    raise exception 'Conversation access denied' using errcode = '42501';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended('message:' || v_sender::text, 0));
+  if (select count(*) from public.direct_messages m
+      where m.sender_user_id = v_sender and m.created_at > now() - interval '1 hour') >= 30 then
+    raise exception 'Message rate limit reached' using errcode = '54000';
+  end if;
+
+  insert into public.direct_messages (conversation_id, sender_user_id, body)
+  values (p_conversation_id, v_sender, v_body)
+  returning id into v_message_id;
+  return v_message_id;
+end;
+$$;
+
+revoke all on function public.start_direct_conversation(uuid) from public, anon;
+revoke all on function public.send_direct_message(uuid, text) from public, anon;
+grant execute on function public.start_direct_conversation(uuid) to authenticated;
+grant execute on function public.send_direct_message(uuid, text) to authenticated;
+
+create or replace function public.emit_direct_message_notifications()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_participant record;
+begin
+  update public.direct_conversations
+  set last_message_at = new.created_at
+  where id = new.conversation_id;
+
+  for v_participant in
+    select p.user_id
+    from public.direct_conversation_participants p
+    where p.conversation_id = new.conversation_id
+      and p.user_id <> new.sender_user_id
+  loop
+    insert into public.user_notifications (
+      recipient_user_id, actor_user_id, source_table, source_record_id,
+      event_key, event_type, module_key, title_key, metadata
+    ) values (
+      v_participant.user_id, new.sender_user_id, 'direct_messages', new.id,
+      'created', 'direct_messages.created', 'direct_messages',
+      'notifications.new_message', jsonb_build_object('conversation_id', new.conversation_id)
+    )
+    on conflict (recipient_user_id, source_table, source_record_id, event_key) do nothing;
+  end loop;
+  return new;
+end;
+$$;
+
+revoke all on function public.emit_direct_message_notifications() from public, anon, authenticated;
+drop trigger if exists direct_message_notification_event on public.direct_messages;
+create trigger direct_message_notification_event
+  after insert on public.direct_messages
+  for each row execute function public.emit_direct_message_notifications();
+
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'direct_messages'
+    ) then
+      alter publication supabase_realtime add table public.direct_messages;
+    end if;
+  end if;
+end;
+$$;
+ then
+    raise exception 'Enter a valid member handle' using errcode = '22023';
+  end if;
+
+  return query
+  select p.id, coalesce(nullif(btrim(p.full_name), ''), '@' || p.handle), p.handle
+  from public.profiles p
+  where lower(p.handle) = v_handle
+    and p.id <> v_requester
+  limit 1;
+end;
+$;
+
+revoke all on function public.find_direct_message_recipient(text) from public, anon;
+grant execute on function public.find_direct_message_recipient(text) to authenticated;
+
 create or replace function public.start_direct_conversation(p_recipient_user_id uuid)
 returns uuid
 language plpgsql
