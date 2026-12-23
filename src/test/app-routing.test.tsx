@@ -17,6 +17,7 @@ describe("App routing", () => {
     "/ai-world-studio",
     "/jobs-careers",
     "/crypto-harvest-hub",
+    "/cryptocurrency",
   ])("matches a page for %s instead of falling back to not found", (path) => {
     const router = createRouter({
       routeTree,
