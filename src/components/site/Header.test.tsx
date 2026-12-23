@@ -65,9 +65,15 @@ describe("mobile main navigation", () => {
     mockUseRouterState.mockReturnValue(true);
     render(<Header />);
 
-    expect(screen.queryByRole("navigation", { name: "Main" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Open menu" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Rwanda AI Sales Agency/ })).toHaveAttribute("href", "/");
+    expect(
+      screen.queryByRole("navigation", { name: "Main" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Open menu" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Rwanda AI Sales Agency/ }),
+    ).toHaveAttribute("href", "/");
   });
 
   it("opens the menu and exposes primary module links", () => {
