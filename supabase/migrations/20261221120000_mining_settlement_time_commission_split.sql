@@ -364,7 +364,8 @@ begin
     raise exception 'A stable reference and positive member-share amount are required'
       using errcode = '22023';
   end if;
-  if p_payout_currency not in ('RWF','USDT')
+  if p_payout_currency is null or p_payout_method is null
+    or p_payout_currency not in ('RWF','USDT')
     or (p_payout_currency = 'RWF' and p_payout_method <> 'momo')
     or (p_payout_currency = 'USDT' and p_payout_method <> 'usdt_trc20')
     or length(v_destination) not between 6 and 200 then
@@ -528,7 +529,8 @@ begin
   if v_actor is null or not public.has_role(v_actor,'admin'::public.app_role) then
     raise exception 'Admin access required' using errcode = '42501';
   end if;
-  if p_withdrawal_request_id is null or p_decision not in ('approve','reject','paid') then
+  if p_withdrawal_request_id is null or p_decision is null
+    or p_decision not in ('approve','reject','paid') then
     raise exception 'A valid withdrawal request and decision are required' using errcode = '22023';
   end if;
 
