@@ -1,6 +1,14 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const { mockUseRouterState } = vi.hoisted(() => ({
+  mockUseRouterState: vi.fn(),
+}));
+
+vi.mock("@tanstack/react-router", () => ({
+  useRouterState: mockUseRouterState,
+}));
+
 vi.mock("@/lib/i18n", () => ({
   useI18n: () => ({
     lang: "en",
@@ -47,9 +55,32 @@ vi.mock("./SiteNotifications", () => ({
 
 import { Header } from "./Header";
 
-describe("mobile main navigation", () => {
+describe("site navigation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockUseRouterState.mockImplementation(
+      ({
+        select,
+      }: {
+        select: (state: { location: { pathname: string } }) => boolean;
+      }) => select({ location: { pathname: "/wallet" } }),
+    );
+  });
+
+  it("hides desktop and mobile navigation on the homepage", () => {
+    mockUseRouterState.mockImplementation(
+      ({
+        select,
+      }: {
+        select: (state: { location: { pathname: string } }) => boolean;
+      }) => select({ location: { pathname: "/" } }),
+    );
+
+    render(<Header />);
+
+    expect(screen.queryByRole("button", { name: "Open menu" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Main" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
   });
 
   it("opens the menu and exposes primary module links", () => {
