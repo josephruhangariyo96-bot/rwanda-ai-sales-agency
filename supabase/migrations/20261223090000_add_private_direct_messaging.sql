@@ -43,13 +43,13 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $fn$
   select exists (
     select 1 from public.direct_conversation_participants p
     where p.conversation_id = p_conversation_id
       and p.user_id = auth.uid()
   );
-$;
+$fn$;
 revoke all on function public.is_direct_conversation_participant(uuid) from public, anon;
 grant execute on function public.is_direct_conversation_participant(uuid) to authenticated;
 
