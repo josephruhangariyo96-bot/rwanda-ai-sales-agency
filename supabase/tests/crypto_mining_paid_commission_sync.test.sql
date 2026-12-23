@@ -1,5 +1,5 @@
 begin;
-select plan(9);
+select plan(10);
 
 select ok(to_regprocedure('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)') is not null,
   'admin mining withdrawal review RPC remains available');
@@ -27,6 +27,10 @@ select ok(position('status=''rejected''' in lower(pg_get_functiondef(
 select ok(position('crypto_audit_events' in lower(pg_get_functiondef(
   'public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure
 ))) > 0, 'withdrawal decisions continue to be audited');
+
+select ok(position('p_decision is null' in lower(pg_get_functiondef(
+  'public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure
+))) > 0, 'NULL payout decisions are rejected and cannot fall through to the paid branch');
 
 select * from finish();
 rollback;
