@@ -986,7 +986,7 @@ function CryptoHubPage() {
                     disabled={saving || loading}
                   >
                     <Pickaxe className="mr-2 size-4" />
-                    Mine
+                    {o.access_model === "free" ? "Mine" : "Track"}
                   </Button>
                   {(() => {
                     const participation = participations.find(
