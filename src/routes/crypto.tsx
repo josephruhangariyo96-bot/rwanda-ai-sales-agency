@@ -515,7 +515,9 @@ function CryptoHubPage() {
       return;
     }
     setSelectedParticipationId(participation.id);
-    toast.success("Mine tracker yatangiye. Kora ibisabwa kuri official website; nta mining cyangwa amafaranga byikora.");
+    toast.success(
+      "Mine tracker yatangiye. Kora ibisabwa kuri official website; nta mining cyangwa amafaranga byikora.",
+    );
     await load();
   }
 
