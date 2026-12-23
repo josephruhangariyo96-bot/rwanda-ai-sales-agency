@@ -302,7 +302,7 @@ function PrivateMessagesPage() {
           aria-label={copy.handle}
         />
         <Button onClick={() => void startConversation()} disabled={busy || !handle.trim()}>
-          Start conversation
+          {copy.start}
         </Button>
       </div>
 
@@ -395,16 +395,13 @@ function PrivateMessagesPage() {
             </>
           ) : (
             <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted-foreground">
-              Choose a conversation or start a new one.
+              {copy.choose}
             </div>
           )}
         </section>
       </div>
 
-      <p className="mt-3 text-xs text-muted-foreground">
-        Messages are private to conversation participants under database access controls. Avoid
-        sharing passwords, private keys, or financial secrets.
-      </p>
+      <p className="mt-3 text-xs text-muted-foreground">{copy.privacy}</p>
     </main>
   );
 }
