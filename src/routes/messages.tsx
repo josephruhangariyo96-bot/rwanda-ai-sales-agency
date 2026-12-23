@@ -16,11 +16,9 @@ export const Route = createFileRoute("/messages")({
     }
   },
   head: () =>
-    pageHead(
-      "Private Messages | Rwanda AI Sales Agency",
-      "Private member-to-member messages.",
-      { noindex: true },
-    ),
+    pageHead("Private Messages | Rwanda AI Sales Agency", "Private member-to-member messages.", {
+      noindex: true,
+    }),
   component: PrivateMessagesPage,
 });
 
@@ -41,10 +39,7 @@ type Message = {
 type Member = { user_id: string; display_name: string | null; handle: string };
 type RpcResult<T> = { data: T | null; error: { message: string } | null };
 
-async function callRpc<T>(
-  name: string,
-  args?: Record<string, unknown>,
-): Promise<RpcResult<T>> {
+async function callRpc<T>(name: string, args?: Record<string, unknown>): Promise<RpcResult<T>> {
   const invoke = supabase.rpc as unknown as (
     this: typeof supabase,
     name: string,
@@ -109,10 +104,7 @@ function PrivateMessagesPage() {
     ];
 
     const { data: profiles } = otherIds.length
-      ? await db
-          .from("profiles")
-          .select("id,full_name,handle")
-          .in("id", otherIds)
+      ? await db.from("profiles").select("id,full_name,handle").in("id", otherIds)
       : { data: [] };
 
     const names = new Map(
@@ -201,9 +193,7 @@ function PrivateMessagesPage() {
           const incoming = payload.new as Message;
           if (incoming.conversation_id === selectedId) {
             setMessages((current) =>
-              current.some((item) => item.id === incoming.id)
-                ? current
-                : [...current, incoming],
+              current.some((item) => item.id === incoming.id) ? current : [...current, incoming],
             );
           }
           void loadConversations();
@@ -243,9 +233,7 @@ function PrivateMessagesPage() {
       await loadConversations();
       setSelectedId(started.data);
     } catch (error) {
-      setNotice(
-        error instanceof Error ? error.message : "Could not start conversation.",
-      );
+      setNotice(error instanceof Error ? error.message : "Could not start conversation.");
     } finally {
       setBusy(false);
     }
@@ -267,9 +255,7 @@ function PrivateMessagesPage() {
       await loadMessages(selectedId);
       await loadConversations();
     } catch (error) {
-      setNotice(
-        error instanceof Error ? error.message : "Message could not be sent.",
-      );
+      setNotice(error instanceof Error ? error.message : "Message could not be sent.");
     } finally {
       setBusy(false);
     }
@@ -286,9 +272,7 @@ function PrivateMessagesPage() {
         <MessageCircle className="size-7 text-primary" />
         <div>
           <h1 className="text-2xl font-bold">Private messages</h1>
-          <p className="text-sm text-muted-foreground">
-            Send a private message to another member.
-          </p>
+          <p className="text-sm text-muted-foreground">Send a private message to another member.</p>
         </div>
       </div>
 
@@ -299,26 +283,18 @@ function PrivateMessagesPage() {
           placeholder="Member handle (e.g. joseph)"
           aria-label="Member handle"
         />
-        <Button
-          onClick={() => void startConversation()}
-          disabled={busy || !handle.trim()}
-        >
+        <Button onClick={() => void startConversation()} disabled={busy || !handle.trim()}>
           Start conversation
         </Button>
       </div>
 
       {notice && (
-        <p
-          role="status"
-          className="mb-4 rounded-lg border border-destructive/30 p-3 text-sm"
-        >
+        <p role="status" className="mb-4 rounded-lg border border-destructive/30 p-3 text-sm">
           {notice}
         </p>
       )}
 
-      <div
-        className="grid min-h-[28rem] overflow-hidden rounded-2xl border md:grid-cols-[18rem_1fr]"
-      >
+      <div className="grid min-h-[28rem] overflow-hidden rounded-2xl border md:grid-cols-[18rem_1fr]">
         <aside className="border-b bg-card md:border-b-0 md:border-r">
           <div className="flex items-center justify-between border-b p-3">
             <h2 className="font-semibold">Conversations</h2>
@@ -334,9 +310,7 @@ function PrivateMessagesPage() {
           {loading ? (
             <p className="p-4 text-sm text-muted-foreground">Loading…</p>
           ) : conversations.length === 0 ? (
-            <p className="p-4 text-sm text-muted-foreground">
-              No conversations yet.
-            </p>
+            <p className="p-4 text-sm text-muted-foreground">No conversations yet.</p>
           ) : (
             conversations.map((item) => (
               <button
@@ -347,9 +321,7 @@ function PrivateMessagesPage() {
                   selectedId === item.id ? "bg-accent" : ""
                 }`}
               >
-                <span className="block font-semibold">
-                  {item.otherName || "Member"}
-                </span>
+                <span className="block font-semibold">{item.otherName || "Member"}</span>
                 <span className="text-xs text-muted-foreground">
                   {new Date(item.last_message_at).toLocaleString()}
                 </span>
@@ -362,9 +334,7 @@ function PrivateMessagesPage() {
           {selected ? (
             <>
               <header className="border-b p-4">
-                <h2 className="font-semibold">
-                  {selected.otherName || "Member"}
-                </h2>
+                <h2 className="font-semibold">{selected.otherName || "Member"}</h2>
               </header>
               <div className="flex-1 space-y-3 overflow-y-auto p-4">
                 {messages.map((item) => (
@@ -383,9 +353,7 @@ function PrivateMessagesPage() {
                   </div>
                 ))}
                 {messages.length === 0 && (
-                  <p className="text-sm text-muted-foreground">
-                    No messages yet. Say hello.
-                  </p>
+                  <p className="text-sm text-muted-foreground">No messages yet. Say hello.</p>
                 )}
               </div>
               <form
@@ -402,19 +370,13 @@ function PrivateMessagesPage() {
                   placeholder="Write a message…"
                   aria-label="Message"
                 />
-                <Button
-                  type="submit"
-                  disabled={busy || !body.trim()}
-                  aria-label="Send message"
-                >
+                <Button type="submit" disabled={busy || !body.trim()} aria-label="Send message">
                   <Send className="size-4" />
                 </Button>
               </form>
             </>
           ) : (
-            <div
-              className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted-foreground"
-            >
+            <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted-foreground">
               Choose a conversation or start a new one.
             </div>
           )}
@@ -422,8 +384,8 @@ function PrivateMessagesPage() {
       </div>
 
       <p className="mt-3 text-xs text-muted-foreground">
-        Messages are private to conversation participants under database access
-        controls. Avoid sharing passwords, private keys, or financial secrets.
+        Messages are private to conversation participants under database access controls. Avoid
+        sharing passwords, private keys, or financial secrets.
       </p>
     </main>
   );
