@@ -226,6 +226,38 @@ describe("generateWithConfiguredProviders", () => {
     expect(warn).toHaveBeenCalled();
   });
 
+  it("rejects short configured OpenRouter content and tries a free fallback", async () => {
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ choices: [{ message: { content: "Too short" } }] }), {
+          status: 200,
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            choices: [{ message: { content: "A complete configured-provider fallback result." } }],
+          }),
+          { status: 200 },
+        ),
+      );
+
+    const result = await generateWithConfiguredProviders(
+      input,
+      { openRouterApiKeys: ["router-key"], minContentLength: 30, maxContentLength: 1200 },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({
+      ok: true,
+      content: "A complete configured-provider fallback result.",
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
+    expect(models).toEqual(["openrouter/free", "nvidia/nemotron-3-ultra-550b-a55b:free"]);
+  });
+
   it("returns the last provider failure when every configured provider fails", async () => {
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
