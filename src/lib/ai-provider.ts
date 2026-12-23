@@ -151,7 +151,11 @@ export async function generateWithFreeProviders(
         "liquid/lfm-3-1.7b:free",
       ];
       for (const model of fallbackModels) {
-        const fallback = await generateWithOpenRouter({ ...input, apiKey, model }, fetchImpl);
+        const fallback = enforceContentLength(
+          await generateWithOpenRouter({ ...input, apiKey, model }, fetchImpl),
+          config.minContentLength,
+          config.maxContentLength,
+        );
         if (fallback.ok) return fallback;
         lastResult = fallback;
         if (!isRetryableFreeProviderFailure(fallback.error)) break;
