@@ -75,6 +75,37 @@ create policy "Participants read messages"
   using (public.is_direct_conversation_participant(conversation_id));
 
 
+
+create or replace function public.list_direct_conversations()
+returns table (
+  id uuid,
+  created_at timestamptz,
+  last_message_at timestamptz,
+  other_user_id uuid,
+  other_name text,
+  other_handle text
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select c.id, c.created_at, c.last_message_at, other_p.user_id,
+         coalesce(nullif(btrim(profile.full_name), ''), '@' || profile.handle, 'Member'),
+         profile.handle
+  from public.direct_conversations c
+  join public.direct_conversation_participants mine
+    on mine.conversation_id = c.id and mine.user_id = auth.uid()
+  join public.direct_conversation_participants other_p
+    on other_p.conversation_id = c.id and other_p.user_id <> auth.uid()
+  left join public.profiles profile on profile.id = other_p.user_id
+  order by c.last_message_at desc
+  limit 50;
+$;
+
+revoke all on function public.list_direct_conversations() from public, anon;
+grant execute on function public.list_direct_conversations() to authenticated;
+
 create or replace function public.find_direct_message_recipient(p_handle text)
 returns table (user_id uuid, display_name text, handle text)
 language plpgsql
