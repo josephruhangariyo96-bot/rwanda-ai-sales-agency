@@ -56,7 +56,7 @@ jobs:
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           ready=0
           for attempt in $(seq 1 40); do
-            if curl --silent --fail http://127.0.0.1:4173/ >/dev/null; then
+            if curl --connect-timeout 1 --max-time 3 --silent --fail http://127.0.0.1:4173/ >/dev/null; then
               ready=1
               break
             fi
@@ -69,7 +69,7 @@ jobs:
           fi
           for route in / /cryptocurrency; do
             response="/tmp/rwanda-ai-ssr$(echo "$route" | tr '/' '_').html"
-            status=$(curl --silent --show-error --output "$response" --write-out '%{http_code}' "http://127.0.0.1:4173$route")
+            status=$(curl --connect-timeout 1 --max-time 15 --silent --show-error --output "$response" --write-out '%{http_code}' "http://127.0.0.1:4173$route")
             if [[ "$status" != "200" ]]; then
               echo "::error::SSR route $route returned HTTP $status."
               cat /tmp/rwanda-ai-preview.log
