@@ -19,8 +19,6 @@ create index if not exists direct_conversation_participants_user_idx
   on public.direct_conversation_participants (user_id, conversation_id);
 create index if not exists direct_conversations_recent_idx
   on public.direct_conversations (last_message_at desc);
-create index if not exists direct_messages_conversation_created_idx
-  on public.direct_messages (conversation_id, created_at desc);
 
 create table if not exists public.direct_messages (
   id uuid primary key default gen_random_uuid(),
@@ -30,6 +28,9 @@ create table if not exists public.direct_messages (
   created_at timestamptz not null default now(),
   constraint direct_messages_body_length check (char_length(btrim(body)) between 1 and 4000)
 );
+
+create index if not exists direct_messages_conversation_created_idx
+  on public.direct_messages (conversation_id, created_at desc);
 
 alter table public.direct_conversations enable row level security;
 alter table public.direct_conversation_participants enable row level security;
