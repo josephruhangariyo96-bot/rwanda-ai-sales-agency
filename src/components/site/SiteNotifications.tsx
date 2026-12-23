@@ -426,6 +426,9 @@ export function SiteNotifications() {
               onChange={(event) => {
                 const value = event.target.value;
                 setToneKey(value);
+                // Preview the selected sound directly in the user's interaction.
+                // This respects the browser's audio-activation requirement on mobile.
+                if (soundEnabled) playNotificationTone(value, volume);
                 void saveSoundPreferences({ tone_key: value });
               }}
               className="min-h-9 rounded-md border border-border bg-background px-2 text-foreground"
