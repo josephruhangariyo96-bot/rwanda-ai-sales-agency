@@ -46,6 +46,8 @@ export async function generateWithConfiguredProviders(
     geminiApiKey?: string;
     openRouterApiKeys?: Array<string | undefined>;
     aiGatewayApiKey?: string;
+    minContentLength?: number;
+    maxContentLength?: number;
   },
   fetchImpl: GatewayFetch = fetch,
 ): Promise<GatewayResult> {
@@ -65,7 +67,11 @@ export async function generateWithConfiguredProviders(
     ),
   ];
   for (const apiKey of openRouterKeys) {
-    const result = await generateWithOpenRouter({ ...input, apiKey }, fetchImpl);
+    const result = enforceContentLength(
+      await generateWithOpenRouter({ ...input, apiKey }, fetchImpl),
+      config.minContentLength,
+      config.maxContentLength,
+    );
     if (result.ok) return result;
     lastResult = result;
     if (isRetryableFreeProviderFailure(result.error)) {
