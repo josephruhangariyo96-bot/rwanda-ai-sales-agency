@@ -10,7 +10,9 @@ import { supabase as browserSupabase } from "@/integrations/supabase/client";
  * RPC request; the server phase independently verifies its claims and checks
  * authorization in each handler. Never trust client-supplied user IDs/roles.
  */
-export const requireSupabaseFunctionAuth = createMiddleware({ type: "function" })
+export const requireSupabaseFunctionAuth = createMiddleware({
+  type: "function",
+})
   .client(async ({ next }) => {
     if (typeof window === "undefined") return next();
 
