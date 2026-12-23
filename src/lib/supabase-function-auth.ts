@@ -50,18 +50,17 @@ export const requireSupabaseFunctionAuth = createMiddleware({ type: "function" }
     }
 
     const authenticatedSupabase = createClient<Database>(supabaseUrl, supabasePublishableKey, {
-        global: {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-        auth: {
-          storage: undefined,
-          persistSession: false,
-          autoRefreshToken: false,
+      global: {
+        headers: {
+          Authorization: `Bearer ${token}`,
         },
       },
-    );
+      auth: {
+        storage: undefined,
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    });
 
     const { data, error } = await authenticatedSupabase.auth.getClaims(token);
     if (error || !data?.claims?.sub) {
