@@ -120,9 +120,7 @@ function UnifiedMiningCenterPage() {
               </Link>
             </article>
           </div>
-          <p
-            className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 text-sm leading-6 text-muted-foreground"
-          >
+          <p className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 text-sm leading-6 text-muted-foreground">
             Current availability: the four verified free opportunities in the member dashboard are
             testnet/faucet resources, not cash-paying mining jobs. The F2Pool entry is still pending
             verification for Rwanda; ViaBTC and AntPool are connection targets, not confirmed live
