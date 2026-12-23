@@ -316,7 +316,9 @@ function PrivateMessagesPage() {
         </p>
       )}
 
-      <div className="grid min-h-[28rem] overflow-hidden rounded-2xl border md:grid-cols-[18rem_1fr]">
+      <div
+        className="grid min-h-[28rem] overflow-hidden rounded-2xl border md:grid-cols-[18rem_1fr]"
+      >
         <aside className="border-b bg-card md:border-b-0 md:border-r">
           <div className="flex items-center justify-between border-b p-3">
             <h2 className="font-semibold">Conversations</h2>
