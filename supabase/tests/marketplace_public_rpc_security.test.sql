@@ -3,7 +3,7 @@
 -- Keep their fixed search_path, server-side validation, rate limits, ownership match,
 -- pending-state checks, and idempotency protections from accidental removal.
 begin;
-select plan(15);
+select plan(17);
 
 select ok(
   has_function_privilege('anon','public.create_marketplace_seller_product_order(uuid,text,text,text,integer,text,boolean)','EXECUTE'),
@@ -75,6 +75,28 @@ select ok(
 select ok(
   position('duplicate_reference' in lower(pg_get_functiondef('public.submit_marketplace_order_payment_proof(text,text,text,text)'::regprocedure))) > 0,
   'payment proof rejects reused transaction references'
+);
+
+select ok(
+  exists (
+    select 1
+    from pg_index i
+    join pg_class idx on idx.oid = i.indexrelid
+    where idx.relname = 'marketplace_order_payments_unique_transaction'
+      and i.indrelid = 'public.marketplace_order_payments'::regclass
+      and i.indisunique
+      and pg_get_indexdef(i.indexrelid) ilike '%lower(transaction_reference)%'
+      and pg_get_expr(i.indpred, i.indrelid) ilike '%transaction_reference IS NOT NULL%'
+  ),
+  'database enforces case-insensitive uniqueness for non-null payment transaction references'
+);
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.create_jobs_employer_registration(jsonb,text)',
+    'EXECUTE'
+  ),
+  'Jobs employer registration is not accidentally exposed as a public SECURITY DEFINER RPC'
 );
 
 select * from finish();
