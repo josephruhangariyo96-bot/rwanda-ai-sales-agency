@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -34,6 +35,7 @@ export function LanguageSwitcher() {
 
 export function Header() {
   const { t, lang } = useI18n();
+  const isHomePage = useRouterState({ select: (state) => state.location.pathname === "/" });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const modules = [
@@ -79,6 +81,7 @@ export function Header() {
           </span>
         </a>
 
+        {!isHomePage && (
         <nav aria-label="Main" className="ml-auto hidden items-center gap-1 xl:flex">
           {modules.map((item) => (
             <a
@@ -147,8 +150,9 @@ export function Header() {
             </div>
           </details>
         </nav>
+        )}
 
-        <div className="ml-auto flex min-w-0 shrink items-center gap-1.5 xl:ml-2 sm:gap-2">
+        <div className={`${isHomePage ? "ml-auto" : "ml-auto"} flex min-w-0 shrink items-center gap-1.5 xl:ml-2 sm:gap-2`}>
           <SiteNotifications />
           <div className="hidden sm:block">
             <LanguageSwitcher />
@@ -164,7 +168,7 @@ export function Header() {
           </Button>
 
           {/* A real button keeps the mobile menu reliably tappable on touch devices. */}
-          <div className="relative xl:hidden">
+          {!isHomePage && <div className="relative xl:hidden">
             <button
               type="button"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
@@ -281,7 +285,7 @@ export function Header() {
                 </a>
               </nav>
             )}
-          </div>
+          </div>}
         </div>
       </div>
     </header>
