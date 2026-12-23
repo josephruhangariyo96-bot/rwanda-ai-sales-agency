@@ -85,72 +85,72 @@ export function Header() {
 
         {!isHomePage && (
         <nav aria-label="Main" className="ml-auto hidden items-center gap-1 xl:flex">
-          {modules.map((item) => (
-            <a
-              key={item.to}
-              href={item.to}
-              className="whitespace-nowrap rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              {item.label}
-            </a>
-          ))}
-          <details className="relative">
-            <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground [&::-webkit-details-marker]:hidden">
-              Explore <ChevronDown className="size-4" aria-hidden="true" />
-            </summary>
-            <div className="absolute right-0 top-full z-[70] mt-2 w-64 rounded-xl border border-border bg-background p-2 shadow-xl">
-              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Member account
-              </p>
+            {modules.map((item) => (
               <a
-                href="/auth?portal=member"
-                className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                key={item.to}
+                href={item.to}
+                className="whitespace-nowrap rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
-                Member sign in
+                {item.label}
               </a>
-              <a
-                href="/auth?portal=member&signup=true"
-                className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
-              >
-                Create member account
-              </a>
-              <div className="my-2 border-t border-border" />
-              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Explore Rwanda AI
-              </p>
-              {exploreLinks.map((item) => (
+            ))}
+            <details className="relative">
+              <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground [&::-webkit-details-marker]:hidden">
+                Explore <ChevronDown className="size-4" aria-hidden="true" />
+              </summary>
+              <div className="absolute right-0 top-full z-[70] mt-2 w-64 rounded-xl border border-border bg-background p-2 shadow-xl">
+                <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Member account
+                </p>
                 <a
-                  key={item.to}
-                  href={item.to}
+                  href="/auth?portal=member"
                   className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
-                  {item.label}
+                  Member sign in
                 </a>
-              ))}
-              <div className="my-2 border-t border-border" />
-              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Administrator access
-              </p>
-              <a
-                href="/auth?portal=admin"
-                className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
-              >
-                Admin sign in
-              </a>
-              <a
-                href="/admin"
-                className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
-              >
-                Admin Dashboard
-              </a>
-              <a
-                href="/crypto-mining-admin"
-                className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
-              >
-                Mining Admin Dashboard
-              </a>
-            </div>
-          </details>
+                <a
+                  href="/auth?portal=member&signup=true"
+                  className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                >
+                  Create member account
+                </a>
+                <div className="my-2 border-t border-border" />
+                <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Explore Rwanda AI
+                </p>
+                {exploreLinks.map((item) => (
+                  <a
+                    key={item.to}
+                    href={item.to}
+                    className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+                <div className="my-2 border-t border-border" />
+                <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Administrator access
+                </p>
+                <a
+                  href="/auth?portal=admin"
+                  className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                >
+                  Admin sign in
+                </a>
+                <a
+                  href="/admin"
+                  className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                >
+                  Admin Dashboard
+                </a>
+                <a
+                  href="/crypto-mining-admin"
+                  className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                >
+                  Mining Admin Dashboard
+                </a>
+              </div>
+            </details>
         </nav>
         )}
 
@@ -172,122 +172,122 @@ export function Header() {
           {/* A real button keeps the mobile menu reliably tappable on touch devices. */}
           {!isHomePage && (
             <div className="relative xl:hidden">
-            <button
-              type="button"
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-main-navigation"
-              onClick={() => setMobileMenuOpen((open) => !open)}
-              className="flex min-h-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-md border border-primary bg-primary px-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
-            >
-              {mobileMenuOpen ? (
-                <X className="size-5" aria-hidden="true" />
-              ) : (
-                <Menu className="size-5" aria-hidden="true" />
-              )}
-              <span>{mobileMenuOpen ? "Close" : "Menu"}</span>
-            </button>
-            {mobileMenuOpen && (
-              <nav
-                id="mobile-main-navigation"
-                aria-label="Mobile"
-                className="absolute right-0 top-full z-[70] mt-2 max-h-[calc(100dvh-5rem)] w-[min(92vw,24rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-3 shadow-xl"
+              <button
+                type="button"
+                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-main-navigation"
+                onClick={() => setMobileMenuOpen((open) => !open)}
+                className="flex min-h-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-md border border-primary bg-primary px-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
               >
-                <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Main modules
-                </p>
-                {modules.map((item) => (
+                {mobileMenuOpen ? (
+                  <X className="size-5" aria-hidden="true" />
+                ) : (
+                  <Menu className="size-5" aria-hidden="true" />
+                )}
+                <span>{mobileMenuOpen ? "Close" : "Menu"}</span>
+              </button>
+              {mobileMenuOpen && (
+                <nav
+                  id="mobile-main-navigation"
+                  aria-label="Mobile"
+                  className="absolute right-0 top-full z-[70] mt-2 max-h-[calc(100dvh-5rem)] w-[min(92vw,24rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-3 shadow-xl"
+                >
+                  <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Main modules
+                  </p>
+                  {modules.map((item) => (
+                    <a
+                      key={item.to}
+                      href={item.to}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="block min-h-12 rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
+                    >
+                      {item.label}
+                    </a>
+                  ))}
+                  <div className="my-2 border-t border-border" />
+                  <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Member account
+                  </p>
                   <a
-                    key={item.to}
-                    href={item.to}
+                    href="/auth?portal=member"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block min-h-12 rounded-lg px-3 py-3 text-base font-medium hover:bg-accent"
+                    className="block min-h-11 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-accent"
                   >
-                    {item.label}
+                    Member sign in
                   </a>
-                ))}
-                <div className="my-2 border-t border-border" />
-                <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Member account
-                </p>
-                <a
-                  href="/auth?portal=member"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block min-h-11 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-accent"
-                >
-                  Member sign in
-                </a>
-                <a
-                  href="/auth?portal=member&signup=true"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block min-h-11 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-accent"
-                >
-                  Create member account
-                </a>
-                <div className="my-2 border-t border-border" />
-                <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Explore
-                </p>
-                {exploreLinks.map((item) => (
                   <a
-                    key={item.to}
-                    href={item.to}
+                    href="/auth?portal=member&signup=true"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                    className="block min-h-11 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-accent"
                   >
-                    {item.label}
+                    Create member account
                   </a>
-                ))}
-                <div className="my-2 border-t border-border" />
-                <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Administrator access
-                </p>
-                <a
-                  href="/auth?portal=admin"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent"
-                >
-                  Admin sign in
-                </a>
-                <a
-                  href="/admin"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent"
-                >
-                  Admin Dashboard
-                </a>
-                <a
-                  href="/crypto-mining-admin"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent"
-                >
-                  Mining Admin Dashboard
-                </a>
-                <div className="my-2 border-t border-border" />
-                <a
-                  href="/brief"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
-                >
-                  {t.nav.brief}
-                </a>
-                <a
-                  href="/pay"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
-                >
-                  {t.nav.pay}
-                </a>
-                <a
-                  href={WHATSAPP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 flex min-h-12 items-center gap-2 rounded-lg bg-whatsapp px-3 py-3 font-medium text-whatsapp-foreground"
-                >
-                  <WhatsAppIcon /> {t.cta.whatsapp}
-                </a>
-              </nav>
-            )}
+                  <div className="my-2 border-t border-border" />
+                  <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Explore
+                  </p>
+                  {exploreLinks.map((item) => (
+                    <a
+                      key={item.to}
+                      href={item.to}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                    >
+                      {item.label}
+                    </a>
+                  ))}
+                  <div className="my-2 border-t border-border" />
+                  <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Administrator access
+                  </p>
+                  <a
+                    href="/auth?portal=admin"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent"
+                  >
+                    Admin sign in
+                  </a>
+                  <a
+                    href="/admin"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent"
+                  >
+                    Admin Dashboard
+                  </a>
+                  <a
+                    href="/crypto-mining-admin"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block min-h-11 rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent"
+                  >
+                    Mining Admin Dashboard
+                  </a>
+                  <div className="my-2 border-t border-border" />
+                  <a
+                    href="/brief"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
+                  >
+                    {t.nav.brief}
+                  </a>
+                  <a
+                    href="/pay"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-accent"
+                  >
+                    {t.nav.pay}
+                  </a>
+                  <a
+                    href={WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 flex min-h-12 items-center gap-2 rounded-lg bg-whatsapp px-3 py-3 font-medium text-whatsapp-foreground"
+                  >
+                    <WhatsAppIcon /> {t.cta.whatsapp}
+                  </a>
+                </nav>
+              )}
             </div>
           )}
         </div>
