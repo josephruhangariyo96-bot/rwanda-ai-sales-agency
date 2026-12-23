@@ -15,7 +15,7 @@ declare
   v_settings public.site_settings%rowtype;
   v_hash text;
 begin
-  if length(v_email)>254 or v_email !~* '^[A-Z0-9._%+\\-]+@[A-Z0-9.\\-]+\\.[A-Z]{2,}$' then
+  if length(v_email)>254 or v_email !~* '^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$' then
     return jsonb_build_object('ok',false,'error','not_found');
   end if;
   v_hash := encode(extensions.digest(v_email,'sha256'),'hex');
@@ -72,7 +72,7 @@ declare
   v_tx text := btrim(coalesce(p_transaction_reference,''));
 begin
   if length(v_email)>254
-     or v_email !~* '^[A-Z0-9._%+\\-]+@[A-Z0-9.\\-]+\\.[A-Z]{2,}$'
+     or v_email !~* '^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$'
      or length(v_tx)<8 or length(v_tx)>180 then
     return jsonb_build_object('ok',false,'error','invalid_input');
   end if;
