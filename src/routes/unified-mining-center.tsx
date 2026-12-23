@@ -49,7 +49,7 @@ export const Route = createFileRoute("/unified-mining-center")({
   head: () =>
     pageHead(
       "Unified Mining Center",
-      "Mobile access to mining rentals, memberships, free opportunities and separate admin mining.",
+      "Mining rentals, memberships, free opportunities and admin mining.",
       "/unified-mining-center",
     ),
   component: UnifiedMiningCenterPage,
@@ -58,14 +58,17 @@ export const Route = createFileRoute("/unified-mining-center")({
 function UnifiedMiningCenterPage() {
   return (
     <>
-      <PageHeader title="Unified Mining Center" subtitle="Mining tools for members and admins." />
+      <PageHeader
+        title="Unified Mining Center"
+        subtitle="Mining tools for members and admins."
+      />
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
         <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5">
           <h2 className="font-semibold">Verified activity, separate balances</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             Estimates and pending claims are not income. Only provider-confirmed payouts with
-            evidence can become settled funds. Membership and contract principal are not mining
-            profit. No hashrate, rental availability or return is guaranteed.
+            evidence can become settled funds. Membership and contract principal are not
+            mining profit. No hashrate, rental availability or return is guaranteed.
           </p>
         </section>
 
@@ -75,8 +78,8 @@ function UnifiedMiningCenterPage() {
               Choose the easiest way to get started
             </h2>
             <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
-              You can manage every option from your phone. Choose a path based on the equipment and
-              costs you actually have; none of these paths guarantees income.
+              You can manage every option from your phone. Choose a path based on the
+              equipment and costs you actually have; none of these paths guarantees income.
             </p>
           </div>
           <div className="grid gap-4 md:grid-cols-3">
@@ -85,8 +88,8 @@ function UnifiedMiningCenterPage() {
               <h3 className="mt-3 font-semibold">1. Start free — no miner needed</h3>
               <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
                 Use your phone or computer to learn, complete eligible testnet tasks and try
-                official faucets. Testnet tokens and points are not cash and normally cannot be
-                withdrawn as real money.
+                official faucets. Testnet tokens and points are not cash and normally
+                cannot be withdrawn as real money.
               </p>
               <Link
                 to="/crypto-harvest-hub"
@@ -100,8 +103,8 @@ function UnifiedMiningCenterPage() {
               <h3 className="mt-3 font-semibold">2. Use your own ASIC miner</h3>
               <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
                 If you own a compatible SHA-256 Antminer, connect it to a pool account such as
-                F2Pool, ViaBTC or AntPool using the manufacturer's setup guide. The phone is for
-                monitoring; the ASIC does the mining. Confirm pool access, electricity cost,
+                F2Pool, ViaBTC or AntPool using the manufacturer's setup guide. The phone
+                is for monitoring; the ASIC does the mining. Confirm pool access, electricity cost,
                 worker shares and payout threshold before relying on earnings.
               </p>
               <Link
@@ -115,9 +118,9 @@ function UnifiedMiningCenterPage() {
               <ShieldCheck className="size-6 text-primary" aria-hidden="true" />
               <h3 className="mt-3 font-semibold">3. Consider a verified rental</h3>
               <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
-                Only consider a contract after the provider, real hardware, hashrate, location,
-                contract, total fees, payout rules and Rwanda eligibility have been independently
-                checked. Do not pay an individual or rely on promised fixed returns.
+                Only consider a contract after the provider, real hardware, hashrate,
+                location, contract, total fees, payout rules and Rwanda eligibility have
+                been independently checked. Do not pay an individual or rely on promised fixed returns.
               </p>
               <Link
                 to="/crypto-contracts"
@@ -128,11 +131,11 @@ function UnifiedMiningCenterPage() {
             </article>
           </div>
           <p className="rounded-xl border p-4 text-sm text-muted-foreground">
-            Current availability: the four verified free opportunities in the member dashboard are
-            testnet/faucet resources, not cash-paying mining jobs. The F2Pool entry is still pending
-            verification for Rwanda; ViaBTC and AntPool are connection targets, not confirmed live
-            integrations. No member mining payouts or active member mining settlements are recorded
-            in production yet.
+            Current availability: the four verified free opportunities in the member dashboard
+            are testnet/faucet resources, not cash-paying mining jobs. The F2Pool entry is still
+            pending verification for Rwanda; ViaBTC and AntPool are connection targets, not
+            confirmed live integrations. No member mining payouts or active member mining
+            settlements are recorded in production yet.
           </p>
         </section>
 
@@ -146,7 +149,9 @@ function UnifiedMiningCenterPage() {
               <article key={href} className="flex flex-col rounded-2xl border bg-card p-5">
                 <Icon className="size-6 text-primary" />
                 <h2 className="mt-3 font-semibold">{title}</h2>
-                <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">{description}</p>
+                <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
+                  {description}
+                </p>
                 <Link
                   to={href}
                   className="mt-4 inline-flex items-center gap-2 font-semibold text-primary"
@@ -164,14 +169,14 @@ function UnifiedMiningCenterPage() {
             <h2 className="font-semibold">Pool and free opportunity checks</h2>
           </div>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            ViaBTC, F2Pool and AntPool are connection targets, not proof of active mining or rental
-            availability. Verify provider identity, written contract, Rwanda eligibility, all fees
-            and payout evidence before payment.
+            ViaBTC, F2Pool and AntPool are connection targets, not proof of active mining
+            or rental availability. Verify provider identity, written contract, Rwanda
+            eligibility, all fees and payout evidence before payment.
           </p>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             The daily free-source monitor checks website reachability only. It does not claim
-            rewards, convert testnet tokens or transfer money. Cash rewards require confirmation and
-            verifiable payout evidence from the provider.
+            rewards, convert testnet tokens or transfer money. Cash rewards require
+            confirmation and verifiable payout evidence from the provider.
           </p>
         </section>
       </main>
