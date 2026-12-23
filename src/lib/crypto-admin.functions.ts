@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseFunctionAuth } from "@/lib/supabase-function-auth";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { getAdmin } from "@/lib/public.server";
@@ -109,7 +109,7 @@ const opportunitySchema = z
   );
 
 export const listCryptoAdminData = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .handler(async ({ context }) => {
     await assertCryptoAdmin(context);
     // The generated client types may predate the crypto tables; RLS remains enabled as a second boundary.
@@ -204,7 +204,7 @@ export const listCryptoAdminData = createServerFn({ method: "GET" })
   });
 
 export const saveCryptoOpportunity = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((d: unknown) => opportunitySchema.parse(d))
   .handler(async ({ context, data }) => {
     await assertCryptoAdmin(context);
@@ -257,7 +257,7 @@ export const saveCryptoOpportunity = createServerFn({ method: "POST" })
   });
 
 export const updateCryptoWithdrawal = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((d: unknown) =>
     z
       .object({
@@ -299,7 +299,7 @@ const verifiedCommissionSchema = z.object({
 });
 
 export const createVerifiedReferralCommission = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((d: unknown) => verifiedCommissionSchema.parse(d))
   .handler(async ({ context, data }) => {
     await assertCryptoAdmin(context);
@@ -317,7 +317,7 @@ export const createVerifiedReferralCommission = createServerFn({ method: "POST" 
   });
 
 export const updateReferralCommission = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((d: unknown) =>
     z
       .object({
@@ -356,7 +356,7 @@ const rewardClaimReviewSchema = z
   );
 
 export const reviewCryptoRewardClaim = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((d: unknown) => rewardClaimReviewSchema.parse(d))
   .handler(async ({ context, data }) => {
     await assertCryptoAdmin(context);
@@ -375,7 +375,7 @@ export const reviewCryptoRewardClaim = createServerFn({ method: "POST" })
   });
 
 export const triggerCryptoAiScan = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .handler(async ({ context }) => {
     await assertCryptoAdmin(context);
     const cronSecret = process.env.CRON_SECRET;
