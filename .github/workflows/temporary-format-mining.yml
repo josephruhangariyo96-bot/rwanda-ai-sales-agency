@@ -1,9 +1,9 @@
 name: Temporary format mining route
 
 on:
-  push:
+  pull_request:
     branches:
-      - feat/mining-center-member-quick-start
+      - main
 
 permissions:
   contents: write
