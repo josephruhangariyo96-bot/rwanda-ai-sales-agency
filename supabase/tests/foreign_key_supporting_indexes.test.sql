@@ -1,5 +1,5 @@
 begin;
-select plan(16);
+select plan(18);
 
 -- Prove each targeted FK column is covered by the leading key of a valid,
 -- ready, non-partial index. Merely checking that a named index exists is not
@@ -44,7 +44,9 @@ from (values
   ('public.owner_mining_devices', 'created_by'),
   ('public.wallet_conversion_quotes', 'created_by'),
   ('public.wallet_withdrawal_requests', 'conversion_quote_id'),
-  ('public.marketplace_order_payments', 'order_id')
+  ('public.marketplace_order_payments', 'order_id'),
+  ('public.direct_conversations', 'created_by'),
+  ('public.direct_messages', 'sender_user_id')
 ) as expected(table_name, column_name);
 
 select * from finish();
