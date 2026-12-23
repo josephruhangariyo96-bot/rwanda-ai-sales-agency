@@ -15,7 +15,8 @@ The authenticated `/messages` route provides one-to-one member conversations ins
 ## User experience
 
 - Members open **Private Messages** from the shared site navigation after signing in.
-- Start a conversation using the recipient's member handle.
+- Start a conversation using the recipient's unique member handle. The lookup RPC returns only the matching member's public display name and handle; it does not expose phone numbers or email addresses.
+- The inbox obtains conversation counterpart labels through a participant-scoped database RPC rather than broad profile-table access.
 - The shared notification inbox links directly to `/messages` for message alerts. The existing opt-in browser tone is subject to browser audio permission/user gesture and requires the website to be open.
 
 ## Limitations and release checks
