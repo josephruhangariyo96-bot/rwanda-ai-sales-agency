@@ -487,7 +487,8 @@ function CryptoHubPage() {
           opportunity_id: opportunity.id,
           activity_date: activityDate,
           activity_type: "opportunity_start",
-          member_note: "Started from the Mine button; complete the provider's official task.",
+          member_note:
+            "Started from the Mine button; complete the provider's official task.",
         },
         {
           onConflict: "user_id,opportunity_id,activity_date",
@@ -510,7 +511,9 @@ function CryptoHubPage() {
       .maybeSingle();
     setSaving(false);
     if (lookupError || !participation?.id) {
-      toast.error("Opportunity yatangiye ariko activity ntiyashoboye kuboneka. Ongera refresh.");
+      toast.error(
+        "Opportunity yatangiye ariko activity ntiyashoboye kuboneka. Ongera refresh.",
+      );
       await load();
       return;
     }
@@ -995,7 +998,9 @@ function CryptoHubPage() {
                       (item) => item.opportunity_id === o.id,
                     );
                     const existingClaim = participation
-                      ? rewardClaims.find((claim) => claim.participation_id === participation.id)
+                      ? rewardClaims.find(
+                          (claim) => claim.participation_id === participation.id,
+                        )
                       : null;
                     if (!participation) return null;
                     if (existingClaim) {
@@ -1312,7 +1317,11 @@ function CryptoHubPage() {
             Tanga gihamya ya provider cyangwa blockchain transaction. Ntushyiremo seed phrase,
             private key cyangwa password. Admin agomba kubanza kugenzura.
           </p>
-          <form id="reward-claim-form" onSubmit={submitRewardClaim} className="mt-4 grid gap-3">
+          <form
+            id="reward-claim-form"
+            onSubmit={submitRewardClaim}
+            className="mt-4 grid gap-3"
+          >
             <div>
               <Label htmlFor="claim-participation">Related activity</Label>
               <select
