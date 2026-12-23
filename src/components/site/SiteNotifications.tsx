@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell, CheckCheck, Volume2, VolumeX } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -126,6 +126,7 @@ export function SiteNotifications() {
   const [volume, setVolume] = useState(0.65);
   const [unavailable, setUnavailable] = useState(false);
   const [preferenceSaveError, setPreferenceSaveError] = useState(false);
+  const preferenceSaveQueue = useRef<Promise<void>>(Promise.resolve());
 
   const loadNotifications = useCallback(
     async (recipientId: string) => {
@@ -244,6 +245,36 @@ export function SiteNotifications() {
     };
   }, [db, userId, soundEnabled, quietUntil, toneKey, volume, loadNotifications]);
 
+  const saveSoundPreferences = async (patch: Record<string, unknown>) => {
+    if (!userId) return false;
+
+    // Serialize writes so rapid tone, volume and quiet-time changes cannot
+    // finish out of order and overwrite a newer preference.
+    const write = preferenceSaveQueue.current.catch(() => undefined).then(async () => {
+      const { error } = await db.from("notification_preferences").upsert(
+        {
+          user_id: userId,
+          ...patch,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id" },
+      );
+
+      if (error) throw error;
+    });
+
+    preferenceSaveQueue.current = write.catch(() => undefined);
+
+    try {
+      await write;
+      setPreferenceSaveError(false);
+      return true;
+    } catch {
+      setPreferenceSaveError(true);
+      return false;
+    }
+  };
+
   const toggleSound = async () => {
     if (!userId) return;
 
@@ -253,34 +284,8 @@ export function SiteNotifications() {
     // network first can lose the browser's transient audio permission.
     if (next) playNotificationTone(toneKey, volume);
 
-    const { error } = await db.from("notification_preferences").upsert(
-      {
-        user_id: userId,
-        sound_enabled: next,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "user_id" },
-    );
-
-    setPreferenceSaveError(Boolean(error));
-    if (!error) {
-      setSoundEnabled(next);
-    }
-  };
-
-  const saveSoundPreferences = async (patch: Record<string, unknown>) => {
-    if (!userId) return;
-
-    const { error } = await db.from("notification_preferences").upsert(
-      {
-        user_id: userId,
-        ...patch,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "user_id" },
-    );
-
-    setPreferenceSaveError(Boolean(error));
+    const saved = await saveSoundPreferences({ sound_enabled: next });
+    if (saved) setSoundEnabled(next);
   };
 
   const markRead = async (id: string) => {
