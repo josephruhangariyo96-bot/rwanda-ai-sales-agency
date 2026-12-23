@@ -250,7 +250,9 @@ export function SiteNotifications() {
 
     // Serialize writes so rapid tone, volume and quiet-time changes cannot
     // finish out of order and overwrite a newer preference.
-    const write = preferenceSaveQueue.current.catch(() => undefined).then(async () => {
+    const write = preferenceSaveQueue.current
+      .catch(() => undefined)
+      .then(async () => {
       const { error } = await db.from("notification_preferences").upsert(
         {
           user_id: userId,
