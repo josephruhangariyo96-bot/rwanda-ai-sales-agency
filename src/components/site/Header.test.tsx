@@ -134,6 +134,8 @@ describe("mobile main navigation", () => {
     });
     fireEvent.click(moduleLink);
 
-    expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("navigation", { name: "Mobile" }),
+    ).not.toBeInTheDocument();
   });
 });
