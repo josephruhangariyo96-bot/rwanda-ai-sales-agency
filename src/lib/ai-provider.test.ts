@@ -415,6 +415,38 @@ describe("generateWithFreeProviders", () => {
     );
   });
 
+  it("rejects too-short free fallback content and continues to the next free model", async () => {
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ choices: [{ message: { content: "tiny" } }] }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: "A sufficiently complete response." } }] }),
+          { status: 200 },
+        ),
+      );
+
+    const result = await generateWithFreeProviders(
+      input,
+      { openRouterApiKeys: ["router-key"], minContentLength: 12, maxContentLength: 100 },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({ ok: true, content: "A sufficiently complete response." });
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+    const models = fetchImpl.mock.calls.map((call) => JSON.parse(String(call[1].body)).model);
+    expect(models).toEqual([
+      "openrouter/free",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "nvidia/nemotron-3.5-lightning:free",
+    ]);
+  });
+
   it("tries the next free model after a transient provider HTTP error", async () => {
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
