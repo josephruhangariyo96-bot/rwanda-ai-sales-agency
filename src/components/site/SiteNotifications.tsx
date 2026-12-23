@@ -9,7 +9,7 @@ type NotificationRow = {
   title_key: string;
   module_key: string;
   event_type: string;
-  metadata: { status?: string } | null;
+  metadata: { status?: string; conversation_id?: string } | null;
   is_read: boolean;
   created_at: string;
 };
@@ -22,6 +22,8 @@ const COPY = {
     disable: "Mute sound",
     markRead: "Mark as read",
     received: "A new request was received",
+    newMessage: "You received a private message",
+    openMessages: "Open messages",
     changed: "A request status changed",
     status: "Status",
     soundHelp: "Sound plays only while this site is open.",
@@ -40,6 +42,8 @@ const COPY = {
     disable: "Couper le son",
     markRead: "Marquer comme lu",
     received: "Une nouvelle demande a été reçue",
+    newMessage: "Vous avez reçu un message privé",
+    openMessages: "Ouvrir les messages",
     changed: "Le statut d'une demande a changé",
     status: "Statut",
     soundHelp: "Le son fonctionne uniquement lorsque ce site est ouvert.",
@@ -58,6 +62,8 @@ const COPY = {
     disable: "Zimya ijwi",
     markRead: "Shyira ko wasomye",
     received: "Hari ubusabe bushya bwakiriwe",
+    newMessage: "Wakiriye ubutumwa bwihariye",
+    openMessages: "Fungura ubutumwa",
     changed: "Imiterere y'ubusabe yarahindutse",
     status: "Imiterere",
     soundHelp: "Ijwi rikora gusa igihe uru rubuga rufunguye.",
@@ -259,6 +265,7 @@ export function SiteNotifications() {
   const unread = items.filter((item) => !item.is_read).length;
 
   const moduleLabel = (moduleKey: string) => {
+    if (moduleKey === "direct_messages") return copy.openMessages;
     if (moduleKey === "wallet") return copy.wallet;
     if (moduleKey === "ai_market_place") return copy.market;
     if (moduleKey === "crypto_harvest_hub") return copy.mining;
@@ -312,12 +319,18 @@ export function SiteNotifications() {
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold">
-                      {item.title_key === "notifications.request_status_changed"
-                        ? copy.changed
-                        : copy.received}
+                      {item.title_key === "notifications.new_message"
+                        ? copy.newMessage
+                        : item.title_key === "notifications.request_status_changed"
+                          ? copy.changed
+                          : copy.received}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {moduleLabel(item.module_key)} · {copy.status}: {item.metadata?.status ?? "—"}
+                      {item.module_key === "direct_messages" ? (
+                        <a href="/messages" className="font-medium text-primary underline">{copy.openMessages}</a>
+                      ) : (
+                        <>{moduleLabel(item.module_key)} · {copy.status}: {item.metadata?.status ?? "—"}</>
+                      )}
                     </p>
                     <time
                       className="mt-1 block text-[11px] text-muted-foreground"
