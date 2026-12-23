@@ -416,25 +416,16 @@ describe("generateWithFreeProviders", () => {
   });
 
   it("rejects too-short free fallback content and continues to the next free model", async () => {
+    const jsonResponse = (content: string) =>
+      new Response(
+        JSON.stringify({ choices: [{ message: { content } }] }),
+        { status: 200 },
+      );
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), { status: 200 }),
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({ choices: [{ message: { content: "tiny" } }] }),
-          { status: 200 },
-        ),
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            choices: [{ message: { content: "A sufficiently complete response." } }],
-          }),
-          { status: 200 },
-        ),
-      );
+      .mockResolvedValueOnce(jsonResponse(""))
+      .mockResolvedValueOnce(jsonResponse("tiny"))
+      .mockResolvedValueOnce(jsonResponse("A sufficiently complete response."));
 
     const result = await generateWithFreeProviders(
       input,
