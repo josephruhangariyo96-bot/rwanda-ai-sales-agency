@@ -1,6 +1,6 @@
 -- Regression coverage for bounded stale-attempt cleanup in both guest payment paths.
 begin;
-select plan(8);
+select plan(11);
 
 select ok(
   exists (
@@ -40,6 +40,19 @@ select ok(
   has_function_privilege('anon','public.lookup_marketplace_order_payment(text,text)','EXECUTE')
   and has_function_privilege('anon','public.submit_marketplace_order_payment_proof(text,text,text,text)','EXECUTE'),
   'guest lookup and proof submission remain available'
+);
+
+select ok(
+  position('invalid_payer_number' in lower(pg_get_functiondef('public.submit_marketplace_order_payment_proof(text,text,text,text)'::regprocedure))) > 0,
+  'MoMo proof requires a Rwanda-format payer number'
+);
+select ok(
+  position('unexpected_payer_number' in lower(pg_get_functiondef('public.submit_marketplace_order_payment_proof(text,text,text,text)'::regprocedure))) > 0,
+  'crypto proof rejects a MoMo payer number'
+);
+select ok(
+  position('payer_number=case when v_payment.method' in lower(pg_get_functiondef('public.submit_marketplace_order_payment_proof(text,text,text,text)'::regprocedure))) > 0,
+  'stored payer number is method-aware'
 );
 
 select * from finish();
