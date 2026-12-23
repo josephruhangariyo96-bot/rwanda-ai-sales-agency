@@ -26,8 +26,9 @@ type Conversation = {
   id: string;
   created_at: string;
   last_message_at: string;
-  otherUser?: string;
-  otherName?: string;
+  other_user_id: string;
+  other_name: string;
+  other_handle: string | null;
 };
 type Message = {
   id: string;
@@ -36,7 +37,7 @@ type Message = {
   body: string;
   created_at: string;
 };
-type Member = { user_id: string; display_name: string | null; handle: string };
+type Member = { user_id: string; display_name: string; handle: string };
 type RpcResult<T> = { data: T | null; error: { message: string } | null };
 
 async function callRpc<T>(name: string, args?: Record<string, unknown>): Promise<RpcResult<T>> {
@@ -64,77 +65,21 @@ function PrivateMessagesPage() {
     const { data: auth } = await db.auth.getUser();
     const id = auth.user?.id ?? "";
     setUserId(id);
-    if (!id) return;
+    if (!id) {
+      setLoading(false);
+      return;
+    }
 
-    const { data, error } = await db
-      .from("direct_conversations")
-      .select("id,created_at,last_message_at")
-      .order("last_message_at", { ascending: false })
-      .limit(50);
-
+    const { data, error } = await callRpc<Conversation[]>(
+      "list_direct_conversations",
+    );
     if (error) {
       setNotice("Messages could not be loaded. Please refresh.");
       setLoading(false);
       return;
     }
 
-    const rows = (data ?? []) as Conversation[];
-    if (!rows.length) {
-      setConversations([]);
-      setLoading(false);
-      return;
-    }
-
-    const ids = rows.map((row) => row.id);
-    const { data: participants } = await db
-      .from("direct_conversation_participants")
-      .select("conversation_id,user_id")
-      .in("conversation_id", ids);
-
-    const participantRows = (participants ?? []) as {
-      conversation_id: string;
-      user_id: string;
-    }[];
-    const otherIds = [
-      ...new Set(
-        participantRows
-          .filter((participant) => participant.user_id !== id)
-          .map((participant) => participant.user_id),
-      ),
-    ];
-
-    const { data: profiles } = otherIds.length
-      ? await db.from("profiles").select("id,full_name,handle").in("id", otherIds)
-      : { data: [] };
-
-    const names = new Map(
-      (
-        (profiles ?? []) as {
-          id: string;
-          full_name: string | null;
-          handle: string | null;
-        }[]
-      ).map((profile) => [
-        profile.id,
-        profile.full_name || (profile.handle ? "@" + profile.handle : "Member"),
-      ]),
-    );
-    const otherByConversation = new Map(
-      participantRows
-        .filter((participant) => participant.user_id !== id)
-        .map((participant) => [participant.conversation_id, participant.user_id]),
-    );
-
-    setConversations(
-      rows.map((row) => {
-        const otherUser = otherByConversation.get(row.id);
-        return {
-          ...row,
-          otherUser,
-          otherName: otherUser ? names.get(otherUser) : "Member",
-        };
-      }),
-    );
+    setConversations(data ?? []);
     setLoading(false);
   }, [db]);
 
@@ -212,7 +157,7 @@ function PrivateMessagesPage() {
     setBusy(true);
     setNotice("");
     try {
-      const found = await callRpc<Member[]>("wallet_find_member", {
+      const found = await callRpc<Member[]>("find_direct_message_recipient", {
         p_handle: handle.trim(),
       });
       if (found.error) throw new Error(found.error.message);
@@ -321,7 +266,7 @@ function PrivateMessagesPage() {
                   selectedId === item.id ? "bg-accent" : ""
                 }`}
               >
-                <span className="block font-semibold">{item.otherName || "Member"}</span>
+                <span className="block font-semibold">{item.other_name || "Member"}</span>
                 <span className="text-xs text-muted-foreground">
                   {new Date(item.last_message_at).toLocaleString()}
                 </span>
@@ -334,7 +279,7 @@ function PrivateMessagesPage() {
           {selected ? (
             <>
               <header className="border-b p-4">
-                <h2 className="font-semibold">{selected.otherName || "Member"}</h2>
+                <h2 className="font-semibold">{selected.other_name || "Member"}</h2>
               </header>
               <div className="flex-1 space-y-3 overflow-y-auto p-4">
                 {messages.map((item) => (
