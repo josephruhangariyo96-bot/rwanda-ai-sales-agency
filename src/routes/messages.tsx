@@ -48,7 +48,6 @@ async function callRpc<T>(name: string, args?: Record<string, unknown>): Promise
   return invoke.call(supabase, name, args);
 }
 
-// prettier-ignore
 function PrivateMessagesPage() {
   const db = supabase as unknown as SupabaseClient;
   const [userId, setUserId] = useState("");
