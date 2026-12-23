@@ -94,7 +94,35 @@ begin
     raise exception 'Member not found' using errcode = '22023';
   end if;
 
-  perform pg_advisory_xact_lock(hashtextextended(v_sender::text || ':' || p_recipient_user_id::text, 0));
+  perform pg_advisory_xact_lock(
+    hashtextextended(
+      least(v_sender::text, p_recipient_user_id::text) || ':' ||
+      greatest(v_sender::text, p_recipient_user_id::text),
+      0
+    )
+  );
+
+  select c.id into v_conversation_id
+  from public.direct_conversations c
+  where exists (
+    select 1 from public.direct_conversation_participants p
+    where p.conversation_id = c.id and p.user_id = v_sender
+  )
+  and exists (
+    select 1 from public.direct_conversation_participants p
+    where p.conversation_id = c.id and p.user_id = p_recipient_user_id
+  )
+  and (
+    select count(*) from public.direct_conversation_participants p
+    where p.conversation_id = c.id
+  ) = 2
+  order by c.created_at desc
+  limit 1;
+
+  if v_conversation_id is not null then
+    return v_conversation_id;
+  end if;
+
   if (select count(*) from public.direct_conversations c
       where c.created_by = v_sender and c.created_at > now() - interval '1 hour') >= 10 then
     raise exception 'Conversation rate limit reached' using errcode = '54000';
