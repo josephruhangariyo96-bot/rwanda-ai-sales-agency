@@ -57,8 +57,9 @@ select ok(
 );
 
 select ok(
-  lower(pg_get_functiondef('public.lookup_marketplace_order_payment(text,text)'::regprocedure))
-    ~ '(?s)p\\.reference\\s*=.*lower\\(o\\.customer_email\\)\\s*=\\s*v_email',
+  position('where p.reference =' in lower(pg_get_functiondef('public.lookup_marketplace_order_payment(text,text)'::regprocedure))) > 0
+  and position('and lower(o.customer_email) = v_email' in lower(pg_get_functiondef('public.lookup_marketplace_order_payment(text,text)'::regprocedure)))
+    > position('where p.reference =' in lower(pg_get_functiondef('public.lookup_marketplace_order_payment(text,text)'::regprocedure))),
   'payment lookup matches the payment reference and customer email in the same query'
 );
 select ok(
