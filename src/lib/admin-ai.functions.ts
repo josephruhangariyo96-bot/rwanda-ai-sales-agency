@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseFunctionAuth } from "@/lib/supabase-function-auth";
 import { checkConfiguredProviderHealth, generateWithConfiguredProviders } from "./ai-provider";
 
 const adminAiSchema = z.object({
@@ -35,7 +35,7 @@ const adminAiSchema = z.object({
 const recentAdminCalls = new Map<string, number[]>();
 
 export const generateAdminAi = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .inputValidator((value: unknown) => adminAiSchema.parse(value))
   .handler(async ({ context, data }) => {
     const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
@@ -135,7 +135,7 @@ export const generateAdminAi = createServerFn({ method: "POST" })
 
 /** Read-only, admin-only AI credential health check; never generates billable content. */
 export const checkAdminAiProviderHealth = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .handler(async ({ context }) => {
     const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
