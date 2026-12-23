@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseFunctionAuth } from "@/lib/supabase-function-auth";
 import { assertModuleAccess } from "@/lib/module-access";
 import { publicClient } from "@/lib/public.server";
 
@@ -100,7 +100,7 @@ export const getMiningPaymentConfig = createServerFn({ method: "GET" }).handler(
 });
 
 export const listMyMiningRequests = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .handler(async ({ context }) => {
     await assertModuleAccess(context.supabase, "crypto_harvest_hub");
     const { data, error } = await context.supabase
@@ -131,7 +131,7 @@ export const listMyMiningRequests = createServerFn({ method: "GET" })
   });
 
 export const createMiningPurchaseRequest = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((value: unknown) =>
     z
       .object({
@@ -202,7 +202,7 @@ export const createMiningPurchaseRequest = createServerFn({ method: "POST" })
   });
 
 export const submitMiningPaymentProof = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((value: unknown) =>
     z
       .object({
@@ -262,7 +262,7 @@ export const submitMiningPaymentProof = createServerFn({ method: "POST" })
   });
 
 export const listAdminMiningData = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .handler(async ({ context }) => {
     await assertModuleAccess(context.supabase, "crypto_harvest_hub");
     await assertAdmin(context);
@@ -379,7 +379,7 @@ export const listAdminMiningData = createServerFn({ method: "GET" })
   });
 
 export const createMiningContract = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((value: unknown) => contractInput.parse(value))
   .handler(async ({ context, data }) => {
     await assertModuleAccess(context.supabase, "crypto_harvest_hub");
@@ -395,7 +395,7 @@ export const createMiningContract = createServerFn({ method: "POST" })
   });
 
 export const reviewMiningContract = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((value: unknown) =>
     z
       .object({
@@ -437,7 +437,7 @@ export const reviewMiningContract = createServerFn({ method: "POST" })
   });
 
 export const reviewMiningPurchaseRequest = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((value: unknown) =>
     z
       .object({
@@ -477,7 +477,7 @@ export const reviewMiningPurchaseRequest = createServerFn({ method: "POST" })
   });
 
 export const reviewMiningPayment = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((value: unknown) =>
     z
       .object({
@@ -537,7 +537,7 @@ export const reviewMiningPayment = createServerFn({ method: "POST" })
   });
 
 export const updateMiningContractLifecycle = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((value: unknown) =>
     z
       .object({
@@ -612,7 +612,7 @@ const ownerMiningDeviceInput = z.object({
 });
 
 export const listOwnerPersonalMining = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
     // Use the authenticated client so the database enforces the admin-owner RLS policy.
@@ -644,7 +644,7 @@ export const listOwnerPersonalMining = createServerFn({ method: "GET" })
   });
 
 export const createOwnerMiningDevice = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((value: unknown) => ownerMiningDeviceInput.parse(value))
   .handler(async ({ context, data }) => {
     await assertAdmin(context);
@@ -671,7 +671,7 @@ export const createOwnerMiningDevice = createServerFn({ method: "POST" })
   });
 
 export const recordOwnerMiningPayoutEvidence = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((value: unknown) =>
     z
       .object({
@@ -729,7 +729,7 @@ export const recordOwnerMiningPayoutEvidence = createServerFn({ method: "POST" }
  * This records a verified external payout; it never transfers funds or edits a member wallet.
  */
 export const reviewOwnerMiningPayoutEvidence = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .validator((value: unknown) =>
     z
       .object({
@@ -781,7 +781,7 @@ export const reviewOwnerMiningPayoutEvidence = createServerFn({ method: "POST" }
   });
 
 export const getMyMiningMembership = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseFunctionAuth])
   .handler(async ({ context }) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = context.supabase as any;
