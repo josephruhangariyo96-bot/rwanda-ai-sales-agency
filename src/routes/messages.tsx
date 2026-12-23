@@ -16,7 +16,10 @@ export const Route = createFileRoute("/messages")({
     }
   },
   head: () =>
-    pageHead("Private Messages | Rwanda AI Sales Agency", "Private member-to-member messages.", {
+    pageHead(
+      "Private Messages | Rwanda AI Sales Agency",
+      "Private member-to-member messages.",
+      {
       noindex: true,
     }),
   component: PrivateMessagesPage,
@@ -39,7 +42,10 @@ type Message = {
 type Member = { user_id: string; display_name: string | null; handle: string };
 type RpcResult<T> = { data: T | null; error: { message: string } | null };
 
-async function callRpc<T>(name: string, args?: Record<string, unknown>): Promise<RpcResult<T>> {
+async function callRpc<T>(
+  name: string,
+  args?: Record<string, unknown>,
+): Promise<RpcResult<T>> {
   const invoke = supabase.rpc as unknown as (
     this: typeof supabase,
     name: string,
@@ -104,7 +110,10 @@ function PrivateMessagesPage() {
     ];
 
     const { data: profiles } = otherIds.length
-      ? await db.from("profiles").select("id,full_name,handle").in("id", otherIds)
+      ? await db
+          .from("profiles")
+          .select("id,full_name,handle")
+          .in("id", otherIds)
       : { data: [] };
 
     const names = new Map(
@@ -122,7 +131,10 @@ function PrivateMessagesPage() {
     const otherByConversation = new Map(
       participantRows
         .filter((participant) => participant.user_id !== id)
-        .map((participant) => [participant.conversation_id, participant.user_id]),
+        .map((participant) => [
+          participant.conversation_id,
+          participant.user_id,
+        ]),
     );
 
     setConversations(
@@ -193,7 +205,9 @@ function PrivateMessagesPage() {
           const incoming = payload.new as Message;
           if (incoming.conversation_id === selectedId) {
             setMessages((current) =>
-              current.some((item) => item.id === incoming.id) ? current : [...current, incoming],
+              current.some((item) => item.id === incoming.id)
+                ? current
+                : [...current, incoming],
             );
           }
           void loadConversations();
@@ -226,14 +240,18 @@ function PrivateMessagesPage() {
         p_recipient_user_id: recipient.user_id,
       });
       if (started.error || !started.data) {
-        throw new Error(started.error?.message || "Could not start conversation.");
+        throw new Error(
+          started.error?.message || "Could not start conversation.",
+        );
       }
 
       setHandle("");
       await loadConversations();
       setSelectedId(started.data);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Could not start conversation.");
+      setNotice(
+        error instanceof Error ? error.message : "Could not start conversation.",
+      );
     } finally {
       setBusy(false);
     }
@@ -255,7 +273,9 @@ function PrivateMessagesPage() {
       await loadMessages(selectedId);
       await loadConversations();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Message could not be sent.");
+      setNotice(
+        error instanceof Error ? error.message : "Message could not be sent.",
+      );
     } finally {
       setBusy(false);
     }
@@ -283,18 +303,26 @@ function PrivateMessagesPage() {
           placeholder="Member handle (e.g. joseph)"
           aria-label="Member handle"
         />
-        <Button onClick={() => void startConversation()} disabled={busy || !handle.trim()}>
+        <Button
+          onClick={() => void startConversation()}
+          disabled={busy || !handle.trim()}
+        >
           Start conversation
         </Button>
       </div>
 
       {notice && (
-        <p role="status" className="mb-4 rounded-lg border border-destructive/30 p-3 text-sm">
+        <p
+          role="status"
+          className="mb-4 rounded-lg border border-destructive/30 p-3 text-sm"
+        >
           {notice}
         </p>
       )}
 
-      <div className="grid min-h-[28rem] overflow-hidden rounded-2xl border md:grid-cols-[18rem_1fr]">
+      <div
+        className="grid min-h-[28rem] overflow-hidden rounded-2xl border md:grid-cols-[18rem_1fr]"
+      >
         <aside className="border-b bg-card md:border-b-0 md:border-r">
           <div className="flex items-center justify-between border-b p-3">
             <h2 className="font-semibold">Conversations</h2>
@@ -321,7 +349,9 @@ function PrivateMessagesPage() {
                   selectedId === item.id ? "bg-accent" : ""
                 }`}
               >
-                <span className="block font-semibold">{item.otherName || "Member"}</span>
+                <span className="block font-semibold">
+                  {item.otherName || "Member"}
+                </span>
                 <span className="text-xs text-muted-foreground">
                   {new Date(item.last_message_at).toLocaleString()}
                 </span>
@@ -334,7 +364,9 @@ function PrivateMessagesPage() {
           {selected ? (
             <>
               <header className="border-b p-4">
-                <h2 className="font-semibold">{selected.otherName || "Member"}</h2>
+                <h2 className="font-semibold">
+                  {selected.otherName || "Member"}
+                </h2>
               </header>
               <div className="flex-1 space-y-3 overflow-y-auto p-4">
                 {messages.map((item) => (
@@ -346,7 +378,9 @@ function PrivateMessagesPage() {
                         : "bg-muted"
                     }`}
                   >
-                    <p className="whitespace-pre-wrap break-words">{item.body}</p>
+                    <p className="whitespace-pre-wrap break-words">
+                      {item.body}
+                    </p>
                     <time className="mt-1 block text-[10px] opacity-70">
                       {new Date(item.created_at).toLocaleTimeString()}
                     </time>
@@ -370,7 +404,11 @@ function PrivateMessagesPage() {
                   placeholder="Write a message…"
                   aria-label="Message"
                 />
-                <Button type="submit" disabled={busy || !body.trim()} aria-label="Send message">
+                <Button
+                  type="submit"
+                  disabled={busy || !body.trim()}
+                  aria-label="Send message"
+                >
                   <Send className="size-4" />
                 </Button>
               </form>
