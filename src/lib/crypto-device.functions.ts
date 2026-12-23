@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { getRequestHeader } from "@tanstack/react-start/server";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseFunctionAuth } from "@/lib/supabase-function-auth";
 import { cryptoDeviceClientAuth } from "@/lib/crypto-device-auth-middleware";
 import { assertModuleAccess } from "@/lib/module-access";
 import {
@@ -92,7 +92,7 @@ export const approveCryptoDevicePairing = createServerFn({ method: "POST" })
   .validator((data: { code: string }) => {
     return { code: validatePairingCode(data?.code) };
   })
-  .middleware([cryptoDeviceClientAuth, requireSupabaseAuth])
+  .middleware([cryptoDeviceClientAuth, requireSupabaseFunctionAuth])
   .handler(async ({ data, context }) => {
     await assertModuleAccess(context.supabase, "crypto_harvest_hub");
     const db = adminClient();
@@ -215,7 +215,7 @@ export const exchangeCryptoDevicePairing = createServerFn({ method: "POST" })
   });
 
 export const listMyCryptoDevices = createServerFn({ method: "GET" })
-  .middleware([cryptoDeviceClientAuth, requireSupabaseAuth])
+  .middleware([cryptoDeviceClientAuth, requireSupabaseFunctionAuth])
   .handler(async ({ context }) => {
     await assertModuleAccess(context.supabase, "crypto_harvest_hub");
     const db = adminClient();
@@ -235,7 +235,7 @@ export const revokeMyCryptoDevice = createServerFn({ method: "POST" })
   .validator((data: { deviceId: string }) => {
     return { deviceId: validateDeviceId(data?.deviceId) };
   })
-  .middleware([cryptoDeviceClientAuth, requireSupabaseAuth])
+  .middleware([cryptoDeviceClientAuth, requireSupabaseFunctionAuth])
   .handler(async ({ data, context }) => {
     await assertModuleAccess(context.supabase, "crypto_harvest_hub");
     const db = adminClient();
