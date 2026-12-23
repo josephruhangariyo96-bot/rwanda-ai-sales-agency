@@ -43,7 +43,15 @@ export function Header() {
     { to: "/wallet", label: "Member Wallet / P2P" },
     { to: "/crypto-harvest-hub", label: "Crypto Harvest Hub" },
     { to: "/unified-mining-center", label: "Unified Mining Center" },
-    {\n      to: "/messages",\n      label:\n        lang === "rw"\n          ? "Ubutumwa bwihariye"\n          : lang === "fr"\n            ? "Messages privés"\n            : "Private Messages",\n    },
+    {
+      to: "/messages",
+      label:
+        lang === "rw"
+          ? "Ubutumwa bwihariye"
+          : lang === "fr"
+            ? "Messages privés"
+            : "Private Messages",
+    },
   ] as const;
 
   const exploreLinks = [
