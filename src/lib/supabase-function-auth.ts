@@ -35,9 +35,7 @@ export const requireSupabaseFunctionAuth = createMiddleware({ type: "function" }
         ...(!supabaseUrl ? ["SUPABASE_URL"] : []),
         ...(!supabasePublishableKey ? ["SUPABASE_PUBLISHABLE_KEY"] : []),
       ];
-      throw new Error(
-        `Missing Supabase environment variable(s): ${missing.join(", ")}.`,
-      );
+      throw new Error(`Missing Supabase environment variable(s): ${missing.join(", ")}.`);
     }
 
     const request = getRequest();
@@ -51,10 +49,7 @@ export const requireSupabaseFunctionAuth = createMiddleware({ type: "function" }
       throw new Error("Unauthorized: Invalid token.");
     }
 
-    const authenticatedSupabase = createClient<Database>(
-      supabaseUrl,
-      supabasePublishableKey,
-      {
+    const authenticatedSupabase = createClient<Database>(supabaseUrl, supabasePublishableKey, {
         global: {
           headers: {
             Authorization: `Bearer ${token}`,
