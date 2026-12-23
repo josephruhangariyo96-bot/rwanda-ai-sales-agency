@@ -43,6 +43,7 @@ export function Header() {
     { to: "/wallet", label: "Member Wallet / P2P" },
     { to: "/crypto-harvest-hub", label: "Crypto Harvest Hub" },
     { to: "/unified-mining-center", label: "Unified Mining Center" },
+    { to: "/messages", label: "Private Messages" },
   ] as const;
 
   const exploreLinks = [
