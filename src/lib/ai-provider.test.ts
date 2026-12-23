@@ -432,9 +432,7 @@ describe("generateWithFreeProviders", () => {
       )
       .mockResolvedValueOnce(
         new Response(
-          JSON.stringify({
-            choices: [{ message: { content: "A sufficiently complete response." } }],
-          }),
+          JSON.stringify({ choices: [{ message: { content: "A sufficiently complete response." } }] }),
           { status: 200 },
         ),
       );
