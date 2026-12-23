@@ -1,5 +1,5 @@
 begin;
-select plan(12);
+select plan(14);
 
 insert into auth.users (id, aud, role, email, created_at, updated_at)
 values
@@ -17,6 +17,8 @@ select ok((select relrowsecurity from pg_class where oid='public.direct_messages
 select ok(not has_table_privilege('anon','public.direct_messages','SELECT,INSERT,UPDATE,DELETE'),'anonymous users have no message access');
 select ok(not has_table_privilege('authenticated','public.direct_messages','INSERT,UPDATE,DELETE'),'clients cannot write messages directly');
 select ok(has_function_privilege('authenticated','public.start_direct_conversation(uuid)','EXECUTE'),'authenticated users can start conversations through the guarded RPC');
+select ok(has_function_privilege('authenticated','public.find_direct_message_recipient(text)','EXECUTE'),'authenticated users can look up a member by handle through a scoped RPC');
+select ok(not has_function_privilege('anon','public.find_direct_message_recipient(text)','EXECUTE'),'anonymous users cannot enumerate member handles');
 select ok(has_function_privilege('authenticated','public.send_direct_message(uuid,text)','EXECUTE'),'authenticated users can send through the guarded RPC');
 select ok(not has_function_privilege('anon','public.send_direct_message(uuid,text)','EXECUTE'),'anonymous users cannot send messages');
 select ok(exists(select 1 from pg_trigger where tgname='direct_message_notification_event' and not tgisinternal),'message insert creates a notification event');
