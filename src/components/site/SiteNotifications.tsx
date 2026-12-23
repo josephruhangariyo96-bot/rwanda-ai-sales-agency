@@ -327,9 +327,14 @@ export function SiteNotifications() {
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {item.module_key === "direct_messages" ? (
-                        <a href="/messages" className="font-medium text-primary underline">{copy.openMessages}</a>
+                        <a href="/messages" className="font-medium text-primary underline">
+                          {copy.openMessages}
+                        </a>
                       ) : (
-                        <>{moduleLabel(item.module_key)} · {copy.status}: {item.metadata?.status ?? "—"}</>
+                        <>
+                          {moduleLabel(item.module_key)} · {copy.status}:{" "}
+                          {item.metadata?.status ?? "—"}
+                        </>
                       )}
                     </p>
                     <time
