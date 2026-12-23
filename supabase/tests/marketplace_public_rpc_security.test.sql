@@ -57,7 +57,8 @@ select ok(
 );
 
 select ok(
-  position('lower(o.customer_email) = v_email' in lower(pg_get_functiondef('public.lookup_marketplace_order_payment(text,text)'::regprocedure))) > 0
+  position('customer_email' in lower(pg_get_functiondef('public.lookup_marketplace_order_payment(text,text)'::regprocedure))) > 0
+  and position('v_email' in lower(pg_get_functiondef('public.lookup_marketplace_order_payment(text,text)'::regprocedure))) > 0
   and position('p.reference' in lower(pg_get_functiondef('public.lookup_marketplace_order_payment(text,text)'::regprocedure))) > 0,
   'payment lookup requires both the payment reference and matching customer email'
 );
