@@ -1,0 +1,29 @@
+name: Temporary private messages formatter
+on:
+  push:
+    branches:
+      - feat/private-member-messaging
+    paths:
+      - "src/routes/messages.tsx"
+      - ".github/workflows/temporary-private-messages-formatter.yml"
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/private-member-messaging
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --no-save
+      - run: bunx prettier --write src/routes/messages.tsx
+      - name: Commit formatted route
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/routes/messages.tsx
+          if ! git diff --cached --quiet; then
+            git commit -m "style(messaging): apply Prettier formatting"
+            git push origin HEAD:feat/private-member-messaging
+          fi
