@@ -15,7 +15,7 @@ declare
   v_settings public.site_settings%rowtype;
   v_hash text;
 begin
-  if length(v_email)>254 or v_email !~* '^[A-Z0-9._%+\\-]+@[A-Z0-9.\\-]+\\.[A-Z]{2,}$' then
+  if length(v_email)>254 or v_email !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+[.][A-Z]{2,}$' then
     return jsonb_build_object('ok',false,'error','not_found');
   end if;
   v_hash := encode(extensions.digest(v_email,'sha256'),'hex');
@@ -73,7 +73,7 @@ declare
   v_payer text := regexp_replace(btrim(coalesce(p_payer_number,'')), '[[:space:]-]', '', 'g');
 begin
   if length(v_email)>254
-     or v_email !~* '^[A-Z0-9._%+\\-]+@[A-Z0-9.\\-]+\\.[A-Z]{2,}$'
+     or v_email !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+[.][A-Z]{2,}$'
      or length(v_tx)<8 or length(v_tx)>180 then
     return jsonb_build_object('ok',false,'error','invalid_input');
   end if;
@@ -113,7 +113,7 @@ begin
 
   -- Method-specific proof rules: MoMo requires a valid Rwanda mobile number;
   -- crypto proofs must not contain a MoMo payer number.
-  if v_payment.method = 'momo' and v_payer !~ '^(\\+2507[0-9]{8}|07[0-9]{8})$' then
+  if v_payment.method = 'momo' and v_payer !~ '^([+]2507[0-9]{8}|07[0-9]{8})$' then
     return jsonb_build_object('ok',false,'error','invalid_payer_number');
   end if;
   if v_payment.method = 'crypto' and v_payer <> '' then
