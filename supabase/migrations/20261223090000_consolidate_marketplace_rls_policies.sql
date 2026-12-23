@@ -29,9 +29,22 @@ DROP POLICY IF EXISTS "Sellers can read own products"
 DROP POLICY IF EXISTS "Approved sellers can update own draft products"
   ON public.marketplace_seller_products;
 
-CREATE POLICY "Public sellers and admins read seller products"
+-- Keep the anonymous catalog policy free of authenticated-only helpers.
+CREATE POLICY "Public can read active approved seller products"
   ON public.marketplace_seller_products
-  FOR SELECT TO anon, authenticated
+  FOR SELECT TO anon
+  USING (
+    status = 'active'
+    AND EXISTS (
+      SELECT 1 FROM public.marketplace_sellers s
+      WHERE s.id = marketplace_seller_products.seller_id
+        AND s.status = 'approved'
+    )
+  );
+
+CREATE POLICY "Sellers and admins read seller products"
+  ON public.marketplace_seller_products
+  FOR SELECT TO authenticated
   USING (
     (SELECT public.has_role((SELECT auth.uid()), 'admin'::public.app_role))
     OR (
