@@ -27,6 +27,7 @@ const requiredRoutes = [
   { path: "/business-hub", route: "BusinessHubRoute" },
   { path: "/crypto-contracts", route: "CryptoContractsRoute" },
   { path: "/crypto-harvest-hub", route: "CryptoHarvestHubRoute" },
+  { path: "/cryptocurrency", route: "CryptocurrencyRoute" },
   { path: "/daily-morning", route: "DailyMorningRoute" },
   { path: "/jobs-careers", route: "JobsCareersRoute" },
   { path: "/mining-memberships", route: "MiningMembershipsRoute" },
