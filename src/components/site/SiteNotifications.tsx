@@ -167,17 +167,27 @@ export function SiteNotifications({
       setUnavailable(false);
       const rows = (data ?? []) as NotificationRow[];
       const previousIds = knownNotificationIds.current;
-      const hasNewNotification =
-        previousIds !== null && rows.some((row) => !previousIds.has(row.id));
+      const newNotification =
+        previousIds === null
+          ? undefined
+          : rows.find(
+              (row) =>
+                !previousIds.has(row.id) && !recentlyPlayedNotificationIds.has(row.id),
+            );
 
       // Realtime is the fast path. This bounded refresh is the fallback for
       // mobile networks that interrupt or block the realtime WebSocket.
       if (
         playToneForNew &&
-        hasNewNotification &&
+        newNotification &&
         soundEnabled &&
         (!quietUntil || new Date(quietUntil).getTime() <= Date.now())
       ) {
+        recentlyPlayedNotificationIds.add(newNotification.id);
+        if (recentlyPlayedNotificationIds.size > 200) {
+          const oldestId = recentlyPlayedNotificationIds.values().next().value;
+          if (oldestId) recentlyPlayedNotificationIds.delete(oldestId);
+        }
         playNotificationTone(toneKey, volume);
       }
 
@@ -252,6 +262,7 @@ export function SiteNotifications({
           if (
             playSound &&
             isNewNotification &&
+            !recentlyPlayedNotificationIds.has(incoming.id) &&
             soundEnabled &&
             (!quietUntil || new Date(quietUntil).getTime() <= Date.now())
           ) {
