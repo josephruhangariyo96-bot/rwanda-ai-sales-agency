@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { LANGS, LANG_LABELS, LANG_NAMES } from "@/lib/i18n-dict";
+import { LANGS, LANG_NAMES } from "@/lib/i18n-dict";
 import { WHATSAPP_URL } from "@/lib/contact";
 import { LogoMark } from "./Logo";
 import { WhatsAppIcon } from "./WhatsAppIcon";
