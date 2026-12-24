@@ -8,6 +8,7 @@ import { WHATSAPP_URL } from "@/lib/contact";
 import { LogoMark } from "./Logo";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { SiteNotifications } from "./SiteNotifications";
+import { GoogleTranslateMenu } from "./GoogleTranslateMenu";
 
 export function LanguageSwitcher() {
   const { lang, setLang, t } = useI18n();
@@ -160,6 +161,7 @@ export function Header() {
           <div className="block">
             <LanguageSwitcher />
           </div>
+          <GoogleTranslateMenu />
           <Button
             asChild
             size="sm"
