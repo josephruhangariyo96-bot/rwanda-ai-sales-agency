@@ -40,7 +40,7 @@ export function Header() {
     select: (state) => state.location.pathname === "/",
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const showNavigation = true;
+  const showNavigation = !isHomePage;
 
   const modules = [
     { to: "/business-hub", label: "AI Africa Business Hub" },
