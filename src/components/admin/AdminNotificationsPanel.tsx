@@ -7,7 +7,6 @@ import {
   VolumeX,
 } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
-import { SiteNotifications } from "@/components/site/SiteNotifications";
 
 type Lead = Tables<"leads">;
 type Payment = Tables<"payment_requests">;
@@ -160,7 +159,6 @@ export function AdminNotificationsPanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <SiteNotifications />
           <div>
             <h2 id="admin-notifications-title" className="text-lg font-semibold">
               Admin notifications
