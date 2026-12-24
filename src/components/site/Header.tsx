@@ -6,7 +6,6 @@ import { LANGS, LANG_NAMES } from "@/lib/i18n-dict";
 import { WHATSAPP_URL } from "@/lib/contact";
 import { LogoMark } from "./Logo";
 import { WhatsAppIcon } from "./WhatsAppIcon";
-import { SiteNotifications } from "./SiteNotifications";
 import { GoogleTranslateMenu } from "./GoogleTranslateMenu";
 
 export function LanguageSwitcher() {
@@ -163,7 +162,6 @@ export function Header() {
         )}
 
         <div className="ml-auto flex min-w-0 shrink items-center gap-1.5 xl:ml-2 sm:gap-2">
-          <SiteNotifications />
           <div className="block">
             <LanguageSwitcher />
           </div>
