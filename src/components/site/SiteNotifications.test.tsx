@@ -56,7 +56,9 @@ function installAudioMock() {
     configurable: true,
     value: AudioContextMock,
   });
-  vi.spyOn(window, "setTimeout").mockImplementation(() => 0 as unknown as ReturnType<typeof setTimeout>);
+  vi.spyOn(window, "setTimeout").mockImplementation(
+    () => 0 as unknown as ReturnType<typeof setTimeout>,
+  );
   return AudioContextMock;
 }
 
@@ -66,7 +68,7 @@ function configureSupabase(soundEnabled: boolean) {
     data: { subscription: { unsubscribe: vi.fn() } },
   });
   mocks.upsert.mockResolvedValue({ error: null });
-  mocks.from.mockImplementation((table: string) => {
+  mocks.from.mockImplementation(() => {
     const builder: Record<string, unknown> = {};
     builder.select = vi.fn(() => builder);
     builder.eq = vi.fn(() => builder);
