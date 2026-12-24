@@ -70,10 +70,19 @@ begin
       using errcode = '55000';
   end if;
 
+  -- A referral is eligible only while the referrer account is confirmed,
+  -- not deleted or currently banned, and its original referral code still exists.
   select a.referrer_user_id into v_referrer
   from public.crypto_referral_attributions a
+  join auth.users u on u.id = a.referrer_user_id
+  join public.crypto_referral_codes c
+    on c.user_id = a.referrer_user_id
+   and c.referral_code = a.referral_code
   where a.referred_user_id = new.member_user_id
     and a.referrer_user_id <> new.member_user_id
+    and u.email_confirmed_at is not null
+    and u.deleted_at is null
+    and (u.banned_until is null or u.banned_until <= now())
   order by a.created_at
   limit 1;
 
@@ -286,12 +295,22 @@ begin
       using errcode = '55000';
   end if;
 
+  -- Use the exact same eligibility rule as the settlement trigger so the
+  -- stored allocation and commission ledger cannot disagree.
   select a.referrer_user_id into v_referrer
   from public.crypto_referral_attributions a
-  where a.referred_user_id = v_member and a.referrer_user_id <> v_member
+  join auth.users u on u.id = a.referrer_user_id
+  join public.crypto_referral_codes c
+    on c.user_id = a.referrer_user_id
+   and c.referral_code = a.referral_code
+  where a.referred_user_id = v_member
+    and a.referrer_user_id <> v_member
+    and u.email_confirmed_at is not null
+    and u.deleted_at is null
+    and (u.banned_until is null or u.banned_until <= now())
   order by a.created_at
   limit 1
-  for share;
+  for share of a, u, c;
 
   v_net := round(p_gross_profit_usd - p_verified_costs_usd, 8);
   if v_referrer is null then
