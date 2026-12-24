@@ -134,6 +134,28 @@ async function collectFromGoogleNews() {
   return parseGoogleNewsRss(await response.text());
 }
 
+function providerFailure(name: string, result: PromiseSettledResult<unknown>) {
+  if (result.status === "fulfilled") return `${name}: no_valid_articles`;
+
+  const reason = result.reason;
+  if (
+    (reason instanceof Error && (reason.name === "AbortError" || reason.name === "TimeoutError")) ||
+    (typeof DOMException !== "undefined" &&
+      reason instanceof DOMException &&
+      reason.name === "TimeoutError")
+  ) {
+    return `${name}: timeout`;
+  }
+
+  if (reason instanceof Error) {
+    const status = reason.message.match(/\bHTTP\s+(\d{3})\b/i)?.[1];
+    if (status) return `${name}: http_${status}`;
+    if (reason.name === "TypeError") return `${name}: network_error`;
+  }
+
+  return `${name}: provider_error`;
+}
+
 export async function collectCandidates() {
   // Query both providers concurrently and cap each request at four seconds so a stalled
   // external news API cannot consume the Vercel function's full execution window.
@@ -148,8 +170,14 @@ export async function collectCandidates() {
   if (rssResult.status === "fulfilled" && rssResult.value.length > 0) {
     return rssResult.value;
   }
-  if (rssResult.status === "rejected") throw rssResult.reason;
-  return [];
+
+  throw new Error(
+    [
+      "No Daily Morning source provider returned valid articles.",
+      providerFailure("GDELT", gdeltResult),
+      providerFailure("Google News RSS", rssResult),
+    ].join(" | "),
+  );
 }
 
 export async function prepareDailyMorningEdition(request: Request) {
@@ -186,7 +214,7 @@ export async function prepareDailyMorningEdition(request: Request) {
     articles = await collectCandidates();
   } catch (error) {
     console.error(
-      "[Daily Morning prepare] All source providers failed",
+      "[Daily Morning prepare] Source providers unavailable",
       error instanceof Error ? error.message : "unknown error",
     );
     return Response.json({ ok: false, status: "source_unavailable", editionDate }, { status: 502 });
@@ -200,13 +228,16 @@ export async function prepareDailyMorningEdition(request: Request) {
     `Automatic source-review draft for ${editionDate} (Africa/Kigali).`,
     "This is an editorial review queue, not a published news article.",
     [
-      "Verify every headline against its original publisher, check relevance to Rwanda,",
-      "and rewrite or remove items before publication.",
+      "Verify every headline against its original publisher,",
+      "check relevance to Rwanda, then rewrite or remove items before publication.",
     ].join(" "),
     "",
-    ...articles.map(
-      (article, index) =>
-        `${index + 1}. ${article.title}\nPublisher: ${article.publisher}\nSource: ${article.url}`,
+    ...articles.map((article, index) =>
+      [
+        `${index + 1}. ${article.title}`,
+        `Publisher: ${article.publisher}`,
+        `Source: ${article.url}`,
+      ].join("\n"),
     ),
   ].join("\n\n");
 
