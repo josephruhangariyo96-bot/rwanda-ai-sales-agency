@@ -431,7 +431,9 @@ export function SiteNotifications() {
                 if (soundEnabled) playNotificationTone(value, volume);
                 void saveSoundPreferences({ tone_key: value }).then((saved) => {
                   // Do not leave an unsaved preference looking persistent.
-                  if (!saved) setToneKey((current) => (current === value ? toneKey : current));
+                  if (!saved) {
+                    setToneKey((current) => (current === value ? toneKey : current));
+                  }
                 });
               }}
               className="min-h-9 rounded-md border border-border bg-background px-2 text-foreground"
