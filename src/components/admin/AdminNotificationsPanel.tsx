@@ -160,7 +160,7 @@ export function AdminNotificationsPanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <SiteNotifications />
+          <SiteNotifications playSound={false} />
           <div>
             <h2 id="admin-notifications-title" className="text-lg font-semibold">
               Admin notifications
