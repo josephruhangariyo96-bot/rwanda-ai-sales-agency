@@ -84,7 +84,9 @@ export function AdminNotificationsPanel({
             kind: "payment" as const,
           })),
         ...employerRegistrations
-          .filter((registration) => registration.registration_status === "submitted")
+          .filter(
+            (registration) => registration.registration_status === "submitted",
+          )
           .map((registration) => ({
             id: `employer-registration:${registration.id}`,
             title: "Jobs & Careers registration submitted",
@@ -95,7 +97,10 @@ export function AdminNotificationsPanel({
             createdAt: registration.job_submitted_at ?? registration.created_at,
             kind: "employer-registration" as const,
           })),
-      ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
+      ].sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      ),
     [leads, payments, employerRegistrations, minuteBucket],
   );
 
@@ -207,7 +212,10 @@ export function AdminNotificationsPanel({
                   ? BriefcaseBusiness
                   : MessageSquareText;
             return (
-              <li key={notice.id} className="flex min-w-0 items-start gap-3 rounded-xl border p-3">
+              <li
+                key={notice.id}
+                className="flex min-w-0 items-start gap-3 rounded-xl border p-3"
+              >
                 <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold">{notice.title}</p>
