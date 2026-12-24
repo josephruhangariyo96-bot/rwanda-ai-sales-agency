@@ -135,10 +135,26 @@ async function collectFromGoogleNews() {
 }
 
 function providerFailure(name: string, result: PromiseSettledResult<unknown>) {
-  if (result.status === "fulfilled") return `${name}: no valid articles`;
+  if (result.status === "fulfilled") return `${name}: no_valid_articles`;
+
   const reason = result.reason;
-  const detail = reason instanceof Error ? reason.message : String(reason ?? "unknown error");
-  return `${name}: ${detail.slice(0, 240)}`;
+  if (
+    (reason instanceof Error &&
+      (reason.name === "AbortError" || reason.name === "TimeoutError")) ||
+    (typeof DOMException !== "undefined" &&
+      reason instanceof DOMException &&
+      reason.name === "TimeoutError")
+  ) {
+    return `${name}: timeout`;
+  }
+
+  if (reason instanceof Error) {
+    const status = reason.message.match(/\\bHTTP\\s+(\\d{3})\\b/i)?.[1];
+    if (status) return `${name}: http_${status}`;
+    if (reason.name === "TypeError") return `${name}: network_error`;
+  }
+
+  return `${name}: provider_error`;
 }
 
 export async function collectCandidates() {
