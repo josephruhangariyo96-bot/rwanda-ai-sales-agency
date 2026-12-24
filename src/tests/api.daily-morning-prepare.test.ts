@@ -145,7 +145,20 @@ describe("Daily Morning source fallback", () => {
       .mockRejectedValueOnce(new Error("GDELT offline"))
       .mockRejectedValueOnce(new Error("RSS offline"));
 
-    await expect(collectCandidates()).rejects.toThrow("RSS offline");
+    await expect(collectCandidates()).rejects.toThrow(
+      "No Daily Morning source provider returned valid articles. | GDELT: GDELT offline | Google News RSS: RSS offline",
+    );
+  });
+
+  it("reports an empty GDELT result and an invalid RSS feed together", async () => {
+    const fetchMock = vi.mocked(globalThis.fetch);
+    fetchMock
+      .mockResolvedValueOnce(response(JSON.stringify({ articles: [] })))
+      .mockResolvedValueOnce(response("<rss><channel></channel></rss>"));
+
+    await expect(collectCandidates()).rejects.toThrow(
+      "GDELT: no valid articles | Google News RSS: no valid articles",
+    );
   });
 });
 
