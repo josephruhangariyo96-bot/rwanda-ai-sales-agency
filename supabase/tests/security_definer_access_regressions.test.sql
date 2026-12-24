@@ -10,7 +10,7 @@ select ok(
     join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public'
       and p.prosecdef
-      and (p.proname like 'admin\_%' escape '\\' or p.proname like 'wallet_admin\_%' escape '\\')
+      and (left(p.proname, 6) = 'admin_' or left(p.proname, 13) = 'wallet_admin_')
       and has_function_privilege('authenticated', p.oid, 'EXECUTE')
       and (
         pg_get_functiondef(p.oid) !~* 'auth[.]uid[[:space:]]*[(][[:space:]]*[)]'
@@ -27,7 +27,7 @@ select ok(
     join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public'
       and p.prosecdef
-      and (p.proname like 'admin\_%' escape '\\' or p.proname like 'wallet_admin\_%' escape '\\')
+      and (left(p.proname, 6) = 'admin_' or left(p.proname, 13) = 'wallet_admin_')
       and has_function_privilege('anon', p.oid, 'EXECUTE')
   ),
   'Anonymous callers cannot execute SECURITY DEFINER admin RPCs'
@@ -41,7 +41,7 @@ select ok(
     cross join lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) acl
     where n.nspname = 'public'
       and p.prosecdef
-      and (p.proname like 'admin\_%' escape '\\' or p.proname like 'wallet_admin\_%' escape '\\')
+      and (left(p.proname, 6) = 'admin_' or left(p.proname, 13) = 'wallet_admin_')
       and acl.grantee = 0
       and acl.privilege_type = 'EXECUTE'
   ),
