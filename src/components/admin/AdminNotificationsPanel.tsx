@@ -1,11 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  BriefcaseBusiness,
-  CreditCard,
-  MessageSquareText,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import { BriefcaseBusiness, CreditCard, MessageSquareText, Volume2, VolumeX } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Lead = Tables<"leads">;
@@ -76,11 +70,7 @@ export function AdminNotificationsPanel({
           .map((payment) => ({
             id: `payment:${payment.id}`,
             title: "Payment awaiting verification",
-            detail: [
-              payment.name,
-              payment.reference,
-              Number(payment.amount_usd).toFixed(2),
-            ].join(" · "),
+            detail: `${payment.name} · ${payment.reference} · ${Number(payment.amount_usd).toFixed(2)}`,
             createdAt: payment.created_at,
             kind: "payment" as const,
           })),
@@ -177,11 +167,7 @@ export function AdminNotificationsPanel({
             type="button"
             aria-pressed={soundEnabled}
             onClick={() => void toggleSound()}
-            className={[
-              "inline-flex min-h-10 items-center gap-2 rounded-full border px-3 py-1.5",
-              "text-sm font-medium hover:bg-muted focus-visible:outline-none",
-              "focus-visible:ring-2 focus-visible:ring-ring",
-            ].join(" ")}
+            className="inline-flex min-h-10 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {soundEnabled ? (
               <Volume2 className="size-4" aria-hidden="true" />
