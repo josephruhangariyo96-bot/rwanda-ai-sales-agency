@@ -19,6 +19,7 @@ declare
   v_hash text;
   v_tx text := btrim(coalesce(p_transaction_reference,''));
   v_payer text := btrim(coalesce(p_payer_number,''));
+  v_constraint_name text;
 begin
   if length(v_email)>254
      or v_email !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+[.][A-Z]{2,}$'
@@ -78,7 +79,11 @@ begin
       where id=v_payment.id;
   exception
     when unique_violation then
-      return jsonb_build_object('ok',false,'error','duplicate_reference');
+      get stacked diagnostics v_constraint_name = constraint_name;
+      if v_constraint_name = 'marketplace_order_payments_unique_transaction' then
+        return jsonb_build_object('ok',false,'error','duplicate_reference');
+      end if;
+      raise;
   end;
 
   return jsonb_build_object('ok',true,'status','submitted');
