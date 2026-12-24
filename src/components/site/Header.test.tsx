@@ -32,9 +32,8 @@ vi.mock("@/lib/i18n", () => ({
 }));
 
 vi.mock("@/lib/i18n-dict", () => ({
-  LANGS: ["en"],
-  LANG_LABELS: { en: "EN" },
-  LANG_NAMES: { en: "English" },
+  LANGS: ["en", "fr", "rw"],
+  LANG_NAMES: { en: "English", fr: "Français", rw: "Kinyarwanda" },
 }));
 
 vi.mock("@/lib/contact", () => ({
@@ -67,6 +66,21 @@ describe("site navigation", () => {
     expect(screen.getByRole("button", { name: "Open menu" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
+  });
+
+
+  it("shows Languages with English, French and Kinyarwanda first", () => {
+    render(<Header />);
+    const languageMenu = screen.getByText("Languages");
+    fireEvent.click(languageMenu);
+    const languageButtons = screen.getAllByRole("button").filter((button) =>
+      ["English", "Français", "Kinyarwanda"].includes(button.getAttribute("aria-label") ?? ""),
+    );
+    expect(languageButtons.map((button) => button.getAttribute("aria-label"))).toEqual([
+      "English",
+      "Français",
+      "Kinyarwanda",
+    ]);
   });
 
   it("opens the menu and exposes primary module links", () => {
