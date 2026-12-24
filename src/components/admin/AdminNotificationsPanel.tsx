@@ -31,7 +31,9 @@ type Notice = {
 function isFollowUpDue(lead: Lead, now: number) {
   if (lead.status !== "new" && lead.status !== "contacted") return false;
   const anchor =
-    lead.status === "contacted" ? (lead.updated_at ?? lead.created_at) : lead.created_at;
+    lead.status === "contacted"
+      ? (lead.updated_at ?? lead.created_at)
+      : lead.created_at;
   const age = now - new Date(anchor).getTime();
   return Number.isFinite(age) && age >= 24 * 60 * 60 * 1000;
 }
