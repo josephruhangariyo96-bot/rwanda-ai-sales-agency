@@ -61,10 +61,10 @@ describe("site navigation", () => {
     mockUseRouterState.mockReturnValue(false);
   });
 
-  it("keeps the Menu control and desktop navigation available on the homepage", () => {
+  it("keeps the icon-only menu control and desktop navigation available on the homepage", () => {
     mockUseRouterState.mockReturnValue(true);
     render(<Header />);
-    expect(screen.getByRole("button", { name: "Open menu" })).toHaveTextContent("Menu");
+    expect(screen.getByRole("button", { name: "Open menu" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
   });
@@ -78,14 +78,12 @@ describe("site navigation", () => {
     );
 
     const openButton = screen.getByRole("button", { name: "Open menu" });
-    expect(openButton).toHaveTextContent("Menu");
     expect(openButton).toHaveAttribute("aria-expanded", "false");
 
     fireEvent.click(openButton);
 
     const nav = screen.getByRole("navigation", { name: "Mobile" });
     const closeButton = screen.getByRole("button", { name: "Close menu" });
-    expect(closeButton).toHaveTextContent("Close");
     expect(closeButton).toHaveAttribute("aria-expanded", "true");
 
     const links = [
