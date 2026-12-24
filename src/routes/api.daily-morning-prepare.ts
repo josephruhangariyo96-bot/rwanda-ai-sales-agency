@@ -19,7 +19,9 @@ function kigaliDate() {
     month: "2-digit",
     day: "2-digit",
   }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value]),
+  );
   return `${values.year}-${values.month}-${values.day}`;
 }
 
@@ -140,7 +142,9 @@ function providerFailure(name: string, result: PromiseSettledResult<unknown>) {
   if (result.status === "fulfilled") return `${name}: no valid articles`;
   const reason = result.reason;
   const detail =
-    reason instanceof Error ? reason.message : String(reason ?? "unknown error");
+    reason instanceof Error
+      ? reason.message
+      : String(reason ?? "unknown error");
   return `${name}: ${detail.slice(0, 240)}`;
 }
 
@@ -186,7 +190,10 @@ export async function prepareDailyMorningEdition(request: Request) {
 
   if (lookupError) {
     console.error("[Daily Morning prepare] Lookup failed", lookupError.message);
-    return Response.json({ error: "Could not check today's edition." }, { status: 500 });
+    return Response.json(
+      { error: "Could not check today's edition." },
+      { status: 500 },
+    );
   }
   if (existing) {
     return Response.json({
@@ -211,7 +218,10 @@ export async function prepareDailyMorningEdition(request: Request) {
     );
   }
   if (articles.length === 0) {
-    return Response.json({ ok: false, status: "no_valid_sources", editionDate }, { status: 502 });
+    return Response.json(
+      { ok: false, status: "no_valid_sources", editionDate },
+      { status: 502 },
+    );
   }
 
   const sourceUrls = articles.map((article) => article.url);
@@ -256,8 +266,14 @@ export async function prepareDailyMorningEdition(request: Request) {
         editionDate,
       });
     }
-    console.error("[Daily Morning prepare] Draft insert failed", insertError.message);
-    return Response.json({ error: "Could not save the review draft." }, { status: 500 });
+    console.error(
+      "[Daily Morning prepare] Draft insert failed",
+      insertError.message,
+    );
+    return Response.json(
+      { error: "Could not save the review draft." },
+      { status: 500 },
+    );
   }
 
   return Response.json({
