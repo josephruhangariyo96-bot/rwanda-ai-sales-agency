@@ -182,15 +182,17 @@ export function AdminNotificationsPanel({
             )}
             {soundEnabled ? "Sound on" : "Enable sound"}
           </button>
-          <span className="rounded-full bg-muted px-3 py-1 text-sm font-semibold tabular-nums">
+          <span
+            className="rounded-full bg-muted px-3 py-1 text-sm font-semibold tabular-nums"
+          >
             {notices.length} needs attention
           </span>
         </div>
       </div>
       {visible.length === 0 ? (
         <p className="mt-4 rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">
-          No new admin notifications. This list refreshes automatically while the admin dashboard is
-          open.
+          No new admin notifications. This list refreshes automatically while the admin
+          dashboard is open.
         </p>
       ) : (
         <ul className="mt-4 grid gap-2 md:grid-cols-2">
@@ -202,11 +204,19 @@ export function AdminNotificationsPanel({
                   ? BriefcaseBusiness
                   : MessageSquareText;
             return (
-              <li key={notice.id} className="flex min-w-0 items-start gap-3 rounded-xl border p-3">
-                <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+              <li
+                key={notice.id}
+                className="flex min-w-0 items-start gap-3 rounded-xl border p-3"
+              >
+                <Icon
+                  className="mt-0.5 size-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold">{notice.title}</p>
-                  <p className="mt-1 break-words text-sm text-muted-foreground">{notice.detail}</p>
+                  <p className="mt-1 break-words text-sm text-muted-foreground">
+                    {notice.detail}
+                  </p>
                   <time
                     className="mt-2 block text-xs text-muted-foreground"
                     dateTime={notice.createdAt}
@@ -228,8 +238,8 @@ export function AdminNotificationsPanel({
         </p>
       )}
       <p className="mt-3 text-xs text-muted-foreground">
-        In-dashboard alerts only. Keep this dashboard open and enable sound after interacting with
-        the page; browser push, SMS and email delivery are not enabled yet.
+        In-dashboard alerts only. Keep this dashboard open and enable sound after interacting
+        with the page; browser push, SMS and email delivery are not enabled yet.
       </p>
     </section>
   );
