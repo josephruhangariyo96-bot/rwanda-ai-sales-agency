@@ -149,7 +149,11 @@ export function SiteNotifications({
   const knownNotificationIds = useRef<Set<string> | null>(null);
 
   const loadNotifications = useCallback(
-    async (recipientId: string, playToneForNew = false, isActive: () => boolean = () => true) => {
+    async (
+      recipientId: string,
+      playToneForNew = false,
+      isActive: () => boolean = () => true,
+    ) => {
       const { data, error } = await db
         .from("user_notifications")
         .select("id,title_key,module_key,event_type,metadata,is_read,created_at")
@@ -311,7 +315,16 @@ export function SiteNotifications({
       document.removeEventListener("visibilitychange", refreshWhenVisible);
       void db.removeChannel(channel);
     };
-  }, [db, userId, soundEnabled, quietUntil, toneKey, volume, loadNotifications, playSound]);
+  }, [
+    db,
+    userId,
+    soundEnabled,
+    quietUntil,
+    toneKey,
+    volume,
+    loadNotifications,
+    playSound,
+  ]);
 
   const saveSoundPreferences = async (patch: Record<string, unknown>) => {
     if (!userId) return false;
