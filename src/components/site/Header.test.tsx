@@ -64,7 +64,10 @@ describe("site navigation", () => {
   it("keeps the icon-only menu control and desktop navigation available on the homepage", () => {
     mockUseRouterState.mockReturnValue(true);
     render(<Header />);
-    expect(screen.getByRole("button", { name: "Open menu" })).toBeInTheDocument();
+    const menuButton = screen.getByRole("button", { name: "Open menu" });
+    expect(menuButton).toBeInTheDocument();
+    expect(menuButton).toBeEmptyDOMElement();
+    expect(menuButton.querySelector("svg")).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
   });
