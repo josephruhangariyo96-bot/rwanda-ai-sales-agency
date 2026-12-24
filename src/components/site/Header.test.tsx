@@ -32,8 +32,9 @@ vi.mock("@/lib/i18n", () => ({
 }));
 
 vi.mock("@/lib/i18n-dict", () => ({
-  LANGS: ["en", "fr", "rw"],
-  LANG_NAMES: { en: "English", fr: "Français", rw: "Kinyarwanda" },
+  LANGS: ["en"],
+  LANG_LABELS: { en: "EN" },
+  LANG_NAMES: { en: "English" },
 }));
 
 vi.mock("@/lib/contact", () => ({
@@ -60,16 +61,13 @@ describe("site navigation", () => {
     mockUseRouterState.mockReturnValue(false);
   });
 
-  it(
-    "keeps the icon-only menu control and desktop navigation available on the homepage",
-    () => {
-      mockUseRouterState.mockReturnValue(true);
-      render(<Header />);
-      expect(screen.getByRole("button", { name: "Open menu" })).toBeInTheDocument();
-      expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
-      expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
-    },
-  );
+  it("keeps the icon-only menu control and desktop navigation available on the homepage", () => {
+    mockUseRouterState.mockReturnValue(true);
+    render(<Header />);
+    expect(screen.getByRole("button", { name: "Open menu" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
+  });
 
   it("opens the menu and exposes primary module links", () => {
     render(<Header />);
