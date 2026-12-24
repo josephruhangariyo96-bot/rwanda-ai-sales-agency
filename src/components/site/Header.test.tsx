@@ -72,10 +72,8 @@ describe("site navigation", () => {
     render(<Header />);
     const languageMenu = screen.getByText("Languages");
     fireEvent.click(languageMenu);
-    const languageButtons = screen.getAllByRole("button").filter((button) => {
-      const language = button.getAttribute("aria-label") ?? "";
-      return ["English", "Français", "Kinyarwanda"].includes(language);
-    });
+    const languageGroup = screen.getByRole("group", { name: "Language" });
+    const languageButtons = within(languageGroup).getAllByRole("button");
     expect(
       languageButtons.map((button) => button.getAttribute("aria-label")),
     ).toEqual(["English", "Français", "Kinyarwanda"]);
