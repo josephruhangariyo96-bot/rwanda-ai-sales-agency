@@ -142,9 +142,7 @@ describe("SiteNotifications tone preferences", () => {
     const tone = await screen.findByLabelText("Tone");
     fireEvent.change(tone, { target: { value: "chime" } });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Could not save sound preferences.",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not save sound preferences.");
     await waitFor(() => expect(tone).toHaveValue("default"));
     expect(AudioContextMock).toHaveBeenCalledTimes(1);
   });
