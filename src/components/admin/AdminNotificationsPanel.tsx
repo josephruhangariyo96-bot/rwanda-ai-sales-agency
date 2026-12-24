@@ -191,8 +191,8 @@ export function AdminNotificationsPanel({
       </div>
       {visible.length === 0 ? (
         <p className="mt-4 rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">
-          No new admin notifications. This list refreshes automatically while the admin dashboard is
-          open.
+          No new admin notifications. This list refreshes automatically
+          while the admin dashboard is open.
         </p>
       ) : (
         <ul className="mt-4 grid gap-2 md:grid-cols-2">
