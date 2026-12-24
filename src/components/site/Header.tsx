@@ -104,7 +104,7 @@ export function Header() {
             ))}
             <details className="relative">
               <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground [&::-webkit-details-marker]:hidden">
-                <Menu className="size-4" aria-hidden="true" />
+                <Menu className="size-4 text-muted-foreground" aria-hidden="true" />
               </summary>
               <div className="absolute right-0 top-full z-[70] mt-2 w-64 rounded-xl border border-border bg-background p-2 shadow-xl">
                 <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -186,9 +186,9 @@ export function Header() {
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-main-navigation"
                 onClick={() => setMobileMenuOpen((open) => !open)}
-                className="flex min-h-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-md px-2 text-foreground hover:bg-accent"
+                className="flex min-h-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center px-2 text-muted-foreground"
               >
-                <Menu className="size-5" aria-hidden="true" />
+                <Menu className="size-5 text-muted-foreground" aria-hidden="true" />
               </button>
               {mobileMenuOpen && (
                 <nav
