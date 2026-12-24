@@ -14,10 +14,6 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --no-save
-      - name: Temporary formatting diagnostic
-        run: |
-          bunx prettier --write src/components/admin/AdminNotificationsPanel.tsx
-          git diff -- src/components/admin/AdminNotificationsPanel.tsx
       - name: Check formatting of changed files
         shell: bash
         run: |
