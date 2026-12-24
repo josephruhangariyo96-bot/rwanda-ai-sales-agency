@@ -39,6 +39,7 @@ export function Header() {
     select: (state) => state.location.pathname === "/",
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const showNavigation = true;
 
   const modules = [
     { to: "/business-hub", label: "AI Africa Business Hub" },
@@ -83,7 +84,8 @@ export function Header() {
           </span>
         </a>
 
-        <nav aria-label="Main" className="ml-auto hidden items-center gap-1 xl:flex">
+        {showNavigation && (
+          <nav aria-label="Main" className="ml-auto hidden items-center gap-1 xl:flex">
             {modules.map((item) => (
               <a
                 key={item.to}
@@ -150,7 +152,8 @@ export function Header() {
                 </a>
               </div>
             </details>
-        </nav>
+          </nav>
+        )}
 
         <div className="ml-auto flex min-w-0 shrink items-center gap-1.5 xl:ml-2 sm:gap-2">
           <SiteNotifications />
@@ -168,7 +171,8 @@ export function Header() {
           </Button>
 
           {/* A real button keeps the mobile menu reliably tappable on touch devices. */}
-          <div className="relative xl:hidden">
+          {showNavigation && (
+            <div className="relative xl:hidden">
               <button
                 type="button"
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
@@ -285,7 +289,8 @@ export function Header() {
                   </a>
                 </nav>
               )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </header>
