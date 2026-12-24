@@ -31,7 +31,9 @@ type Notice = {
 function isFollowUpDue(lead: Lead, now: number) {
   if (lead.status !== "new" && lead.status !== "contacted") return false;
   const anchor =
-    lead.status === "contacted" ? (lead.updated_at ?? lead.created_at) : lead.created_at;
+    lead.status === "contacted"
+      ? (lead.updated_at ?? lead.created_at)
+      : lead.created_at;
   const age = now - new Date(anchor).getTime();
   return Number.isFinite(age) && age >= 24 * 60 * 60 * 1000;
 }
@@ -76,12 +78,16 @@ export function AdminNotificationsPanel({
           .map((payment) => ({
             id: `payment:${payment.id}`,
             title: "Payment awaiting verification",
-            detail: `${payment.name} · ${payment.reference} · ${Number(payment.amount_usd).toFixed(2)}`,
+            detail: `${payment.name} · ${payment.reference} · ${Number(
+              payment.amount_usd,
+            ).toFixed(2)}`,
             createdAt: payment.created_at,
             kind: "payment" as const,
           })),
         ...employerRegistrations
-          .filter((registration) => registration.registration_status === "submitted")
+          .filter(
+            (registration) => registration.registration_status === "submitted",
+          )
           .map((registration) => ({
             id: `employer-registration:${registration.id}`,
             title: "Jobs & Careers registration submitted",
@@ -92,7 +98,10 @@ export function AdminNotificationsPanel({
             createdAt: registration.job_submitted_at ?? registration.created_at,
             kind: "employer-registration" as const,
           })),
-      ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
+      ].sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      ),
     [leads, payments, employerRegistrations, minuteBucket],
   );
 
@@ -100,7 +109,7 @@ export function AdminNotificationsPanel({
     const currentIds = new Set(notices.map((notice) => notice.id));
     const previousIds = previousNoticeIdsRef.current;
 
-    // Establish the initial snapshot silently; only later arrivals produce a tone.
+    // Establish the initial snapshot silently; later arrivals produce a tone.
     if (previousIds && soundEnabled) {
       const hasNewNotice = [...currentIds].some((id) => !previousIds.has(id));
       const audioContext = audioContextRef.current;
@@ -142,7 +151,8 @@ export function AdminNotificationsPanel({
     if (!AudioContextConstructor) return;
 
     try {
-      const audioContext = audioContextRef.current ?? new AudioContextConstructor();
+      const audioContext =
+        audioContextRef.current ?? new AudioContextConstructor();
       audioContextRef.current = audioContext;
       await audioContext.resume();
       setSoundEnabled(audioContext.state === "running");
@@ -160,7 +170,10 @@ export function AdminNotificationsPanel({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div>
-            <h2 id="admin-notifications-title" className="text-lg font-semibold">
+            <h2
+              id="admin-notifications-title"
+              className="text-lg font-semibold"
+            >
               Admin notifications
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -182,15 +195,17 @@ export function AdminNotificationsPanel({
             )}
             {soundEnabled ? "Sound on" : "Enable sound"}
           </button>
-          <span className="rounded-full bg-muted px-3 py-1 text-sm font-semibold tabular-nums">
+          <span
+            className="rounded-full bg-muted px-3 py-1 text-sm font-semibold tabular-nums"
+          >
             {notices.length} needs attention
           </span>
         </div>
       </div>
       {visible.length === 0 ? (
         <p className="mt-4 rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">
-          No new admin notifications. This list refreshes automatically while the admin dashboard is
-          open.
+          No new admin notifications. This list refreshes automatically while the
+          admin dashboard is open.
         </p>
       ) : (
         <ul className="mt-4 grid gap-2 md:grid-cols-2">
@@ -202,11 +217,19 @@ export function AdminNotificationsPanel({
                   ? BriefcaseBusiness
                   : MessageSquareText;
             return (
-              <li key={notice.id} className="flex min-w-0 items-start gap-3 rounded-xl border p-3">
-                <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+              <li
+                key={notice.id}
+                className="flex min-w-0 items-start gap-3 rounded-xl border p-3"
+              >
+                <Icon
+                  className="mt-0.5 size-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold">{notice.title}</p>
-                  <p className="mt-1 break-words text-sm text-muted-foreground">{notice.detail}</p>
+                  <p className="mt-1 break-words text-sm text-muted-foreground">
+                    {notice.detail}
+                  </p>
                   <time
                     className="mt-2 block text-xs text-muted-foreground"
                     dateTime={notice.createdAt}
@@ -228,8 +251,9 @@ export function AdminNotificationsPanel({
         </p>
       )}
       <p className="mt-3 text-xs text-muted-foreground">
-        In-dashboard alerts only. Keep this dashboard open and enable sound after interacting with
-        the page; browser push, SMS and email delivery are not enabled yet.
+        In-dashboard alerts only. Keep this dashboard open and enable sound after
+        interacting with the page; browser push, SMS and email delivery are not
+        enabled yet.
       </p>
     </section>
   );
