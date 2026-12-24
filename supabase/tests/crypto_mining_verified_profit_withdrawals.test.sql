@@ -62,10 +62,12 @@ select ok(
   'withdrawal allocator uses row locks and request-reference idempotency locking'
 );
 select ok(
-  position('0.05' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0
-  and position('0.15' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0
-  and position('0.80' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0,
-  'withdrawal split is explicitly 5% referral, 15% platform and 80% member'
+  position('member_profit_usd' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0
+  and position('referral_commission_usd' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0
+  and position('platform_commission_usd' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0
+  and position('0.05' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) = 0
+  and position('0.15' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) = 0,
+  'withdrawal reserves the already allocated member share and creates no new commissions'
 );
 select ok(
   position('crypto_referral_attributions' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0
@@ -78,14 +80,16 @@ select ok(
   'withdrawal requires a live USD conversion quote and stores its snapshot'
 );
 select ok(
-  position('net_profit_usd' in pg_get_functiondef('public.admin_record_crypto_mining_profit_settlement(uuid,text,numeric,numeric,text)'::regprocedure)) > 0
+  position('gross_profit_usd' in pg_get_functiondef('public.admin_record_crypto_mining_profit_settlement(uuid,text,numeric,numeric,text)'::regprocedure)) > 0
+  and position('verified_costs_usd' in pg_get_functiondef('public.admin_record_crypto_mining_profit_settlement(uuid,text,numeric,numeric,text)'::regprocedure)) > 0
   and position('wallet_ledger' in lower(pg_get_functiondef('public.admin_record_crypto_mining_profit_settlement(uuid,text,numeric,numeric,text)'::regprocedure))) = 0,
-  'settlement persists realized net profit without crediting a wallet'
+  'settlement persists gross profit and verified costs for net allocation without a duplicate wallet credit'
 );
 select ok(
-  position('reversed' in pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure)) > 0
-  and position('payout_evidence_url' in pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure)) > 0,
-  'rejection reverses pending commissions and payout completion requires evidence'
+  position('status=''rejected''' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  and position('payout_evidence_url' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  and position('status in (''pending'',''approved'',''paid'')' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) > 0,
+  'rejection releases the reserved member share and payout completion requires evidence'
 );
 
 select * from finish();
