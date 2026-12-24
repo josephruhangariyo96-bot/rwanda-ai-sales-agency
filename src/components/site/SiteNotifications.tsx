@@ -259,7 +259,7 @@ export function SiteNotifications({
       active = false;
       void db.removeChannel(channel);
     };
-  }, [db, userId, soundEnabled, quietUntil, toneKey, volume, loadNotifications]);
+  }, [db, userId, soundEnabled, quietUntil, toneKey, volume, loadNotifications, playSound]);
 
   const saveSoundPreferences = async (patch: Record<string, unknown>) => {
     if (!userId) return false;
