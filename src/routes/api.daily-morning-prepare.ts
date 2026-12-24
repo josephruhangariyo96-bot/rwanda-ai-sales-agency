@@ -264,7 +264,10 @@ export async function prepareDailyMorningEdition(request: Request) {
         editionDate,
       });
     }
-    console.error("[Daily Morning prepare] Draft insert failed", insertError.message);
+    console.error(
+      "[Daily Morning prepare] Draft insert failed",
+      insertError.message,
+    );
     return Response.json(
       { error: "Could not save the review draft." },
       { status: 500 },
