@@ -140,13 +140,15 @@ export function SiteNotifications() {
   const knownNotificationIds = useRef<Set<string> | null>(null);
 
   const loadNotifications = useCallback(
-    async (recipientId: string, playToneForNew = false) => {
+    async (recipientId: string, playToneForNew = false, isActive: () => boolean = () => true) => {
       const { data, error } = await db
         .from("user_notifications")
         .select("id,title_key,module_key,event_type,metadata,is_read,created_at")
         .eq("recipient_user_id", recipientId)
         .order("created_at", { ascending: false })
         .limit(30);
+
+      if (!isActive()) return;
 
       if (error) {
         setUnavailable(true);
@@ -217,7 +219,7 @@ export function SiteNotifications() {
     };
 
     // The first snapshot is silent; later fallback refreshes can alert for new rows.
-    void loadNotifications(userId, false);
+    void loadNotifications(userId, false, () => active);
     void loadPreferences();
 
     const channel = db
@@ -259,14 +261,14 @@ export function SiteNotifications() {
           table: "user_notifications",
           filter: "recipient_user_id=eq." + userId,
         },
-        () => void loadNotifications(userId),
+        () => void loadNotifications(userId, false, () => active),
       )
       .subscribe();
 
     // Poll infrequently as a low-bandwidth fallback when Realtime WebSockets
     // are unavailable. Focus/visibility refreshes recover quickly after sleep.
     const pollId = window.setInterval(() => {
-      void loadNotifications(userId, true);
+      void loadNotifications(userId, true, () => active);
     }, 45_000);
     const refreshWhenVisible = () => {
       if (document.visibilityState === "visible") {
