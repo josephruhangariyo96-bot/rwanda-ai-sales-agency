@@ -234,5 +234,3 @@ export function AdminNotificationsPanel({
     </section>
   );
 }
-
-// temporary formatting diagnostic trigger
