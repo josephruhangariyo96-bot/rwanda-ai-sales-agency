@@ -52,7 +52,7 @@ export function deduplicate<T extends { url: string }>(articles: T[]) {
 
 function decodeXml(value: string) {
   return value
-    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
     .replace(/&amp;/g, "&")
@@ -66,7 +66,7 @@ function readXmlTag(item: string, tag: string) {
 }
 
 export function parseGoogleNewsRss(xml: string) {
-  const articles = [...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)]
+  const articles = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)]
     .map((match) => {
       const item = match[1];
       const title = readXmlTag(item, "title");
