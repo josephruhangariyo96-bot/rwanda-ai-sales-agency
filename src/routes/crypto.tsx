@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { pageHead } from "@/lib/seo";
+import { getLocalActivityDate } from "@/lib/crypto-activity-date";
 import {
   approveCryptoDevicePairing,
   listMyCryptoDevices,
@@ -456,6 +457,7 @@ function CryptoHubPage() {
     const { error } = await (supabase as any).from("crypto_opportunity_participations").insert({
       user_id: userId,
       opportunity_id: String(fd.get("opportunity_id")),
+      activity_date: getLocalActivityDate(),
       activity_type: String(fd.get("activity_type")),
       member_note: String(fd.get("member_note") ?? "").trim() || null,
     });
@@ -476,7 +478,7 @@ function CryptoHubPage() {
   async function startOpportunity(opportunity: Opportunity) {
     if (!userId) return;
     setSaving(true);
-    const activityDate = new Date().toISOString().slice(0, 10);
+    const activityDate = getLocalActivityDate();
     // This records a member's intent to participate; it does not start mining or credit rewards.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error } = await (supabase as any).from("crypto_opportunity_participations").upsert(
@@ -522,7 +524,7 @@ function CryptoHubPage() {
   async function startGlobalDailySession() {
     if (!userId || opportunities.length === 0) return;
     setSaving(true);
-    const activityDate = new Date().toISOString().slice(0, 10);
+    const activityDate = getLocalActivityDate();
     const rows = opportunities.map((opportunity) => ({
       user_id: userId,
       opportunity_id: opportunity.id,
@@ -530,7 +532,7 @@ function CryptoHubPage() {
       activity_type: "daily_checkin",
       member_note: "Global daily session started from Crypto Harvest Hub",
     }));
-    // Idempotent per member, verified opportunity and UTC day: existing sessions are left unchanged.
+    // Idempotent per member, verified opportunity and the member's local calendar day: existing sessions are left unchanged.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error } = await (supabase as any)
       .from("crypto_opportunity_participations")
