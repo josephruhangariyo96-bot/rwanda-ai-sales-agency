@@ -100,7 +100,7 @@ async function collectFromGdelt() {
       Accept: "application/json",
       "User-Agent": "RwandaDailyMorning/1.0",
     },
-    signal: AbortSignal.timeout(8_000),
+    signal: AbortSignal.timeout(4_000),
   });
   if (!response.ok) throw new Error(`GDELT returned HTTP ${response.status}`);
   const payload = (await response.json()) as { articles?: Article[] };
@@ -126,7 +126,7 @@ async function collectFromGoogleNews() {
       Accept: "application/rss+xml, application/xml, text/xml",
       "User-Agent": "RwandaDailyMorning/1.0",
     },
-    signal: AbortSignal.timeout(8_000),
+    signal: AbortSignal.timeout(4_000),
   });
   if (!response.ok) {
     throw new Error(`Google News RSS returned HTTP ${response.status}`);
@@ -135,7 +135,8 @@ async function collectFromGoogleNews() {
 }
 
 export async function collectCandidates() {
-  // Run providers together so a slow primary source cannot delay the fallback.
+  // Query both providers concurrently and cap each request at four seconds so a stalled
+  // external news API cannot consume the Vercel function's full execution window.
   const [gdeltResult, rssResult] = await Promise.allSettled([
     collectFromGdelt(),
     collectFromGoogleNews(),
