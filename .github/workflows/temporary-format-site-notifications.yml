@@ -1,0 +1,34 @@
+name: Temporary format SiteNotifications PR branch
+
+on:
+  push:
+    branches:
+      - fix/integrated-global-low-bandwidth-notifications-2026-12-24
+    paths:
+      - .github/workflows/temporary-format-site-notifications.yml
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    if: github.ref == 'refs/heads/fix/integrated-global-low-bandwidth-notifications-2026-12-24'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Format the notification component
+        run: bunx --bun prettier@3.7.3 --write src/components/site/SiteNotifications.tsx
+      - name: Commit formatted file
+        run: |
+          if ! git diff --quiet -- src/components/site/SiteNotifications.tsx; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/components/site/SiteNotifications.tsx
+            git commit -m "style(notifications): apply project Prettier formatting"
+            git push
+          fi
