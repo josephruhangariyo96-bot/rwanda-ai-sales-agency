@@ -83,8 +83,7 @@ export function Header() {
           </span>
         </a>
 
-        {!isHomePage && (
-          <nav aria-label="Main" className="ml-auto hidden items-center gap-1 xl:flex">
+        <nav aria-label="Main" className="ml-auto hidden items-center gap-1 xl:flex">
             {modules.map((item) => (
               <a
                 key={item.to}
@@ -151,12 +150,11 @@ export function Header() {
                 </a>
               </div>
             </details>
-          </nav>
-        )}
+        </nav>
 
         <div className="ml-auto flex min-w-0 shrink items-center gap-1.5 xl:ml-2 sm:gap-2">
           <SiteNotifications />
-          <div className="hidden sm:block">
+          <div className="block">
             <LanguageSwitcher />
           </div>
           <Button
@@ -170,8 +168,7 @@ export function Header() {
           </Button>
 
           {/* A real button keeps the mobile menu reliably tappable on touch devices. */}
-          {!isHomePage && (
-            <div className="relative xl:hidden">
+          <div className="relative xl:hidden">
               <button
                 type="button"
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
@@ -288,8 +285,7 @@ export function Header() {
                   </a>
                 </nav>
               )}
-            </div>
-          )}
+          </div>
         </div>
       </div>
     </header>
