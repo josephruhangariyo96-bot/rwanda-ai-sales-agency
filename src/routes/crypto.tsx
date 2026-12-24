@@ -198,6 +198,7 @@ function CryptoHubPage() {
   const [powNetworkSearch, setPowNetworkSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [selectedParticipationId, setSelectedParticipationId] = useState("");
 
   async function load() {
     setLoading(true);
@@ -469,6 +470,52 @@ function CryptoHubPage() {
     }
     toast.success("Igikorwa cyawe cya buri munsi cyanditswe. Ntabwo gihita gitanga amafaranga.");
     form.reset();
+    await load();
+  }
+
+  async function startOpportunity(opportunity: Opportunity) {
+    if (!userId) return;
+    setSaving(true);
+    const activityDate = new Date().toISOString().slice(0, 10);
+    // This records a member's intent to participate; it does not start mining or credit rewards.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase as any).from("crypto_opportunity_participations").upsert(
+      {
+        user_id: userId,
+        opportunity_id: opportunity.id,
+        activity_date: activityDate,
+        activity_type: "opportunity_start",
+        member_note: "Started from the Mine button; complete the provider's official task.",
+      },
+      {
+        onConflict: "user_id,opportunity_id,activity_date",
+        ignoreDuplicates: true,
+      },
+    );
+    if (error) {
+      setSaving(false);
+      toast.error("Ntibyashobotse gutangira opportunity: " + error.message);
+      return;
+    }
+    // Fetch the existing or newly-created daily participation so the Claim form can link to it.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data: participation, error: lookupError } = await (supabase as any)
+      .from("crypto_opportunity_participations")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("opportunity_id", opportunity.id)
+      .eq("activity_date", activityDate)
+      .maybeSingle();
+    setSaving(false);
+    if (lookupError || !participation?.id) {
+      toast.error("Opportunity yatangiye ariko activity ntiyashoboye kuboneka. Ongera refresh.");
+      await load();
+      return;
+    }
+    setSelectedParticipationId(participation.id);
+    toast.success(
+      "Mine tracker yatangiye. Kora ibisabwa kuri official website; nta mining cyangwa amafaranga byikora.",
+    );
     await load();
   }
 
@@ -931,6 +978,94 @@ function CryptoHubPage() {
                 >
                   Official website <ExternalLink className="size-4" />
                 </a>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => void startOpportunity(o)}
+                    disabled={saving || loading}
+                  >
+                    <Pickaxe className="mr-2 size-4" />
+                    {o.access_model === "free" ? "Mine" : "Track"}
+                  </Button>
+                  {(() => {
+                    const participation = participations.find(
+                      (item) => item.opportunity_id === o.id,
+                    );
+                    const existingClaim = participation
+                      ? rewardClaims.find((claim) => claim.participation_id === participation.id)
+                      : null;
+                    if (!participation) return null;
+                    if (existingClaim) {
+                      return (
+                        <span className="self-center text-xs text-muted-foreground">
+                          Claim: {existingClaim.status}
+                        </span>
+                      );
+                    }
+                    return (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setSelectedParticipationId(participation.id);
+                          document
+                            .getElementById("reward-claim-form")
+                            ?.scrollIntoView({ behavior: "smooth", block: "center" });
+                        }}
+                      >
+                        Claim
+                      </Button>
+                    );
+                  })()}
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Mine records participation only. Claim requires completed provider activity and
+                  verifiable reward evidence; approval is not automatic.
+                </p>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+      <section className="mt-10 space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold">Verified Proof-of-Work networks</h2>
+            <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
+              Shakisha coin ukurikije izina, algorithm cyangwa ibikoresho bisabwa. Protocol identity
+              yagenzuwe ntihamya profitability cyangwa ko provider runaka yizewe.
+            </p>
+          </div>
+          <div className="w-full sm:max-w-xs">
+            <Label htmlFor="pow-network-search">Search coin / algorithm / hardware</Label>
+            <Input
+              id="pow-network-search"
+              value={powNetworkSearch}
+              onChange={(event) => setPowNetworkSearch(event.target.value)}
+              placeholder="BTC, SHA-256, ASIC..."
+            />
+          </div>
+        </div>
+        {powNetworks.length === 0 ? (
+          <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
+            Verified network registry ntiraboneka.
+          </p>
+        ) : filteredPowNetworks.length === 0 ? (
+          <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">
+            Nta network ihuye n'ibyo washakishije.
+          </p>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {filteredPowNetworks.map((network) => (
+              <article key={network.coingecko_id} className="rounded-2xl border bg-card p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-lg font-bold">{network.name}</h3>
+                  <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                    {network.symbol}
+                  </span>
+                </div>
               </article>
             ))}
           </div>
@@ -1217,7 +1352,7 @@ function CryptoHubPage() {
             Tanga gihamya ya provider cyangwa blockchain transaction. Ntushyiremo seed phrase,
             private key cyangwa password. Admin agomba kubanza kugenzura.
           </p>
-          <form onSubmit={submitRewardClaim} className="mt-4 grid gap-3">
+          <form id="reward-claim-form" onSubmit={submitRewardClaim} className="mt-4 grid gap-3">
             <div>
               <Label htmlFor="claim-participation">Related activity</Label>
               <select
@@ -1225,6 +1360,8 @@ function CryptoHubPage() {
                 name="participation_id"
                 required
                 className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                value={selectedParticipationId}
+                onChange={(event) => setSelectedParticipationId(event.target.value)}
               >
                 <option value="">Hitamo activity wanditse</option>
                 {participations.map((p) => (
