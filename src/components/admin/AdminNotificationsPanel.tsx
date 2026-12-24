@@ -31,9 +31,7 @@ type Notice = {
 function isFollowUpDue(lead: Lead, now: number) {
   if (lead.status !== "new" && lead.status !== "contacted") return false;
   const anchor =
-    lead.status === "contacted"
-      ? (lead.updated_at ?? lead.created_at)
-      : lead.created_at;
+    lead.status === "contacted" ? (lead.updated_at ?? lead.created_at) : lead.created_at;
   const age = now - new Date(anchor).getTime();
   return Number.isFinite(age) && age >= 24 * 60 * 60 * 1000;
 }
@@ -98,9 +96,7 @@ export function AdminNotificationsPanel({
             createdAt: registration.job_submitted_at ?? registration.created_at,
             kind: "employer-registration" as const,
           })),
-      ].sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      ),
+      ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
     [leads, payments, employerRegistrations, minuteBucket],
   );
 
@@ -210,16 +206,11 @@ export function AdminNotificationsPanel({
                   ? BriefcaseBusiness
                   : MessageSquareText;
             return (
-              <li
-                key={notice.id}
-                className="flex min-w-0 items-start gap-3 rounded-xl border p-3"
-              >
+              <li key={notice.id} className="flex min-w-0 items-start gap-3 rounded-xl border p-3">
                 <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold">{notice.title}</p>
-                  <p className="mt-1 break-words text-sm text-muted-foreground">
-                    {notice.detail}
-                  </p>
+                  <p className="mt-1 break-words text-sm text-muted-foreground">{notice.detail}</p>
                   <time
                     className="mt-2 block text-xs text-muted-foreground"
                     dateTime={notice.createdAt}
