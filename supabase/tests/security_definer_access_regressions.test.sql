@@ -3,6 +3,18 @@
 begin;
 select plan(4);
 
+select diag(
+  'Admin SECURITY DEFINER RPCs executable by anon: ' || coalesce((
+    select string_agg(p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')', ', ')
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.prosecdef
+      and (left(p.proname, 6) = 'admin_' or left(p.proname, 13) = 'wallet_admin_')
+      and has_function_privilege('anon', p.oid, 'EXECUTE')
+  ), 'none')
+);
+
 select ok(
   not exists (
     select 1
