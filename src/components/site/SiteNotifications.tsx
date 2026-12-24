@@ -272,7 +272,7 @@ export function SiteNotifications() {
     }, 45_000);
     const refreshWhenVisible = () => {
       if (document.visibilityState === "visible") {
-        void loadNotifications(userId, true);
+        void loadNotifications(userId, true, () => active);
       }
     };
     window.addEventListener("focus", refreshWhenVisible);
