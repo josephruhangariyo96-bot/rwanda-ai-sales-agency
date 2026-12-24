@@ -5,6 +5,7 @@ on:
       - main
     paths:
       - "src/routes/crypto.tsx"
+      - "src/routes/api.daily-morning-prepare.ts"
       - ".github/workflows/format-authenticated-route.yml"
   push:
     branches:
@@ -22,3 +23,5 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --no-save
       - run: bunx prettier --check src/routes/crypto.tsx
+      - name: Print canonical Daily Morning formatting
+        run: bunx prettier src/routes/api.daily-morning-prepare.ts
