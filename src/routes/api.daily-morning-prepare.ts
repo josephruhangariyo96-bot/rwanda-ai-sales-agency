@@ -142,9 +142,7 @@ function providerFailure(name: string, result: PromiseSettledResult<unknown>) {
   if (result.status === "fulfilled") return `${name}: no valid articles`;
   const reason = result.reason;
   const detail =
-    reason instanceof Error
-      ? reason.message
-      : String(reason ?? "unknown error");
+    reason instanceof Error ? reason.message : String(reason ?? "unknown error");
   return `${name}: ${detail.slice(0, 240)}`;
 }
 
