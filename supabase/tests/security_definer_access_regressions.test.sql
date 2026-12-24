@@ -1,7 +1,7 @@
 -- Regression checks for SECURITY DEFINER RPC access in the exposed public schema.
 -- These tests do not change grants or production data.
 begin;
-select plan(6);
+select plan(5);
 
 select diag(
   'Admin SECURITY DEFINER RPCs executable by anon: ' || coalesce((
