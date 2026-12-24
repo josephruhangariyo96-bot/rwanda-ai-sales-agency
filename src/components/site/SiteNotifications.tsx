@@ -124,7 +124,13 @@ function playNotificationTone(toneKey = "default", volume = 0.65) {
   window.setTimeout(() => void context.close(), 700);
 }
 
-export function SiteNotifications() {
+export function SiteNotifications({
+  showBell = true,
+  playSound = true,
+}: {
+  showBell?: boolean;
+  playSound?: boolean;
+} = {}) {
   const { lang } = useI18n();
   const copy = COPY[lang];
   const db = supabase as unknown as SupabaseClient;
@@ -228,7 +234,7 @@ export function SiteNotifications() {
         (payload) => {
           const incoming = payload.new as NotificationRow;
 
-          if (soundEnabled && (!quietUntil || new Date(quietUntil).getTime() <= Date.now())) {
+          if (playSound && soundEnabled && (!quietUntil || new Date(quietUntil).getTime() <= Date.now())) {
             playNotificationTone(toneKey, volume);
           }
 
@@ -324,7 +330,7 @@ export function SiteNotifications() {
     return copy.agency;
   };
 
-  if (!userId) return null;
+  if (!userId || !showBell) return null;
 
   return (
     <details className="relative">
