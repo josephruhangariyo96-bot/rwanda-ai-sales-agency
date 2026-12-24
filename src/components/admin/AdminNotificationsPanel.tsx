@@ -188,9 +188,7 @@ export function AdminNotificationsPanel({
             )}
             {soundEnabled ? "Sound on" : "Enable sound"}
           </button>
-          <span
-            className="rounded-full bg-muted px-3 py-1 text-sm font-semibold tabular-nums"
-          >
+          <span className="rounded-full bg-muted px-3 py-1 text-sm font-semibold tabular-nums">
             {notices.length} needs attention
           </span>
         </div>
