@@ -79,12 +79,13 @@ export function AdminNotificationsPanel({
             id: `payment:${payment.id}`,
             title: "Payment awaiting verification",
             detail: `${payment.name} · ${payment.reference} · ${Number(payment.amount_usd).toFixed(2)}`,
-
             createdAt: payment.created_at,
             kind: "payment" as const,
           })),
         ...employerRegistrations
-          .filter((registration) => registration.registration_status === "submitted")
+          .filter(
+            (registration) => registration.registration_status === "submitted",
+          )
           .map((registration) => ({
             id: `employer-registration:${registration.id}`,
             title: "Jobs & Careers registration submitted",
@@ -95,7 +96,10 @@ export function AdminNotificationsPanel({
             createdAt: registration.job_submitted_at ?? registration.created_at,
             kind: "employer-registration" as const,
           })),
-      ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
+      ].sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      ),
     [leads, payments, employerRegistrations, minuteBucket],
   );
 
@@ -176,9 +180,7 @@ export function AdminNotificationsPanel({
             type="button"
             aria-pressed={soundEnabled}
             onClick={() => void toggleSound()}
-            className={
-              "inline-flex min-h-10 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            }
+            className="inline-flex min-h-10 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {soundEnabled ? (
               <Volume2 className="size-4" aria-hidden="true" />
@@ -214,7 +216,9 @@ export function AdminNotificationsPanel({
                 <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold">{notice.title}</p>
-                  <p className="mt-1 break-words text-sm text-muted-foreground">{notice.detail}</p>
+                  <p className="mt-1 break-words text-sm text-muted-foreground">
+                    {notice.detail}
+                  </p>
                   <time
                     className="mt-2 block text-xs text-muted-foreground"
                     dateTime={notice.createdAt}
