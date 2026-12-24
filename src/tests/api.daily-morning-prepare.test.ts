@@ -136,7 +136,7 @@ describe("Daily Morning source fallback", () => {
       .mockResolvedValueOnce(response(JSON.stringify({ articles: [] })))
       .mockResolvedValueOnce(response("unavailable", 502));
 
-    await expect(collectCandidates()).rejects.toThrow("Google News RSS returned HTTP 502");
+    await expect(collectCandidates()).rejects.toThrow("Google News RSS: http_502");
   });
 
   it("returns a failure when both providers fail", async () => {
@@ -194,7 +194,7 @@ describe("Daily Morning source fallback", () => {
       .mockResolvedValueOnce(response("<rss><channel></channel></rss>"));
 
     await expect(collectCandidates()).rejects.toThrow(
-      "GDELT: no valid articles | Google News RSS: no valid articles",
+      "GDELT: no_valid_articles | Google News RSS: no_valid_articles",
     );
   });
 });
