@@ -134,7 +134,9 @@ describe("SiteNotifications tone preferences", () => {
 
   it("reverts the displayed tone and reports an error when saving fails", async () => {
     const AudioContextMock = installAudioMock();
-    mocks.upsert.mockResolvedValueOnce({ error: new Error("database unavailable") });
+    mocks.upsert.mockResolvedValueOnce({
+      error: new Error("database unavailable"),
+    });
     render(<SiteNotifications />);
 
     const tone = await screen.findByLabelText("Tone");
