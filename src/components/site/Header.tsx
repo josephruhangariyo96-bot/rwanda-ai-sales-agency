@@ -103,7 +103,7 @@ export function Header() {
               </a>
             ))}
             <details className="relative">
-              <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-center px-2 py-2 text-muted-foreground [&::-webkit-details-marker]:hidden">
                 <Menu className="size-4 text-muted-foreground" aria-hidden="true" />
               </summary>
               <div className="absolute right-0 top-full z-[70] mt-2 w-64 rounded-xl border border-border bg-background p-2 shadow-xl">
