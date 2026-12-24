@@ -1,7 +1,7 @@
 -- Regression checks for SECURITY DEFINER RPC access in the exposed public schema.
 -- These tests do not change grants or production data.
 begin;
-select plan(4);
+select plan(5);
 
 select diag(
   'Admin SECURITY DEFINER RPCs executable by anon: ' || coalesce((
@@ -88,6 +88,30 @@ select ok(
       )
   ),
   'Internal rate-limit and lookup tables remain inaccessible to anon and authenticated roles'
+);
+
+select ok(
+  to_regprocedure('public.admin_review_crypto_reward_claim(uuid,uuid,text,numeric,text,text)') is not null
+  and not has_function_privilege(
+    'anon',
+    'public.admin_review_crypto_reward_claim(uuid,uuid,text,numeric,text,text)',
+    'EXECUTE'
+  )
+  and not has_function_privilege(
+    'authenticated',
+    'public.admin_review_crypto_reward_claim(uuid,uuid,text,numeric,text,text)',
+    'EXECUTE'
+  )
+  and has_function_privilege(
+    'service_role',
+    'public.admin_review_crypto_reward_claim(uuid,uuid,text,numeric,text,text)',
+    'EXECUTE'
+  )
+  and pg_get_functiondef(
+    'public.admin_review_crypto_reward_claim(uuid,uuid,text,numeric,text,text)'::regprocedure
+  ) ~* 'auth[.]role[[:space:]]*[(][[:space:]]*[)][[:space:]]+is[[:space:]]+distinct[[:space:]]+from[[:space:]]+''service_role'''
+  ,
+  'Crypto reward claim review remains service-role-only with an explicit server-role guard'
 );
 
 select * from finish();
