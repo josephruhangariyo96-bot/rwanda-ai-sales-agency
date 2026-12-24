@@ -105,12 +105,12 @@ describe("SiteNotifications tone preferences", () => {
     async () => {
       const AudioContextMock = installAudioMock();
       render(<SiteNotifications />);
-  
+
       const tone = await screen.findByLabelText("Tone");
       await waitFor(() => expect(tone).toHaveValue("default"));
-  
+
       fireEvent.change(tone, { target: { value: "chime" } });
-  
+
       await waitFor(() =>
         expect(mocks.upsert).toHaveBeenCalledWith(
           expect.objectContaining({ tone_key: "chime" }),
@@ -143,10 +143,10 @@ describe("SiteNotifications tone preferences", () => {
         error: new Error("database unavailable"),
       });
       render(<SiteNotifications />);
-  
+
       const tone = await screen.findByLabelText("Tone");
       fireEvent.change(tone, { target: { value: "chime" } });
-  
+
       expect(await screen.findByRole("alert")).toHaveTextContent(
         "Could not save sound preferences.",
       );
