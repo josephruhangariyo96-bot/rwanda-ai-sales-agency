@@ -139,8 +139,7 @@ function providerFailure(name: string, result: PromiseSettledResult<unknown>) {
 
   const reason = result.reason;
   if (
-    (reason instanceof Error &&
-      (reason.name === "AbortError" || reason.name === "TimeoutError")) ||
+    (reason instanceof Error && (reason.name === "AbortError" || reason.name === "TimeoutError")) ||
     (typeof DOMException !== "undefined" &&
       reason instanceof DOMException &&
       reason.name === "TimeoutError")

@@ -175,12 +175,8 @@ describe("Daily Morning source fallback", () => {
   it("labels provider timeouts without exposing exception messages", async () => {
     const fetchMock = vi.mocked(globalThis.fetch);
     fetchMock
-      .mockRejectedValueOnce(
-        new DOMException("sensitive timeout details", "TimeoutError"),
-      )
-      .mockRejectedValueOnce(
-        new DOMException("another sensitive timeout", "TimeoutError"),
-      );
+      .mockRejectedValueOnce(new DOMException("sensitive timeout details", "TimeoutError"))
+      .mockRejectedValueOnce(new DOMException("another sensitive timeout", "TimeoutError"));
 
     await expect(collectCandidates()).rejects.toThrow(
       "No Daily Morning source provider returned valid articles. | GDELT: timeout | Google News RSS: timeout",
