@@ -139,7 +139,8 @@ async function collectFromGoogleNews() {
 function providerFailure(name: string, result: PromiseSettledResult<unknown>) {
   if (result.status === "fulfilled") return `${name}: no valid articles`;
   const reason = result.reason;
-  const detail = reason instanceof Error ? reason.message : String(reason ?? "unknown error");
+  const detail =
+    reason instanceof Error ? reason.message : String(reason ?? "unknown error");
   return `${name}: ${detail.slice(0, 240)}`;
 }
 
@@ -204,7 +205,10 @@ export async function prepareDailyMorningEdition(request: Request) {
       "[Daily Morning prepare] Source providers unavailable",
       error instanceof Error ? error.message : "unknown error",
     );
-    return Response.json({ ok: false, status: "source_unavailable", editionDate }, { status: 502 });
+    return Response.json(
+      { ok: false, status: "source_unavailable", editionDate },
+      { status: 502 },
+    );
   }
   if (articles.length === 0) {
     return Response.json({ ok: false, status: "no_valid_sources", editionDate }, { status: 502 });
