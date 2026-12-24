@@ -28,7 +28,6 @@ type Notice = {
   kind: "lead" | "payment" | "follow-up" | "employer-registration";
 };
 
-// prettier-ignore
 function isFollowUpDue(lead: Lead, now: number) {
   if (lead.status !== "new" && lead.status !== "contacted") return false;
   const anchor =
@@ -37,7 +36,6 @@ function isFollowUpDue(lead: Lead, now: number) {
   return Number.isFinite(age) && age >= 24 * 60 * 60 * 1000;
 }
 
-// prettier-ignore
 export function AdminNotificationsPanel({
   leads,
   payments,
@@ -78,7 +76,11 @@ export function AdminNotificationsPanel({
           .map((payment) => ({
             id: `payment:${payment.id}`,
             title: "Payment awaiting verification",
-            detail: `${payment.name} · ${payment.reference} · ${Number(payment.amount_usd).toFixed(2)}`,
+            detail: [
+              payment.name,
+              payment.reference,
+              Number(payment.amount_usd).toFixed(2),
+            ].join(" · "),
             createdAt: payment.created_at,
             kind: "payment" as const,
           })),
