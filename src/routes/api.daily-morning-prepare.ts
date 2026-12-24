@@ -52,7 +52,7 @@ export function deduplicate<T extends { url: string }>(articles: T[]) {
 
 function decodeXml(value: string) {
   return value
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
     .replace(/&amp;/g, "&")
@@ -66,7 +66,7 @@ function readXmlTag(item: string, tag: string) {
 }
 
 export function parseGoogleNewsRss(xml: string) {
-  const articles = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)]
+  const articles = [...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)]
     .map((match) => {
       const item = match[1];
       const title = readXmlTag(item, "title");
@@ -134,6 +134,13 @@ async function collectFromGoogleNews() {
   return parseGoogleNewsRss(await response.text());
 }
 
+function providerFailure(name: string, result: PromiseSettledResult<unknown>) {
+  if (result.status === "fulfilled") return `${name}: no valid articles`;
+  const reason = result.reason;
+  const detail = reason instanceof Error ? reason.message : String(reason ?? "unknown error");
+  return `${name}: ${detail.slice(0, 240)}`;
+}
+
 export async function collectCandidates() {
   // Query both providers concurrently and cap each request at four seconds so a stalled
   // external news API cannot consume the Vercel function's full execution window.
@@ -148,8 +155,12 @@ export async function collectCandidates() {
   if (rssResult.status === "fulfilled" && rssResult.value.length > 0) {
     return rssResult.value;
   }
-  if (rssResult.status === "rejected") throw rssResult.reason;
-  return [];
+
+  throw new Error([
+    "No Daily Morning source provider returned valid articles.",
+    providerFailure("GDELT", gdeltResult),
+    providerFailure("Google News RSS", rssResult),
+  ].join(" | "));
 }
 
 export async function prepareDailyMorningEdition(request: Request) {
@@ -186,7 +197,7 @@ export async function prepareDailyMorningEdition(request: Request) {
     articles = await collectCandidates();
   } catch (error) {
     console.error(
-      "[Daily Morning prepare] All source providers failed",
+      "[Daily Morning prepare] Source providers unavailable",
       error instanceof Error ? error.message : "unknown error",
     );
     return Response.json({ ok: false, status: "source_unavailable", editionDate }, { status: 502 });
