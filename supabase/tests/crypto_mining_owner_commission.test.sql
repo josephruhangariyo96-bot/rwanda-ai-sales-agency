@@ -1,5 +1,5 @@
 -- Settlement-time mining commission regression checks.
-select plan(9);
+select plan(11);
 
 select ok(to_regclass('public.crypto_mining_profit_settlements') is not null,
   'verified mining settlement ledger exists');
@@ -78,6 +78,41 @@ select ok(
   not has_function_privilege('anon','public.capture_crypto_mining_profit_owner_commission()','EXECUTE')
   and not has_function_privilege('authenticated','public.capture_crypto_mining_profit_owner_commission()','EXECUTE'),
   'internal settlement trigger function is not directly executable by API roles'
+);
+
+select ok(
+  position('auth.users' in lower(pg_get_functiondef(
+    'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
+  ))) > 0
+  and position('email_confirmed_at' in lower(pg_get_functiondef(
+    'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
+  ))) > 0
+  and position('deleted_at' in lower(pg_get_functiondef(
+    'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
+  ))) > 0
+  and position('banned_until' in lower(pg_get_functiondef(
+    'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
+  ))) > 0
+  and position('crypto_referral_codes' in lower(pg_get_functiondef(
+    'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
+  ))) > 0,
+  'settlement trigger excludes unconfirmed, deleted, banned, and stale-code referrers'
+);
+
+select ok(
+  position('email_confirmed_at' in lower(pg_get_functiondef(
+    'public.admin_record_crypto_mining_profit_settlement(uuid,text,numeric,numeric,text)'::regprocedure
+  ))) > 0
+  and position('deleted_at' in lower(pg_get_functiondef(
+    'public.admin_record_crypto_mining_profit_settlement(uuid,text,numeric,numeric,text)'::regprocedure
+  ))) > 0
+  and position('banned_until' in lower(pg_get_functiondef(
+    'public.admin_record_crypto_mining_profit_settlement(uuid,text,numeric,numeric,text)'::regprocedure
+  ))) > 0
+  and position('crypto_referral_codes' in lower(pg_get_functiondef(
+    'public.admin_record_crypto_mining_profit_settlement(uuid,text,numeric,numeric,text)'::regprocedure
+  ))) > 0,
+  'settlement RPC uses the same active-referrer eligibility predicate'
 );
 
 select * from finish();
