@@ -61,9 +61,7 @@ function decodeXml(value: string) {
 }
 
 function readXmlTag(item: string, tag: string) {
-  const match = item.match(
-    new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i"),
-  );
+  const match = item.match(new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i"));
   return match?.[1] ? decodeXml(match[1].trim()) : "";
 }
 
@@ -80,9 +78,7 @@ export function parseGoogleNewsRss(xml: string) {
         : undefined;
       return normalize({ title, url, domain: source || undefined, seendate });
     })
-    .filter(
-      (article): article is NonNullable<typeof article> => article !== null,
-    )
+    .filter((article): article is NonNullable<typeof article> => article !== null)
     .slice(0, 30);
 
   return deduplicate(articles);
@@ -111,9 +107,7 @@ async function collectFromGdelt() {
   return deduplicate(
     (Array.isArray(payload.articles) ? payload.articles : [])
       .map(normalize)
-      .filter(
-        (article): article is NonNullable<typeof article> => article !== null,
-      )
+      .filter((article): article is NonNullable<typeof article> => article !== null)
       .slice(0, 30),
   );
 }
@@ -143,10 +137,7 @@ async function collectFromGoogleNews() {
 function providerFailure(name: string, result: PromiseSettledResult<unknown>) {
   if (result.status === "fulfilled") return `${name}: no valid articles`;
   const reason = result.reason;
-  const detail =
-    reason instanceof Error
-      ? reason.message
-      : String(reason ?? "unknown error");
+  const detail = reason instanceof Error ? reason.message : String(reason ?? "unknown error");
   return `${name}: ${detail.slice(0, 240)}`;
 }
 
@@ -192,10 +183,7 @@ export async function prepareDailyMorningEdition(request: Request) {
 
   if (lookupError) {
     console.error("[Daily Morning prepare] Lookup failed", lookupError.message);
-    return Response.json(
-      { error: "Could not check today's edition." },
-      { status: 500 },
-    );
+    return Response.json({ error: "Could not check today's edition." }, { status: 500 });
   }
   if (existing) {
     return Response.json({
@@ -214,16 +202,10 @@ export async function prepareDailyMorningEdition(request: Request) {
       "[Daily Morning prepare] Source providers unavailable",
       error instanceof Error ? error.message : "unknown error",
     );
-    return Response.json(
-      { ok: false, status: "source_unavailable", editionDate },
-      { status: 502 },
-    );
+    return Response.json({ ok: false, status: "source_unavailable", editionDate }, { status: 502 });
   }
   if (articles.length === 0) {
-    return Response.json(
-      { ok: false, status: "no_valid_sources", editionDate },
-      { status: 502 },
-    );
+    return Response.json({ ok: false, status: "no_valid_sources", editionDate }, { status: 502 });
   }
 
   const sourceUrls = articles.map((article) => article.url);
@@ -235,13 +217,12 @@ export async function prepareDailyMorningEdition(request: Request) {
       "check relevance to Rwanda, then rewrite or remove items before publication.",
     ].join(" "),
     "",
-    ...articles.map(
-      (article, index) =>
-        [
-          `${index + 1}. ${article.title}`,
-          `Publisher: ${article.publisher}`,
-          `Source: ${article.url}`,
-        ].join("\n"),
+    ...articles.map((article, index) =>
+      [
+        `${index + 1}. ${article.title}`,
+        `Publisher: ${article.publisher}`,
+        `Source: ${article.url}`,
+      ].join("\n"),
     ),
   ].join("\n\n");
 
@@ -272,14 +253,8 @@ export async function prepareDailyMorningEdition(request: Request) {
         editionDate,
       });
     }
-    console.error(
-      "[Daily Morning prepare] Draft insert failed",
-      insertError.message,
-    );
-    return Response.json(
-      { error: "Could not save the review draft." },
-      { status: 500 },
-    );
+    console.error("[Daily Morning prepare] Draft insert failed", insertError.message);
+    return Response.json({ error: "Could not save the review draft." }, { status: 500 });
   }
 
   return Response.json({
