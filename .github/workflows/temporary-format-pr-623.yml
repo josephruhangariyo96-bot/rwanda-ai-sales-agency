@@ -1,0 +1,27 @@
+name: Temporary format PR 623
+
+on:
+  push:
+    branches:
+      - fix/daily-morning-provider-diagnostics
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/daily-morning-provider-diagnostics
+      - uses: oven-sh/setup-bun@v2
+      - run: bunx prettier@3.9.6 --write src/routes/api.daily-morning-prepare.ts src/tests/api.daily-morning-prepare.test.ts
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/routes/api.daily-morning-prepare.ts src/tests/api.daily-morning-prepare.test.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "style(daily-morning): apply Prettier formatting"
+            git push origin HEAD:fix/daily-morning-provider-diagnostics
+          fi
