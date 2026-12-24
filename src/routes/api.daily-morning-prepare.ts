@@ -235,7 +235,7 @@ export async function prepareDailyMorningEdition(request: Request) {
     [
       [
         "Verify every headline against its original publisher,",
-        "check relevance to Rwanda, and rewrite or remove items before publication.",
+        "check relevance to Rwanda, then rewrite or remove items before publication.",
       ].join(" "),
     ].join(" "),
     "",
