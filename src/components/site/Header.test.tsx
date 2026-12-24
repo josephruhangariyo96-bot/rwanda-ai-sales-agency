@@ -60,13 +60,16 @@ describe("site navigation", () => {
     mockUseRouterState.mockReturnValue(false);
   });
 
-  it("keeps the icon-only menu control and desktop navigation available on the homepage", () => {
+  it(
+    "keeps the icon-only menu control and desktop navigation available on the homepage",
+    () => {
     mockUseRouterState.mockReturnValue(true);
     render(<Header />);
     expect(screen.getByRole("button", { name: "Open menu" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
-    expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
-  });
+      expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
+    },
+  );
 
   it("opens the menu and exposes primary module links", () => {
     render(<Header />);
