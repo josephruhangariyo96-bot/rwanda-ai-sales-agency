@@ -82,7 +82,9 @@ export function parseGoogleNewsRss(xml: string) {
         : undefined;
       return normalize({ title, url, domain: source || undefined, seendate });
     })
-    .filter((article): article is NonNullable<typeof article> => article !== null)
+    .filter(
+      (article): article is NonNullable<typeof article> => article !== null,
+    )
     .slice(0, 30);
 
   return deduplicate(articles);
@@ -111,7 +113,9 @@ async function collectFromGdelt() {
   return deduplicate(
     (Array.isArray(payload.articles) ? payload.articles : [])
       .map(normalize)
-      .filter((article): article is NonNullable<typeof article> => article !== null)
+      .filter(
+        (article): article is NonNullable<typeof article> => article !== null,
+      )
       .slice(0, 30),
   );
 }
@@ -142,7 +146,9 @@ function providerFailure(name: string, result: PromiseSettledResult<unknown>) {
   if (result.status === "fulfilled") return `${name}: no valid articles`;
   const reason = result.reason;
   const detail =
-    reason instanceof Error ? reason.message : String(reason ?? "unknown error");
+    reason instanceof Error
+      ? reason.message
+      : String(reason ?? "unknown error");
   return `${name}: ${detail.slice(0, 240)}`;
 }
 
