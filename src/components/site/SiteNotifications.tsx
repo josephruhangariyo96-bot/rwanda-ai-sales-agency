@@ -14,7 +14,7 @@ type NotificationRow = {
   created_at: string;
 };
 
-// Shared by the global listener and Admin bell to avoid duplicate tones.
+// Shared by the global listener and any visible bell to avoid duplicate tones.
 const recentlyPlayedNotificationIds = new Set<string>();
 
 const COPY = {
@@ -146,9 +146,10 @@ export function SiteNotifications({
   const [unavailable, setUnavailable] = useState(false);
   const [preferenceSaveError, setPreferenceSaveError] = useState(false);
   const preferenceSaveQueue = useRef<Promise<void>>(Promise.resolve());
+  const knownNotificationIds = useRef<Set<string> | null>(null);
 
   const loadNotifications = useCallback(
-    async (recipientId: string) => {
+    async (recipientId: string, playToneForNew = false, isActive: () => boolean = () => true) => {
       const { data, error } = await db
         .from("user_notifications")
         .select("id,title_key,module_key,event_type,metadata,is_read,created_at")
@@ -156,15 +157,34 @@ export function SiteNotifications({
         .order("created_at", { ascending: false })
         .limit(30);
 
+      if (!isActive()) return;
+
       if (error) {
         setUnavailable(true);
         return;
       }
 
       setUnavailable(false);
-      setItems((data ?? []) as NotificationRow[]);
+      const rows = (data ?? []) as NotificationRow[];
+      const previousIds = knownNotificationIds.current;
+      const hasNewNotification =
+        previousIds !== null && rows.some((row) => !previousIds.has(row.id));
+
+      // Realtime is the fast path. This bounded refresh is the fallback for
+      // mobile networks that interrupt or block the realtime WebSocket.
+      if (
+        playToneForNew &&
+        hasNewNotification &&
+        soundEnabled &&
+        (!quietUntil || new Date(quietUntil).getTime() <= Date.now())
+      ) {
+        playNotificationTone(toneKey, volume);
+      }
+
+      knownNotificationIds.current = new Set(rows.map((row) => row.id));
+      setItems(rows);
     },
-    [db],
+    [db, quietUntil, soundEnabled, toneKey, volume],
   );
 
   useEffect(() => {
@@ -186,43 +206,30 @@ export function SiteNotifications({
 
   useEffect(() => {
     if (!userId) {
+      knownNotificationIds.current = null;
       setItems([]);
       return;
     }
 
     let active = true;
 
-    const load = async () => {
-      const [notifications, preferences] = await Promise.all([
-        db
-          .from("user_notifications")
-          .select("id,title_key,module_key,event_type,metadata,is_read,created_at")
-          .eq("recipient_user_id", userId)
-          .order("created_at", { ascending: false })
-          .limit(30),
-        db
-          .from("notification_preferences")
-          .select("sound_enabled,tone_key,volume,quiet_until")
-          .eq("user_id", userId)
-          .maybeSingle(),
-      ]);
+    const loadPreferences = async () => {
+      const { data: preferences, error } = await db
+        .from("notification_preferences")
+        .select("sound_enabled,tone_key,volume,quiet_until")
+        .eq("user_id", userId)
+        .maybeSingle();
 
-      if (!active) return;
-
-      if (notifications.error) {
-        setUnavailable(true);
-        return;
-      }
-
-      setUnavailable(false);
-      setItems((notifications.data ?? []) as NotificationRow[]);
-      setSoundEnabled(Boolean(preferences.data?.sound_enabled));
-      setToneKey(preferences.data?.tone_key ?? "default");
-      setVolume(Number(preferences.data?.volume ?? 0.65));
-      setQuietUntil(preferences.data?.quiet_until ?? null);
+      if (!active || error) return;
+      setSoundEnabled(Boolean(preferences?.sound_enabled));
+      setToneKey(preferences?.tone_key ?? "default");
+      setVolume(Number(preferences?.volume ?? 0.65));
+      setQuietUntil(preferences?.quiet_until ?? null);
     };
 
-    void load();
+    // The first snapshot is silent; later fallback refreshes can alert for new rows.
+    void loadNotifications(userId, false, () => active);
+    void loadPreferences();
 
     const channel = db
       .channel("site-notifications-" + userId)
@@ -237,9 +244,14 @@ export function SiteNotifications({
         (payload) => {
           const incoming = payload.new as NotificationRow;
 
+          const knownIds = knownNotificationIds.current ?? new Set<string>();
+          const isNewNotification = !knownIds.has(incoming.id);
+          knownIds.add(incoming.id);
+          knownNotificationIds.current = knownIds;
+
           if (
             playSound &&
-            !recentlyPlayedNotificationIds.has(incoming.id) &&
+            isNewNotification &&
             soundEnabled &&
             (!quietUntil || new Date(quietUntil).getTime() <= Date.now())
           ) {
@@ -264,12 +276,28 @@ export function SiteNotifications({
           table: "user_notifications",
           filter: "recipient_user_id=eq." + userId,
         },
-        () => void loadNotifications(userId),
+        () => void loadNotifications(userId, false, () => active),
       )
       .subscribe();
 
+    // Poll infrequently as a low-bandwidth fallback when Realtime WebSockets
+    // are unavailable. Focus/visibility refreshes recover quickly after sleep.
+    const pollId = window.setInterval(() => {
+      void loadNotifications(userId, true, () => active);
+    }, 45_000);
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") {
+        void loadNotifications(userId, true, () => active);
+      }
+    };
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+
     return () => {
       active = false;
+      window.clearInterval(pollId);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
       void db.removeChannel(channel);
     };
   }, [db, userId, soundEnabled, quietUntil, toneKey, volume, loadNotifications, playSound]);
