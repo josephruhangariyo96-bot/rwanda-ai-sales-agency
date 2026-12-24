@@ -234,8 +234,8 @@ export async function prepareDailyMorningEdition(request: Request) {
     "This is an editorial review queue, not a published news article.",
     [
       [
-        "Verify every headline against its original publisher, check relevance to",
-        "Rwanda, and rewrite or remove items before publication.",
+        "Verify every headline against its original publisher,",
+        "check relevance to Rwanda, and rewrite or remove items before publication.",
       ].join(" "),
     ].join(" "),
     "",
