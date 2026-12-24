@@ -61,7 +61,9 @@ function decodeXml(value: string) {
 }
 
 function readXmlTag(item: string, tag: string) {
-  const match = item.match(new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i"));
+  const match = item.match(
+    new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i"),
+  );
   return match?.[1] ? decodeXml(match[1].trim()) : "";
 }
 
@@ -156,11 +158,13 @@ export async function collectCandidates() {
     return rssResult.value;
   }
 
-  throw new Error([
-    "No Daily Morning source provider returned valid articles.",
-    providerFailure("GDELT", gdeltResult),
-    providerFailure("Google News RSS", rssResult),
-  ].join(" | "));
+  throw new Error(
+    [
+      "No Daily Morning source provider returned valid articles.",
+      providerFailure("GDELT", gdeltResult),
+      providerFailure("Google News RSS", rssResult),
+    ].join(" | "),
+  );
 }
 
 export async function prepareDailyMorningEdition(request: Request) {
