@@ -135,8 +135,7 @@ async function collectFromGoogleNews() {
 }
 
 export async function collectCandidates() {
-  // Run both providers together so a slow first source cannot consume the
-  // serverless function's entire execution window before fallback begins.
+  // Run providers together so a slow primary source cannot delay the fallback.
   const [gdeltResult, rssResult] = await Promise.allSettled([
     collectFromGdelt(),
     collectFromGoogleNews(),
@@ -145,36 +144,10 @@ export async function collectCandidates() {
   if (gdeltResult.status === "fulfilled" && gdeltResult.value.length > 0) {
     return gdeltResult.value;
   }
-
   if (rssResult.status === "fulfilled" && rssResult.value.length > 0) {
-    if (gdeltResult.status === "rejected") {
-      console.warn(
-        "[Daily Morning prepare] GDELT unavailable; using RSS.",
-        gdeltResult.reason instanceof Error
-          ? gdeltResult.reason.message
-          : "unknown error",
-      );
-    } else {
-      console.warn(
-        "[Daily Morning prepare] GDELT returned no valid candidates; using RSS.",
-      );
-    }
     return rssResult.value;
   }
-
-  if (gdeltResult.status === "rejected") {
-    console.warn(
-      "[Daily Morning prepare] GDELT unavailable.",
-      gdeltResult.reason instanceof Error
-        ? gdeltResult.reason.message
-        : "unknown error",
-    );
-  }
-
-  if (rssResult.status === "rejected") {
-    throw rssResult.reason;
-  }
-
+  if (rssResult.status === "rejected") throw rssResult.reason;
   return [];
 }
 
