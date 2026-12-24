@@ -61,11 +61,11 @@ describe("site navigation", () => {
     mockUseRouterState.mockReturnValue(false);
   });
 
-  it("hides desktop and mobile navigation on the homepage", () => {
+  it("keeps the Menu control and desktop navigation available on the homepage", () => {
     mockUseRouterState.mockReturnValue(true);
     render(<Header />);
-    expect(screen.queryByRole("button", { name: "Open menu" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("navigation", { name: "Main" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open menu" })).toHaveTextContent("Menu");
+    expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
   });
 
