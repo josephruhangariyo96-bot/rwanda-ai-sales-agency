@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { LANGS, LANG_NAMES } from "@/lib/i18n-dict";
@@ -186,13 +186,9 @@ export function Header() {
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-main-navigation"
                 onClick={() => setMobileMenuOpen((open) => !open)}
-                className="flex min-h-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-md border border-primary bg-primary px-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                className="flex min-h-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-md px-2 text-foreground hover:bg-accent"
               >
-                {mobileMenuOpen ? (
-                  <X className="size-5" aria-hidden="true" />
-                ) : (
-                  <Menu className="size-5" aria-hidden="true" />
-                )}
+                <Menu className="size-5" aria-hidden="true" />
               </button>
               {mobileMenuOpen && (
                 <nav
