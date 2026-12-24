@@ -479,22 +479,19 @@ function CryptoHubPage() {
     const activityDate = new Date().toISOString().slice(0, 10);
     // This records a member's intent to participate; it does not start mining or credit rewards.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase as any)
-      .from("crypto_opportunity_participations")
-      .upsert(
-        {
-          user_id: userId,
-          opportunity_id: opportunity.id,
-          activity_date: activityDate,
-          activity_type: "opportunity_start",
-          member_note:
-            "Started from the Mine button; complete the provider's official task.",
-        },
-        {
-          onConflict: "user_id,opportunity_id,activity_date",
-          ignoreDuplicates: true,
-        },
-      );
+    const { error } = await (supabase as any).from("crypto_opportunity_participations").upsert(
+      {
+        user_id: userId,
+        opportunity_id: opportunity.id,
+        activity_date: activityDate,
+        activity_type: "opportunity_start",
+        member_note: "Started from the Mine button; complete the provider's official task.",
+      },
+      {
+        onConflict: "user_id,opportunity_id,activity_date",
+        ignoreDuplicates: true,
+      },
+    );
     if (error) {
       setSaving(false);
       toast.error("Ntibyashobotse gutangira opportunity: " + error.message);
@@ -511,9 +508,7 @@ function CryptoHubPage() {
       .maybeSingle();
     setSaving(false);
     if (lookupError || !participation?.id) {
-      toast.error(
-        "Opportunity yatangiye ariko activity ntiyashoboye kuboneka. Ongera refresh.",
-      );
+      toast.error("Opportunity yatangiye ariko activity ntiyashoboye kuboneka. Ongera refresh.");
       await load();
       return;
     }
@@ -998,9 +993,7 @@ function CryptoHubPage() {
                       (item) => item.opportunity_id === o.id,
                     );
                     const existingClaim = participation
-                      ? rewardClaims.find(
-                          (claim) => claim.participation_id === participation.id,
-                        )
+                      ? rewardClaims.find((claim) => claim.participation_id === participation.id)
                       : null;
                     if (!participation) return null;
                     if (existingClaim) {
@@ -1317,11 +1310,7 @@ function CryptoHubPage() {
             Tanga gihamya ya provider cyangwa blockchain transaction. Ntushyiremo seed phrase,
             private key cyangwa password. Admin agomba kubanza kugenzura.
           </p>
-          <form
-            id="reward-claim-form"
-            onSubmit={submitRewardClaim}
-            className="mt-4 grid gap-3"
-          >
+          <form id="reward-claim-form" onSubmit={submitRewardClaim} className="mt-4 grid gap-3">
             <div>
               <Label htmlFor="claim-participation">Related activity</Label>
               <select
