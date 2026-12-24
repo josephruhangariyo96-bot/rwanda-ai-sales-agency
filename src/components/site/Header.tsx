@@ -36,6 +36,8 @@ export function LanguageSwitcher() {
             {LANG_NAMES[l]}
           </button>
         ))}
+        <div className="my-2 border-t border-border" />
+        <GoogleTranslateMenu />
       </div>
     </details>
   );
@@ -165,7 +167,6 @@ export function Header() {
           <div className="block">
             <LanguageSwitcher />
           </div>
-          <GoogleTranslateMenu />
           <Button
             asChild
             size="sm"
