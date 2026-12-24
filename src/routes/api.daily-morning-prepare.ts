@@ -233,10 +233,8 @@ export async function prepareDailyMorningEdition(request: Request) {
     `Automatic source-review draft for ${editionDate} (Africa/Kigali).`,
     "This is an editorial review queue, not a published news article.",
     [
-      [
-        "Verify every headline against its original publisher,",
-        "check relevance to Rwanda, then rewrite or remove items before publication.",
-      ].join(" "),
+      "Verify every headline against its original publisher,",
+      "check relevance to Rwanda, then rewrite or remove items before publication.",
     ].join(" "),
     "",
     ...articles.map(
