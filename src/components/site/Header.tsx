@@ -12,24 +12,32 @@ import { GoogleTranslateMenu } from "./GoogleTranslateMenu";
 export function LanguageSwitcher() {
   const { lang, setLang, t } = useI18n();
   return (
-    <div
-      role="group"
-      aria-label={t.nav.language}
-      className="flex rounded-full border border-border bg-card p-0.5"
-    >
-      {LANGS.map((l) => (
-        <button
-          key={l}
-          type="button"
-          onClick={() => setLang(l)}
-          aria-pressed={lang === l}
-          aria-label={LANG_NAMES[l]}
-          className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-        >
-          {LANG_LABELS[l]}
-        </button>
-      ))}
-    </div>
+    <details className="relative">
+      <summary
+        className="cursor-pointer list-none rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-accent hover:text-foreground [&::-webkit-details-marker]:hidden"
+        aria-label="Languages"
+      >
+        Languages
+      </summary>
+      <div
+        role="group"
+        aria-label={t.nav.language}
+        className="absolute right-0 top-full z-[80] mt-2 min-w-44 rounded-xl border border-border bg-background p-2 shadow-xl"
+      >
+        {LANGS.map((l) => (
+          <button
+            key={l}
+            type="button"
+            onClick={() => setLang(l)}
+            aria-pressed={lang === l}
+            aria-label={LANG_NAMES[l]}
+            className={`block w-full rounded-md px-3 py-2.5 text-left text-sm font-medium transition-colors ${lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}
+          >
+            {LANG_NAMES[l]}
+          </button>
+        ))}
+      </div>
+    </details>
   );
 }
 
