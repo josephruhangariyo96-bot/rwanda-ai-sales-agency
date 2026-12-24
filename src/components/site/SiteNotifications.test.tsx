@@ -101,24 +101,23 @@ describe("SiteNotifications tone preferences", () => {
   });
 
   it("previews the selected tone exactly once when sound is enabled", async () => {
-      const AudioContextMock = installAudioMock();
-      render(<SiteNotifications />);
+    const AudioContextMock = installAudioMock();
+    render(<SiteNotifications />);
 
-      const tone = await screen.findByLabelText("Tone");
-      await waitFor(() => expect(tone).toHaveValue("default"));
+    const tone = await screen.findByLabelText("Tone");
+    await waitFor(() => expect(tone).toHaveValue("default"));
 
-      fireEvent.change(tone, { target: { value: "chime" } });
+    fireEvent.change(tone, { target: { value: "chime" } });
 
-      await waitFor(() =>
-        expect(mocks.upsert).toHaveBeenCalledWith(
-          expect.objectContaining({ tone_key: "chime" }),
-          { onConflict: "user_id" },
-        ),
-      );
-      expect(AudioContextMock).toHaveBeenCalledTimes(1);
-      expect(tone).toHaveValue("chime");
-    },
-  );
+    await waitFor(() =>
+      expect(mocks.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({ tone_key: "chime" }),
+        { onConflict: "user_id" },
+      ),
+    );
+    expect(AudioContextMock).toHaveBeenCalledTimes(1);
+    expect(tone).toHaveValue("chime");
+  });
 
   it("does not play a preview when sound is disabled", async () => {
     configureSupabase(false);
@@ -134,18 +133,19 @@ describe("SiteNotifications tone preferences", () => {
   });
 
   it("reverts the displayed tone and reports an error when saving fails", async () => {
-      const AudioContextMock = installAudioMock();
-      mocks.upsert.mockResolvedValueOnce({
-        error: new Error("database unavailable"),
-      });
-      render(<SiteNotifications />);
+    const AudioContextMock = installAudioMock();
+    mocks.upsert.mockResolvedValueOnce({
+      error: new Error("database unavailable"),
+    });
+    render(<SiteNotifications />);
 
-      const tone = await screen.findByLabelText("Tone");
-      fireEvent.change(tone, { target: { value: "chime" } });
+    const tone = await screen.findByLabelText("Tone");
+    fireEvent.change(tone, { target: { value: "chime" } });
 
-      expect(await screen.findByRole("alert")).toHaveTextContent("Could not save sound preferences.");
-      await waitFor(() => expect(tone).toHaveValue("default"));
-      expect(AudioContextMock).toHaveBeenCalledTimes(1);
-    },
-  );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not save sound preferences.",
+    );
+    await waitFor(() => expect(tone).toHaveValue("default"));
+    expect(AudioContextMock).toHaveBeenCalledTimes(1);
+  });
 });
