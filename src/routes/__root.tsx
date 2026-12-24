@@ -171,7 +171,7 @@ function RootComponent() {
         </a>
         <div className="flex min-h-screen flex-col">
           <Header />
-          <SiteNotifications showBell={false} />
+          <SiteNotifications />
           <main id="main" className="flex-1">
             <Outlet />
           </main>
