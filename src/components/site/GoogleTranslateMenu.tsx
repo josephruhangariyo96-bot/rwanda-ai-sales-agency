@@ -22,9 +22,9 @@ export function GoogleTranslateMenu() {
     <details className="relative">
       <summary
         className="cursor-pointer list-none rounded-full border border-border px-2.5 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-accent hover:text-foreground [&::-webkit-details-marker]:hidden"
-        aria-label="More languages — Google Translate"
+        aria-label="Other languages — Google Translate"
       >
-        + Languages
+        Other languages
       </summary>
       <div className="absolute right-0 top-full z-[80] mt-2 grid max-h-[min(70dvh,28rem)] w-64 grid-cols-2 gap-1 overflow-y-auto rounded-xl border border-border bg-background p-2 shadow-xl">
         <p className="col-span-2 px-2 py-1 text-xs text-muted-foreground">
