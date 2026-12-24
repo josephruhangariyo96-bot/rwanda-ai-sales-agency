@@ -14,6 +14,9 @@ type NotificationRow = {
   created_at: string;
 };
 
+// Shared by the global listener and Admin bell to avoid duplicate tones.
+const recentlyPlayedNotificationIds = new Set<string>();
+
 const COPY = {
   en: {
     title: "Notifications",
@@ -234,7 +237,17 @@ export function SiteNotifications({
         (payload) => {
           const incoming = payload.new as NotificationRow;
 
-          if (playSound && soundEnabled && (!quietUntil || new Date(quietUntil).getTime() <= Date.now())) {
+          if (
+            playSound &&
+            !recentlyPlayedNotificationIds.has(incoming.id) &&
+            soundEnabled &&
+            (!quietUntil || new Date(quietUntil).getTime() <= Date.now())
+          ) {
+            recentlyPlayedNotificationIds.add(incoming.id);
+            if (recentlyPlayedNotificationIds.size > 200) {
+              const oldestId = recentlyPlayedNotificationIds.values().next().value;
+              if (oldestId) recentlyPlayedNotificationIds.delete(oldestId);
+            }
             playNotificationTone(toneKey, volume);
           }
 
