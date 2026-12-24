@@ -76,11 +76,7 @@ export function AdminNotificationsPanel({
           .map((payment) => ({
             id: `payment:${payment.id}`,
             title: "Payment awaiting verification",
-            detail: [
-              payment.name,
-              payment.reference,
-              Number(payment.amount_usd).toFixed(2),
-            ].join(" · "),
+            detail: `${payment.name} · ${payment.reference} · ${Number(payment.amount_usd).toFixed(2)}`,
             createdAt: payment.created_at,
             kind: "payment" as const,
           })),
