@@ -98,7 +98,9 @@ export function AdminNotificationsPanel({
             createdAt: registration.job_submitted_at ?? registration.created_at,
             kind: "employer-registration" as const,
           })),
-      ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
+      ].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      ),
     [leads, payments, employerRegistrations, minuteBucket],
   );
 
