@@ -68,19 +68,17 @@ describe("site navigation", () => {
     expect(screen.queryByRole("navigation", { name: "Mobile" })).not.toBeInTheDocument();
   });
 
-
   it("shows Languages with English, French and Kinyarwanda first", () => {
     render(<Header />);
     const languageMenu = screen.getByText("Languages");
     fireEvent.click(languageMenu);
-    const languageButtons = screen.getAllByRole("button").filter((button) =>
-      ["English", "Français", "Kinyarwanda"].includes(button.getAttribute("aria-label") ?? ""),
-    );
-    expect(languageButtons.map((button) => button.getAttribute("aria-label"))).toEqual([
-      "English",
-      "Français",
-      "Kinyarwanda",
-    ]);
+    const languageButtons = screen.getAllByRole("button").filter((button) => {
+      const language = button.getAttribute("aria-label") ?? "";
+      return ["English", "Français", "Kinyarwanda"].includes(language);
+    });
+    expect(
+      languageButtons.map((button) => button.getAttribute("aria-label")),
+    ).toEqual(["English", "Français", "Kinyarwanda"]);
   });
 
   it("opens the menu and exposes primary module links", () => {
