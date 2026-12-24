@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useRouterState } from "@tanstack/react-router";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -36,11 +35,8 @@ export function LanguageSwitcher() {
 
 export function Header() {
   const { t, lang } = useI18n();
-  const isHomePage = useRouterState({
-    select: (state) => state.location.pathname === "/",
-  });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const showNavigation = !isHomePage;
+  const showNavigation = true;
 
   const modules = [
     { to: "/business-hub", label: "AI Africa Business Hub" },
