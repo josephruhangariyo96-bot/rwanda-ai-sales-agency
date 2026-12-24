@@ -181,9 +181,7 @@ export function AdminNotificationsPanel({
             type="button"
             aria-pressed={soundEnabled}
             onClick={() => void toggleSound()}
-            className={
-              "inline-flex min-h-10 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            }
+            className="inline-flex min-h-10 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {soundEnabled ? (
               <Volume2 className="size-4" aria-hidden="true" />
