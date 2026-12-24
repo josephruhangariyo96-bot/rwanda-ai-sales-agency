@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/site/Header";
+import { SiteNotifications } from "@/components/site/SiteNotifications";
 import { Footer } from "@/components/site/Footer";
 import { Assistant } from "@/components/site/Assistant";
 import { LanguageProvider } from "@/lib/i18n";
@@ -170,6 +171,7 @@ function RootComponent() {
         </a>
         <div className="flex min-h-screen flex-col">
           <Header />
+          <SiteNotifications />
           <main id="main" className="flex-1">
             <Outlet />
           </main>
