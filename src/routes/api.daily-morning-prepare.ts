@@ -19,9 +19,7 @@ function kigaliDate() {
     month: "2-digit",
     day: "2-digit",
   }).formatToParts(new Date());
-  const values = Object.fromEntries(
-    parts.map((part) => [part.type, part.value]),
-  );
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return `${values.year}-${values.month}-${values.day}`;
 }
 
@@ -178,10 +176,7 @@ export async function collectCandidates() {
 
 export async function prepareDailyMorningEdition(request: Request) {
   const secret = process.env.CRON_SECRET;
-  if (
-    !secret ||
-    request.headers.get("authorization") !== `Bearer ${secret}`
-  ) {
+  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
