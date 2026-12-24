@@ -1,0 +1,27 @@
+name: Temporary validate notification PR branch
+
+on:
+  push:
+    branches:
+      - fix/integrated-global-low-bandwidth-notifications-2026-12-24
+    paths:
+      - .github/workflows/temporary-validate-notification-pr.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/fix/integrated-global-low-bandwidth-notifications-2026-12-24'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Check notification formatting
+        run: bunx --bun prettier@3.7.3 --check src/components/site/SiteNotifications.tsx
+      - name: Build application
+        run: bun run build
