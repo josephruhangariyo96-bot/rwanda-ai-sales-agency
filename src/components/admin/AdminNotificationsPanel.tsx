@@ -31,7 +31,9 @@ type Notice = {
 function isFollowUpDue(lead: Lead, now: number) {
   if (lead.status !== "new" && lead.status !== "contacted") return false;
   const anchor =
-    lead.status === "contacted" ? (lead.updated_at ?? lead.created_at) : lead.created_at;
+    lead.status === "contacted"
+      ? (lead.updated_at ?? lead.created_at)
+      : lead.created_at;
   const age = now - new Date(anchor).getTime();
   return Number.isFinite(age) && age >= 24 * 60 * 60 * 1000;
 }
@@ -189,8 +191,8 @@ export function AdminNotificationsPanel({
       </div>
       {visible.length === 0 ? (
         <p className="mt-4 rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">
-          No new admin notifications. This list refreshes automatically while the admin dashboard is
-          open.
+          No new admin notifications. This list refreshes automatically while the admin
+          dashboard is open.
         </p>
       ) : (
         <ul className="mt-4 grid gap-2 md:grid-cols-2">
@@ -202,7 +204,10 @@ export function AdminNotificationsPanel({
                   ? BriefcaseBusiness
                   : MessageSquareText;
             return (
-              <li key={notice.id} className="flex min-w-0 items-start gap-3 rounded-xl border p-3">
+              <li
+                key={notice.id}
+                className="flex min-w-0 items-start gap-3 rounded-xl border p-3"
+              >
                 <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold">{notice.title}</p>
@@ -228,8 +233,9 @@ export function AdminNotificationsPanel({
         </p>
       )}
       <p className="mt-3 text-xs text-muted-foreground">
-        In-dashboard alerts only. Keep this dashboard open and enable sound after interacting with
-        the page; browser push, SMS and email delivery are not enabled yet.
+        In-dashboard alerts only. Keep this dashboard open and enable sound after
+        interacting with the page; browser push, SMS and email delivery are not enabled
+        yet.
       </p>
     </section>
   );
