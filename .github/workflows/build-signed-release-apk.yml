@@ -1,4 +1,4 @@
-name: Build Signed Android Release APK
+name: Build Signed Android Store Releases
 
 on:
   workflow_dispatch:
@@ -30,11 +30,11 @@ jobs:
       - name: Generate Android project
         run: bunx cap add android
 
-      - name: Build unsigned release APK
+      - name: Build unsigned release APK and Android App Bundle
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew assembleRelease bundleRelease
 
       - name: Sign APK
         env:
@@ -50,18 +50,24 @@ jobs:
           test -n "$ANDROID_KEY_PASSWORD"
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
           APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          AAB="android/app/build/outputs/bundle/release/app-release.aab"
           test -f "$APK"
+          test -f "$AAB"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -x "$APKSIGNER"
           mkdir -p release
           "$APKSIGNER" sign --ks "$RUNNER_TEMP/release.keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out release/rwanda-ai-sales-agency-release.apk "$APK"
           "$APKSIGNER" verify --verbose release/rwanda-ai-sales-agency-release.apk
+          jarsigner -keystore "$RUNNER_TEMP/release.keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" -signedjar release/rwanda-ai-sales-agency-release.aab "$AAB" "$ANDROID_KEY_ALIAS"
+          jarsigner -verify -verbose -certs release/rwanda-ai-sales-agency-release.aab
           rm -f "$RUNNER_TEMP/release.keystore"
 
-      - name: Upload signed release APK
+      - name: Upload signed Android store packages
         uses: actions/upload-artifact@v4
         with:
-          name: rwanda-ai-sales-agency-release-apk
-          path: release/rwanda-ai-sales-agency-release.apk
+          name: rwanda-ai-sales-agency-store-release
+          path: |
+            release/rwanda-ai-sales-agency-release.apk
+            release/rwanda-ai-sales-agency-release.aab
           if-no-files-found: error
           retention-days: 90

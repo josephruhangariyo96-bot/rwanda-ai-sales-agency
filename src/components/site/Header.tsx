@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { LANGS, LANG_LABELS, LANG_NAMES } from "@/lib/i18n-dict";
+import { LANGS, LANG_NAMES } from "@/lib/i18n-dict";
 import { WHATSAPP_URL } from "@/lib/contact";
 import { LogoMark } from "./Logo";
 import { WhatsAppIcon } from "./WhatsAppIcon";
@@ -12,24 +12,34 @@ import { GoogleTranslateMenu } from "./GoogleTranslateMenu";
 export function LanguageSwitcher() {
   const { lang, setLang, t } = useI18n();
   return (
-    <div
-      role="group"
-      aria-label={t.nav.language}
-      className="flex rounded-full border border-border bg-card p-0.5"
-    >
-      {LANGS.map((l) => (
-        <button
-          key={l}
-          type="button"
-          onClick={() => setLang(l)}
-          aria-pressed={lang === l}
-          aria-label={LANG_NAMES[l]}
-          className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-        >
-          {LANG_LABELS[l]}
-        </button>
-      ))}
-    </div>
+    <details className="relative">
+      <summary
+        className="cursor-pointer list-none rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-accent hover:text-foreground [&::-webkit-details-marker]:hidden"
+        aria-label="Languages"
+      >
+        Languages
+      </summary>
+      <div
+        role="group"
+        aria-label={t.nav.language}
+        className="absolute right-0 top-full z-[80] mt-2 min-w-44 rounded-xl border border-border bg-background p-2 shadow-xl"
+      >
+        {LANGS.map((l) => (
+          <button
+            key={l}
+            type="button"
+            onClick={() => setLang(l)}
+            aria-pressed={lang === l}
+            aria-label={LANG_NAMES[l]}
+            className={`block w-full rounded-md px-3 py-2.5 text-left text-sm font-medium transition-colors ${lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}
+          >
+            {LANG_NAMES[l]}
+          </button>
+        ))}
+        <div className="my-2 border-t border-border" />
+        <GoogleTranslateMenu />
+      </div>
+    </details>
   );
 }
 
@@ -94,7 +104,7 @@ export function Header() {
             ))}
             <details className="relative">
               <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground [&::-webkit-details-marker]:hidden">
-                Menu <ChevronDown className="size-4" aria-hidden="true" />
+                <Menu className="size-4" aria-hidden="true" />
               </summary>
               <div className="absolute right-0 top-full z-[70] mt-2 w-64 rounded-xl border border-border bg-background p-2 shadow-xl">
                 <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -157,7 +167,6 @@ export function Header() {
           <div className="block">
             <LanguageSwitcher />
           </div>
-          <GoogleTranslateMenu />
           <Button
             asChild
             size="sm"
@@ -184,7 +193,6 @@ export function Header() {
                 ) : (
                   <Menu className="size-5" aria-hidden="true" />
                 )}
-                <span>{mobileMenuOpen ? "Close" : "Menu"}</span>
               </button>
               {mobileMenuOpen && (
                 <nav
