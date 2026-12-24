@@ -135,18 +135,20 @@ async function collectFromGoogleNews() {
 }
 
 export async function collectCandidates() {
-  try {
-    const articles = await collectFromGdelt();
-    if (articles.length > 0) return articles;
-    console.warn("[Daily Morning prepare] GDELT returned no valid candidates; trying RSS.");
-  } catch (error) {
-    console.warn(
-      "[Daily Morning prepare] GDELT unavailable; trying RSS.",
-      error instanceof Error ? error.message : "unknown error",
-    );
-  }
+  // Run providers together so a slow primary source cannot delay the fallback.
+  const [gdeltResult, rssResult] = await Promise.allSettled([
+    collectFromGdelt(),
+    collectFromGoogleNews(),
+  ]);
 
-  return collectFromGoogleNews();
+  if (gdeltResult.status === "fulfilled" && gdeltResult.value.length > 0) {
+    return gdeltResult.value;
+  }
+  if (rssResult.status === "fulfilled" && rssResult.value.length > 0) {
+    return rssResult.value;
+  }
+  if (rssResult.status === "rejected") throw rssResult.reason;
+  return [];
 }
 
 export async function prepareDailyMorningEdition(request: Request) {
