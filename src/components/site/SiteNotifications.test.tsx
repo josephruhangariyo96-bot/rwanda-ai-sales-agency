@@ -100,7 +100,9 @@ describe("SiteNotifications tone preferences", () => {
     configureSupabase(true);
   });
 
-  it("previews the selected tone exactly once when sound is enabled", async () => {
+  it(
+    "previews the selected tone exactly once when sound is enabled",
+    async () => {
     const AudioContextMock = installAudioMock();
     render(<SiteNotifications />);
 
@@ -132,7 +134,9 @@ describe("SiteNotifications tone preferences", () => {
     expect(tone).toHaveValue("soft");
   });
 
-  it("reverts the displayed tone and reports an error when saving fails", async () => {
+  it(
+    "reverts the displayed tone and reports an error when saving fails",
+    async () => {
     const AudioContextMock = installAudioMock();
     mocks.upsert.mockResolvedValueOnce({
       error: new Error("database unavailable"),
