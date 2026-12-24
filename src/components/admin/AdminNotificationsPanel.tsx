@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Bell,
   BriefcaseBusiness,
   CreditCard,
   MessageSquareText,
@@ -8,6 +7,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
+import { SiteNotifications } from "@/components/site/SiteNotifications";
 
 type Lead = Tables<"leads">;
 type Payment = Tables<"payment_requests">;
@@ -160,9 +160,7 @@ export function AdminNotificationsPanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="rounded-xl bg-primary/10 p-2 text-primary">
-            <Bell className="size-5" aria-hidden="true" />
-          </span>
+          <SiteNotifications />
           <div>
             <h2 id="admin-notifications-title" className="text-lg font-semibold">
               Admin notifications
