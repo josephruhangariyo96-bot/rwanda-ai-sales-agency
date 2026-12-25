@@ -2,8 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { isPasswordCompromised } from "./password-security";
 
 const HASH = "ABCDE" + "F".repeat(35);
-const UNAVAILABLE =
-  "Password security check is temporarily unavailable. Please try again.";
+const UNAVAILABLE = "Password security check is temporarily unavailable. Please try again.";
 
 function response(ok: boolean, body = ""): Response {
   return {
