@@ -16,7 +16,7 @@ function response(ok: boolean, body = ""): Response {
 
 describe("isPasswordCompromised", () => {
   it("sends only the five-character hash prefix", async () => {
-    const fetcher = vi.fn(async () => response(true, `${HASH.slice(5)}:2\n`));
+    const fetcher = vi.fn(async () => response(true, `${HASH.slice(5)}:2\\n`));
 
     await expect(
       isPasswordCompromised("never-send-this-password", {
@@ -41,15 +41,14 @@ describe("isPasswordCompromised", () => {
   });
 
   it("aborts a request when the timeout expires", async () => {
-    const fetcher = vi.fn(
-      (_input: RequestInfo | URL, init?: RequestInit) =>
-        new Promise<Response>((_resolve, reject) => {
-          init?.signal?.addEventListener(
-            "abort",
-            () => reject(new DOMException("Aborted", "AbortError")),
-            { once: true },
-          );
-        }),
+    const fetcher = vi.fn((_input: RequestInfo | URL, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener(
+          "abort",
+          () => reject(new DOMException("Aborted", "AbortError")),
+          { once: true },
+        );
+      }),
     );
 
     await expect(
