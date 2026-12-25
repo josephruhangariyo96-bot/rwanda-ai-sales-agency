@@ -4,7 +4,9 @@ import { safeProviderFailureCode } from "./mining-telemetry.server";
 describe("safeProviderFailureCode", () => {
   it("preserves only a sanitized provider rejection code", () => {
     expect(
-      safeProviderFailureCode(new Error("ViaBTC provider API rejected request (code 10003).")),
+      safeProviderFailureCode(
+        new Error("ViaBTC provider API rejected request (code 10003)."),
+      ),
     ).toBe("provider_code_10003");
     expect(
       safeProviderFailureCode(new Error("F2Pool provider API rejected request (code BAD_KEY).")),
