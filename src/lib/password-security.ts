@@ -53,7 +53,9 @@ export async function isPasswordCompromised(
     );
 
     if (!response.ok) {
-      throw new Error("Password security check is temporarily unavailable. Please try again.");
+      throw new Error(
+        "Password security check is temporarily unavailable. Please try again.",
+      );
     }
 
     const body = await response.text();
@@ -62,7 +64,9 @@ export async function isPasswordCompromised(
       return candidateSuffix?.toUpperCase() === suffix && Number(rawCount) > 0;
     });
   } catch {
-    throw new Error("Password security check is temporarily unavailable. Please try again.");
+    throw new Error(
+      "Password security check is temporarily unavailable. Please try again.",
+    );
   } finally {
     clearTimeout(timeoutId);
   }
