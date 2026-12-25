@@ -182,7 +182,8 @@ export function SiteNotifications({
         playToneForNew &&
         newNotification &&
         soundSettingsRef.current.soundEnabled &&
-        (!soundSettingsRef.current.quietUntil || new Date(soundSettingsRef.current.quietUntil).getTime() <= Date.now())
+        (!soundSettingsRef.current.quietUntil ||
+          new Date(soundSettingsRef.current.quietUntil).getTime() <= Date.now())
       ) {
         recentlyPlayedNotificationIds.add(newNotification.id);
         if (recentlyPlayedNotificationIds.size > 200) {
@@ -265,7 +266,8 @@ export function SiteNotifications({
             isNewNotification &&
             !recentlyPlayedNotificationIds.has(incoming.id) &&
             soundSettingsRef.current.soundEnabled &&
-            (!soundSettingsRef.current.quietUntil || new Date(soundSettingsRef.current.quietUntil).getTime() <= Date.now())
+            (!soundSettingsRef.current.quietUntil ||
+              new Date(soundSettingsRef.current.quietUntil).getTime() <= Date.now())
           ) {
             recentlyPlayedNotificationIds.add(incoming.id);
             if (recentlyPlayedNotificationIds.size > 200) {
