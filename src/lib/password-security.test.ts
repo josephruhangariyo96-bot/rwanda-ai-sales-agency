@@ -26,9 +26,7 @@ describe("isPasswordCompromised", () => {
     ).resolves.toBe(true);
 
     expect(fetcher).toHaveBeenCalledOnce();
-    expect(fetcher.mock.calls[0]?.[0]).toBe(
-      "https://api.pwnedpasswords.com/range/ABCDE",
-    );
+    expect(fetcher.mock.calls[0]?.[0]).toBe("https://api.pwnedpasswords.com/range/ABCDE");
     expect(fetcher.mock.calls[0]?.[1]).toMatchObject({
       method: "GET",
       credentials: "omit",
