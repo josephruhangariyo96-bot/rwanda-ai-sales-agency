@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { pageHead } from "@/lib/seo";
 import { getLocalActivityDate } from "@/lib/crypto-activity-date";
+import { getSafeOpportunityUrl } from "@/lib/crypto-opportunity-url";
 import {
   approveCryptoDevicePairing,
   listMyCryptoDevices,
@@ -477,6 +478,14 @@ function CryptoHubPage() {
 
   async function startOpportunity(opportunity: Opportunity) {
     if (!userId) return;
+    // Open the official provider page synchronously from the user's click so
+    // mobile browsers do not block the navigation after the async database write.
+    const providerUrl = getSafeOpportunityUrl(opportunity.official_url);
+    if (!providerUrl) {
+      toast.error("Official provider link is invalid or not secure HTTPS.");
+      return;
+    }
+    window.open(providerUrl, "_blank", "noopener,noreferrer");
     setSaving(true);
     const activityDate = getLocalActivityDate();
     // This records a member's intent to participate; it does not start mining or credit rewards.
@@ -516,7 +525,7 @@ function CryptoHubPage() {
     }
     setSelectedParticipationId(participation.id);
     toast.success(
-      "Mine tracker yatangiye. Kora ibisabwa kuri official website; nta mining cyangwa amafaranga byikora.",
+      "Official provider page yafunguwe kandi tracker ibitswe. Kurikiza ibisabwa kuri provider; mining cyangwa amafaranga ntibyemezwa no gufungura page gusa.",
     );
     await load();
   }
