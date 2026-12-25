@@ -6,6 +6,13 @@ alter table public.crypto_mining_profit_withdrawal_requests
   alter column referrer_user_id drop not null,
   alter column referral_commission_usd drop not null;
 
+-- The original inline CHECK required a strictly positive referral amount.
+alter table public.crypto_mining_profit_withdrawal_requests
+  drop constraint if exists crypto_mining_profit_withdrawal_requests_referral_commission_usd_check;
+alter table public.crypto_mining_profit_withdrawal_requests
+  add constraint crypto_mining_profit_withdrawal_requests_referral_commission_usd_check
+  check (referral_commission_usd >= 0);
+
 alter table public.crypto_mining_profit_withdrawal_requests
   drop constraint if exists crypto_mining_profit_withdrawal_split_check;
 alter table public.crypto_mining_profit_withdrawal_requests
