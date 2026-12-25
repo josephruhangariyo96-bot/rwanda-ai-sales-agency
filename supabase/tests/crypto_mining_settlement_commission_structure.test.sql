@@ -1,7 +1,7 @@
 -- Structural regression checks for settlement-time mining commission allocation.
 -- Transactional settlement/withdrawal tests remain a separate required gate.
 begin;
-select plan(10);
+select plan(12);
 
 select ok(
   to_regclass('public.crypto_mining_profit_settlements') is not null,
@@ -111,6 +111,21 @@ select ok(
   not has_function_privilege('anon', 'public.capture_crypto_mining_profit_owner_commission()', 'EXECUTE')
   and not has_function_privilege('authenticated', 'public.capture_crypto_mining_profit_owner_commission()', 'EXECUTE'),
   'internal settlement trigger function is not executable by API roles'
+);
+
+
+select ok(
+  position('on conflict' in lower(pg_get_functiondef(
+    'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
+  ))) = 0,
+  'owner commission ledger conflicts abort settlement instead of silently skipping a row'
+);
+
+select ok(
+  position('on conflict' in lower(pg_get_functiondef(
+    'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
+  ))) = 0,
+  'referral commission ledger conflicts abort settlement instead of silently skipping a row'
 );
 
 select * from finish();
