@@ -1,0 +1,28 @@
+name: Check admin personal mining panel formatting
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "src/components/admin/OwnerPersonalMiningPanel.tsx"
+      - ".github/workflows/format-admin-personal-mining-panel.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: format-admin-personal-mining-panel-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --no-save
+      - name: Check admin personal mining panel formatting
+        run: bunx --bun prettier@3.7.3 --check src/components/admin/OwnerPersonalMiningPanel.tsx

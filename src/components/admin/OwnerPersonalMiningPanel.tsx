@@ -91,9 +91,7 @@ export function OwnerPersonalMiningPanel() {
   const onReviewPayout = async (id: string, status: "confirmed" | "rejected") => {
     if (
       status === "confirmed" &&
-      !window.confirm(
-        "Confirm that you independently checked the provider payout and the transaction on the relevant blockchain explorer?",
-      )
+      !window.confirm("Confirm independent provider and blockchain verification of this payout?")
     )
       return;
     setBusy(true);
@@ -198,9 +196,9 @@ export function OwnerPersonalMiningPanel() {
       <div>
         <h2 className="text-2xl font-bold">Admin personal mining — separate account</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          {
-            "This ledger is separate from member balances and platform commissions. Register rented equipment or contracted mining power here, then add provider payout evidence. A registered rental is not a live miner; submitted payout evidence is not confirmed income."
-          }
+          This ledger is separate from member balances and platform commissions. Register rented
+          equipment or contracted mining power here, then add provider payout evidence. A registered
+          rental is not a live miner; submitted payout evidence is not confirmed income.
         </p>
       </div>
 
@@ -228,8 +226,8 @@ export function OwnerPersonalMiningPanel() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Confirmed totals are grouped by coin and are separate from the platform&apos;s 20%
-        commissions. Pending evidence is excluded.
+        Confirmed totals are grouped by coin and remain separate from member mining allocations and
+        Marketplace seller fees. Pending evidence is excluded.
       </p>
 
       <form
@@ -415,14 +413,7 @@ export function OwnerPersonalMiningPanel() {
                 </Badge>
                 {payout.status === "pending_evidence" ? (
                   <>
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={busy || !payout.transaction_hash || !payout.evidence_url}
-                      onClick={() => void onReviewPayout(payout.id, "confirmed")}
-                    >
-                      Confirm verified payout
-                    </Button>
+                    <Badge variant="outline">Independent review required</Badge>
                     <Button
                       type="button"
                       size="sm"
