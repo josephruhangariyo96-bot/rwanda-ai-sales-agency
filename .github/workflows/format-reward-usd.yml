@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - security/free-opportunities-format-workflow-readonly
+      - feat/verified-crypto-reward-usd-values
     paths:
       - .github/workflows/format-reward-usd.yml
       - src/lib/crypto-admin.functions.ts
