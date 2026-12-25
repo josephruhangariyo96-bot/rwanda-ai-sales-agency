@@ -24,6 +24,6 @@ jobs:
         with:
           bun-version: 1.4.5
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: bun install
       - name: Verify project Prettier formatting
         run: bunx prettier --check 'src/lib/crypto-admin.functions.ts' 'src/routes/_authenticated/crypto-admin.tsx' 'src/routes/_authenticated/crypto.tsx'
