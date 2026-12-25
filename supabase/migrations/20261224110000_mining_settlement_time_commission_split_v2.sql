@@ -128,8 +128,7 @@ begin
       'verified_at', new.verified_at,
       'commission_basis', 'verified_net_mining_profit_only'
     )
-  )
-  on conflict (owner_user_id, source_table, source_id) do nothing;
+  );
 
   if v_referrer is not null and v_expected_referral > 0 then
     insert into public.crypto_referral_commissions (
@@ -141,8 +140,7 @@ begin
       new.provider_payout_reference, new.net_profit_usd, 5,
       v_expected_referral, 'USD', 'pending', new.evidence_url,
       new.verified_by, new.verified_at
-    )
-    on conflict (source_provider, provider_event_id) do nothing;
+    );
   end if;
 
   -- The member's share remains in the mining-specific settlement ledger.
