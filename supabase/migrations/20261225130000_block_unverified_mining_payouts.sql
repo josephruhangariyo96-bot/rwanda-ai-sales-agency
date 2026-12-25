@@ -106,7 +106,8 @@ begin
     actor_user_id, action, target_type, target_id, metadata
   ) values (
     v_actor,
-    'mining_profit_withdrawal_' || p_decision || 'd',
+    case when p_decision = 'approve' then 'mining_profit_withdrawal_approved'
+      else 'mining_profit_withdrawal_rejected' end,
     'crypto_mining_profit_withdrawal_requests',
     v_request.id::text,
     jsonb_build_object(
@@ -121,7 +122,7 @@ begin
   return jsonb_build_object(
     'ok', true,
     'withdrawal_request_id', v_request.id,
-    'status', p_decision || 'd'
+    'status', case when p_decision = 'approve' then 'approved' else 'rejected' end
   );
 end;
 $function$;
