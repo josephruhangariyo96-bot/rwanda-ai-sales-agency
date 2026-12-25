@@ -24,18 +24,14 @@ describe("isPasswordCompromised", () => {
     ).resolves.toBe(true);
 
     expect(fetcher).toHaveBeenCalledOnce();
-    expect(fetcher.mock.calls[0]?.[0]).toBe(
-      "https://api.pwnedpasswords.com/range/ABCDE",
-    );
+    expect(fetcher.mock.calls[0]?.[0]).toBe("https://api.pwnedpasswords.com/range/ABCDE");
     expect(fetcher.mock.calls[0]?.[1]).toMatchObject({
       method: "GET",
       credentials: "omit",
       referrerPolicy: "no-referrer",
       cache: "no-store",
     });
-    expect(String(fetcher.mock.calls[0]?.[0])).not.toContain(
-      "never-send-this-password",
-    );
+    expect(String(fetcher.mock.calls[0]?.[0])).not.toContain("never-send-this-password");
   });
 
   it("aborts a request when the timeout expires", async () => {
