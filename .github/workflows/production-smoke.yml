@@ -17,12 +17,12 @@ jobs:
   public-pages:
     name: Check public production pages
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Check critical public routes
         shell: bash
         run: |
-          set -euo pipefail
+          set -uo pipefail
           base_url="https://rwanda-ai-sales-agency.vercel.app"
           routes=(
             "/"
@@ -47,32 +47,84 @@ jobs:
             "/crypto-admin"
             "/crypto-mining-admin"
             "/daily-morning"
+            "/robots.txt"
+            "/sitemap.xml"
           )
 
-          for route in "${routes[@]}"; do
-            url="${base_url}${route}"
+          checked=0
+          passed=0
+          challenged=0
+          failed=0
+          challenge_routes=()
+          failed_routes=()
+
+          check_route() {
+            local route="$1"
+            local url="${base_url}${route}"
+            local status=""
+
+            checked=$((checked + 1))
             echo "::group::Checking ${url}"
-            status="$(curl --fail --silent --show-error --location \
-              --retry 2 --retry-delay 5 --max-time 30 \
-              --output /dev/null --write-out '%{http_code}' "${url}")"
-            echo "HTTP ${status} ${url}"
-            if [[ ! "${status}" =~ ^2[0-9][0-9]$ ]]; then
-              echo "::error::Unexpected HTTP status ${status} for ${url}"
-              exit 1
+
+            if ! status="$(curl --silent --show-error --location \
+              --retry 2 --retry-delay 5 --retry-connrefused --max-time 30 \
+              --output /dev/null --write-out '%{http_code}' "${url}")"; then
+              echo "::error::Transport/request failure for ${url}"
+              failed=$((failed + 1))
+              failed_routes+=("${route}: transport failure")
+              echo "::endgroup::"
+              return
             fi
+
+            echo "HTTP ${status} ${url}"
+            if [[ "${status}" =~ ^2[0-9][0-9]$ ]]; then
+              passed=$((passed + 1))
+            elif [[ "${status}" == "429" ]]; then
+              # A 429 may be Vercel's managed challenge or rate limiting.
+              # It is not proof that the application route itself is broken.
+              challenged=$((challenged + 1))
+              challenge_routes+=("${route}")
+              echo "::warning::HTTP 429 for ${url}; route status is inconclusive (rate-limit/challenge)."
+            else
+              failed=$((failed + 1))
+              failed_routes+=("${route}: HTTP ${status}")
+              echo "::error::Unexpected HTTP status ${status} for ${url}"
+            fi
+
             echo "::endgroup::"
+          }
+
+          for route in "${routes[@]}"; do
+            check_route "${route}"
           done
 
-          for route in "/robots.txt" "/sitemap.xml"; do
-            url="${base_url}${route}"
-            echo "::group::Checking ${url}"
-            status="$(curl --fail --silent --show-error --location \
-              --retry 2 --retry-delay 5 --max-time 30 \
-              --output /dev/null --write-out '%{http_code}' "${url}")"
-            echo "HTTP ${status} ${url}"
-            if [[ ! "${status}" =~ ^2[0-9][0-9]$ ]]; then
-              echo "::error::Unexpected HTTP status ${status} for ${url}"
-              exit 1
+          {
+            echo "## Public production smoke check"
+            echo ""
+            echo "- Checked: ${checked}"
+            echo "- HTTP 2xx: ${passed}"
+            echo "- HTTP 429 (inconclusive): ${challenged}"
+            echo "- Other failures: ${failed}"
+            if (( challenged > 0 )); then
+              echo ""
+              echo "### Inconclusive routes (429)"
+              printf -- '- %s\n' "${challenge_routes[@]}"
             fi
-            echo "::endgroup::"
-          done
+            if (( failed > 0 )); then
+              echo ""
+              echo "### Failed routes"
+              printf -- '- %s\n' "${failed_routes[@]}"
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+          if (( failed > 0 )); then
+            echo "::error::Smoke check found ${failed} transport or unexpected HTTP failure(s)."
+            exit 1
+          fi
+
+          if (( challenged > 0 )); then
+            echo "::error::Smoke check is INCONCLUSIVE: ${challenged} route(s) returned HTTP 429. This is not a passing availability check; verify separately from a normal browser and real networks."
+            exit 1
+          fi
+
+          echo "All ${checked} public routes returned HTTP 2xx."
