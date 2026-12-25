@@ -70,9 +70,17 @@ select ok(
   'withdrawal reserves the already allocated member share and creates no new commissions'
 );
 select ok(
-  position('crypto_referral_attributions' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0
-  and position('owner_commission_settings' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0,
-  'withdrawal requires a valid referral attribution and configured platform owner'
+  position('crypto_referral_attributions' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) > 0
+  and position('owner_commission_settings' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) > 0
+  and position('if v_referrer is null' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) = 0
+  and exists (
+    select 1 from information_schema.columns
+    where table_schema='public'
+      and table_name='crypto_mining_profit_withdrawal_requests'
+      and column_name='referrer_user_id'
+      and is_nullable='YES'
+  ),
+  'withdrawal records referral attribution when present but permits members with no referrer'
 );
 select ok(
   position('wallet_conversion_quotes' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0
