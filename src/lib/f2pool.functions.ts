@@ -8,7 +8,11 @@ import {
 
 type JsonRecord = Record<string, unknown>;
 
-async function f2poolRead(endpoint: string, body: JsonRecord, token: string): Promise<JsonRecord> {
+async function f2poolRead(
+  endpoint: string,
+  body: JsonRecord,
+  token: string,
+): Promise<JsonRecord> {
   const response = await fetch(`https://api.f2pool.com/v2/${endpoint}`, {
     method: "POST",
     headers: {
