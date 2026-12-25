@@ -9,6 +9,14 @@ on:
       - src/lib/crypto-admin.functions.ts
       - src/routes/_authenticated/crypto-admin.tsx
       - src/routes/_authenticated/crypto.tsx
+  push:
+    branches:
+      - feat/verified-crypto-reward-usd-values
+    paths:
+      - .github/workflows/format-reward-usd.yml
+      - src/lib/crypto-admin.functions.ts
+      - src/routes/_authenticated/crypto-admin.tsx
+      - src/routes/_authenticated/crypto.tsx
 
 permissions:
   contents: read
