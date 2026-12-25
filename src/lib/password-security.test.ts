@@ -8,10 +8,7 @@ const UNAVAILABLE = [
 ].join(" ");
 
 function response(ok: boolean, body = ""): Response {
-  return {
-    ok,
-    text: async () => body,
-  } as Response;
+  return { ok, text: async () => body } as Response;
 }
 
 describe("isPasswordCompromised", () => {
