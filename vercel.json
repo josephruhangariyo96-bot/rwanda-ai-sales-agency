@@ -86,7 +86,5 @@
       "permanent": false
     }
   ],
-  "regions": [
-    "dub1"
-  ]
+  "regions": ["dub1"]
 }
