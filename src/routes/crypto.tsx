@@ -477,6 +477,20 @@ function CryptoHubPage() {
 
   async function startOpportunity(opportunity: Opportunity) {
     if (!userId) return;
+    // Open the official provider page synchronously from the user's click so
+    // mobile browsers do not block the navigation after the async database write.
+    let providerUrl: URL;
+    try {
+      providerUrl = new URL(opportunity.official_url);
+    } catch {
+      toast.error("Official provider link is invalid. This opportunity cannot be started safely.");
+      return;
+    }
+    if (providerUrl.protocol !== "https:") {
+      toast.error("This opportunity does not have a secure HTTPS provider link.");
+      return;
+    }
+    window.open(providerUrl.toString(), "_blank", "noopener,noreferrer");
     setSaving(true);
     const activityDate = getLocalActivityDate();
     // This records a member's intent to participate; it does not start mining or credit rewards.
@@ -516,7 +530,7 @@ function CryptoHubPage() {
     }
     setSelectedParticipationId(participation.id);
     toast.success(
-      "Mine tracker yatangiye. Kora ibisabwa kuri official website; nta mining cyangwa amafaranga byikora.",
+      "Official provider page yafunguwe kandi tracker ibitswe. Kurikiza ibisabwa kuri provider; mining cyangwa amafaranga ntibyemezwa no gufungura page gusa.",
     );
     await load();
   }
