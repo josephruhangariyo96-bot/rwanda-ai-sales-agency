@@ -115,14 +115,14 @@ select ok(
 
 
 select ok(
-  position('on conflict' in lower(split_part(split_part(pg_get_functiondef(
+  position('on conflict' in split_part(split_part(lower(pg_get_functiondef(
     'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
   ), 'insert into public.owner_commission_ledger', 2), 'if v_referrer', 1))) = 0,
   'owner commission ledger conflicts abort settlement instead of silently skipping a row'
 );
 
 select ok(
-  position('on conflict' in lower(split_part(pg_get_functiondef(
+  position('on conflict' in split_part(lower(pg_get_functiondef(
     'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
   ), 'insert into public.crypto_referral_commissions', 2))) = 0,
   'referral commission ledger conflicts abort settlement instead of silently skipping a row'
