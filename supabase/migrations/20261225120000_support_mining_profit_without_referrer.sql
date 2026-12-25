@@ -124,15 +124,17 @@ begin
     );
   end if;
 
+  -- Only pay a referral commission when the attributed account is still eligible.
+  -- An unconfirmed, deleted, banned, or self-referring account is treated as no referrer.
   select a.referrer_user_id into v_referrer
   from public.crypto_referral_attributions a
+  join auth.users u on u.id = a.referrer_user_id
   where a.referred_user_id = v_member
-  for share;
-
-  if v_referrer = v_member then
-    raise exception 'Self-referral attribution is invalid'
-      using errcode = '55000';
-  end if;
+    and a.referrer_user_id <> v_member
+    and u.email_confirmed_at is not null
+    and u.deleted_at is null
+    and (u.banned_until is null or u.banned_until <= now())
+  for share of a, u;
 
   select s.owner_user_id into v_owner
   from public.owner_commission_settings s
