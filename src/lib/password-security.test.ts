@@ -5,10 +5,13 @@ const HASH = "ABCDE" + "F".repeat(35);
 
 describe("isPasswordCompromised", () => {
   it("sends only the five-character hash prefix and detects a matching suffix", async () => {
-    const fetcher = vi.fn(async () => ({
-      ok: true,
-      text: async () => `${HASH.slice(5)}:2\n`,
-    }) as Response);
+    const fetcher = vi.fn(
+      async (_input: RequestInfo | URL, _init?: RequestInit) =>
+        ({
+          ok: true,
+          text: async () => `${HASH.slice(5)}:2\n`,
+        }) as Response,
+    );
 
     await expect(
       isPasswordCompromised("never-send-this-password", {
@@ -57,7 +60,10 @@ describe("isPasswordCompromised", () => {
   });
 
   it("fails closed when the password-check service returns an error", async () => {
-    const fetcher = vi.fn(async () => ({ ok: false } as Response));
+    const fetcher = vi.fn(
+      async (_input: RequestInfo | URL, _init?: RequestInit) =>
+        ({ ok: false }) as Response,
+    );
 
     await expect(
       isPasswordCompromised("password", {
