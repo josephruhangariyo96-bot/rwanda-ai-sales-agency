@@ -16,7 +16,7 @@ function response(ok: boolean, body = ""): Response {
 
 describe("isPasswordCompromised", () => {
   it("sends only the five-character hash prefix", async () => {
-    const body = [`${HASH.slice(5)}:2`, ""].join("\n");
+    const body = `${HASH.slice(5)}:2`;
     const fetcher = vi.fn(async () => response(true, body));
 
     await expect(
