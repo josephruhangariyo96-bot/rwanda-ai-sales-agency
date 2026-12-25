@@ -4,7 +4,7 @@ import { isPasswordCompromised } from "./password-security";
 const HASH = "ABCDE" + "F".repeat(35);
 
 describe("isPasswordCompromised", () => {
-  it("sends only the five-character hash prefix and detects a matching suffix", async () => {
+  it("uses a five-character hash prefix", async () => {
     const fetcher = vi.fn(
       async (_input: RequestInfo | URL, _init?: RequestInit) =>
         ({
@@ -36,7 +36,7 @@ describe("isPasswordCompromised", () => {
     );
   });
 
-  it("aborts a request that exceeds the configured timeout", async () => {
+  it("aborts requests after the timeout", async () => {
     const fetcher = vi.fn(
       (_input: RequestInfo | URL, init?: RequestInit) =>
         new Promise<Response>((_resolve, reject) => {
@@ -59,7 +59,7 @@ describe("isPasswordCompromised", () => {
     );
   });
 
-  it("fails closed when the password-check service returns an error", async () => {
+  it("fails closed on service errors", async () => {
     const fetcher = vi.fn(
       async (_input: RequestInfo | URL, _init?: RequestInit) =>
         ({ ok: false }) as Response,
