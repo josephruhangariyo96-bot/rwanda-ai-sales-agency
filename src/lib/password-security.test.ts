@@ -2,16 +2,18 @@ import { describe, expect, it, vi } from "vitest";
 import { isPasswordCompromised } from "./password-security";
 
 const HASH = "ABCDE" + "F".repeat(35);
+const UNAVAILABLE = "Password security check is temporarily unavailable. Please try again.";
+
+function response(ok: boolean, body = ""): Response {
+  return {
+    ok,
+    text: async () => body,
+  } as Response;
+}
 
 describe("isPasswordCompromised", () => {
-  it("uses a five-character hash prefix", async () => {
-    const fetcher = vi.fn(
-      async (_input: RequestInfo | URL, _init?: RequestInit) =>
-        ({
-          ok: true,
-          text: async () => `${HASH.slice(5)}:2\n`,
-        }) as Response,
-    );
+  it("sends only the five-character hash prefix", async () => {
+    const fetcher = vi.fn(async () => response(true, `${HASH.slice(5)}:2\n`));
 
     await expect(
       isPasswordCompromised("never-send-this-password", {
@@ -30,13 +32,12 @@ describe("isPasswordCompromised", () => {
       referrerPolicy: "no-referrer",
       cache: "no-store",
     });
-    expect(fetcher.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal);
     expect(String(fetcher.mock.calls[0]?.[0])).not.toContain(
       "never-send-this-password",
     );
   });
 
-  it("aborts requests after the timeout", async () => {
+  it("aborts a request when the timeout expires", async () => {
     const fetcher = vi.fn(
       (_input: RequestInfo | URL, init?: RequestInit) =>
         new Promise<Response>((_resolve, reject) => {
@@ -54,24 +55,17 @@ describe("isPasswordCompromised", () => {
         sha1: async () => HASH,
         timeoutMs: 5,
       }),
-    ).rejects.toThrow(
-      "Password security check is temporarily unavailable. Please try again.",
-    );
+    ).rejects.toThrow(UNAVAILABLE);
   });
 
-  it("fails closed on service errors", async () => {
-    const fetcher = vi.fn(
-      async (_input: RequestInfo | URL, _init?: RequestInit) =>
-        ({ ok: false }) as Response,
-    );
+  it("fails closed when the service returns an error", async () => {
+    const fetcher = vi.fn(async () => response(false));
 
     await expect(
       isPasswordCompromised("password", {
         fetcher,
         sha1: async () => HASH,
       }),
-    ).rejects.toThrow(
-      "Password security check is temporarily unavailable. Please try again.",
-    );
+    ).rejects.toThrow(UNAVAILABLE);
   });
 });
