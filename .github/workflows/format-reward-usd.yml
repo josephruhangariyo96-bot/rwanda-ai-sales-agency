@@ -1,9 +1,9 @@
-name: Format format-reward-usd
+name: Check format-reward-usd
 
 on:
   push:
     branches:
-      - feat/verified-crypto-reward-usd-values
+      - security/free-opportunities-format-workflow-readonly
     paths:
       - .github/workflows/format-reward-usd.yml
       - src/lib/crypto-admin.functions.ts
@@ -11,7 +11,7 @@ on:
       - src/routes/_authenticated/crypto.tsx
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   format:
@@ -19,25 +19,11 @@ jobs:
     steps:
       - name: Check out branch
         uses: actions/checkout@v4
-        with:
-          ref: feat/verified-crypto-reward-usd-values
-          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
       - name: Install dependencies
-        run: bun install
-      - name: Apply project Prettier formatting
-        run: bunx prettier --write 'src/lib/crypto-admin.functions.ts' 'src/routes/_authenticated/crypto-admin.tsx' 'src/routes/_authenticated/crypto.tsx'
-      - name: Commit formatting when needed
-        run: |
-          if git diff --quiet -- 'src/lib/crypto-admin.functions.ts' 'src/routes/_authenticated/crypto-admin.tsx' 'src/routes/_authenticated/crypto.tsx'; then
-            echo "Files are already formatted."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add 'src/lib/crypto-admin.functions.ts' 'src/routes/_authenticated/crypto-admin.tsx' 'src/routes/_authenticated/crypto.tsx'
-          git commit -m "style: apply Prettier formatting to crypto admin files"
-          git push origin HEAD:feat/verified-crypto-reward-usd-values
+        run: bun install --frozen-lockfile
+      - name: Verify project Prettier formatting
+        run: bunx prettier --check 'src/lib/crypto-admin.functions.ts' 'src/routes/_authenticated/crypto-admin.tsx' 'src/routes/_authenticated/crypto.tsx'
