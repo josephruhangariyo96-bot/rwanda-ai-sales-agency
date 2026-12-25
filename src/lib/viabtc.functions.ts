@@ -49,8 +49,12 @@ async function viaBtcGet(
   }
   const payload = record(await response.json());
   if (Number(payload.code) !== 0) {
-    const code = String(payload.code ?? "unknown").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24) || "unknown";
-    throw new Error(`ViaBTC provider API rejected request (code ${code}). Check API key, IP whitelist and coin.`);
+    const code =
+      String(payload.code ?? "unknown").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24) ||
+      "unknown";
+    throw new Error(
+      `ViaBTC provider API rejected request (code ${code}). Check API key, IP whitelist and coin.`,
+    );
   }
   return payload;
 }
