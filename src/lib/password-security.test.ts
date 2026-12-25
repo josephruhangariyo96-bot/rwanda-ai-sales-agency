@@ -62,19 +62,22 @@ describe("isPasswordCompromised", () => {
     );
   });
 
-  it("fails closed when the password-check service returns an error", async () => {
-    const fetcher = vi.fn(
-      async (_input: RequestInfo | URL, _init?: RequestInit) =>
-        ({ ok: false }) as Response,
-    );
+  it(
+    "fails closed when the password-check service returns an error",
+    async () => {
+      const fetcher = vi.fn(
+        async (_input: RequestInfo | URL, _init?: RequestInit) =>
+          ({ ok: false }) as Response,
+      );
 
-    await expect(
-      isPasswordCompromised("password", {
-        fetcher,
-        sha1: async () => HASH,
-      }),
-    ).rejects.toThrow(
-      "Password security check is temporarily unavailable. Please try again.",
-    );
-  });
+      await expect(
+        isPasswordCompromised("password", {
+          fetcher,
+          sha1: async () => HASH,
+        }),
+      ).rejects.toThrow(
+        "Password security check is temporarily unavailable. Please try again.",
+      );
+    },
+  );
 });
