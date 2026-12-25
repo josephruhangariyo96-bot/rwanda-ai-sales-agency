@@ -1,0 +1,27 @@
+name: Format Crypto Harvest Hub member route
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/routes/crypto.tsx"
+      - ".github/workflows/format-crypto-hub-route.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: format-crypto-hub-route-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --no-save
+      - name: Check Crypto Harvest Hub member route formatting
+        run: bunx --bun prettier@3.7.3 --check src/routes/crypto.tsx
