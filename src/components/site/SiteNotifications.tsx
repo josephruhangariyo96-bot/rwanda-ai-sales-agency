@@ -179,6 +179,7 @@ export function SiteNotifications({
       // Realtime is the fast path. This bounded refresh is the fallback for
       // mobile networks that interrupt or block the realtime WebSocket.
       if (
+        playSound &&
         playToneForNew &&
         newNotification &&
         soundSettingsRef.current.soundEnabled &&
@@ -196,7 +197,7 @@ export function SiteNotifications({
       knownNotificationIds.current = new Set(rows.map((row) => row.id));
       setItems(rows);
     },
-    [db],
+    [db, playSound],
   );
 
   useEffect(() => {
