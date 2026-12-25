@@ -6,7 +6,11 @@ alter table public.crypto_mining_profit_withdrawal_requests
   alter column referrer_user_id drop not null,
   alter column referral_commission_usd drop not null;
 
--- The original inline CHECK required a strictly positive referral amount.
+-- The original inline CHECK was truncated by PostgreSQL to this 63-character name.
+-- Drop the exact production constraint name as well as the longer intended name,
+-- otherwise the old > 0 rule survives and blocks the no-referrer 20/0/80 split.
+alter table public.crypto_mining_profit_withdrawal_requests
+  drop constraint if exists crypto_mining_profit_withdrawal_r_referral_commission_usd_check;
 alter table public.crypto_mining_profit_withdrawal_requests
   drop constraint if exists crypto_mining_profit_withdrawal_requests_referral_commission_usd_check;
 alter table public.crypto_mining_profit_withdrawal_requests
