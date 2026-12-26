@@ -145,6 +145,8 @@ export function SiteNotifications({
   const [volume, setVolume] = useState(0.65);
   const [unavailable, setUnavailable] = useState(false);
   const [preferenceSaveError, setPreferenceSaveError] = useState(false);
+  const soundSettingsRef = useRef({ soundEnabled, quietUntil, toneKey, volume });
+  soundSettingsRef.current = { soundEnabled, quietUntil, toneKey, volume };
   const preferenceSaveQueue = useRef<Promise<void>>(Promise.resolve());
   const knownNotificationIds = useRef<Set<string> | null>(null);
 
@@ -177,23 +179,25 @@ export function SiteNotifications({
       // Realtime is the fast path. This bounded refresh is the fallback for
       // mobile networks that interrupt or block the realtime WebSocket.
       if (
+        playSound &&
         playToneForNew &&
         newNotification &&
-        soundEnabled &&
-        (!quietUntil || new Date(quietUntil).getTime() <= Date.now())
+        soundSettingsRef.current.soundEnabled &&
+        (!soundSettingsRef.current.quietUntil ||
+          new Date(soundSettingsRef.current.quietUntil).getTime() <= Date.now())
       ) {
         recentlyPlayedNotificationIds.add(newNotification.id);
         if (recentlyPlayedNotificationIds.size > 200) {
           const oldestId = recentlyPlayedNotificationIds.values().next().value;
           if (oldestId) recentlyPlayedNotificationIds.delete(oldestId);
         }
-        playNotificationTone(toneKey, volume);
+        playNotificationTone(soundSettingsRef.current.toneKey, soundSettingsRef.current.volume);
       }
 
       knownNotificationIds.current = new Set(rows.map((row) => row.id));
       setItems(rows);
     },
-    [db, quietUntil, soundEnabled, toneKey, volume],
+    [db, playSound],
   );
 
   useEffect(() => {
@@ -262,15 +266,16 @@ export function SiteNotifications({
             playSound &&
             isNewNotification &&
             !recentlyPlayedNotificationIds.has(incoming.id) &&
-            soundEnabled &&
-            (!quietUntil || new Date(quietUntil).getTime() <= Date.now())
+            soundSettingsRef.current.soundEnabled &&
+            (!soundSettingsRef.current.quietUntil ||
+              new Date(soundSettingsRef.current.quietUntil).getTime() <= Date.now())
           ) {
             recentlyPlayedNotificationIds.add(incoming.id);
             if (recentlyPlayedNotificationIds.size > 200) {
               const oldestId = recentlyPlayedNotificationIds.values().next().value;
               if (oldestId) recentlyPlayedNotificationIds.delete(oldestId);
             }
-            playNotificationTone(toneKey, volume);
+            playNotificationTone(soundSettingsRef.current.toneKey, soundSettingsRef.current.volume);
           }
 
           setItems((current) =>
@@ -310,7 +315,7 @@ export function SiteNotifications({
       document.removeEventListener("visibilitychange", refreshWhenVisible);
       void db.removeChannel(channel);
     };
-  }, [db, userId, soundEnabled, quietUntil, toneKey, volume, loadNotifications, playSound]);
+  }, [db, userId, loadNotifications, playSound]);
 
   const saveSoundPreferences = async (patch: Record<string, unknown>) => {
     if (!userId) return false;
