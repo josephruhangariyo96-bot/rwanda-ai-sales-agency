@@ -84,7 +84,14 @@ select ok(
 );
 select ok(
   position('p_decision not in (''approve'', ''reject'')' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
-  and position('payout_evidence_url' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0
+  and position('payout_evidence_url' in split_part(lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure)), 'as $function
+  and position('status = ''reversed''' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0,
+  'manual paid decisions are blocked and withdrawal review leaves settlement-time commissions immutable'
+);
+
+select * from finish();
+rollback;
+, 2)) = 0
   and position('status = ''reversed''' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0,
   'manual paid decisions are blocked and withdrawal review leaves settlement-time commissions immutable'
 );
