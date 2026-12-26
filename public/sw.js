@@ -40,7 +40,11 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("push", (event) => {
   let payload = {};
   try {
-    payload = event.data ? event.data.json() : {};
+    const parsedPayload = event.data ? event.data.json() : {};
+    payload =
+      parsedPayload && typeof parsedPayload === "object" && !Array.isArray(parsedPayload)
+        ? parsedPayload
+        : {};
   } catch {
     payload = { body: event.data?.text() ?? "" };
   }
