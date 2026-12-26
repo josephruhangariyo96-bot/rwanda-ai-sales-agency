@@ -9,6 +9,10 @@ export function safeProviderFailureCode(error: unknown): string {
   const message = error instanceof Error ? error.message : "";
   const status = /HTTP (\d{3})/i.exec(message)?.[1];
   if (status) return `http_${status}`;
+  const providerCode = /provider API rejected request \(code ([a-z0-9_-]{1,24})\)/i.exec(
+    message,
+  )?.[1];
+  if (providerCode) return `provider_code_${providerCode.toLowerCase()}`;
   if (message.includes("rejected the read-only request")) return "provider_rejected";
   if (message.includes("unexpected response")) return "invalid_response";
   return "network_or_provider_error";

@@ -70,8 +70,12 @@ async function antPoolPost(
   }
   const payload = record(await response.json());
   if (Number(payload.code) !== 0) {
+    const code =
+      String(payload.code ?? "unknown")
+        .replace(/[^a-zA-Z0-9_-]/g, "")
+        .slice(0, 24) || "unknown";
     throw new Error(
-      "AntPool rejected the read-only request. Check API key, secret, user ID and permissions.",
+      `AntPool provider API rejected request (code ${code}). Check API key, secret, user ID and permissions.`,
     );
   }
   return record(payload.data);
