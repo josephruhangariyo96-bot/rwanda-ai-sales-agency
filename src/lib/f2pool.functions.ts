@@ -8,11 +8,7 @@ import {
 
 type JsonRecord = Record<string, unknown>;
 
-async function f2poolRead(
-  endpoint: string,
-  body: JsonRecord,
-  token: string,
-): Promise<JsonRecord> {
+async function f2poolRead(endpoint: string, body: JsonRecord, token: string): Promise<JsonRecord> {
   const response = await fetch(`https://api.f2pool.com/v2/${endpoint}`, {
     method: "POST",
     headers: {
@@ -33,7 +29,9 @@ async function f2poolRead(
   const data = payload as JsonRecord;
   if (data.code !== undefined && data.code !== 0 && data.code !== "0") {
     const code =
-      String(data.code).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24) || "unknown";
+      String(data.code)
+        .replace(/[^a-zA-Z0-9_-]/g, "")
+        .slice(0, 24) || "unknown";
     throw new Error(
       `F2Pool provider API rejected request (code ${code}). Check token permissions and account name.`,
     );
