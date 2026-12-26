@@ -1,0 +1,25 @@
+name: Preview formatted service worker
+
+on:
+  push:
+    branches:
+      - fix/pwa-sw-prettier-output-check
+
+permissions:
+  contents: read
+
+jobs:
+  format-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Install formatter
+        run: bun install --no-save
+      - name: Format service worker to artifact
+        run: bunx prettier public/sw.js > /tmp/sw.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatted-service-worker
+          path: /tmp/sw.js
+          if-no-files-found: error
