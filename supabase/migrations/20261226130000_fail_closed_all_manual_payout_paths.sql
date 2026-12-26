@@ -169,7 +169,7 @@ as $function$
 declare
   v_row public.owner_commission_ledger;
 begin
-  if not public.has_role(auth.uid(), 'admin') then
+  if not coalesce(public.has_role(auth.uid(), 'admin'), false) then
     raise exception 'Admin access required' using errcode = '42501';
   end if;
   if p_status not in ('approved', 'paid', 'reversed') then
