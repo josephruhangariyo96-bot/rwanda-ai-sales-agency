@@ -28,8 +28,12 @@ async function f2poolRead(endpoint: string, body: JsonRecord, token: string): Pr
   }
   const data = payload as JsonRecord;
   if (data.code !== undefined && data.code !== 0 && data.code !== "0") {
+    const code =
+      String(data.code)
+        .replace(/[^a-zA-Z0-9_-]/g, "")
+        .slice(0, 24) || "unknown";
     throw new Error(
-      "F2Pool rejected the read-only request. Check token permissions and account name.",
+      `F2Pool provider API rejected request (code ${code}). Check token permissions and account name.`,
     );
   }
   return data;
