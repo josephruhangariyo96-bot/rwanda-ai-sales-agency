@@ -30,7 +30,9 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(async () => (await caches.match(OFFLINE_URL)) || Response.error()),
+      fetch(request).catch(
+        async () => (await caches.match(OFFLINE_URL)) || Response.error(),
+      ),
     );
   }
 });
