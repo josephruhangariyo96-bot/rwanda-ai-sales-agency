@@ -11,9 +11,7 @@ const COINS = ["BTC", "BCH", "LTC", "ZEC", "DASH", "KAS"] as const;
 type Coin = (typeof COINS)[number];
 
 function record(value: unknown): JsonRecord {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? (value as JsonRecord)
-    : {};
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as JsonRecord) : {};
 }
 
 function numberOrNull(value: unknown): number | null {
@@ -52,8 +50,9 @@ async function viaBtcGet(
   const payload = record(await response.json());
   if (Number(payload.code) !== 0) {
     const code =
-      String(payload.code ?? "unknown").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24) ||
-      "unknown";
+      String(payload.code ?? "unknown")
+        .replace(/[^a-zA-Z0-9_-]/g, "")
+        .slice(0, 24) || "unknown";
     throw new Error(
       `ViaBTC provider API rejected request (code ${code}). Check API key, IP whitelist and coin.`,
     );
