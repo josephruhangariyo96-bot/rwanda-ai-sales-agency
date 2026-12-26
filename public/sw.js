@@ -3,21 +3,21 @@ const CACHE_PREFIX = "rwanda-ai-";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll([OFFLINE_URL])),
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll([OFFLINE_URL])));
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
-          .map((key) => caches.delete(key)),
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+            .map((key) => caches.delete(key)),
+        ),
       ),
-    ),
   );
   self.clients.claim();
 });
@@ -30,9 +30,7 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(
-        async () => (await caches.match(OFFLINE_URL)) || Response.error(),
-      ),
+      fetch(request).catch(async () => (await caches.match(OFFLINE_URL)) || Response.error()),
     );
   }
 });
@@ -72,10 +70,7 @@ self.addEventListener("push", (event) => {
       body,
       icon: "/icons/app-icon-192.svg",
       badge: "/icons/app-icon-192.svg",
-      tag:
-        typeof payload.tag === "string"
-          ? payload.tag.slice(0, 100)
-          : "rwanda-ai-notification",
+      tag: typeof payload.tag === "string" ? payload.tag.slice(0, 100) : "rwanda-ai-notification",
       data: { url: targetUrl },
       renotify: false,
     }),
