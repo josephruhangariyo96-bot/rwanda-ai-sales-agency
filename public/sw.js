@@ -4,7 +4,7 @@ const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll([OFFLINE_URL]))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll([OFFLINE_URL])),
   );
   self.skipWaiting();
 });
@@ -70,7 +70,10 @@ self.addEventListener("push", (event) => {
       body,
       icon: "/icons/app-icon-192.svg",
       badge: "/icons/app-icon-192.svg",
-      tag: typeof payload.tag === "string" ? payload.tag.slice(0, 100) : "rwanda-ai-notification",
+      tag:
+        typeof payload.tag === "string"
+          ? payload.tag.slice(0, 100)
+          : "rwanda-ai-notification",
       data: { url: targetUrl },
       renotify: false,
     }),
@@ -91,7 +94,9 @@ self.addEventListener("notificationclick", (event) => {
 
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
-      const existing = clients.find((client) => new URL(client.url).origin === self.location.origin);
+      const existing = clients.find(
+        (client) => new URL(client.url).origin === self.location.origin,
+      );
       if (existing) {
         return existing.navigate(targetUrl.href).then(() => existing.focus());
       }
