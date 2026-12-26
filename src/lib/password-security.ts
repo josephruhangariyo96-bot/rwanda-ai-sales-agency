@@ -1,7 +1,10 @@
 type PasswordCheckOptions = {
   fetcher?: typeof fetch;
   sha1?: (password: string) => Promise<string>;
+  timeoutMs?: number;
 };
+
+const DEFAULT_PASSWORD_CHECK_TIMEOUT_MS = 5_000;
 
 async function sha1Hex(password: string): Promise<string> {
   const digest = await globalThis.crypto.subtle.digest(
@@ -18,6 +21,8 @@ async function sha1Hex(password: string): Promise<string> {
 /**
  * Privacy-preserving Pwned Passwords check.
  * Only the first five SHA-1 hash characters are sent (k-anonymity).
+ * The request and response-body read are bounded so slow networks cannot
+ * leave signup or password updates waiting indefinitely.
  */
 export async function isPasswordCompromised(
   password: string,
@@ -30,10 +35,12 @@ export async function isPasswordCompromised(
 
   const prefix = hash.slice(0, 5);
   const suffix = hash.slice(5);
-  let response: Response;
+  const controller = new AbortController();
+  const timeoutMs = options.timeoutMs ?? DEFAULT_PASSWORD_CHECK_TIMEOUT_MS;
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    response = await (options.fetcher ?? fetch)(
+    const response = await (options.fetcher ?? fetch)(
       `https://api.pwnedpasswords.com/range/${prefix}`,
       {
         method: "GET",
@@ -41,19 +48,26 @@ export async function isPasswordCompromised(
         cache: "no-store",
         credentials: "omit",
         referrerPolicy: "no-referrer",
+        signal: controller.signal,
       },
     );
+
+    if (!response.ok) {
+      throw new Error(
+        "Password security check is temporarily unavailable. Please try again.",
+      );
+    }
+
+    const body = await response.text();
+    return body.split(/\r?\n/).some((line) => {
+      const [candidateSuffix, rawCount] = line.trim().split(":");
+      return candidateSuffix?.toUpperCase() === suffix && Number(rawCount) > 0;
+    });
   } catch {
-    throw new Error("Password security check is temporarily unavailable. Please try again.");
+    throw new Error(
+      "Password security check is temporarily unavailable. Please try again.",
+    );
+  } finally {
+    clearTimeout(timeoutId);
   }
-
-  if (!response.ok) {
-    throw new Error("Password security check is temporarily unavailable. Please try again.");
-  }
-
-  const body = await response.text();
-  return body.split(/\r?\n/).some((line) => {
-    const [candidateSuffix, rawCount] = line.trim().split(":");
-    return candidateSuffix?.toUpperCase() === suffix && Number(rawCount) > 0;
-  });
 }
