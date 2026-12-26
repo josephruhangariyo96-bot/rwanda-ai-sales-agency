@@ -147,6 +147,8 @@ export function SiteNotifications({
   const [preferenceSaveError, setPreferenceSaveError] = useState(false);
   const soundSettingsRef = useRef({ soundEnabled, quietUntil, toneKey, volume });
   soundSettingsRef.current = { soundEnabled, quietUntil, toneKey, volume };
+  // Tracks the last tone confirmed by the database, not merely the latest UI choice.
+  const persistedToneKeyRef = useRef(toneKey);
   const preferenceSaveQueue = useRef<Promise<void>>(Promise.resolve());
   const knownNotificationIds = useRef<Set<string> | null>(null);
 
@@ -235,7 +237,9 @@ export function SiteNotifications({
 
       if (!active || error) return;
       setSoundEnabled(Boolean(preferences?.sound_enabled));
-      setToneKey(preferences?.tone_key ?? "default");
+      const savedToneKey = preferences?.tone_key ?? "default";
+      persistedToneKeyRef.current = savedToneKey;
+      setToneKey(savedToneKey);
       setVolume(Number(preferences?.volume ?? 0.65));
       setQuietUntil(preferences?.quiet_until ?? null);
     };
@@ -492,10 +496,16 @@ export function SiteNotifications({
                 // This respects the browser's audio-activation requirement on mobile.
                 if (soundEnabled) playNotificationTone(value, volume);
                 void saveSoundPreferences({ tone_key: value }).then((saved) => {
-                  // Do not leave an unsaved preference looking persistent.
-                  if (!saved) {
-                    setToneKey((current) => (current === value ? toneKey : current));
+                  if (saved) {
+                    persistedToneKeyRef.current = value;
+                    return;
                   }
+                  // Restore the last database-confirmed tone. Using the render's
+                  // captured toneKey here can restore another unsaved selection
+                  // when several changes are made before the writes finish.
+                  setToneKey((current) =>
+                    current === value ? persistedToneKeyRef.current : current,
+                  );
                 });
               }}
               className="min-h-9 rounded-md border border-border bg-background px-2 text-foreground"
