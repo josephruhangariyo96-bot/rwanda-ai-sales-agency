@@ -1,5 +1,5 @@
 begin;
-select plan(12);
+select plan(13);
 
 select ok(
   position('paid status is blocked until independent provider verification' in lower(pg_get_functiondef('public.wallet_admin_review_withdrawal(uuid,boolean,text,text)'::regprocedure))) > 0,
@@ -53,6 +53,11 @@ select ok(
 select ok(
   position('set search_path to ''''' in lower(pg_get_functiondef('public.admin_set_owner_commission_status(uuid,text,text,jsonb)'::regprocedure))) > 0,
   'privileged commission RPC pins an empty search_path'
+);
+
+select ok(
+  position('referral commission payout is blocked until independent provider verification' in lower(pg_get_functiondef('public.admin_update_referral_commission(uuid,text,text)'::regprocedure))) > 0,
+  'referral commission cannot be marked paid from a manual reference'
 );
 
 select * from finish();
