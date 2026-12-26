@@ -83,9 +83,10 @@ select ok(
   'settlement persists realized net profit without crediting a wallet'
 );
 select ok(
-  position('reversed' in pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure)) > 0
-  and position('payout_evidence_url' in pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure)) > 0,
-  'rejection reverses pending commissions and payout completion requires evidence'
+  position('p_decision not in (''approve'', ''reject'')' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  and position('payout_evidence_url' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0
+  and position('status = ''reversed''' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0,
+  'manual paid decisions are blocked and withdrawal review leaves settlement-time commissions immutable'
 );
 
 select * from finish();
