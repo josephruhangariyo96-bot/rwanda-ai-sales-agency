@@ -15,14 +15,14 @@ concurrency:
 
 jobs:
   public-pages:
-    name: Check public production pages
+    name: Check all public production pages
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
-      - name: Check critical public routes
+      - name: Check critical public routes without hiding later failures
         shell: bash
         run: |
-          set -euo pipefail
+          set -uo pipefail
           base_url="https://rwanda-ai-sales-agency.vercel.app"
           routes=(
             "/"
@@ -47,32 +47,53 @@ jobs:
             "/crypto-admin"
             "/crypto-mining-admin"
             "/daily-morning"
+            "/robots.txt"
+            "/sitemap.xml"
           )
+
+          failed=0
+          checked=0
+          {
+            echo "## Production route smoke check"
+            echo
+            echo "| Route | HTTP status | Result |"
+            echo "|---|---:|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
 
           for route in "${routes[@]}"; do
             url="${base_url}${route}"
-            echo "::group::Checking ${url}"
-            status="$(curl --fail --silent --show-error --location \
+            status="$(curl --silent --show-error --location \
               --retry 2 --retry-delay 5 --max-time 30 \
-              --output /dev/null --write-out '%{http_code}' "${url}")"
-            echo "HTTP ${status} ${url}"
-            if [[ ! "${status}" =~ ^2[0-9][0-9]$ ]]; then
-              echo "::error::Unexpected HTTP status ${status} for ${url}"
-              exit 1
+              --output /dev/null --write-out '%{http_code}' "${url}" || true)"
+            checked=$((checked + 1))
+
+            if [[ "${status}" =~ ^2[0-9][0-9]$ ]]; then
+              result="PASS"
+              echo "HTTP ${status} ${url}"
+            else
+              result="FAIL"
+              failed=$((failed + 1))
+              if [[ "${status}" == "429" ]]; then
+                echo "::warning::HTTP 429 on ${url}; possible Vercel bot/security challenge. Route remains unverified."
+              else
+                echo "::error::Unexpected HTTP status '${status:-000}' for ${url}"
+              fi
+              echo "HTTP ${status:-000} ${url}"
             fi
-            echo "::endgroup::"
+
+            printf '| `%s` | %s | %s |\n' "${route}" "${status:-000}" "${result}" >> "$GITHUB_STEP_SUMMARY"
           done
 
-          for route in "/robots.txt" "/sitemap.xml"; do
-            url="${base_url}${route}"
-            echo "::group::Checking ${url}"
-            status="$(curl --fail --silent --show-error --location \
-              --retry 2 --retry-delay 5 --max-time 30 \
-              --output /dev/null --write-out '%{http_code}' "${url}")"
-            echo "HTTP ${status} ${url}"
-            if [[ ! "${status}" =~ ^2[0-9][0-9]$ ]]; then
-              echo "::error::Unexpected HTTP status ${status} for ${url}"
-              exit 1
+          {
+            echo
+            echo "**Checked:** ${checked} routes"
+            echo "**Failed or blocked:** ${failed}"
+            if [[ "$failed" -gt 0 ]]; then
+              echo
+              echo "HTTP 429 is reported as a blocked/unverified route, not treated as a successful health check. All routes are still tested so one challenge does not hide the status of the remaining pages."
             fi
-            echo "::endgroup::"
-          done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$failed" -gt 0 ]]; then
+            exit 1
+          fi
