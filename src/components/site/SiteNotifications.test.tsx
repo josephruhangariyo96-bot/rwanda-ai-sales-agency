@@ -52,7 +52,7 @@ const notification = {
 };
 
 type Snapshot = {
-  data: typeof notification[];
+  data: (typeof notification)[];
   error: null;
 };
 
