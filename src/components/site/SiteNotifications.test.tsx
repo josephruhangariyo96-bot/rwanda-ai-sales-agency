@@ -148,16 +148,23 @@ describe("SiteNotifications", () => {
     act(() => {
       mocks.realtimeInsert?.({ new: notification });
     });
-    expect(await screen.findByText("You received a private message")).toBeInTheDocument();
+    expect(
+      await screen.findByText("You received a private message"),
+    ).toBeInTheDocument();
 
     await act(async () => {
       resolveSnapshot?.({ data: [], error: null });
       await snapshotPromise;
     });
 
-    expect(screen.getByText("You received a private message")).toBeInTheDocument();
+    expect(
+      screen.getByText("You received a private message"),
+    ).toBeInTheDocument();
     const messagesLink = screen.getByRole("link", { name: "Open messages" });
-    expect(messagesLink).toHaveAttribute("href", "/messages");
+    expect(messagesLink).toHaveAttribute(
+      "href",
+      "/messages",
+    );
   });
 
   it("scopes mark-read updates to the recipient", async () => {
