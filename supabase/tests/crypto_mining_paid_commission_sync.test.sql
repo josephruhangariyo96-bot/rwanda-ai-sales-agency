@@ -15,12 +15,16 @@ select ok(
   'manual paid decision is rejected pending independent provider verification'
 );
 select ok(
-  position('update public.crypto_referral_commissions' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0,
-  'withdrawal review never mutates settlement-time referral commission records'
+  position('if p_decision = ''reject'' then' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  and position('provider_event_id = v_request.request_reference::text' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  and position('status in (''pending'', ''approved'')' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
+  'rejection reverses only the referral commission linked to this request'
 );
 select ok(
-  position('update public.owner_commission_ledger' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0,
-  'withdrawal review never mutates settlement-time owner commission records'
+  position('source_table = ''crypto_mining_profit_withdrawal_requests''' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  and position('source_id = v_request.id' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  and position('set status = ''reversed'', reversed_at = now()' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
+  'rejection reverses only the owner commission linked to this request'
 );
 select ok(
   position('for update' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
