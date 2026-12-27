@@ -1,17 +1,5 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
-import {
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteNotifications } from "./SiteNotifications";
 
 const mocks = vi.hoisted(() => ({
@@ -108,9 +96,7 @@ describe("SiteNotifications", () => {
     };
     mocks.preferenceSelect.mockReturnValue(preferenceBuilder);
 
-    mocks.update.mockImplementation(() => ({
-      eq: mocks.updateEq,
-    }));
+    mocks.update.mockImplementation(() => ({ eq: mocks.updateEq }));
     mocks.updateEq.mockImplementation((...args: unknown[]) => {
       if (args[0] === "recipient_user_id") {
         return Promise.resolve({ error: null });
@@ -162,34 +148,27 @@ describe("SiteNotifications", () => {
     act(() => {
       mocks.realtimeInsert?.({ new: notification });
     });
-    expect(
-      await screen.findByText("You received a private message"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("You received a private message")).toBeInTheDocument();
 
     await act(async () => {
       resolveSnapshot?.({ data: [], error: null });
       await snapshotPromise;
     });
 
-    expect(
-      screen.getByText("You received a private message"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Open messages" }),
-    ).toHaveAttribute("href", "/messages");
+    expect(screen.getByText("You received a private message")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open messages" })).toHaveAttribute(
+      "href",
+      "/messages",
+    );
   });
 
   it("scopes mark-read updates to the recipient", async () => {
     resolveSnapshot?.({ data: [notification], error: null });
     render(<SiteNotifications />);
 
-    expect(
-      await screen.findByText("You received a private message"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("You received a private message")).toBeInTheDocument();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Mark as read" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Mark as read" }));
 
     await waitFor(() => {
       expect(mocks.updateEq).toHaveBeenCalledWith(
@@ -197,9 +176,6 @@ describe("SiteNotifications", () => {
         "member-1",
       );
     });
-    expect(mocks.updateEq).toHaveBeenCalledWith(
-      "id",
-      notification.id,
-    );
+    expect(mocks.updateEq).toHaveBeenCalledWith("id", notification.id);
   });
 });
