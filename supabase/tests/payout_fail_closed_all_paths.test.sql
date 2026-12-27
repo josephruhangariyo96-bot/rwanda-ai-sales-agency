@@ -38,11 +38,11 @@ select ok(
 );
 select ok(
   position('update public.crypto_referral_commissions' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0,
-  'mining rejection reverses only the pending or approved referral commission linked to its request'
+  'mining withdrawal review cannot mutate settlement-time referral commissions'
 );
 select ok(
   position('update public.owner_commission_ledger' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0,
-  'mining rejection reverses only the owner commission linked to its request'
+  'mining withdrawal review cannot mutate settlement-time owner commissions'
 );
 select ok(
   position('for update' in lower(pg_get_functiondef('public.wallet_admin_review_withdrawal(uuid,boolean,text,text)'::regprocedure))) > 0
