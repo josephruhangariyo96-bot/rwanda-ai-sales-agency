@@ -231,7 +231,7 @@ function UnifiedMiningCenterPage() {
         </section>
 
         <section className="rounded-2xl border p-5">
-          <h2 className="font-semibold">Pool and free opportunity checks</h2>
+          <h2 className="font-semibold">Hosted mining and free opportunity checks</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Hosted-mining candidates are not proof of active mining or rental availability. Verify provider identity, contract, Rwanda eligibility, fees, live hashrate and payout evidence before payment.
           </p>
