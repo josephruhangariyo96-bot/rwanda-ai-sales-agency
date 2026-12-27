@@ -157,7 +157,9 @@ describe("SiteNotifications", () => {
       await snapshotPromise;
     });
 
-    expect(screen.getByText("You received a private message")).toBeInTheDocument();
+    expect(
+      screen.getByText("You received a private message"),
+    ).toBeInTheDocument();
     const messagesLink = screen.getByRole("link", { name: "Open messages" });
     expect(messagesLink).toHaveAttribute("href", "/messages");
   });
