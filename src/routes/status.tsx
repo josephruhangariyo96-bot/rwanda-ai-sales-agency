@@ -1,12 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  Activity,
-  CircleAlert,
-  RefreshCw,
-  Wifi,
-  WifiOff,
-} from "lucide-react";
+import { Activity, CircleAlert, RefreshCw, Wifi, WifiOff } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { useI18n } from "@/lib/i18n";
 import { pageHead } from "@/lib/seo";
