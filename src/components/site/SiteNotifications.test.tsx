@@ -1,4 +1,10 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteNotifications } from "./SiteNotifications";
 
@@ -157,7 +163,9 @@ describe("SiteNotifications", () => {
       await snapshotPromise;
     });
 
-    expect(screen.getByText("You received a private message")).toBeInTheDocument();
+    expect(
+      screen.getByText("You received a private message"),
+    ).toBeInTheDocument();
     const messagesLink = screen.getByRole("link", { name: "Open messages" });
     expect(messagesLink).toHaveAttribute("href", "/messages");
   });
@@ -166,7 +174,9 @@ describe("SiteNotifications", () => {
     resolveSnapshot?.({ data: [notification], error: null });
     render(<SiteNotifications />);
 
-    expect(await screen.findByText("You received a private message")).toBeInTheDocument();
+    expect(
+      await screen.findByText("You received a private message"),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Mark as read" }));
 
