@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteNotifications } from "./SiteNotifications";
 
+type RealtimeInsert = (payload: { new: Record<string, unknown> }) => void;
+
 const mocks = vi.hoisted(() => ({
   getUser: vi.fn(),
   onAuthStateChange: vi.fn(),
@@ -12,9 +14,7 @@ const mocks = vi.hoisted(() => ({
   preferenceSelect: vi.fn(),
   update: vi.fn(),
   updateEq: vi.fn(),
-  realtimeInsert:
-    | ((payload: { new: Record<string, unknown> }) => void)
-    | undefined,
+  realtimeInsert: undefined as RealtimeInsert | undefined,
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({
