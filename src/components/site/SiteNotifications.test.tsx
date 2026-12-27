@@ -1,10 +1,4 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteNotifications } from "./SiteNotifications";
 
@@ -181,10 +175,7 @@ describe("SiteNotifications", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mark as read" }));
 
     await waitFor(() => {
-      expect(mocks.updateEq).toHaveBeenCalledWith(
-        "recipient_user_id",
-        "member-1",
-      );
+      expect(mocks.updateEq).toHaveBeenCalledWith("recipient_user_id", "member-1");
     });
     expect(mocks.updateEq).toHaveBeenCalledWith("id", notification.id);
   });
