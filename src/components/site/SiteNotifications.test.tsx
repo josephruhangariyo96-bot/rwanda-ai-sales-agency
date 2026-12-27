@@ -148,7 +148,9 @@ describe("SiteNotifications", () => {
     act(() => {
       mocks.realtimeInsert?.({ new: notification });
     });
-    expect(await screen.findByText("You received a private message")).toBeInTheDocument();
+    expect(
+      await screen.findByText("You received a private message"),
+    ).toBeInTheDocument();
 
     await act(async () => {
       resolveSnapshot?.({ data: [], error: null });
@@ -169,7 +171,10 @@ describe("SiteNotifications", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mark as read" }));
 
     await waitFor(() => {
-      expect(mocks.updateEq).toHaveBeenCalledWith("recipient_user_id", "member-1");
+      expect(mocks.updateEq).toHaveBeenCalledWith(
+        "recipient_user_id",
+        "member-1",
+      );
     });
     expect(mocks.updateEq).toHaveBeenCalledWith("id", notification.id);
   });
