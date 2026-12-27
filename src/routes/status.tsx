@@ -16,11 +16,7 @@ type DiagnosticState = {
   checkedAt: string;
   online: boolean;
   secure: boolean;
-  serviceWorker:
-    | "registered"
-    | "supported"
-    | "unavailable"
-    | "checking";
+  serviceWorker: "registered" | "supported" | "unavailable" | "checking";
   connection: NetworkInformation | null;
 };
 
@@ -124,9 +120,7 @@ function NetworkDiagnosticsPage() {
   });
 
   const runCheck = useCallback(async () => {
-    const connection = (navigator as Navigator & {
-      connection?: NetworkInformation;
-    }).connection ?? null;
+    const connection = (navigator as Navigator & { connection?: NetworkInformation }).connection ?? null;
     let serviceWorker: DiagnosticState["serviceWorker"] = "unavailable";
 
     if ("serviceWorker" in navigator) {
@@ -149,8 +143,7 @@ function NetworkDiagnosticsPage() {
 
   useEffect(() => {
     void runCheck();
-    const updateOnline = () =>
-      setState((current) => ({ ...current, online: navigator.onLine }));
+    const updateOnline = () => setState((current) => ({ ...current, online: navigator.onLine }));
     window.addEventListener("online", updateOnline);
     window.addEventListener("offline", updateOnline);
 
