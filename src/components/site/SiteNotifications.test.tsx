@@ -148,21 +148,15 @@ describe("SiteNotifications", () => {
     act(() => {
       mocks.realtimeInsert?.({ new: notification });
     });
-    expect(
-      await screen.findByText("You received a private message"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("You received a private message")).toBeInTheDocument();
 
     await act(async () => {
       resolveSnapshot?.({ data: [], error: null });
       await snapshotPromise;
     });
 
-    expect(
-      screen.getByText("You received a private message"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Open messages" }),
-    ).toHaveAttribute("href", "/messages");
+    expect(screen.getByText("You received a private message")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open messages" })).toHaveAttribute("href", "/messages");
   });
 
   it("scopes mark-read updates to the recipient", async () => {
@@ -176,10 +170,7 @@ describe("SiteNotifications", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mark as read" }));
 
     await waitFor(() => {
-      expect(mocks.updateEq).toHaveBeenCalledWith(
-        "recipient_user_id",
-        "member-1",
-      );
+      expect(mocks.updateEq).toHaveBeenCalledWith("recipient_user_id", "member-1");
     });
     expect(mocks.updateEq).toHaveBeenCalledWith("id", notification.id);
   });
