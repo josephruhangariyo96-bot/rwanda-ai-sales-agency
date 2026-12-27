@@ -16,7 +16,11 @@ type DiagnosticState = {
   checkedAt: string;
   online: boolean;
   secure: boolean;
-  serviceWorker: "registered" | "supported" | "unavailable" | "checking";
+  serviceWorker:
+    | "registered"
+    | "supported"
+    | "unavailable"
+    | "checking";
   connection: NetworkInformation | null;
 };
 
@@ -59,7 +63,8 @@ const COPY = {
     insecure: "Cette page n’utilise pas un contexte sécurisé",
     sw: "Mode hors ligne",
     registered: "Un service worker est enregistré",
-    supported: "Les service workers sont pris en charge, aucun n’est enregistré",
+    supported:
+      "Les service workers sont pris en charge, aucun n’est enregistré",
     unavailable: "Les service workers ne sont pas disponibles",
     checking: "Vérification…",
     connection: "Informations de connexion",
@@ -119,9 +124,9 @@ function NetworkDiagnosticsPage() {
   });
 
   const runCheck = useCallback(async () => {
-    const connection = (
-      navigator as Navigator & { connection?: NetworkInformation }
-    ).connection ?? null;
+    const connection = (navigator as Navigator & {
+      connection?: NetworkInformation;
+    }).connection ?? null;
     let serviceWorker: DiagnosticState["serviceWorker"] = "unavailable";
 
     if ("serviceWorker" in navigator) {
@@ -157,7 +162,9 @@ function NetworkDiagnosticsPage() {
 
   const connection = state.connection;
   const row = (label: string, value: string) => (
-    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border py-3 last:border-0">
+    <div
+      className="flex flex-wrap items-start justify-between gap-3 border-b border-border py-3 last:border-0"
+    >
       <span className="text-sm text-muted-foreground">{label}</span>
       <span className="max-w-[65%] text-right text-sm font-medium">
         {value}
