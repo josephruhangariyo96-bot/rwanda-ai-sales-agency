@@ -131,22 +131,30 @@ describe("SiteNotifications", () => {
       await snapshotPromise;
     });
 
-    expect(screen.getByText("You received a private message")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Open messages" }),
-    ).toHaveAttribute("href", "/messages");
+      screen.getByText("You received a private message"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open messages" })).toHaveAttribute(
+      "href",
+      "/messages",
+    );
   });
 
   it("scopes mark-read updates to both notification ID and recipient", async () => {
     resolveSnapshot?.({ data: [notification], error: null });
 
     render(<SiteNotifications />);
-    expect(await screen.findByText("You received a private message")).toBeInTheDocument();
+    expect(
+      await screen.findByText("You received a private message"),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Mark as read" }));
 
     await waitFor(() =>
-      expect(mocks.updateEq).toHaveBeenCalledWith("recipient_user_id", "member-1"),
+      expect(mocks.updateEq).toHaveBeenCalledWith(
+        "recipient_user_id",
+        "member-1",
+      ),
     );
     expect(mocks.updateEq).toHaveBeenCalledWith("id", notification.id);
   });
