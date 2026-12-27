@@ -156,7 +156,8 @@ describe("SiteNotifications", () => {
     });
 
     expect(screen.getByText("You received a private message")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open messages" })).toHaveAttribute("href", "/messages");
+    const messagesLink = screen.getByRole("link", { name: "Open messages" });
+    expect(messagesLink).toHaveAttribute("href", "/messages");
   });
 
   it("scopes mark-read updates to the recipient", async () => {
