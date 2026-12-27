@@ -398,7 +398,8 @@ export function SiteNotifications({
     const { error } = await db
       .from("user_notifications")
       .update({ is_read: true, read_at: new Date().toISOString() })
-      .eq("id", id);
+      .eq("id", id)
+      .eq("recipient_user_id", userId);
 
     if (!error) {
       setItems((current) =>
