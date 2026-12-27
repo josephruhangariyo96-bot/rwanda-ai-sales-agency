@@ -1,5 +1,17 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { SiteNotifications } from "./SiteNotifications";
 
 const mocks = vi.hoisted(() => ({
@@ -12,20 +24,26 @@ const mocks = vi.hoisted(() => ({
   preferenceSelect: vi.fn(),
   update: vi.fn(),
   updateEq: vi.fn(),
-  realtimeInsert:
-    undefined as ((payload: { new: Record<string, unknown> }) => void) | undefined,
+  realtimeInsert: undefined as
+    | ((payload: { new: Record<string, unknown> }) => void)
+    | undefined,
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    auth: { getUser: mocks.getUser, onAuthStateChange: mocks.onAuthStateChange },
+    auth: {
+      getUser: mocks.getUser,
+      onAuthStateChange: mocks.onAuthStateChange,
+    },
     from: mocks.from,
     channel: mocks.channel,
     removeChannel: mocks.removeChannel,
   },
 }));
 
-vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ lang: "en" }) }));
+vi.mock("@/lib/i18n", () => ({
+  useI18n: () => ({ lang: "en" }),
+}));
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -45,7 +63,11 @@ const notification = {
   created_at: "2026-12-27T08:00:00.000Z",
 };
 
-type Snapshot = { data: typeof notification[]; error: null };
+type Snapshot = {
+  data: typeof notification[];
+  error: null;
+};
+
 let resolveSnapshot: ((value: Snapshot) => void) | undefined;
 let snapshotPromise: Promise<Snapshot>;
 
@@ -53,7 +75,9 @@ describe("SiteNotifications", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.realtimeInsert = undefined;
-    mocks.getUser.mockResolvedValue({ data: { user: { id: "member-1" } } });
+    mocks.getUser.mockResolvedValue({
+      data: { user: { id: "member-1" } },
+    });
     mocks.onAuthStateChange.mockReturnValue({
       data: { subscription: { unsubscribe: vi.fn() } },
     });
@@ -84,20 +108,28 @@ describe("SiteNotifications", () => {
     };
     mocks.preferenceSelect.mockReturnValue(preferenceBuilder);
 
-    mocks.update.mockImplementation(() => ({ eq: mocks.updateEq }));
+    mocks.update.mockImplementation(() => ({
+      eq: mocks.updateEq,
+    }));
     mocks.updateEq.mockImplementation((...args: unknown[]) => {
-      if (args[0] === "recipient_user_id") return Promise.resolve({ error: null });
+      if (args[0] === "recipient_user_id") {
+        return Promise.resolve({ error: null });
+      }
       return { eq: mocks.updateEq };
     });
 
-    mocks.from.mockImplementation((table: string) =>
-      table === "user_notifications"
-        ? { select: mocks.notificationSelect, update: mocks.update }
-        : {
-            select: mocks.preferenceSelect,
-            upsert: vi.fn().mockResolvedValue({ error: null }),
-          },
-    );
+    mocks.from.mockImplementation((table: string) => {
+      if (table === "user_notifications") {
+        return {
+          select: mocks.notificationSelect,
+          update: mocks.update,
+        };
+      }
+      return {
+        select: mocks.preferenceSelect,
+        upsert: vi.fn().mockResolvedValue({ error: null }),
+      };
+    });
 
     const channel = {
       on: vi.fn(
@@ -106,7 +138,9 @@ describe("SiteNotifications", () => {
           config: { event: string },
           callback: typeof mocks.realtimeInsert,
         ) => {
-          if (config.event === "INSERT") mocks.realtimeInsert = callback ?? undefined;
+          if (config.event === "INSERT") {
+            mocks.realtimeInsert = callback ?? undefined;
+          }
           return channel;
         },
       ),
@@ -115,13 +149,19 @@ describe("SiteNotifications", () => {
     mocks.channel.mockReturnValue(channel);
   });
 
-  it("keeps a Realtime INSERT that arrives while the initial snapshot is pending", async () => {
+  it("keeps a Realtime INSERT during the initial snapshot", async () => {
     render(<SiteNotifications />);
 
-    await waitFor(() => expect(mocks.notificationSelect).toHaveBeenCalled());
-    await waitFor(() => expect(mocks.realtimeInsert).toBeTypeOf("function"));
+    await waitFor(() => {
+      expect(mocks.notificationSelect).toHaveBeenCalled();
+    });
+    await waitFor(() => {
+      expect(mocks.realtimeInsert).toBeTypeOf("function");
+    });
 
-    act(() => mocks.realtimeInsert?.({ new: notification }));
+    act(() => {
+      mocks.realtimeInsert?.({ new: notification });
+    });
     expect(
       await screen.findByText("You received a private message"),
     ).toBeInTheDocument();
@@ -134,28 +174,32 @@ describe("SiteNotifications", () => {
     expect(
       screen.getByText("You received a private message"),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open messages" })).toHaveAttribute(
-      "href",
-      "/messages",
-    );
+    expect(
+      screen.getByRole("link", { name: "Open messages" }),
+    ).toHaveAttribute("href", "/messages");
   });
 
-  it("scopes mark-read updates to both notification ID and recipient", async () => {
+  it("scopes mark-read updates to the recipient", async () => {
     resolveSnapshot?.({ data: [notification], error: null });
-
     render(<SiteNotifications />);
+
     expect(
       await screen.findByText("You received a private message"),
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Mark as read" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Mark as read" }),
+    );
 
-    await waitFor(() =>
+    await waitFor(() => {
       expect(mocks.updateEq).toHaveBeenCalledWith(
         "recipient_user_id",
         "member-1",
-      ),
+      );
+    });
+    expect(mocks.updateEq).toHaveBeenCalledWith(
+      "id",
+      notification.id,
     );
-    expect(mocks.updateEq).toHaveBeenCalledWith("id", notification.id);
   });
 });
