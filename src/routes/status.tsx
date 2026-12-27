@@ -59,8 +59,7 @@ const COPY = {
     insecure: "Cette page n’utilise pas un contexte sécurisé",
     sw: "Mode hors ligne",
     registered: "Un service worker est enregistré",
-    supported:
-      "Les service workers sont pris en charge, aucun n’est enregistré",
+    supported: "Les service workers sont pris en charge, aucun n’est enregistré",
     unavailable: "Les service workers ne sont pas disponibles",
     checking: "Vérification…",
     connection: "Informations de connexion",
