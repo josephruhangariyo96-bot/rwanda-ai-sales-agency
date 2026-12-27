@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Gift, Pickaxe, ShieldCheck, UserRound, Wallet } from "lucide-react";
+import { ArrowRight, Check, Copy, Gift, Pickaxe, ShieldCheck, UserRound, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { pageHead } from "@/lib/seo";
 
@@ -53,6 +54,21 @@ export const Route = createFileRoute("/unified-mining-center")({
 
 // prettier-ignore
 function UnifiedMiningCenterPage() {
+  const [viaBtcUserId, setViaBtcUserId] = useState("");
+  const [viaBtcWorkerId, setViaBtcWorkerId] = useState("worker01");
+  const [copiedPoolField, setCopiedPoolField] = useState<string | null>(null);
+  const workerName = viaBtcUserId.trim() && /^[a-z0-9]{1,64}$/.test(viaBtcWorkerId)
+    ? `${viaBtcUserId.trim()}.${viaBtcWorkerId}`
+    : "";
+  const copyPoolValue = async (field: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedPoolField(field);
+      window.setTimeout(() => setCopiedPoolField(null), 1800);
+    } catch {
+      setCopiedPoolField(null);
+    }
+  };
   return (
     <>
       <PageHeader
@@ -163,6 +179,17 @@ function UnifiedMiningCenterPage() {
               </article>
             );
           })}
+        </section>
+
+        <section className="space-y-4 rounded-2xl border p-5" aria-labelledby="viabtc-setup-heading">
+          <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 id="viabtc-setup-heading" className="text-xl font-bold">ViaBTC Bitcoin pool setup</h2><p className="mt-1 text-sm text-muted-foreground">Member-owned ViaBTC account and worker settings.</p></div><span className="rounded-full border px-3 py-1 text-xs font-medium">BTC · SHA-256</span></div>
+          <p className="text-sm text-muted-foreground">Use these settings only with a compatible SHA-256 ASIC miner or authorized mining host. A phone can monitor a miner but cannot produce profitable Bitcoin hashrate by itself.</p>
+          <div className="grid gap-3 sm:grid-cols-2"><div className="space-y-1"><label htmlFor="viabtc-user-id" className="text-sm font-medium">Your ViaBTC User ID</label><input id="viabtc-user-id" value={viaBtcUserId} onChange={(event) => setViaBtcUserId(event.target.value)} autoComplete="off" className="w-full rounded-lg border bg-background px-3 py-2 text-sm" placeholder="Enter your ViaBTC account ID" /></div><div className="space-y-1"><label htmlFor="viabtc-worker-id" className="text-sm font-medium">Worker ID</label><input id="viabtc-worker-id" value={viaBtcWorkerId} onChange={(event) => setViaBtcWorkerId(event.target.value.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 64))} autoComplete="off" className="w-full rounded-lg border bg-background px-3 py-2 text-sm" placeholder="worker01" /><p className="text-xs text-muted-foreground">Lowercase letters and numbers only, up to 64 characters.</p></div></div>
+          <div className="grid gap-3 sm:grid-cols-2"><div className="rounded-xl bg-muted/50 p-3"><p className="text-xs font-medium text-muted-foreground">Pool 1 · Primary</p><code className="mt-2 block break-all text-sm">stratum+tcp://btc.viabtc.io:3333</code><button type="button" onClick={() => void copyPoolValue("primary", "stratum+tcp://btc.viabtc.io:3333")} className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-primary">{copiedPoolField === "primary" ? <Check className="size-4" /> : <Copy className="size-4" />}{copiedPoolField === "primary" ? "Copied" : "Copy server"}</button></div><div className="rounded-xl bg-muted/50 p-3"><p className="text-xs font-medium text-muted-foreground">Pool 2 · Backup</p><code className="mt-2 block break-all text-sm">stratum+tcp://btc.viabtc.io:443</code><button type="button" onClick={() => void copyPoolValue("backup", "stratum+tcp://btc.viabtc.io:443")} className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-primary">{copiedPoolField === "backup" ? <Check className="size-4" /> : <Copy className="size-4" />}{copiedPoolField === "backup" ? "Copied" : "Copy backup"}</button></div></div>
+          <div className="rounded-xl border p-3"><p className="text-xs font-medium text-muted-foreground">Worker name</p><div className="mt-1 flex flex-wrap items-center justify-between gap-2"><code className="break-all text-sm">{workerName || "YourViaBTCUserID.worker01"}</code><button type="button" disabled={!workerName} onClick={() => void copyPoolValue("worker", workerName)} className="inline-flex items-center gap-2 text-sm font-semibold text-primary disabled:cursor-not-allowed disabled:opacity-50">{copiedPoolField === "worker" ? <Check className="size-4" /> : <Copy className="size-4" />}{copiedPoolField === "worker" ? "Copied" : "Copy worker"}</button></div></div>
+          <p className="text-xs text-muted-foreground">Pool password is optional; if your miner requires a value, ViaBTC says a simple placeholder such as x may be used. Never enter your ViaBTC login password here. These values are copied in your browser and are not saved by this page.</p>
+          <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground"><li>Sign in to your own ViaBTC account and use your User ID above.</li><li>Open your miner's Pool or Miner Configuration page and enter Pool 1, worker name and optional pool password.</li><li>Add Pool 2 as failover, save the miner settings, then check Workers in ViaBTC after the miner stabilizes.</li></ol>
+          <a href="https://support.viabtc.com/hc/en-us/articles/7207401012879-BTC-Mining" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4">Open ViaBTC's official BTC setup guide <ArrowRight className="size-4" /></a>
         </section>
 
         <section className="rounded-2xl border p-5">
