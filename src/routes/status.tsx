@@ -119,9 +119,9 @@ function NetworkDiagnosticsPage() {
   });
 
   const runCheck = useCallback(async () => {
-    const connection = (
-      navigator as Navigator & { connection?: NetworkInformation }
-    ).connection ?? null;
+    const connection = (navigator as Navigator & {
+      connection?: NetworkInformation;
+    }).connection ?? null;
     let serviceWorker: DiagnosticState["serviceWorker"] = "unavailable";
 
     if ("serviceWorker" in navigator) {
