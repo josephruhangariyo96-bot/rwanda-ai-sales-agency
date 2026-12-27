@@ -2,9 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteNotifications } from "./SiteNotifications";
 
-type RealtimeInsert = (payload: {
-  new: Record<string, unknown>;
-}) => void;
+type RealtimeInsert = (payload: { new: Record<string, unknown> }) => void;
 
 const mocks = vi.hoisted(() => ({
   getUser: vi.fn(),
