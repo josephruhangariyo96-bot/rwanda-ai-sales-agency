@@ -151,6 +151,54 @@ function UnifiedMiningCenterPage() {
             is pending. ViaBTC and AntPool are not verified live integrations.
             Production has no recorded member mining settlements or payouts yet.
           </p>
+          <div className="space-y-3 rounded-xl border p-4">
+            <div>
+              <h3 className="font-semibold">Hosted mining providers to compare</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                These are public provider candidates, not approved offers. Rwanda account eligibility,
+                live capacity, final price, contract terms and a successful test payout must be checked
+                before any member is asked to pay. No earnings are guaranteed.
+              </p>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2">
+              <article className="rounded-lg bg-muted/40 p-3">
+                <h4 className="font-semibold">BitFuFu — cloud hashrate / miner hosting</h4>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Publishes cloud-mining plans and miner-with-hosting listings. Its published S21XP
+                  listing shows 270 TH/s and a hosting fee of $0.068/kWh; that is a listing snapshot,
+                  not a profit estimate or confirmation of Rwanda availability.
+                </p>
+                <a href="https://www.bitfufu.com/" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Official BitFuFu site</a>
+                <span className="mt-2 block text-xs text-muted-foreground">Status: candidate — country, capacity and net economics not verified.</span>
+              </article>
+              <article className="rounded-lg bg-muted/40 p-3">
+                <h4 className="font-semibold">Bitdeer — cloud hashrate plans</h4>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Publishes BTC hashrate plans with separate hashrate and electricity/operations fees.
+                  Some plans are limited or sold out; confirm a currently purchasable plan and all
+                  recurring fees before comparing returns.
+                </p>
+                <a href="https://www.bitdeer.com/cloud-mining" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Official Bitdeer cloud mining</a>
+                <span className="mt-2 block text-xs text-muted-foreground">Status: candidate — country, capacity and net economics not verified.</span>
+              </article>
+              <article className="rounded-lg bg-muted/40 p-3">
+                <h4 className="font-semibold">NiceHash — hashrate marketplace</h4>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Marketplace for buying/selling hashrate, not a fixed hosted-mining contract. Requires
+                  pool configuration and careful price/fee/profitability checks; intended for experienced
+                  users, not a guaranteed-earnings offer.
+                </p>
+                <a href="https://www.nicehash.com/" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Official NiceHash site</a>
+                <span className="mt-2 block text-xs text-muted-foreground">Status: comparison candidate — not onboarded or verified for Rwanda.</span>
+              </article>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              A provider is promoted to Verified only after legal identity, Rwanda eligibility, live
+              hashrate delivery, complete fees, payout threshold/schedule, withdrawal test and refund
+              terms are independently evidenced. A pool such as F2Pool, ViaBTC or AntPool is not itself
+              a hosted-hashrate contract.
+            </p>
+          </div>
         </section>
 
         <section
