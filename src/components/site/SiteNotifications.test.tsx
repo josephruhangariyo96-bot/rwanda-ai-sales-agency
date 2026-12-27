@@ -157,7 +157,9 @@ describe("SiteNotifications", () => {
       await snapshotPromise;
     });
 
-    expect(screen.getByText("You received a private message")).toBeInTheDocument();
+    expect(
+      screen.getByText("You received a private message"),
+    ).toBeInTheDocument();
     const messagesLink = screen.getByRole("link", { name: "Open messages" });
     expect(messagesLink).toHaveAttribute("href", "/messages");
   });
@@ -166,12 +168,17 @@ describe("SiteNotifications", () => {
     resolveSnapshot?.({ data: [notification], error: null });
     render(<SiteNotifications />);
 
-    expect(await screen.findByText("You received a private message")).toBeInTheDocument();
+    expect(
+      await screen.findByText("You received a private message"),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Mark as read" }));
 
     await waitFor(() => {
-      expect(mocks.updateEq).toHaveBeenCalledWith("recipient_user_id", "member-1");
+      expect(mocks.updateEq).toHaveBeenCalledWith(
+        "recipient_user_id",
+        "member-1",
+      );
     });
     expect(mocks.updateEq).toHaveBeenCalledWith("id", notification.id);
   });
