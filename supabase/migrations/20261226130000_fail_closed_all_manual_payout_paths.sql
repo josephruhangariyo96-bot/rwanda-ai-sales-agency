@@ -581,7 +581,7 @@ begin
     'conversion_quote_id', v_quote.id
   );
 end;
-$function$
+$function$;
 
 
 -- Admin review only approves/rejects the request; rejection releases its reservation without touching commissions.
@@ -690,7 +690,7 @@ begin
     'status', case when p_decision = 'paid' then 'paid' else p_decision || 'd' end
   );
 end;
-$function$
+$function$;
 
 
 commit;
