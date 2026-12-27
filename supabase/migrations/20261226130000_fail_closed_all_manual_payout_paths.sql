@@ -263,22 +263,8 @@ begin
     where id = v_request.id;
   end if;
 
-  -- Commission rows are currently created atomically with this withdrawal request.
-  -- On rejection, void only the rows linked to this request; never mark them paid.
-  if p_decision = 'reject' then
-    update public.crypto_referral_commissions
-    set status = 'reversed'
-    where source_provider = 'crypto_harvest_hub_withdrawal'
-      and provider_event_id = v_request.request_reference::text
-      and status in ('pending', 'approved');
-
-    update public.owner_commission_ledger
-    set status = 'reversed', reversed_at = now()
-    where owner_user_id = v_request.owner_user_id
-      and source_table = 'crypto_mining_profit_withdrawal_requests'
-      and source_id = v_request.id
-      and status in ('pending', 'approved');
-  end if;
+  -- Mining commissions are finalized at verified settlement time, not at withdrawal.
+  -- Approving or rejecting a later member withdrawal must never alter settled commissions.
   insert into public.crypto_audit_events(
     actor_user_id, action, target_type, target_id, metadata
   ) values (
