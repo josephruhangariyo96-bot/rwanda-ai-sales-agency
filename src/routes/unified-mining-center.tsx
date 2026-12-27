@@ -181,11 +181,11 @@ function UnifiedMiningCenterPage() {
                 <a href="https://ecos.am/" target="_blank" rel="noreferrer" className="mt-2 inline-flex rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">Open ECOS / check access</a>
               </article>
               <article className="rounded-lg bg-muted/40 p-3">
-                <h4 className="font-semibold">Binance Cloud Mining — availability-dependent</h4>
-                <p className="mt-1 text-sm text-muted-foreground">Binance Pool has offered time-limited cloud-mining products in selected markets. Only consider it if a genuine cloud-mining product is visible in your verified account; ordinary exchange or pool features are not a hashrate contract.</p>
-                <a href="https://www.binance.com/en/pool" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Official Binance Pool</a>
-                <span className="mt-2 block text-xs text-muted-foreground">Status: availability unverified. Product inventory and Rwanda eligibility must be confirmed in-account before payment.</span>
-                <a href="https://www.binance.com/en/pool" target="_blank" rel="noreferrer" className="mt-2 inline-flex rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">Open Binance Pool</a>
+                <h4 className="font-semibold">Mining Rig Rentals — on-demand hashrate marketplace</h4>
+                <p className="mt-1 text-sm text-muted-foreground">Marketplace where renters choose listed mining rigs, algorithm and pool destination. This is short-term rented hashrate from marketplace sellers, not a fixed cloud-mining contract; compare rig delivery, rental price, accepted shares and pool payout rules.</p>
+                <a href="https://www.miningrigrentals.com/" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Official Mining Rig Rentals</a>
+                <span className="mt-2 block text-xs text-muted-foreground">Status: marketplace candidate. Rwanda account/payment eligibility and live SHA-256 rig inventory have not been verified by this agency. Rental profitability is not guaranteed.</span>
+                <a href="https://www.miningrigrentals.com/register" target="_blank" rel="noreferrer" className="mt-2 inline-flex rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">Open marketplace / check access</a>
               </article>
             </div>
             <p className="text-xs text-muted-foreground">
