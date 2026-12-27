@@ -12,7 +12,8 @@ const mocks = vi.hoisted(() => ({
   preferenceSelect: vi.fn(),
   update: vi.fn(),
   updateEq: vi.fn(),
-  realtimeInsert: undefined as ((payload: { new: Record<string, unknown> }) => void) | undefined,
+  realtimeInsert:
+    undefined as ((payload: { new: Record<string, unknown> }) => void) | undefined,
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({
@@ -72,7 +73,12 @@ describe("SiteNotifications", () => {
     const preferenceBuilder = {
       eq: vi.fn().mockReturnThis(),
       maybeSingle: vi.fn().mockResolvedValue({
-        data: { sound_enabled: false, tone_key: "default", volume: 0.65, quiet_until: null },
+        data: {
+          sound_enabled: false,
+          tone_key: "default",
+          volume: 0.65,
+          quiet_until: null,
+        },
         error: null,
       }),
     };
@@ -87,12 +93,19 @@ describe("SiteNotifications", () => {
     mocks.from.mockImplementation((table: string) =>
       table === "user_notifications"
         ? { select: mocks.notificationSelect, update: mocks.update }
-        : { select: mocks.preferenceSelect, upsert: vi.fn().mockResolvedValue({ error: null }) },
+        : {
+            select: mocks.preferenceSelect,
+            upsert: vi.fn().mockResolvedValue({ error: null }),
+          },
     );
 
     const channel = {
       on: vi.fn(
-        (_type: string, config: { event: string }, callback: typeof mocks.realtimeInsert) => {
+        (
+          _type: string,
+          config: { event: string },
+          callback: typeof mocks.realtimeInsert,
+        ) => {
           if (config.event === "INSERT") mocks.realtimeInsert = callback ?? undefined;
           return channel;
         },
@@ -109,7 +122,9 @@ describe("SiteNotifications", () => {
     await waitFor(() => expect(mocks.realtimeInsert).toBeTypeOf("function"));
 
     act(() => mocks.realtimeInsert?.({ new: notification }));
-    expect(await screen.findByText("You received a private message")).toBeInTheDocument();
+    expect(
+      await screen.findByText("You received a private message"),
+    ).toBeInTheDocument();
 
     await act(async () => {
       resolveSnapshot?.({ data: [], error: null });
