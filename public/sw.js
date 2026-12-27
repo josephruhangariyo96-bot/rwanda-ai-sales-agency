@@ -65,16 +65,29 @@ self.addEventListener("push", (event) => {
     targetUrl = "/";
   }
 
-  event.waitUntil(
-    self.registration.showNotification(title, {
-      body,
-      icon: "/icons/app-icon-192.svg",
-      badge: "/icons/app-icon-192.svg",
-      tag: typeof payload.tag === "string" ? payload.tag.slice(0, 100) : "rwanda-ai-notification",
-      data: { url: targetUrl },
-      renotify: false,
-    }),
-  );
+  const notificationOptions = {
+    body,
+    icon: "/icons/app-icon-192.svg",
+    badge: "/icons/app-icon-192.svg",
+    data: { url: targetUrl },
+    renotify: false,
+  };
+  const notificationId =
+    typeof payload.notificationId === "string"
+      ? payload.notificationId
+      : typeof payload.eventId === "string"
+        ? payload.eventId
+        : typeof payload.tag === "string"
+          ? payload.tag
+          : null;
+
+  // Only use a tag when the sender supplies a stable event identity.
+  // A shared fallback tag would cause unrelated messages to replace each other.
+  if (notificationId?.trim()) {
+    notificationOptions.tag = notificationId.trim().slice(0, 100);
+  }
+
+  event.waitUntil(self.registration.showNotification(title, notificationOptions));
 });
 
 self.addEventListener("notificationclick", (event) => {
