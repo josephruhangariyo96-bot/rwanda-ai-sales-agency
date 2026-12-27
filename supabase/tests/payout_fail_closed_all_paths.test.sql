@@ -37,12 +37,16 @@ select ok(
   'mining withdrawal paid decision is rejected'
 );
 select ok(
-  position('update public.crypto_referral_commissions' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0,
-  'mining withdrawal review does not mutate settlement-time referral commissions'
+  position('if p_decision = ''reject'' then' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  and position('source_provider = ''crypto_harvest_hub_withdrawal''' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  and position('status in (''pending'', ''approved'')' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
+  'mining rejection reverses only the pending or approved referral commission linked to its request'
 );
 select ok(
-  position('update public.owner_commission_ledger' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0,
-  'mining withdrawal review does not mutate settlement-time owner commissions'
+  position('if p_decision = ''reject'' then' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  and position('source_table = ''crypto_mining_profit_withdrawal_requests''' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  and position('source_id = v_request.id' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
+  'mining rejection reverses only the owner commission linked to its request'
 );
 select ok(
   position('for update' in lower(pg_get_functiondef('public.wallet_admin_review_withdrawal(uuid,boolean,text,text)'::regprocedure))) > 0
