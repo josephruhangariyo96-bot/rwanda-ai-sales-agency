@@ -166,7 +166,9 @@ describe("SiteNotifications", () => {
     resolveSnapshot?.({ data: [notification], error: null });
     render(<SiteNotifications />);
 
-    expect(await screen.findByText("You received a private message")).toBeInTheDocument();
+    expect(
+      await screen.findByText("You received a private message"),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Mark as read" }));
 
