@@ -8,9 +8,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteNotifications } from "./SiteNotifications";
 
-type RealtimeInsert = (payload: {
-  new: Record<string, unknown>;
-}) => void;
+type RealtimeInsert = (payload: { new: Record<string, unknown> }) => void;
 
 const mocks = vi.hoisted(() => ({
   getUser: vi.fn(),
@@ -59,10 +57,7 @@ const notification = {
   created_at: "2026-12-27T08:00:00.000Z",
 };
 
-type Snapshot = {
-  data: (typeof notification)[];
-  error: null;
-};
+type Snapshot = { data: (typeof notification)[]; error: null };
 
 let resolveSnapshot: ((value: Snapshot) => void) | undefined;
 let snapshotPromise: Promise<Snapshot>;
