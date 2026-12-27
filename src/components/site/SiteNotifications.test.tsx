@@ -162,17 +162,16 @@ describe("SiteNotifications", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Open messages" }),
-    ).toHaveAttribute(
-      "href",
-      "/messages",
-    );
+    ).toHaveAttribute("href", "/messages");
   });
 
   it("scopes mark-read updates to the recipient", async () => {
     resolveSnapshot?.({ data: [notification], error: null });
     render(<SiteNotifications />);
 
-    expect(await screen.findByText("You received a private message")).toBeInTheDocument();
+    expect(
+      await screen.findByText("You received a private message"),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Mark as read" }));
 
