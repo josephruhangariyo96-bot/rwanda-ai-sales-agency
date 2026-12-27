@@ -4,7 +4,9 @@ import {
   persistMiningProviderSnapshot,
 } from "./mining-telemetry.server";
 
-function telemetryDb(result: { error: { message: string } | null } = { error: null }) {
+function telemetryDb(
+  result: { error: { message: string } | null } = { error: null },
+) {
   const insert = vi.fn(async (_row: Record<string, unknown>) => result);
   const from = vi.fn((_table: string) => ({ insert }));
   return { db: { from }, from, insert };
@@ -59,7 +61,9 @@ describe("mining provider telemetry persistence", () => {
       "admin-user",
       "viabtc",
       "btc",
-      new Error("ViaBTC provider API rejected request (code BAD_KEY); token=do-not-store"),
+      new Error(
+        "ViaBTC provider API rejected request (code BAD_KEY); token=do-not-store",
+      ),
     );
 
     const [row] = insert.mock.calls[0];
@@ -81,6 +85,8 @@ describe("mining provider telemetry persistence", () => {
     const { db } = telemetryDb({ error: { message: "database internal detail" } });
     await expect(
       persistMiningProviderSnapshot(db, "admin-user", "antpool", "BTC", {}),
-    ).rejects.toThrow("Provider data was received but could not be saved to the mining database.");
+    ).rejects.toThrow(
+      "Provider data was received but could not be saved to the mining database.",
+    );
   });
 });
