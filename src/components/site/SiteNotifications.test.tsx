@@ -91,10 +91,12 @@ describe("SiteNotifications", () => {
     );
 
     const channel = {
-      on: vi.fn((_type: string, config: { event: string }, callback: typeof mocks.realtimeInsert) => {
-        if (config.event === "INSERT") mocks.realtimeInsert = callback ?? undefined;
-        return channel;
-      }),
+      on: vi.fn(
+        (_type: string, config: { event: string }, callback: typeof mocks.realtimeInsert) => {
+          if (config.event === "INSERT") mocks.realtimeInsert = callback ?? undefined;
+          return channel;
+        },
+      ),
       subscribe: vi.fn(() => channel),
     };
     mocks.channel.mockReturnValue(channel);
@@ -115,7 +117,9 @@ describe("SiteNotifications", () => {
     });
 
     expect(screen.getByText("You received a private message")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open messages" })).toHaveAttribute("href", "/messages");
+    expect(
+      screen.getByRole("link", { name: "Open messages" }),
+    ).toHaveAttribute("href", "/messages");
   });
 
   it("scopes mark-read updates to both notification ID and recipient", async () => {
