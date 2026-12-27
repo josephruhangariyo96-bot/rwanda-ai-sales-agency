@@ -17,19 +17,14 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    auth: {
-      getUser: mocks.getUser,
-      onAuthStateChange: mocks.onAuthStateChange,
-    },
+    auth: { getUser: mocks.getUser, onAuthStateChange: mocks.onAuthStateChange },
     from: mocks.from,
     channel: mocks.channel,
     removeChannel: mocks.removeChannel,
   },
 }));
 
-vi.mock("@/lib/i18n", () => ({
-  useI18n: () => ({ lang: "en" }),
-}));
+vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ lang: "en" }) }));
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -49,6 +44,10 @@ const notification = {
   created_at: "2026-12-27T08:00:00.000Z",
 };
 
+type Snapshot = { data: typeof notification[]; error: null };
+let resolveSnapshot: ((value: Snapshot) => void) | undefined;
+let snapshotPromise: Promise<Snapshot>;
+
 describe("SiteNotifications", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -59,31 +58,36 @@ describe("SiteNotifications", () => {
     });
     mocks.removeChannel.mockResolvedValue("ok");
 
-    const snapshot = deferred<{ data: typeof notification[]; error: null }>();
-    mocks.notificationSelect.mockReturnValue(snapshot.promise);
-    mocks.preferenceSelect.mockResolvedValue({
-      data: { sound_enabled: false, tone_key: "default", volume: 0.65, quiet_until: null },
-      error: null,
+    const snapshot = deferred<Snapshot>();
+    resolveSnapshot = snapshot.resolve;
+    snapshotPromise = snapshot.promise;
+
+    const notificationBuilder = {
+      eq: vi.fn().mockReturnThis(),
+      order: vi.fn().mockReturnThis(),
+      limit: vi.fn(() => snapshotPromise),
+    };
+    mocks.notificationSelect.mockReturnValue(notificationBuilder);
+
+    const preferenceBuilder = {
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({
+        data: { sound_enabled: false, tone_key: "default", volume: 0.65, quiet_until: null },
+        error: null,
+      }),
+    };
+    mocks.preferenceSelect.mockReturnValue(preferenceBuilder);
+
+    mocks.update.mockImplementation(() => ({ eq: mocks.updateEq }));
+    mocks.updateEq.mockImplementation((...args: unknown[]) => {
+      if (args[0] === "recipient_user_id") return Promise.resolve({ error: null });
+      return { eq: mocks.updateEq };
     });
 
-    const notificationQuery = {
-      select: mocks.notificationSelect,
-      update: mocks.update,
-    };
-    const preferenceQuery = {
-      select: mocks.preferenceSelect,
-      upsert: vi.fn().mockResolvedValue({ error: null }),
-    };
-    mocks.update.mockImplementation(() => ({
-      eq: mocks.updateEq,
-    }));
-    mocks.updateEq.mockImplementation(() => ({
-      eq: mocks.updateEq,
-      then: (resolve: (value: { error: null }) => void) => resolve({ error: null }),
-    }));
-
     mocks.from.mockImplementation((table: string) =>
-      table === "user_notifications" ? notificationQuery : preferenceQuery,
+      table === "user_notifications"
+        ? { select: mocks.notificationSelect, update: mocks.update }
+        : { select: mocks.preferenceSelect, upsert: vi.fn().mockResolvedValue({ error: null }) },
     );
 
     const channel = {
@@ -94,11 +98,6 @@ describe("SiteNotifications", () => {
       subscribe: vi.fn(() => channel),
     };
     mocks.channel.mockReturnValue(channel);
-
-    // Keep the deferred resolver accessible to each test without changing the
-    // query implementation: the first notification SELECT is the initial snapshot.
-    (globalThis as typeof globalThis & { __notificationSnapshot?: typeof snapshot }).__notificationSnapshot =
-      snapshot;
   });
 
   it("keeps a Realtime INSERT that arrives while the initial snapshot is pending", async () => {
@@ -107,19 +106,12 @@ describe("SiteNotifications", () => {
     await waitFor(() => expect(mocks.notificationSelect).toHaveBeenCalled());
     await waitFor(() => expect(mocks.realtimeInsert).toBeTypeOf("function"));
 
-    act(() => {
-      mocks.realtimeInsert?.({ new: notification });
-    });
-
+    act(() => mocks.realtimeInsert?.({ new: notification }));
     expect(await screen.findByText("You received a private message")).toBeInTheDocument();
 
-    const snapshot = (globalThis as typeof globalThis & {
-      __notificationSnapshot: ReturnType<typeof deferred<{ data: typeof notification[]; error: null }>>;
-    }).__notificationSnapshot;
-
     await act(async () => {
-      snapshot.resolve({ data: [], error: null });
-      await snapshot.promise;
+      resolveSnapshot?.({ data: [], error: null });
+      await snapshotPromise;
     });
 
     expect(screen.getByText("You received a private message")).toBeInTheDocument();
@@ -127,17 +119,16 @@ describe("SiteNotifications", () => {
   });
 
   it("scopes mark-read updates to both notification ID and recipient", async () => {
-    const snapshot = (globalThis as typeof globalThis & {
-      __notificationSnapshot: ReturnType<typeof deferred<{ data: typeof notification[]; error: null }>>;
-    }).__notificationSnapshot;
-    snapshot.resolve({ data: [notification], error: null });
+    resolveSnapshot?.({ data: [notification], error: null });
 
     render(<SiteNotifications />);
     expect(await screen.findByText("You received a private message")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Mark as read" }));
 
-    await waitFor(() => expect(mocks.updateEq).toHaveBeenCalledWith("recipient_user_id", "member-1"));
+    await waitFor(() =>
+      expect(mocks.updateEq).toHaveBeenCalledWith("recipient_user_id", "member-1"),
+    );
     expect(mocks.updateEq).toHaveBeenCalledWith("id", notification.id);
   });
 });
