@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Activity, CheckCircle2, CircleAlert, RefreshCw, Wifi, WifiOff } from "lucide-react";
+import { Activity, CircleAlert, RefreshCw, Wifi, WifiOff } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { useI18n } from "@/lib/i18n";
 import { pageHead } from "@/lib/seo";
@@ -141,7 +141,7 @@ function NetworkDiagnosticsPage() {
   }, [runCheck]);
 
   const connection = state.connection;
-  const row = (label: string, value: string, ok?: boolean) => (
+  const row = (label: string, value: string) => (
     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border py-3 last:border-0">
       <span className="text-sm text-muted-foreground">{label}</span>
       <span className="max-w-[65%] text-right text-sm font-medium">{value}</span>
