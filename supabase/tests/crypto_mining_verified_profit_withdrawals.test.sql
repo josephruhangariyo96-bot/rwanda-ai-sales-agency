@@ -86,7 +86,7 @@ select ok(
   position('paid requires independent provider verification' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
   and position('update public.crypto_referral_commissions' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0
   and position('update public.owner_commission_ledger' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0,
-  'withdrawal review blocks paid decisions and reverses only request-linked commissions on rejection'
+  'withdrawal review blocks manual paid decisions and preserves settlement-time commissions'
 );
 
 select * from finish();
