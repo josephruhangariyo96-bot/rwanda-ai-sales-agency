@@ -4,9 +4,7 @@ import {
   persistMiningProviderSnapshot,
 } from "./mining-telemetry.server";
 
-function telemetryDb(
-  result: { error: { message: string } | null } = { error: null },
-) {
+function telemetryDb(result: { error: { message: string } | null } = { error: null }) {
   const insert = vi.fn(async (_row: Record<string, unknown>) => result);
   const from = vi.fn((_table: string) => ({ insert }));
   return { db: { from }, from, insert };
@@ -73,7 +71,8 @@ describe("mining provider telemetry persistence", () => {
       request_status: "failed",
       created_by: "admin-user",
       payload: {
-        error: "Provider check failed; review credentials, permissions, account and network allowlist.",
+        error:
+          "Provider check failed; review credentials, permissions, account and network allowlist.",
         failureCode: "provider_code_bad_key",
       },
     });
