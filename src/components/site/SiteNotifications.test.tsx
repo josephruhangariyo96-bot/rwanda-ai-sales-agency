@@ -1,10 +1,4 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteNotifications } from "./SiteNotifications";
 
@@ -18,9 +12,7 @@ const mocks = vi.hoisted(() => ({
   preferenceSelect: vi.fn(),
   update: vi.fn(),
   updateEq: vi.fn(),
-  realtimeInsert: undefined as
-    | ((payload: { new: Record<string, unknown> }) => void)
-    | undefined,
+  realtimeInsert: undefined as ((payload: { new: Record<string, unknown> }) => void) | undefined,
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({
