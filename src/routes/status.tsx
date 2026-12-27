@@ -158,7 +158,10 @@ function NetworkDiagnosticsPage() {
   const connection = state.connection;
   const row = (label: string, value: string) => (
     <div
-      className="flex flex-wrap items-start justify-between gap-3 border-b border-border py-3 last:border-0"
+      className={[
+        "flex flex-wrap items-start justify-between gap-3 border-b border-border py-3",
+        "last:border-0",
+      ].join(" ")}
     >
       <span className="text-sm text-muted-foreground">{label}</span>
       <span className="max-w-[65%] text-right text-sm font-medium">
@@ -195,7 +198,10 @@ function NetworkDiagnosticsPage() {
             <button
               type="button"
               onClick={() => void runCheck()}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium hover:bg-accent"
+              className={[
+                "inline-flex min-h-10 items-center gap-2 rounded-lg border border-border",
+                "px-3 text-sm font-medium hover:bg-accent",
+              ].join(" ")}
             >
               <RefreshCw className="size-4" />
               {t.run}
