@@ -169,7 +169,8 @@ function UnifiedMiningCenterPage() {
                   not a profit estimate or confirmation of Rwanda availability.
                 </p>
                 <a href="https://www.bitfufu.com/" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Official BitFuFu site</a>
-                <span className="mt-2 block text-xs text-muted-foreground">Status: candidate — country, capacity and net economics not verified.</span>
+                <span className="mt-2 block text-xs text-muted-foreground">Status: candidate. Rwanda is not named in BitFuFu's published cloud-hashrate restricted-country list, but that does not guarantee account/KYC approval. Verify before payment.</span>
+                <a href="https://www.bitfufu.com/" target="_blank" rel="noreferrer" className="mt-2 inline-flex rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">Open provider to register / check access</a>
               </article>
               <article className="rounded-lg bg-muted/40 p-3">
                 <h4 className="font-semibold">Bitdeer — cloud hashrate plans</h4>
@@ -179,7 +180,8 @@ function UnifiedMiningCenterPage() {
                   recurring fees before comparing returns.
                 </p>
                 <a href="https://www.bitdeer.com/cloud-mining" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Official Bitdeer cloud mining</a>
-                <span className="mt-2 block text-xs text-muted-foreground">Status: candidate — country, capacity and net economics not verified.</span>
+                <span className="mt-2 block text-xs text-muted-foreground">Status: candidate. Bitdeer's product restrictions are not exhaustive; confirm Rwanda cloud-mining access with support/KYC before payment.</span>
+                <a href="https://www.bitdeer.com/cloud-mining" target="_blank" rel="noreferrer" className="mt-2 inline-flex rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">Open cloud plans / check access</a>
               </article>
               <article className="rounded-lg bg-muted/40 p-3">
                 <h4 className="font-semibold">NiceHash — hashrate marketplace</h4>
@@ -189,9 +191,16 @@ function UnifiedMiningCenterPage() {
                   users, not a guaranteed-earnings offer.
                 </p>
                 <a href="https://www.nicehash.com/" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Official NiceHash site</a>
-                <span className="mt-2 block text-xs text-muted-foreground">Status: comparison candidate — not onboarded or verified for Rwanda.</span>
+                <span className="mt-2 block text-xs text-muted-foreground">Status: advanced candidate. Full KYC is required; country and product eligibility must be confirmed.</span>
+                <a href="https://www.nicehash.com/my/register" target="_blank" rel="noreferrer" className="mt-2 inline-flex rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">Open NiceHash registration</a>
               </article>
             </div>
+            <p className="text-xs text-muted-foreground">
+              Members can open the official provider pages above now to create or check their own accounts.
+              This is an external provider hand-off, not an in-app purchase or connected API. Do not send
+              money until the provider confirms Rwanda eligibility, exact order terms and total cost.
+              The agency does not collect provider passwords or member deposits through these links.
+            </p>
             <p className="text-xs text-muted-foreground">
               A provider is promoted to Verified only after legal identity, Rwanda eligibility, live
               hashrate delivery, complete fees, payout threshold/schedule, withdrawal test and refund
