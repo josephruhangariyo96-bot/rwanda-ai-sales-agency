@@ -1,10 +1,4 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteNotifications } from "./SiteNotifications";
 
@@ -151,18 +145,14 @@ describe("SiteNotifications", () => {
     act(() => {
       mocks.realtimeInsert?.({ new: notification });
     });
-    expect(
-      await screen.findByText("You received a private message"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("You received a private message")).toBeInTheDocument();
 
     await act(async () => {
       resolveSnapshot?.({ data: [], error: null });
       await snapshotPromise;
     });
 
-    expect(
-      screen.getByText("You received a private message"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("You received a private message")).toBeInTheDocument();
     const messagesLink = screen.getByRole("link", { name: "Open messages" });
     expect(messagesLink).toHaveAttribute("href", "/messages");
   });
@@ -171,17 +161,12 @@ describe("SiteNotifications", () => {
     resolveSnapshot?.({ data: [notification], error: null });
     render(<SiteNotifications />);
 
-    expect(
-      await screen.findByText("You received a private message"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("You received a private message")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Mark as read" }));
 
     await waitFor(() => {
-      expect(mocks.updateEq).toHaveBeenCalledWith(
-        "recipient_user_id",
-        "member-1",
-      );
+      expect(mocks.updateEq).toHaveBeenCalledWith("recipient_user_id", "member-1");
     });
     expect(mocks.updateEq).toHaveBeenCalledWith("id", notification.id);
   });
