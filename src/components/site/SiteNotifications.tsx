@@ -196,10 +196,7 @@ export function SiteNotifications({
           const oldestId = recentlyPlayedNotificationIds.values().next().value;
           if (oldestId) recentlyPlayedNotificationIds.delete(oldestId);
         }
-        playNotificationTone(
-          soundSettingsRef.current.toneKey,
-          soundSettingsRef.current.volume,
-        );
+        playNotificationTone(soundSettingsRef.current.toneKey, soundSettingsRef.current.volume);
       }
 
       const knownIds = knownNotificationIds.current ?? new Set<string>();
