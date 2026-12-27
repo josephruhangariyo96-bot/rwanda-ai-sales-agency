@@ -424,7 +424,7 @@ begin
     or length(v_destination) < 6 or length(v_destination) > 200 then
     raise exception 'Choose a valid MTN MoMo/RWF or USDT TRC20 destination' using errcode = '22023';
   end if;
-  if p_payout_method = 'usdt_trc20' and v_destination !~ '^T[1-9A-HJ-NP-Za-km-z]{33} then
+  if p_payout_method = 'usdt_trc20' and v_destination !~ '^T[1-9A-HJ-NP-Za-km-z]{33}
     raise exception 'Enter a valid USDT TRC20 address' using errcode = '22023';
   end if;
 
@@ -532,6 +532,180 @@ begin
     'platform_commission_usd',v_platform_amount,'member_profit_usd',v_member_amount,
     'payout_currency',p_payout_currency,'payout_amount',v_payout_amount,
     'conversion_quote_id',v_quote.id);
+end;
+$function$;
+
+
+commit;
+ then
+    raise exception 'Enter a valid USDT TRC20 address' using errcode = '22023';
+  end if;
+
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_request_reference::text, 0));
+  select * into v_existing
+  from public.crypto_mining_profit_withdrawal_requests
+  where request_reference = p_request_reference
+  for update;
+  if found then
+    if v_existing.member_user_id is distinct from v_member
+      or v_existing.source_profit_usd is distinct from p_source_profit_usd
+      or v_existing.payout_currency is distinct from p_payout_currency
+      or v_existing.payout_method is distinct from p_payout_method
+      or v_existing.payout_destination is distinct from v_destination
+      or v_existing.conversion_quote_id is distinct from p_conversion_quote_id then
+      raise exception 'Withdrawal reference already used for different request details' using errcode = '22023';
+    end if;
+    return jsonb_build_object('ok',true,'withdrawal_request_id',v_existing.id,'status',v_existing.status,'idempotent_replay',true);
+  end if;
+
+  select a.referrer_user_id into v_referrer
+  from public.crypto_referral_attributions a
+  where a.referred_user_id = v_member
+  for share;
+  if v_referrer = v_member then v_referrer := null; end if;
+
+  select s.owner_user_id into v_owner
+  from public.owner_commission_settings s
+  where s.singleton = true and s.active = true
+  for share;
+  if v_owner is null or v_owner = v_member then
+    raise exception 'The platform owner beneficiary is not configured' using errcode = '55000';
+  end if;
+
+  select * into v_quote
+  from public.wallet_conversion_quotes q
+  where q.id = p_conversion_quote_id and q.source_currency = 'USD'
+    and q.target_currency = p_payout_currency and q.active = true and q.valid_until > now()
+  for share;
+  if not found then
+    raise exception 'A current valid USD conversion quote is required' using errcode = '55000';
+  end if;
+
+  v_scale := case when p_payout_currency = 'RWF' then 0 else 6 end;
+  v_referral_amount := case when v_referrer is null then 0 else round(p_source_profit_usd * 0.05,8) end;
+  v_platform_amount := case when v_referrer is null then round(p_source_profit_usd * 0.20,8) else round(p_source_profit_usd * 0.15,8) end;
+  v_member_amount := round(p_source_profit_usd * 0.80,8);
+  v_payout_amount := round(v_member_amount * v_quote.rate,v_scale);
+  if v_platform_amount <= 0 or v_payout_amount <= 0 then
+    raise exception 'The profit amount is too small to allocate a positive owner and member share' using errcode = '22023';
+  end if;
+
+  insert into public.crypto_mining_profit_withdrawal_requests (
+    request_reference,member_user_id,referrer_user_id,owner_user_id,
+    source_profit_usd,referral_commission_usd,platform_commission_usd,
+    member_profit_usd,payout_currency,payout_method,payout_destination,
+    payout_amount,conversion_quote_id,conversion_rate,conversion_source_label,
+    conversion_source_url,conversion_valid_until
+  ) values (
+    p_request_reference,v_member,v_referrer,v_owner,
+    p_source_profit_usd,v_referral_amount,v_platform_amount,
+    v_member_amount,p_payout_currency,p_payout_method,v_destination,
+    v_payout_amount,v_quote.id,v_quote.rate,v_quote.source_label,
+    v_quote.source_url,v_quote.valid_until
+  ) returning id into v_request_id;
+
+  v_remaining := p_source_profit_usd;
+  -- Lock verified settlements in stable order and reserve only unallocated realized net profit.
+  for v_settlement in
+    select s.id,s.net_profit_usd,s.evidence_url
+    from public.crypto_mining_profit_settlements s
+    where s.member_user_id = v_member and s.net_profit_usd is not null and s.net_profit_usd > 0
+    order by s.verified_at,s.id
+    for update
+  loop
+    select coalesce(sum(a.allocated_usd),0) into v_reserved
+    from public.crypto_mining_profit_withdrawal_allocations a
+    join public.crypto_mining_profit_withdrawal_requests r on r.id = a.withdrawal_request_id
+    where a.profit_settlement_id = v_settlement.id and r.status in ('pending','approved','paid');
+    v_available := greatest(v_settlement.net_profit_usd-v_reserved,0);
+    if v_available > 0 then
+      v_take := least(v_remaining,v_available);
+      insert into public.crypto_mining_profit_withdrawal_allocations(withdrawal_request_id,profit_settlement_id,allocated_usd)
+      values(v_request_id,v_settlement.id,v_take);
+      v_remaining := v_remaining-v_take;
+      if v_evidence_url is null then v_evidence_url := v_settlement.evidence_url; end if;
+    end if;
+    exit when v_remaining <= 0;
+  end loop;
+  if v_remaining > 0 then
+    raise exception 'Insufficient verified, unallocated mining profit' using errcode = '22023';
+  end if;
+
+  -- No referral/owner commission ledger writes here. Settlement processing owns those entries.
+  insert into public.crypto_audit_events(actor_user_id,action,target_type,target_id,metadata)
+  values(v_member,'mining_profit_withdrawal_requested',
+    'crypto_mining_profit_withdrawal_requests',v_request_id::text,
+    jsonb_build_object('request_reference',p_request_reference,
+      'source_profit_usd',p_source_profit_usd,'referral_commission_usd',v_referral_amount,
+      'platform_commission_usd',v_platform_amount,'member_profit_usd',v_member_amount,
+      'payout_currency',p_payout_currency,'payout_amount',v_payout_amount,
+      'settlement_evidence_present',v_evidence_url is not null));
+  return jsonb_build_object('ok',true,'withdrawal_request_id',v_request_id,'status','pending',
+    'source_profit_usd',p_source_profit_usd,'referral_commission_usd',v_referral_amount,
+    'platform_commission_usd',v_platform_amount,'member_profit_usd',v_member_amount,
+    'payout_currency',p_payout_currency,'payout_amount',v_payout_amount,
+    'conversion_quote_id',v_quote.id);
+end;
+$function$;
+
+
+
+-- Rejection releases only the withdrawal reservation. It never mutates settled commissions.
+create or replace function public.admin_review_crypto_mining_profit_withdrawal(
+  p_withdrawal_request_id uuid,
+  p_decision text,
+  p_provider_payout_reference text default null,
+  p_payout_evidence_url text default null,
+  p_admin_note text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+  v_actor uuid := auth.uid();
+  v_request public.crypto_mining_profit_withdrawal_requests%rowtype;
+begin
+  if v_actor is null or not public.has_role(v_actor, 'admin'::public.app_role) then
+    raise exception 'Admin access required' using errcode = '42501';
+  end if;
+  if p_withdrawal_request_id is null or p_decision not in ('approve','reject') then
+    raise exception 'Only approve or reject are currently permitted; paid requires independent provider verification' using errcode = '22023';
+  end if;
+  select * into v_request from public.crypto_mining_profit_withdrawal_requests
+  where id = p_withdrawal_request_id for update;
+  if not found then raise exception 'Mining withdrawal request not found' using errcode = 'P0002'; end if;
+  if v_request.member_user_id = v_actor then
+    raise exception 'Admins cannot review their own mining withdrawal requests' using errcode = '42501';
+  end if;
+  if p_decision = 'approve' then
+    if v_request.status = 'approved' then
+      return jsonb_build_object('ok',true,'status','approved','idempotent_replay',true);
+    end if;
+    if v_request.status <> 'pending' then raise exception 'Only pending requests can be approved' using errcode = '55000'; end if;
+    update public.crypto_mining_profit_withdrawal_requests
+    set status='approved',reviewed_by=v_actor,reviewed_at=now(),
+        admin_note=nullif(left(coalesce(p_admin_note,''),2000),'')
+    where id=v_request.id;
+  else
+    if v_request.status = 'rejected' then
+      return jsonb_build_object('ok',true,'status','rejected','idempotent_replay',true);
+    end if;
+    if v_request.status not in ('pending','approved') then raise exception 'Only pending or approved requests can be rejected' using errcode = '55000'; end if;
+    update public.crypto_mining_profit_withdrawal_requests
+    set status='rejected',reviewed_by=v_actor,reviewed_at=now(),
+        admin_note=nullif(left(coalesce(p_admin_note,''),2000),'')
+    where id=v_request.id;
+    -- Rejected allocations stop counting as reserved through the request status predicate.
+  end if;
+  insert into public.crypto_audit_events(actor_user_id,action,target_type,target_id,metadata)
+  values(v_actor,case when p_decision='approve' then 'mining_profit_withdrawal_approved' else 'mining_profit_withdrawal_rejected' end,
+    'crypto_mining_profit_withdrawal_requests',v_request.id::text,
+    jsonb_build_object('request_reference',v_request.request_reference,'member_user_id',v_request.member_user_id,
+      'decision',p_decision,'payout_currency',v_request.payout_currency,'payout_amount',v_request.payout_amount));
+  return jsonb_build_object('ok',true,'withdrawal_request_id',v_request.id,
+    'status',case when p_decision='approve' then 'approved' else 'rejected' end);
 end;
 $function$;
 
