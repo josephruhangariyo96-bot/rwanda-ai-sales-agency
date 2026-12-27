@@ -170,6 +170,9 @@ export function SiteNotifications({
 
       setUnavailable(false);
       const rows = (data ?? []) as NotificationRow[];
+      // Read the known-ID set only after the request resolves. Realtime may
+      // deliver an INSERT while this snapshot is in flight; replacing the set
+      // with the older snapshot would forget that event and can replay its tone.
       const previousIds = knownNotificationIds.current;
       const newNotification =
         previousIds === null
@@ -196,8 +199,33 @@ export function SiteNotifications({
         playNotificationTone(soundSettingsRef.current.toneKey, soundSettingsRef.current.volume);
       }
 
-      knownNotificationIds.current = new Set(rows.map((row) => row.id));
-      setItems(rows);
+      const knownIds = knownNotificationIds.current ?? new Set<string>();
+      rows.forEach((row) => knownIds.add(row.id));
+      knownNotificationIds.current = knownIds;
+
+      // Merge instead of replacing: a Realtime INSERT can arrive after the
+      // SELECT began but before it resolves, and may not be present in that
+      // older snapshot. Keep that event and preserve a locally confirmed
+      // read state while refreshing the remaining server fields.
+      setItems((current) => {
+        const merged = new Map(current.map((row) => [row.id, row]));
+        for (const row of rows) {
+          const existing = merged.get(row.id);
+          merged.set(
+            row.id,
+            existing
+              ? {
+                  ...existing,
+                  ...row,
+                  is_read: existing.is_read || row.is_read,
+                }
+              : row,
+          );
+        }
+        return [...merged.values()]
+          .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+          .slice(0, 30);
+      });
     },
     [db, playSound],
   );
@@ -370,7 +398,8 @@ export function SiteNotifications({
     const { error } = await db
       .from("user_notifications")
       .update({ is_read: true, read_at: new Date().toISOString() })
-      .eq("id", id);
+      .eq("id", id)
+      .eq("recipient_user_id", userId);
 
     if (!error) {
       setItems((current) =>
