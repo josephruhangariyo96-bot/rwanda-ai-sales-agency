@@ -199,8 +199,7 @@ export function SiteNotifications({
         playNotificationTone(soundSettingsRef.current.toneKey, soundSettingsRef.current.volume);
       }
 
-      const knownIds =
-        knownNotificationIds.current ?? new Set<string>();
+      const knownIds = knownNotificationIds.current ?? new Set<string>();
       rows.forEach((row) => knownIds.add(row.id));
       knownNotificationIds.current = knownIds;
 
@@ -209,9 +208,7 @@ export function SiteNotifications({
       // older snapshot. Keep that event and preserve a locally confirmed
       // read state while refreshing the remaining server fields.
       setItems((current) => {
-        const merged = new Map(
-          current.map((row) => [row.id, row]),
-        );
+        const merged = new Map(current.map((row) => [row.id, row]));
         for (const row of rows) {
           const existing = merged.get(row.id);
           merged.set(
