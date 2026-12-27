@@ -16,11 +16,11 @@ select ok(
 );
 select ok(
   position('update public.crypto_referral_commissions' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0,
-  'rejection reverses only the referral commission linked to this request'
+  'withdrawal rejection never mutates settlement-time referral commissions'
 );
 select ok(
   position('update public.owner_commission_ledger' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0,
-  'rejection reverses only the owner commission linked to this request'
+  'withdrawal rejection never mutates settlement-time owner commissions'
 );
 select ok(
   position('for update' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
