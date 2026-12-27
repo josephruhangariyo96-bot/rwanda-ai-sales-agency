@@ -15,6 +15,7 @@ Last reviewed: 2026-12-27. This document is an engineering and due-diligence che
 Official provider documentation: https://hashstrike.mineshop.eu/index.php/developers
 
 The published documentation describes:
+
 - Public GET endpoints for service status, available listings, listing details and quotes.
 - Authenticated account, balance and rental-history reads.
 - Test keys that do not rent or spend.
