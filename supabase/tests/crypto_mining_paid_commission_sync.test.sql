@@ -1,5 +1,5 @@
 begin;
-select plan(9);
+select plan(10);
 
 select ok(
   to_regprocedure('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)') is not null,
@@ -33,6 +33,11 @@ select ok(
 select ok(
   position('crypto_audit_events' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
   'withdrawal review decisions are audited'
+);
+
+select ok(
+  position('v_request.member_user_id = v_actor' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
+  'administrator cannot review their own mining withdrawal request'
 );
 select ok(
   position('public.has_role' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
