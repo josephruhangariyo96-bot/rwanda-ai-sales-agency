@@ -590,7 +590,7 @@ begin
   if p_withdrawal_request_id is null
     or p_decision is null
     or p_decision not in ('approve','reject') then
-    raise exception 'A valid withdrawal request and decision are required'
+    raise exception 'Only approve or reject are currently permitted; paid requires independent provider verification'
       using errcode = '22023';
   end if;
 
@@ -601,6 +601,10 @@ begin
 
   if not found then
     raise exception 'Mining withdrawal request not found' using errcode = 'P0002';
+  end if;
+
+  if v_request.member_user_id = v_actor then
+    raise exception 'Admins cannot review their own mining withdrawal requests' using errcode = '42501';
   end if;
 
   if p_decision = 'approve' then
