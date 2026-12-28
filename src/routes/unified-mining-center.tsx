@@ -67,8 +67,8 @@ function UnifiedMiningCenterPage() {
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 Sign in with the same member account on Android, iPhone, laptop or desktop. The
                 dashboard adapts to the screen: use the phone for quick checks and approvals, or
-                a computer for a wider view. If you use both, pair the computer from your signed-in
-                member dashboard and approve its one-time device code on your phone.
+                a computer for a wider view. You can sign in to the same account on either device.
+                Use the normal sign-in and account-security steps on each device.
               </p>
               <p className="mt-2 text-xs leading-5 text-muted-foreground">
                 Important: your phone or computer controls and monitors the account; actual
