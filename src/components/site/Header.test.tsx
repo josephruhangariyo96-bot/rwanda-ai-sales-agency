@@ -66,6 +66,7 @@ describe("site navigation", () => {
     render(<Header />);
     const menuButton = screen.getByRole("button", { name: "Open menu" });
     expect(menuButton).toBeInTheDocument();
+    expect(screen.getByText("EN")).toBeInTheDocument();
     expect(menuButton).toHaveTextContent(/^$/);
     expect(menuButton.querySelector("svg")).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
