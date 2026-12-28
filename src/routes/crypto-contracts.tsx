@@ -41,13 +41,15 @@ function CryptoProviderDirectoryPage() {
     <>
       <PageHeader
         title="Crypto Harvest Hub — Provider Connections"
-        subtitle="Members fund their own accounts; the agency does not buy contracts or collect payments."
+        subtitle="Members use their own provider accounts; the agency does not buy contracts or collect payments."
       />
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:py-14">
         <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
           <div className="flex items-center gap-2 text-primary">
             <ShieldCheck className="size-5" />
-            <h2 className="text-lg font-semibold">Member-owned provider model</h2>
+            <h2 className="text-lg font-semibold">
+              Member-owned provider model
+            </h2>
           </div>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             Open and verify your own account directly with a provider. Review
@@ -110,7 +112,9 @@ function CryptoProviderDirectoryPage() {
         </section>
 
         <section className="space-y-3 rounded-2xl border p-5 sm:p-6">
-          <h2 className="text-lg font-semibold">How member connections will work</h2>
+          <h2 className="text-lg font-semibold">
+            How member connections will work
+          </h2>
           <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
             <li>
               Create and verify your own provider account directly on its
@@ -145,11 +149,10 @@ function CryptoProviderDirectoryPage() {
         <section className="rounded-2xl border p-5 sm:p-6">
           <h2 className="font-semibold">Profit and commission policy</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Commissions apply only to independently verified, realized net
-            mining profit—not deposits, contract principal, transfers, estimates
-            or unverified rewards. Without an eligible referrer: 20% platform and
-            80% member. With an eligible referrer: 15% platform, 5% referrer and
-            80% member.
+            Commissions apply only to verified, realized net mining profit—not
+            deposits, contract principal, transfers, estimates or unverified
+            rewards. Without an eligible referrer: 20% platform and 80% member.
+            With an eligible referrer: 15% platform, 5% referrer and 80% member.
           </p>
         </section>
       </main>
