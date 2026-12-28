@@ -475,10 +475,18 @@ function MiningContractsAdminPage() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="space-y-1">
               <Label htmlFor="provider_name">Mining provider</Label>
-              <select id="provider_name" name="provider_name" required className={inputClass} defaultValue="">
+              <select
+                id="provider_name"
+                name="provider_name"
+                required
+                className={inputClass}
+                defaultValue=""
+              >
                 <option value="" disabled>Select one of the four providers</option>
                 {MINING_PROVIDER_ALLOWLIST.map((provider) => (
-                  <option key={provider} value={provider}>{provider}</option>
+                  <option key={provider} value={provider}>
+                    {provider}
+                  </option>
                 ))}
               </select>
             </div>
