@@ -137,16 +137,16 @@ A fresh connector read on 2026-12-28 returned:
 - Supabase project status: `ACTIVE_HEALTHY`; PostgreSQL 17.
 - Production migration ledger: **154** records.
 - Main-branch migration directory: **167** SQL files.
-- The raw version strings differ because repository filenames and ledger versions use different timestamp/name conventions. A filename/version-only diff is not a valid list of unapplied migrations. The SQL-body mapping and live-schema reconciliation remain required; do not run migration repair or `db push`.
+- The raw version strings differ because repository filenames and ledger versions use different timestamp/name conventions. A filename/version-only diff is not a valid list of unapplied migrations. SQL-body mapping and live-schema reconciliation remain required; do not run migration repair or `db push`.
 - Public tables returned by the current inventory all have RLS enabled. This does not establish that every policy is correct or that every route has been tested.
 - Supabase health advisors returned **zero health lints**.
 - Security advisor returned:
-  - **7 INFO** `rls_enabled_no_policy` findings. The current table comments identify several as server-only stores (for example, device pairing challenges); confirm service-role-only access and grants rather than adding client policies blindly.
+  - **7 INFO** `rls_enabled_no_policy` findings. Several affected tables are documented as server-only stores (for example, device pairing challenges); confirm service-role-only access and grants rather than adding client policies blindly.
   - **5 WARN** `anon_security_definer_function_executable` findings.
-  - **36 WARN** `authenticated_security_definer_function_executable` findings. These need function-by-function review of authorization guards and intended client use; blanket revocation could break legitimate workflows.
+  - **36 WARN** `authenticated_security_definer_function_executable` findings. Review each function's authorization guards and intended client use; blanket revocation could break legitimate workflows.
   - **1 WARN** for leaked-password protection. This setting remains unchanged in accordance with the owner's prior instruction.
 - Current production Vercel deployment remains `READY` on main commit `3a76e34`; the latest 24-hour runtime-error query returned no runtime errors. This is not an end-to-end browser, payment, or mobile-network test.
-- A separate Vercel runtime-error query without the explicit team scope returned HTTP 403; the scoped query succeeded. No access settings were changed.
+- A Vercel runtime-error query without explicit team scope returned HTTP 403; the correctly scoped query succeeded. No access settings were changed.
 
 ### Provider model clarification
 
