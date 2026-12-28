@@ -1282,8 +1282,10 @@ function CryptoHubPage() {
             <li>Huza konti ya pool na dashboard kugira ngo tubone metrics zemejwe.</li>
           </ul>
           <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs font-medium">
-            Status: F2Pool read-only metrics ziraboneka kuri admin integration; member-specific
-            miner connection iracyategurwa.
+            Status: Nta pool/provider integration yemejwe cyangwa ihujwe na konti z'abanyamuryango.
+            F2Pool n'izindi provider ntizikoreshwa n'abanyamuryango muri iyi module; admin-only
+            metrics ntizihabwa members kandi ntizibarwa nk'inyungu. Member mining izafungurwa gusa
+            nyuma yo kwemeza provider yemerewe, konti ya member, live metrics na rewards byigenga.
           </p>
         </article>
       </section>
