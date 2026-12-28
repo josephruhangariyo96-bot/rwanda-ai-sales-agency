@@ -1263,7 +1263,10 @@ function CryptoHubPage() {
             <li>Niba nta mobile miner yemewe ihari, koresha opportunities/rewards tracker gusa.</li>
           </ul>
           <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs font-medium">
-            Status: Mobile mining provider ntirahuzwa. Nta hashrate cyangwa earnings by'ibihimbano.
+            Status: Nta provider integration yemejwe irakora ku banyamuryango.
+            Buri munyamuryango akoresha konti ye bwite kuri BitFuFu, Bitdeer,
+            NiceHash cyangwa Mining Rig Rentals. Metrics na rewards byemerwa
+            ari uko byagenzuwe mu buryo bwigenga.
           </p>
         </article>
         <article className="rounded-2xl border bg-card p-5">
