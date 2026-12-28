@@ -19,7 +19,7 @@ Only these four candidates are retained:
 
 They are **candidates only**, not connected, active, approved, or verified integrations. Provider products differ (hosted contracts, hashpower marketplaces, and rig-rental marketplaces are not interchangeable). Do not claim that an account link, API, hashrate delivery, reward, or payout works until it has been tested and independently evidenced.
 
-ViaBTC, F2Pool, and AntPool are retired from the selected provider list and must not be reintroduced by UI, tests, docs, or configuration without a new explicit owner decision.
+Legacy pool/provider integrations are removed from the selected provider list and must not be reintroduced by UI, tests, documentation, or configuration.
 
 ## Rwanda eligibility and commercial due diligence
 
