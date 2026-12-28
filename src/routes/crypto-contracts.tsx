@@ -41,7 +41,7 @@ function CryptoProviderDirectoryPage() {
     <>
       <PageHeader
         title="Crypto Harvest Hub — Provider Connections"
-        subtitle="Members use their own provider accounts; the agency does not buy contracts or collect payments."
+        subtitle="Use your own provider account; the agency does not buy contracts or collect payments."
       />
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:py-14">
         <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
