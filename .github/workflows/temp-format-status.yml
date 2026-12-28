@@ -1,0 +1,25 @@
+name: Temporary status route formatter
+
+on:
+  push:
+    branches:
+      - feat/public-network-diagnostics
+
+permissions:
+  contents: read
+
+jobs:
+  format-status-route:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --no-save
+      - run: bunx prettier@3.9.6 --write src/routes/status.tsx
+      - name: Print formatted route for exact follow-up
+        run: |
+          echo FORMAT_STATUS_BEGIN
+          cat src/routes/status.tsx
+          echo FORMAT_STATUS_END
