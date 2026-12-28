@@ -1,23 +1,8 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { DICTS, LANGS, type Dict, type Lang } from "./i18n-dict";
 
-type Ctx = {
-  lang: Lang;
-  t: Dict;
-  setLang: (l: Lang) => void;
-};
-const LangContext = createContext<Ctx>({
-  lang: "en",
-  t: DICTS.en,
-  setLang: () => {},
-});
+type Ctx = { lang: Lang; t: Dict; setLang: (l: Lang) => void };
+const LangContext = createContext<Ctx>({ lang: "en", t: DICTS.en, setLang: () => {} });
 const KEY = "raisa-lang";
 
 function isLang(value: string | null): value is Lang {
