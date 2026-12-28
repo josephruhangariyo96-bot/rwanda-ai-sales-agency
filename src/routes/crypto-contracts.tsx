@@ -47,15 +47,12 @@ function CryptoProviderDirectoryPage() {
         <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
           <div className="flex items-center gap-2 text-primary">
             <ShieldCheck className="size-5" />
-            <h2 className="text-lg font-semibold">
-              Member-owned provider model
-            </h2>
+            <h2 className="text-lg font-semibold">Member-owned provider model</h2>
           </div>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Open and verify your own account directly with a provider. Review
-            its terms, fees, identity checks, payout rules and Rwanda
-            availability before spending. Buy any service only inside your own
-            provider account.
+            Open and verify your own account directly with a provider. Review its terms, fees,
+            identity checks, payout rules and Rwanda availability before spending. Buy any service
+            only inside your own provider account.
           </p>
         </section>
 
@@ -65,11 +62,10 @@ function CryptoProviderDirectoryPage() {
             <h2 className="font-semibold">Important eligibility notice</h2>
           </div>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Rwanda eligibility and the availability of each provider&apos;s
-            specific product have not yet been independently confirmed. These
-            links are provider candidates, not active integrations or guarantees
-            of earnings. Do not send money to the agency or to an intermediary
-            to buy mining contracts.
+            Rwanda eligibility and the availability of each provider&apos;s specific product have
+            not yet been independently confirmed. These links are provider candidates, not active
+            integrations or guarantees of earnings. Do not send money to the agency or to an
+            intermediary to buy mining contracts.
           </p>
         </section>
 
@@ -77,22 +73,16 @@ function CryptoProviderDirectoryPage() {
           <div>
             <h2 className="text-2xl font-bold">Official provider websites</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Compare products and check availability directly with each
-              provider.
+              Compare products and check availability directly with each provider.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {providers.map((provider) => (
-              <article
-                key={provider.name}
-                className="rounded-2xl border bg-card p-5"
-              >
+              <article key={provider.name} className="rounded-2xl border bg-card p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="text-lg font-semibold">{provider.name}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {provider.product}
-                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">{provider.product}</p>
                   </div>
                   <span className="shrink-0 rounded-full border px-2 py-1 text-xs font-medium">
                     Candidate only
@@ -112,41 +102,29 @@ function CryptoProviderDirectoryPage() {
         </section>
 
         <section className="rounded-2xl border p-5 sm:p-6">
-          <h2 className="font-semibold">
-            How member mining is intended to work
-          </h2>
+          <h2 className="font-semibold">How member mining is intended to work</h2>
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
+            <li>Choose a provider and confirm that its services are available to you in Rwanda.</li>
+            <li>Create and verify your own provider account, then review all costs and risks.</li>
+            <li>Purchase and manage any contract directly with that provider, if you choose.</li>
             <li>
-              Choose a provider and confirm that its services are available to
-              you in Rwanda.
-            </li>
-            <li>
-              Create and verify your own provider account, then review all costs
-              and risks.
-            </li>
-            <li>
-              Purchase and manage any contract directly with that provider, if
-              you choose.
-            </li>
-            <li>
-              Mining data and rewards will appear here only after the provider
-              independently verifies them.
+              Mining data and rewards will appear here only after the provider independently
+              verifies them.
             </li>
           </ol>
           <p className="mt-3 text-xs leading-5 text-muted-foreground">
-            Provider account linking, live order creation, mining telemetry and
-            payouts are not enabled yet. No hashrate, reward or balance is
-            simulated.
+            Provider account linking, live order creation, mining telemetry and payouts are not
+            enabled yet. No hashrate, reward or balance is simulated.
           </p>
         </section>
 
         <section className="rounded-2xl border p-5 sm:p-6">
           <h2 className="font-semibold">Profit and commission policy</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Commissions apply only to verified, realized net mining profit—not
-            deposits, contract principal, transfers, estimates or unverified
-            rewards. Without an eligible referrer: 20% platform and 80% member.
-            With an eligible referrer: 15% platform, 5% referrer and 80% member.
+            Commissions apply only to verified, realized net mining profit—not deposits, contract
+            principal, transfers, estimates or unverified rewards. Without an eligible referrer: 20%
+            platform and 80% member. With an eligible referrer: 15% platform, 5% referrer and 80%
+            member.
           </p>
         </section>
       </main>
