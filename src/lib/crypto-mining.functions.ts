@@ -601,7 +601,7 @@ export const updateMiningContractLifecycle = createServerFn({ method: "POST" })
   });
 
 const ownerMiningDeviceInput = z.object({
-  provider: z.enum(["viabtc", "f2pool", "antpool", "other"]),
+  provider: z.enum(["other"]),
   device_label: z.string().trim().min(2).max(120),
   device_model: z.string().trim().max(160).optional(),
   worker_name: z.string().trim().max(160).optional(),
