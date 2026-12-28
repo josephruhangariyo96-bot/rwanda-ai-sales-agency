@@ -32,7 +32,6 @@
   line-height: 1.5;
 }
 
-
 /* Prevent narrow screens and long labels from forcing the page wider than the viewport. */
 @layer base {
   html,
