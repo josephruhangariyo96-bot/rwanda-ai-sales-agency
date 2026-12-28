@@ -482,7 +482,9 @@ function MiningContractsAdminPage() {
                 className={inputClass}
                 defaultValue=""
               >
-                <option value="" disabled>Select one of the four providers</option>
+                <option value="" disabled>
+                  Select one of the four providers
+                </option>
                 {MINING_PROVIDER_ALLOWLIST.map((provider) => (
                   <option key={provider} value={provider}>
                     {provider}
