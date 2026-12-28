@@ -44,10 +44,14 @@ function CryptoProviderDirectoryPage() {
         subtitle="Members use and pay providers directly."
       />
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:py-14">
-        <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
+        <section
+          className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7"
+        >
           <div className="flex items-center gap-2 text-primary">
             <ShieldCheck className="size-5" />
-            <h2 className="text-lg font-semibold">Member-owned provider model</h2>
+            <h2 className="text-lg font-semibold">
+              Member-owned provider model
+            </h2>
           </div>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             Open and verify your own account directly with a provider. Review
@@ -57,7 +61,9 @@ function CryptoProviderDirectoryPage() {
           </p>
         </section>
 
-        <section className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 sm:p-6">
+        <section
+          className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 sm:p-6"
+        >
           <div className="flex items-center gap-2">
             <AlertTriangle className="size-5 text-amber-600" />
             <h2 className="font-semibold">Important eligibility notice</h2>
@@ -115,7 +121,9 @@ function CryptoProviderDirectoryPage() {
           <h2 className="text-lg font-semibold">
             How member connections will work
           </h2>
-          <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
+          <ol
+            className="list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground"
+          >
             <li>
               Create and verify your own provider account directly on its
               official website.
