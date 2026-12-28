@@ -164,16 +164,34 @@ that every module is production-complete.
 
 ### Evidence-backed status
 
-| Area | Current evidence | Remaining gate |
-| --- | --- | --- |
-| Main production site | Vercel production deployment is READY on main commit `3a76e34`; 24-hour runtime-error query returned no runtime errors. | Browser, authenticated-route, payment, and real-device E2E tests are still required. |
-| Language switching | PR #677 adds storage-failure resilience; its Quality Gate and Verify Website checks passed. | Verify language switching and persistence on Android Chrome and across all translated routes. |
-| Mobile header | PR #676 changes responsive header/readability behavior; its two CI checks passed. | Real Android viewport and interaction testing remains outstanding. |
-| Network diagnostics | PR #662 adds a public diagnostics route; its two CI checks passed. | It cannot fix DNS failures that prevent the domain from resolving; test MTN and other carriers independently. |
-| AI Market Place payment proof | PR #625 consolidates guest proof validation, method-specific payer rules, bounded cleanup, and exact unique-conflict handling; migration replay, rehearsal, Quality Gate, and website checks passed. | Add true concurrent-session behavioral tests and verify controlled end-to-end payment/reconciliation before live settlement. |
-| Crypto Harvest Hub | PR #678 corrects the member-facing provider status; PR #675 documents the member-owned provider model and release gates. | Provider candidates remain unverified. No provider payout or live mining integration is established. |
-| Mining settlement and payouts | PR #657 is designed to fail closed when independently authenticated provider evidence is absent. | It is not applied in production. Its fail-closed settlement migration supersedes the earlier settlement path and blocks new settlements until provider verification exists. Review commission policy and transactional behavior before any activation. |
-| Supabase migration history | Production ledger has 154 entries; main contains 167 migration files. | SQL-body-to-ledger mapping and live-schema reconciliation are incomplete. No migration sync is authorized by this audit. |
+- **Main production site:** Vercel production deployment is READY on main commit
+  `3a76e34`; the 24-hour runtime-error query returned no runtime errors.
+  Remaining gate: browser, authenticated-route, payment, and real-device E2E tests.
+- **Language switching:** PR #677 adds storage-failure resilience; its Quality
+  Gate and Verify Website checks passed. Remaining gate: Android Chrome and
+  translated-route persistence tests.
+- **Mobile header:** PR #676 improves responsive header/readability behavior;
+  its two CI checks passed. Remaining gate: real Android viewport and
+  interaction testing.
+- **Network diagnostics:** PR #662 adds a public diagnostics route; its two CI
+  checks passed. It cannot fix DNS failures that prevent domain resolution;
+  test MTN and other carriers independently.
+- **AI Market Place payment proof:** PR #625 consolidates guest proof
+  validation, method-specific payer rules, bounded cleanup, and exact
+  unique-conflict handling. Migration replay, rehearsal, Quality Gate, and
+  website checks passed. Remaining gate: true concurrent-session behavioral
+  tests and controlled end-to-end payment/reconciliation.
+- **Crypto Harvest Hub:** PR #678 corrects member-facing provider status; PR
+  #675 documents the member-owned provider model. Provider candidates remain
+  unverified; no live mining integration or verified provider payout exists.
+- **Mining settlement and payouts:** PR #657 is designed to fail closed when
+  independently authenticated provider evidence is absent. It is not applied
+  in production; its settlement migration blocks new settlements until
+  provider verification exists. Review commission policy and transactional
+  behavior before activation.
+- **Supabase migration history:** production ledger has 154 entries; main has
+  167 migration files. SQL-body-to-ledger mapping and live-schema
+  reconciliation remain incomplete. No migration sync is authorized.
 
 ### Other module capability boundaries
 
