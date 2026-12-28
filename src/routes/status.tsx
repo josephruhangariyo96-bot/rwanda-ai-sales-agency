@@ -120,9 +120,11 @@ function NetworkDiagnosticsPage() {
 
   const runCheck = useCallback(async () => {
     const connection =
-      (navigator as Navigator & {
-        connection?: NetworkInformation;
-      }).connection ?? null;
+      (
+        navigator as Navigator & {
+          connection?: NetworkInformation;
+        }
+      ).connection ?? null;
     let serviceWorker: DiagnosticState["serviceWorker"] = "unavailable";
 
     if ("serviceWorker" in navigator) {
@@ -145,8 +147,7 @@ function NetworkDiagnosticsPage() {
 
   useEffect(() => {
     void runCheck();
-    const updateOnline = () =>
-      setState((current) => ({ ...current, online: navigator.onLine }));
+    const updateOnline = () => setState((current) => ({ ...current, online: navigator.onLine }));
     window.addEventListener("online", updateOnline);
     window.addEventListener("offline", updateOnline);
 
@@ -169,9 +170,7 @@ function NetworkDiagnosticsPage() {
       ].join(" ")}
     >
       <span className="text-sm text-muted-foreground">{label}</span>
-      <span className="max-w-[65%] text-right text-sm font-medium">
-        {value}
-      </span>
+      <span className="max-w-[65%] text-right text-sm font-medium">{value}</span>
     </div>
   );
 
@@ -196,9 +195,7 @@ function NetworkDiagnosticsPage() {
               ) : (
                 <WifiOff className="size-5 text-destructive" />
               )}
-              <h2 className="font-semibold">
-                {state.online ? t.online : t.offline}
-              </h2>
+              <h2 className="font-semibold">{state.online ? t.online : t.offline}</h2>
             </div>
             <button
               type="button"
@@ -216,22 +213,12 @@ function NetworkDiagnosticsPage() {
             {row(t.secure, state.secure ? "HTTPS" : t.insecure)}
             {row(t.sw, serviceWorkerLabel)}
             {row(t.type, connection?.effectiveType ?? t.unknown)}
-            {row(
-              t.speed,
-              connection?.downlink == null
-                ? t.unknown
-                : `${connection.downlink} Mbps`,
-            )}
-            {row(
-              t.latency,
-              connection?.rtt == null ? t.unknown : `${connection.rtt} ms`,
-            )}
+            {row(t.speed, connection?.downlink == null ? t.unknown : `${connection.downlink} Mbps`)}
+            {row(t.latency, connection?.rtt == null ? t.unknown : `${connection.rtt} ms`)}
             {row(t.dataSaver, dataSaverLabel)}
             {row(
               t.checked,
-              state.checkedAt
-                ? new Date(state.checkedAt).toLocaleString()
-                : t.checking,
+              state.checkedAt ? new Date(state.checkedAt).toLocaleString() : t.checking,
             )}
           </div>
         </section>
@@ -240,9 +227,7 @@ function NetworkDiagnosticsPage() {
             <CircleAlert className="size-5 text-amber-600" />
             <h2 className="font-semibold">{t.dnsTitle}</h2>
           </div>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            {t.dnsBody}
-          </p>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">{t.dnsBody}</p>
         </section>
         <p className="flex items-start gap-2 text-xs leading-5 text-muted-foreground">
           <Activity className="mt-0.5 size-4 shrink-0" />
