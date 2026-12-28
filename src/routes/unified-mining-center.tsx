@@ -60,6 +60,54 @@ function UnifiedMiningCenterPage() {
         subtitle="Mining tools for members and admins."
       />
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
+        <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-3xl">
+              <h2 className="text-lg font-semibold">Use one mining account on your phone and computer</h2>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Sign in with the same member account on Android, iPhone, laptop or desktop. The
+                dashboard adapts to the screen: use the phone for quick checks and approvals, or
+                a computer for a wider view. If you use both, pair the computer from your signed-in
+                member dashboard and approve its one-time device code on your phone.
+              </p>
+              <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                Important: your phone or computer controls and monitors the account; actual
+                proof-of-work mining runs on verified provider hardware or a compatible miner.
+                Opening this dashboard does not create hashrate or guarantee rewards.
+              </p>
+            </div>
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-48">
+              <Link to="/crypto" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 py-2 text-center text-sm font-semibold text-primary-foreground">
+                Open member dashboard <ArrowRight className="ml-2 size-4" />
+              </Link>
+              <Link to="/auth" search={{ redirect: "/crypto" }} className="inline-flex min-h-11 items-center justify-center rounded-lg border px-4 py-2 text-center text-sm font-semibold">
+                Sign in or create account
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-2xl border p-5 sm:p-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-lg font-semibold">Admin personal mining stays separate</h2>
+              <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
+                The administrator keeps a separate personal mining workspace in the Admin Dashboard.
+                Admin devices, provider contracts, mining activity, rewards and payouts must use the
+                admin ledger and must never be mixed with member devices, balances, rewards or payouts.
+                Member commissions are accounted for separately under the verified net-profit rules.
+              </p>
+              <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                Admin personal mining is not member mining and does not create earnings until a real
+                provider or miner confirms hashrate and a payout is independently verified.
+              </p>
+            </div>
+            <p className="text-sm font-medium sm:max-w-48 sm:text-right">
+              Access: Admin Dashboard → Personal Mining
+            </p>
+          </div>
+        </section>
+
         <section className="rounded-2xl border p-5">
           <h2 className="font-semibold">Verified activity, separate balances</h2>
           <p className="mt-2 text-sm text-muted-foreground">
