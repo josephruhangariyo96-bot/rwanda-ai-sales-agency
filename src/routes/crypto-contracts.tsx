@@ -47,9 +47,7 @@ function CryptoProviderDirectoryPage() {
         <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
           <div className="flex items-center gap-2 text-primary">
             <ShieldCheck className="size-5" />
-            <h2 className="text-lg font-semibold">
-              Member-owned provider model
-            </h2>
+            <h2 className="text-lg font-semibold">Member-owned provider model</h2>
           </div>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             Open and verify your own account directly with a provider. Review
