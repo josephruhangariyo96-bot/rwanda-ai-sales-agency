@@ -1,5 +1,5 @@
 begin;
-select plan(13);
+select plan(16);
 
 select ok(
   position('paid status is blocked until independent provider verification' in lower(pg_get_functiondef('public.wallet_admin_review_withdrawal(uuid,boolean,text,text)'::regprocedure))) > 0,
@@ -58,6 +58,24 @@ select ok(
 select ok(
   position('referral commission payout is blocked until independent provider verification' in lower(pg_get_functiondef('public.admin_update_referral_commission(uuid,text,text)'::regprocedure))) > 0,
   'referral commission cannot be marked paid from a manual reference'
+);
+
+
+select ok(
+  position('p_decision = ''paid''' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0,
+  'final mining withdrawal review definition has no manual paid transition'
+);
+select ok(
+  position('s.member_profit_usd' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) > 0
+  and position('v_settlement.member_profit_usd' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) > 0
+  and position('v_settlement.net_profit_usd' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) = 0,
+  'mining withdrawal reserves only persisted member_profit_usd, never gross net profit'
+);
+select ok(
+  position('v_member_amount := p_source_profit_usd' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) > 0
+  and position('0.05' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) = 0
+  and position('0.15' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) = 0,
+  'withdrawal treats the supplied amount as member-owned share and does not recalculate commissions'
 );
 
 select * from finish();
