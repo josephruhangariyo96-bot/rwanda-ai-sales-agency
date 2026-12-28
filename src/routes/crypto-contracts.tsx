@@ -54,7 +54,11 @@ function CryptoProviderDirectoryPage() {
             identity checks, payout rules and Rwanda availability before spending. Buy any service
             only inside your own provider account.
           </p>
-        </secti...[truncated]            <AlertTriangle className="size-5 text-amber-600" />
+        </section>
+
+        <section className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 sm:p-6">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="size-5 text-amber-600" />
             <h2 className="font-semibold">Important eligibility notice</h2>
           </div>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
@@ -95,11 +99,17 @@ function CryptoProviderDirectoryPage() {
               </article>
             ))}
           </div>
-        </section>...[truncated]              Mining data and rewards will appear here only after the provider independently
-              verifies them.
-            </li>
+        </section>
+
+        <section className="rounded-2xl border p-5 sm:p-6">
+          <h2 className="font-semibold">How member mining is intended to work</h2>
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
+            <li>Choose a provider and confirm that its services are available to you in Rwanda.</li>
+            <li>Create and verify your own provider account, then review all costs and risks.</li>
+            <li>Purchase and manage any contract directly with that provider, if you choose.</li>
+            <li>Mining data and rewards will appear here only after the provider independently verifies them.</li>
           </ol>
-          <p className="text-xs leading-5 text-muted-foreground">
+          <p className="mt-3 text-xs leading-5 text-muted-foreground">
             Provider account linking, live order creation, mining telemetry and payouts are not
             enabled yet. No hashrate, reward or balance is simulated.
           </p>
