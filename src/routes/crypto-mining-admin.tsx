@@ -22,7 +22,6 @@ import {
 } from "@/lib/crypto-mining.functions";
 import { pageHead } from "@/lib/seo";
 import { MiningControlSecurityPanel } from "@/components/admin/MiningControlSecurityPanel";
-import { MiningProviderReadOnlyStatus } from "@/components/admin/MiningProviderReadOnlyStatus";
 import { OwnerPersonalMiningPanel } from "@/components/admin/OwnerPersonalMiningPanel";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -339,7 +338,6 @@ function MiningContractsAdminPage() {
       </header>
 
       <MiningControlSecurityPanel />
-      <MiningProviderReadOnlyStatus />
       <OwnerPersonalMiningPanel />
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
