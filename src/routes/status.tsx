@@ -157,6 +157,10 @@ function NetworkDiagnosticsPage() {
   }, [runCheck]);
 
   const connection = state.connection;
+  let dataSaverLabel = t.unknown;
+  if (connection?.saveData === true) dataSaverLabel = t.yes;
+  if (connection?.saveData === false) dataSaverLabel = t.no;
+
   const row = (label: string, value: string) => (
     <div
       className={[
@@ -222,14 +226,7 @@ function NetworkDiagnosticsPage() {
               t.latency,
               connection?.rtt == null ? t.unknown : `${connection.rtt} ms`,
             )}
-            {row(
-              t.dataSaver,
-              connection?.saveData == null
-                ? t.unknown
-                : connection.saveData
-                  ? t.yes
-                  : t.no,
-            )}
+            {row(t.dataSaver, dataSaverLabel)}
             {row(
               t.checked,
               state.checkedAt
