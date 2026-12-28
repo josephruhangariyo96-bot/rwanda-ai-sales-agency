@@ -315,10 +315,7 @@ export function OwnerPersonalMiningPanel() {
             name="provider"
             className="h-10 w-full rounded-md border bg-background px-3 text-sm"
           >
-            <option value="f2pool">F2Pool</option>
-            <option value="viabtc">ViaBTC</option>
-            <option value="antpool">AntPool</option>
-            <option value="other">Other</option>
+            <option value="other">Other provider</option>
           </select>
         </div>
         <div className="space-y-1">
