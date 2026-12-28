@@ -1,0 +1,37 @@
+name: Check format-reward-usd
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/format-reward-usd.yml
+      - src/lib/crypto-admin.functions.ts
+      - src/routes/crypto-admin.tsx
+      - src/routes/crypto.tsx
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/format-reward-usd.yml
+      - src/lib/crypto-admin.functions.ts
+      - src/routes/crypto-admin.tsx
+      - src/routes/crypto.tsx
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install dependencies
+        run: bun install
+      - name: Verify project Prettier formatting
+        run: bunx prettier --check 'src/lib/crypto-admin.functions.ts' 'src/routes/crypto-admin.tsx' 'src/routes/crypto.tsx'
