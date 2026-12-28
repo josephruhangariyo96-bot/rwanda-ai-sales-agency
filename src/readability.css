@@ -31,3 +31,42 @@
   font-size: 0.8125rem;
   line-height: 1.5;
 }
+
+/* Prevent narrow screens and long labels from forcing the page wider than the viewport. */
+@layer base {
+  html,
+  body {
+    min-width: 320px;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  p,
+  li,
+  a,
+  button,
+  label,
+  th,
+  td {
+    overflow-wrap: anywhere;
+  }
+
+  input,
+  textarea,
+  select {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  html {
+    font-size: 15px;
+  }
+}

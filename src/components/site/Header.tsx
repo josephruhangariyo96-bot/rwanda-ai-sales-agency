@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { LANGS, LANG_NAMES } from "@/lib/i18n-dict";
+import { LANG_LABELS, LANGS, LANG_NAMES } from "@/lib/i18n-dict";
 import { WHATSAPP_URL } from "@/lib/contact";
 import { LogoMark } from "./Logo";
 import { WhatsAppIcon } from "./WhatsAppIcon";
@@ -14,9 +14,9 @@ export function LanguageSwitcher() {
     <details className="relative">
       <summary
         className="cursor-pointer list-none rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-accent hover:text-foreground [&::-webkit-details-marker]:hidden"
-        aria-label="Languages"
+        aria-label={t.nav.language}
       >
-        Languages
+        {LANG_LABELS[lang]}
       </summary>
       <div
         role="group"
