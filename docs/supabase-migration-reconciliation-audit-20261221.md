@@ -129,7 +129,6 @@ These figures mean the database structures exist, but there is not yet evidence 
 
 Read-only inventory and privilege checks complete. SQL-body and historical migration mapping remain pending. The duplicate Vercel project was deleted by the user; keep the in-site module in the main project. Production migration history and user/payment data are intentionally unchanged.
 
-
 ## Follow-up production read-only snapshot — 2026-12-28
 
 A fresh connector read on 2026-12-28 returned:
