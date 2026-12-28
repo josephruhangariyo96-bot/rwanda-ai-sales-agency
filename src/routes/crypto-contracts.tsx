@@ -105,7 +105,10 @@ function CryptoProviderDirectoryPage() {
           <h2 className="text-lg font-semibold">How member connections will work</h2>
           <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
             <li>Create and verify your own provider account directly on its official website.</li>
-            <li>Confirm in writing that the provider accepts Rwanda residents and supports your chosen payout method.</li>
+            <li>
+              Confirm in writing that the provider accepts Rwanda residents and supports your
+              chosen payout method.
+            </li>
             <li>Keep your provider password, API secret and recovery codes private. Never paste them into this website's notes or support messages.</li>
             <li>When a secure, provider-approved account-link integration is released, connect only your own account using its documented least-privilege authorization.</li>
             <li>Mining data and rewards will appear here only after the provider independently verifies them.</li>
