@@ -149,64 +149,10 @@ export const createMiningPurchaseRequest = createServerFn({ method: "POST" })
       })
       .parse(value),
   )
-  .handler(async ({ context, data }) => {
-    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
-    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (roleError || !isAdmin) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const db = context.supabase as any;
-      const { data: activeMembership, error: membershipError } = await db
-        .from("member_memberships")
-        .select("id,expires_at")
-        .eq("user_id", context.userId)
-        .eq("status", "active")
-        .gt("expires_at", new Date().toISOString())
-        .order("expires_at", { ascending: false })
-        .limit(1);
-      if (membershipError || !activeMembership?.length) {
-        throw new Error(
-          "An active monthly membership is required before purchasing a mining contract. Choose the Monthly plan, submit payment, and wait for administrator verification.",
-        );
-      }
-    }
-    const { data: contract, error: contractError } = await context.supabase
-      .from("crypto_mining_contracts")
-      .select(
-        "id,title,provider_name,hashrate_unit,min_units,max_units,price_per_unit_usd,platform_fee_bps,contract_months",
-      )
-      .eq("id", data.contract_id)
-      .eq("status", "verified")
-      .eq("is_active", true)
-      .maybeSingle();
-    if (contractError || !contract) throw new Error("This mining offer is no longer available.");
-    if (
-      data.requested_units < Number(contract.min_units) ||
-      data.requested_units > Number(contract.max_units)
-    ) {
-      throw new Error("The requested units are outside this contract's allowed range.");
-    }
-    const quote = Number((Number(contract.price_per_unit_usd) * data.requested_units).toFixed(2));
-    const { data: request, error } = await context.supabase
-      .from("crypto_mining_purchase_requests")
-      .insert({
-        contract_id: contract.id,
-        user_id: context.userId,
-        requested_units: data.requested_units,
-        quoted_amount_usd: quote,
-        platform_fee_bps_snapshot: contract.platform_fee_bps,
-        contract_title_snapshot: contract.title,
-        provider_snapshot: contract.provider_name,
-        hashrate_unit_snapshot: contract.hashrate_unit,
-        contract_months_snapshot: contract.contract_months,
-        member_note: data.member_note || null,
-      })
-      .select("id,reference,quoted_amount_usd,status")
-      .single();
-    if (error || !request) throw new Error("Your purchase request could not be submitted.");
-    return { ...request, quoted_amount_usd: Number(request.quoted_amount_usd) };
+  .handler(async () => {
+    throw new Error(
+      "Agency-mediated mining purchases are disabled. Members must purchase directly from their own provider account.",
+    );
   });
 
 export const submitMiningPaymentProof = createServerFn({ method: "POST" })
@@ -219,54 +165,14 @@ export const submitMiningPaymentProof = createServerFn({ method: "POST" })
         payer_momo_number: z.string().trim().min(8).max(32).optional(),
         transaction_reference: z.string().trim().min(6).max(200).optional(),
         crypto_network: z.literal("TRC20").optional(),
-        tx_hash: z
-          .string()
-          .trim()
-          .regex(/^[A-Fa-f0-9]{64}$/)
-          .optional(),
-      })
-      .superRefine((value, ctx) => {
-        if (value.method === "momo" && (!value.payer_momo_number || !value.transaction_reference)) {
-          ctx.addIssue({
-            code: "custom",
-            message: "Enter the payer's MoMo number and transaction ID.",
-          });
-        }
-        if (value.method === "crypto" && (value.crypto_network !== "TRC20" || !value.tx_hash)) {
-          ctx.addIssue({ code: "custom", message: "Enter the USDT TRC20 transaction hash." });
-        }
+        tx_hash: z.string().trim().regex(/^[A-Fa-f0-9]{64}$/).optional(),
       })
       .parse(value),
   )
-  .handler(async ({ context, data }) => {
-    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
-    const { data: request, error: requestError } = await context.supabase
-      .from("crypto_mining_purchase_requests")
-      .select("id,user_id,status,quoted_amount_usd")
-      .eq("id", data.purchase_request_id)
-      .eq("user_id", context.userId)
-      .maybeSingle();
-    if (requestError || !request || request.status !== "approved") {
-      throw new Error("Payment can only be submitted for an approved purchase request.");
-    }
-    const row = {
-      purchase_request_id: request.id,
-      user_id: context.userId,
-      amount_usd: Number(request.quoted_amount_usd),
-      method: data.method,
-      crypto_network: data.method === "crypto" ? "TRC20" : null,
-      payer_momo_number: data.method === "momo" ? (data.payer_momo_number ?? null) : null,
-      transaction_reference: data.method === "momo" ? (data.transaction_reference ?? null) : null,
-      tx_hash: data.method === "crypto" ? (data.tx_hash ?? null) : null,
-    };
-    const { error } = await context.supabase.from("crypto_mining_contract_payments").insert(row);
-    if (error)
-      throw new Error(
-        error.code === "23505"
-          ? "Payment proof has already been submitted for this request."
-          : "Payment proof could not be submitted.",
-      );
-    return { ok: true };
+  .handler(async () => {
+    throw new Error(
+      "Agency mining-contract payment collection is disabled. Pay a provider only through your own verified provider account.",
+    );
   });
 
 export const listAdminMiningData = createServerFn({ method: "GET" })
