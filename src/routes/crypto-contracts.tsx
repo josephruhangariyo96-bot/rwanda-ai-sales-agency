@@ -41,7 +41,9 @@ function CryptoProviderDirectoryPage() {
     <>
       <PageHeader
         title="Crypto Harvest Hub — Provider Connections"
-        subtitle="Each member owns, funds and controls their own provider account. The agency does not buy pooled contracts or collect provider payments."
+        subtitle={
+          "Each member owns, funds and controls their own provider account. The agency does not buy pooled contracts or collect provider payments."
+        }
       />
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:py-14">
         <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
