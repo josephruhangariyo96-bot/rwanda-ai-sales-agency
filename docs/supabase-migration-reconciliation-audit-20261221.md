@@ -128,3 +128,30 @@ These figures mean the database structures exist, but there is not yet evidence 
 ## Current status
 
 Read-only inventory and privilege checks complete. SQL-body and historical migration mapping remain pending. The duplicate Vercel project was deleted by the user; keep the in-site module in the main project. Production migration history and user/payment data are intentionally unchanged.
+
+
+## Follow-up production read-only snapshot — 2026-12-28
+
+A fresh connector read on 2026-12-28 returned:
+
+- Supabase project status: `ACTIVE_HEALTHY`; PostgreSQL 17.
+- Production migration ledger: **154** records.
+- Main-branch migration directory: **167** SQL files.
+- The raw version strings differ because repository filenames and ledger versions use different timestamp/name conventions. A filename/version-only diff is not a valid list of unapplied migrations. The SQL-body mapping and live-schema reconciliation remain required; do not run migration repair or `db push`.
+- Public tables returned by the current inventory all have RLS enabled. This does not establish that every policy is correct or that every route has been tested.
+- Supabase health advisors returned **zero health lints**.
+- Security advisor returned:
+  - **7 INFO** `rls_enabled_no_policy` findings. The current table comments identify several as server-only stores (for example, device pairing challenges); confirm service-role-only access and grants rather than adding client policies blindly.
+  - **5 WARN** `anon_security_definer_function_executable` findings.
+  - **36 WARN** `authenticated_security_definer_function_executable` findings. These need function-by-function review of authorization guards and intended client use; blanket revocation could break legitimate workflows.
+  - **1 WARN** for leaked-password protection. This setting remains unchanged in accordance with the owner's prior instruction.
+- Current production Vercel deployment remains `READY` on main commit `3a76e34`; the latest 24-hour runtime-error query returned no runtime errors. This is not an end-to-end browser, payment, or mobile-network test.
+- A separate Vercel runtime-error query without the explicit team scope returned HTTP 403; the scoped query succeeded. No access settings were changed.
+
+### Provider model clarification
+
+The current approved candidate list is **BitFuFu, Bitdeer, NiceHash, and Mining Rig Rentals**, with each member owning their own provider account and contract. These are candidates only: no live integration or verified provider payout is established by this audit. Older references in the 2026-12-21 snapshot to ViaBTC, F2Pool, and AntPool are historical and superseded.
+
+### Safety decision remains unchanged
+
+This follow-up was read-only. No production migrations, schema, RLS policies, grants, auth settings, secrets, user roles, balances, rewards, payments, withdrawals, or deployments were modified. The audit PR remains unmerged.
