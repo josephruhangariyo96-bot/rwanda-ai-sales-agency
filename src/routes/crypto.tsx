@@ -1264,7 +1264,7 @@ function CryptoHubPage() {
           </ul>
           <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs font-medium">
             {
-              "Status: Nta provider integration yemejwe irakora ku banyamuryango. Buri munyamuryango akoresha konti ye bwite kuri BitFuFu, Bitdeer, NiceHash cyangwa Mining Rig Rentals. Metrics na rewards byemerwa ari uko byagenzuwe mu buryo bwigenga."
+              "Status: Nta provider integration yemejwe irakora ku banyamuryango. Izo provider ni candidates gusa, si providers zemejwe cyangwa zahujwe n'uru rubuga. Mbere yo gukoresha imwe, genzura ko yemera abakoresha bo mu Rwanda, KYC, amasezerano, fees, uburyo bwo kwishyura no kubikuza. Nta metrics cyangwa earnings byemejwe n'iyi dashboard kugeza habonetse gihamya yigenga."
             }
           </p>
         </article>
@@ -1285,7 +1285,7 @@ function CryptoHubPage() {
           </ul>
           <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs font-medium">
             {
-              "Status: Nta provider integration yemejwe irakora ku banyamuryango. Buri munyamuryango akoresha konti ye bwite kuri BitFuFu, Bitdeer, NiceHash cyangwa Mining Rig Rentals. Metrics na rewards byemerwa ari uko byagenzuwe mu buryo bwigenga."
+              "Status: Nta provider integration yemejwe irakora ku banyamuryango. Izo provider ni candidates gusa, si providers zemejwe cyangwa zahujwe n'uru rubuga. Mbere yo gukoresha imwe, genzura ko yemera abakoresha bo mu Rwanda, KYC, amasezerano, fees, uburyo bwo kwishyura no kubikuza. Nta metrics cyangwa earnings byemejwe n'iyi dashboard kugeza habonetse gihamya yigenga."
             }
           </p>
         </article>
