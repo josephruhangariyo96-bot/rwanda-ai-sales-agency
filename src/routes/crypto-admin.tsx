@@ -10,7 +10,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { pageHead } from "@/lib/seo";
 import { supabase } from "@/integrations/supabase/client";
-import { MiningProviderReadOnlyStatus } from "@/components/admin/MiningProviderReadOnlyStatus";
 import {
   createVerifiedReferralCommission,
   listCryptoAdminData,
@@ -70,7 +69,6 @@ function CryptoAdminPage() {
     | "audit"
     | "claims"
     | "ai"
-    | "mining"
   >("referrals");
   const dataQuery = useQuery<AdminData>({
     queryKey: ["crypto-admin-data"],
@@ -341,7 +339,6 @@ function CryptoAdminPage() {
             "opportunities",
             "claims",
             "ai",
-            "mining",
             "withdrawals",
             "wallets",
             "commissions",
@@ -826,7 +823,6 @@ function CryptoAdminPage() {
           )}
         </section>
       )}
-      {tab === "mining" && <MiningProviderReadOnlyStatus />}
       {tab === "ai" && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
