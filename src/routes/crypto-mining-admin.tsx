@@ -19,6 +19,7 @@ import {
   reviewMiningPayment,
   reviewMiningPurchaseRequest,
   updateMiningContractLifecycle,
+  MINING_PROVIDER_ALLOWLIST,
 } from "@/lib/crypto-mining.functions";
 import { pageHead } from "@/lib/seo";
 import { MiningControlSecurityPanel } from "@/components/admin/MiningControlSecurityPanel";
@@ -472,7 +473,15 @@ function MiningContractsAdminPage() {
         </p>
         <form onSubmit={(event) => void onCreateContract(event)} className="mt-5 space-y-5">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <Field name="provider_name" label="Provider legal name" required />
+            <div className="space-y-1">
+              <Label htmlFor="provider_name">Mining provider</Label>
+              <select id="provider_name" name="provider_name" required className={inputClass} defaultValue="">
+                <option value="" disabled>Select one of the four providers</option>
+                {MINING_PROVIDER_ALLOWLIST.map((provider) => (
+                  <option key={provider} value={provider}>{provider}</option>
+                ))}
+              </select>
+            </div>
             <Field name="title" label="Contract title" required />
             <Field name="mining_asset" label="Mining asset (e.g. BTC)" required />
             <Field name="network" label="Mining network" required />
