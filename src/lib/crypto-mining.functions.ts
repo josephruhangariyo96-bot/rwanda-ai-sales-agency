@@ -676,7 +676,7 @@ export const recordOwnerMiningPayoutEvidence = createServerFn({ method: "POST" }
     z
       .object({
         device_id: z.string().uuid().optional(),
-        provider: z.enum(["viabtc", "f2pool", "antpool", "other"]),
+        provider: z.enum(["other"]),
         amount: z.number().positive().max(1000000000),
         asset: z
           .string()
