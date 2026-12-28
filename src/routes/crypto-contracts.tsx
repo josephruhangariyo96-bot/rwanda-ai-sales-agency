@@ -111,9 +111,18 @@ function CryptoProviderDirectoryPage() {
               Confirm in writing that the provider accepts Rwanda residents and supports your
               chosen payout method.
             </li>
-            <li>Keep your provider password, API secret and recovery codes private. Never paste them into this website's notes or support messages.</li>
-            <li>When a secure, provider-approved account-link integration is released, connect only your own account using its documented least-privilege authorization.</li>
-            <li>Mining data and rewards will appear here only after the provider independently verifies them.</li>
+            <li>
+              Keep your provider password, API secret and recovery codes private. Never paste
+              them into this website's notes or support messages.
+            </li>
+            <li>
+              When a secure, provider-approved account-link integration is released, connect only
+              your own account using its documented least-privilege authorization.
+            </li>
+            <li>
+              Mining data and rewards will appear here only after the provider independently
+              verifies them.
+            </li>
           </ol>
           <p className="text-xs leading-5 text-muted-foreground">
             Provider account linking, live order creation, mining telemetry and payouts are not
