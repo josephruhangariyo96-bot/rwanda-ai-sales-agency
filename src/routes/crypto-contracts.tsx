@@ -50,10 +50,9 @@ function CryptoProviderDirectoryPage() {
             <h2 className="text-lg font-semibold">Member-owned provider model</h2>
           </div>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Open and verify your own account directly with a provider. Review
-            its terms, fees, identity checks, payout rules and Rwanda
-            availability before spending. Buy any service only inside your own
-            provider account.
+            {
+              "Open and verify your own account directly with a provider. Review its terms, fees, identity checks, payout rules and Rwanda availability before spending. Buy any service only inside your own provider account."
+            }
           </p>
         </section>
 
@@ -63,11 +62,9 @@ function CryptoProviderDirectoryPage() {
             <h2 className="font-semibold">Important eligibility notice</h2>
           </div>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Rwanda eligibility and the availability of each provider&apos;s
-            specific product have not yet been independently confirmed. These
-            links are provider candidates, not active integrations or
-            guarantees of earnings. Do not send money to the agency or to an
-            intermediary to buy mining contracts.
+            {
+              "Rwanda eligibility and the availability of each provider's specific product have not yet been independently confirmed. These links are provider candidates, not active integrations or guarantees of earnings. Do not send money to the agency or to an intermediary to buy mining contracts."
+            }
           </p>
         </section>
 
@@ -75,8 +72,7 @@ function CryptoProviderDirectoryPage() {
           <div>
             <h2 className="text-2xl font-bold">Official provider websites</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Compare products and check availability directly with each
-              provider.
+              {"Compare products and check availability directly with each provider."}
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -93,7 +89,7 @@ function CryptoProviderDirectoryPage() {
                     </p>
                   </div>
                   <span className="shrink-0 rounded-full border px-2 py-1 text-xs font-medium">
-                    Candidate only
+                    {"Candidate only"}
                   </span>
                 </div>
                 <a
@@ -102,7 +98,7 @@ function CryptoProviderDirectoryPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Visit official provider <ExternalLink className="size-4" />
+                  {"Visit official provider"} <ExternalLink className="size-4" />
                 </a>
               </article>
             ))}
@@ -113,42 +109,44 @@ function CryptoProviderDirectoryPage() {
           <h2 className="text-lg font-semibold">How member connections will work</h2>
           <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
             <li>
-              Create and verify your own provider account directly on its
-              official website.
+              {
+                "Create and verify your own provider account directly on its official website."
+              }
             </li>
             <li>
-              Confirm in writing that the provider accepts Rwanda residents and
-              supports your chosen payout method.
+              {
+                "Confirm in writing that the provider accepts Rwanda residents and supports your chosen payout method."
+              }
             </li>
             <li>
-              Keep your provider password, API secret and recovery codes
-              private. Never paste them into this website&apos;s notes or
-              support messages.
+              {
+                "Keep your provider password, API secret and recovery codes private. Never paste them into this website's notes or support messages."
+              }
             </li>
             <li>
-              When a secure, provider-approved account-link integration is
-              released, connect only your own account using its documented
-              least-privilege authorization.
+              {
+                "When a secure, provider-approved account-link integration is released, connect only your own account using its documented least-privilege authorization."
+              }
             </li>
             <li>
-              Mining data and rewards will appear here only after the provider
-              independently verifies them.
+              {
+                "Mining data and rewards will appear here only after the provider independently verifies them."
+              }
             </li>
           </ol>
           <p className="text-xs leading-5 text-muted-foreground">
-            Provider account linking, live order creation, mining telemetry and
-            payouts are not enabled yet. No hashrate, reward or balance is
-            simulated.
+            {
+              "Provider account linking, live order creation, mining telemetry and payouts are not enabled yet. No hashrate, reward or balance is simulated."
+            }
           </p>
         </section>
 
         <section className="rounded-2xl border p-5 sm:p-6">
           <h2 className="font-semibold">Profit and commission policy</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Commissions apply only to verified, realized net mining profit—not
-            deposits, contract principal, transfers, estimates or unverified
-            rewards. Without an eligible referrer: 20% platform and 80% member.
-            With an eligible referrer: 15% platform, 5% referrer and 80% member.
+            {
+              "Commissions apply only to verified, realized net mining profit—not deposits, contract principal, transfers, estimates or unverified rewards. Without an eligible referrer: 20% platform and 80% member. With an eligible referrer: 15% platform, 5% referrer and 80% member."
+            }
           </p>
         </section>
       </main>
