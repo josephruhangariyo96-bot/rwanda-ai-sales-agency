@@ -469,15 +469,12 @@ begin
   end if;
 
   v_scale := case when p_payout_currency = 'RWF' then 0 else 6 end;
-  v_referral_amount := case when v_referrer is null then 0 else round(p_source_profit_usd * 0.05, 8) end;
-  v_platform_amount := case when v_referrer is null then round(p_source_profit_usd * 0.20, 8) else round(p_source_profit_usd * 0.15, 8) end;
-  v_member_amount := round(p_source_profit_usd * 0.80, 8);
+  -- p_source_profit_usd is the member-owned share already allocated at settlement.
+  -- Owner/referrer commissions are not recalculated or created during withdrawal.
+  v_referral_amount := 0;
+  v_platform_amount := 0;
+  v_member_amount := p_source_profit_usd;
   v_payout_amount := round(v_member_amount * v_quote.rate, v_scale);
-
-  if v_platform_amount <= 0 then
-    raise exception 'Mining profit amount is too small to allocate a positive owner share'
-      using errcode = '22023';
-  end if;
   if v_payout_amount <= 0 then
     raise exception 'The converted member payout must be positive'
       using errcode = '22023';
@@ -499,15 +496,15 @@ begin
   )
   returning id into v_request_id;
 
-  v_remaining := p_source_profit_usd;
+  v_remaining := v_member_amount;
 
   -- Lock eligible settlements in stable order, then reserve only the unallocated remainder.
   for v_settlement in
-    select s.id, s.net_profit_usd, s.evidence_url
+    select s.id, s.member_profit_usd, s.evidence_url
     from public.crypto_mining_profit_settlements s
     where s.member_user_id = v_member
-      and s.net_profit_usd is not null
-      and s.net_profit_usd > 0
+      and s.member_profit_usd is not null
+      and s.member_profit_usd > 0
     order by s.verified_at, s.id
     for update
   loop
@@ -519,7 +516,7 @@ begin
     where a.profit_settlement_id = v_settlement.id
       and r.status in ('pending','approved','paid');
 
-    v_available := greatest(v_settlement.net_profit_usd - v_reserved, 0);
+    v_available := greatest(v_settlement.member_profit_usd - v_reserved, 0);
     if v_available > 0 then
       v_take := least(v_remaining, v_available);
       insert into public.crypto_mining_profit_withdrawal_allocations (
@@ -545,7 +542,7 @@ begin
     'crypto_mining_profit_withdrawal_requests', v_request_id::text,
     jsonb_build_object(
       'request_reference', p_request_reference,
-      'source_profit_usd', p_source_profit_usd,
+      'member_share_reserved_usd', v_member_amount,
       'referral_commission_usd', v_referral_amount,
       'platform_commission_usd', v_platform_amount,
       'member_profit_usd', v_member_amount,
@@ -568,119 +565,5 @@ begin
   );
 end;
 $function$;
-
-
--- Admin review only approves/rejects the request; rejection releases its reservation without touching commissions.
-CREATE OR REPLACE FUNCTION public.admin_review_crypto_mining_profit_withdrawal(p_withdrawal_request_id uuid, p_decision text, p_provider_payout_reference text DEFAULT NULL::text, p_payout_evidence_url text DEFAULT NULL::text, p_admin_note text DEFAULT NULL::text)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-declare
-  v_actor uuid := auth.uid();
-  v_request public.crypto_mining_profit_withdrawal_requests%rowtype;
-  v_reference text := btrim(coalesce(p_provider_payout_reference, ''));
-  v_evidence text := btrim(coalesce(p_payout_evidence_url, ''));
-begin
-  if v_actor is null
-    or not public.has_role(v_actor, 'admin'::public.app_role) then
-    raise exception 'Admin access required' using errcode = '42501';
-  end if;
-  if p_withdrawal_request_id is null
-    or p_decision is null
-    or p_decision not in ('approve','reject') then
-    raise exception 'Only approve or reject are currently permitted; paid requires independent provider verification'
-      using errcode = '22023';
-  end if;
-
-  select * into v_request
-  from public.crypto_mining_profit_withdrawal_requests
-  where id = p_withdrawal_request_id
-  for update;
-
-  if not found then
-    raise exception 'Mining withdrawal request not found' using errcode = 'P0002';
-  end if;
-
-  if v_request.member_user_id = v_actor then
-    raise exception 'Admins cannot review their own mining withdrawal requests' using errcode = '42501';
-  end if;
-
-  if p_decision = 'approve' then
-    if v_request.status = 'approved' then
-      return jsonb_build_object('ok', true, 'status', 'approved', 'idempotent_replay', true);
-    end if;
-    if v_request.status <> 'pending' then
-      raise exception 'Only pending mining withdrawals can be approved'
-        using errcode = '55000';
-    end if;
-
-    update public.crypto_mining_profit_withdrawal_requests
-    set status = 'approved', reviewed_by = v_actor, reviewed_at = now(),
-        admin_note = nullif(left(coalesce(p_admin_note,''),2000),'')
-    where id = v_request.id;
-
-  elsif p_decision = 'reject' then
-    if v_request.status = 'rejected' then
-      return jsonb_build_object('ok', true, 'status', 'rejected', 'idempotent_replay', true);
-    end if;
-    if v_request.status not in ('pending','approved') then
-      raise exception 'Only pending or approved mining withdrawals can be rejected'
-        using errcode = '55000';
-    end if;
-
-    update public.crypto_mining_profit_withdrawal_requests
-    set status = 'rejected', reviewed_by = v_actor, reviewed_at = now(),
-        admin_note = nullif(left(coalesce(p_admin_note,''),2000),'')
-    where id = v_request.id;
-
-  else
-    if v_request.status = 'paid'
-      and v_request.provider_payout_reference = v_reference
-      and v_request.payout_evidence_url = v_evidence then
-      return jsonb_build_object('ok', true, 'status', 'paid', 'idempotent_replay', true);
-    end if;
-    if v_request.status <> 'approved'
-      or length(v_reference) not between 3 and 180
-      or v_evidence !~ '^https://'
-      or length(v_evidence) not between 10 and 2000 then
-      raise exception 'Approved request, payout reference and HTTPS evidence are required'
-        using errcode = '22023';
-    end if;
-
-    update public.crypto_mining_profit_withdrawal_requests
-    set status = 'paid',
-        provider_payout_reference = v_reference,
-        payout_evidence_url = v_evidence,
-        paid_at = now(),
-        admin_note = nullif(left(coalesce(p_admin_note,''),2000),'')
-    where id = v_request.id;
-  end if;
-
-  insert into public.crypto_audit_events (
-    actor_user_id, action, target_type, target_id, metadata
-  ) values (
-    v_actor, 'mining_profit_withdrawal_' ||
-      case when p_decision = 'paid' then 'paid' else p_decision || 'd' end,
-    'crypto_mining_profit_withdrawal_requests', v_request.id::text,
-    jsonb_build_object(
-      'request_reference', v_request.request_reference,
-      'member_user_id', v_request.member_user_id,
-      'decision', p_decision,
-      'payout_currency', v_request.payout_currency,
-      'payout_amount', v_request.payout_amount,
-      'provider_payout_reference', case when p_decision = 'paid' then v_reference else null end
-    )
-  );
-
-  return jsonb_build_object(
-    'ok', true,
-    'withdrawal_request_id', v_request.id,
-    'status', case when p_decision = 'paid' then 'paid' else p_decision || 'd' end
-  );
-end;
-$function$;
-
 
 commit;
