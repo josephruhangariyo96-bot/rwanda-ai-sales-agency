@@ -13,7 +13,7 @@ import {
   reviewOwnerMiningPayoutEvidence,
 } from "@/lib/crypto-mining.functions";
 
-type Provider = "viabtc" | "f2pool" | "antpool" | "other";
+type Provider = "other";
 type OwnerMiningDevice = {
   id: string;
   device_label: string;
@@ -35,12 +35,7 @@ type OwnerMiningPayout = {
   status: string;
 };
 
-const providerLabel: Record<Provider, string> = {
-  viabtc: "ViaBTC",
-  f2pool: "F2Pool",
-  antpool: "AntPool",
-  other: "Other provider",
-};
+const providerLabel: Record<Provider, string> = { other: "Other provider" };
 
 export function OwnerPersonalMiningPanel() {
   const queryClient = useQueryClient();
@@ -245,10 +240,7 @@ export function OwnerPersonalMiningPanel() {
             name="provider"
             className="h-10 w-full rounded-md border bg-background px-3 text-sm"
           >
-            <option value="f2pool">F2Pool</option>
-            <option value="viabtc">ViaBTC</option>
-            <option value="antpool">AntPool</option>
-            <option value="other">Other</option>
+            <option value="other">Other provider</option>
           </select>
         </div>
         <div className="space-y-1">
@@ -303,7 +295,7 @@ export function OwnerPersonalMiningPanel() {
                   {device.device_label} {device.device_model ? "· " + device.device_model : ""}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {providerLabel[device.provider as Provider]} · {device.asset} /{device.algorithm}{" "}
+                  {providerLabel[device.provider as Provider] ?? "Legacy provider record"} · {device.asset} /{device.algorithm}{" "}
                   · Worker: {device.worker_name || "not set"}
                 </p>
               </div>
@@ -390,7 +382,7 @@ export function OwnerPersonalMiningPanel() {
                   {payout.amount} {payout.asset}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {providerLabel[payout.provider as Provider]} · Ref:{" "}
+                  {providerLabel[payout.provider as Provider] ?? "Legacy provider record"} · Ref:{" "}
                   {payout.provider_payout_reference}
                 </p>
                 {payout.transaction_hash ? (
