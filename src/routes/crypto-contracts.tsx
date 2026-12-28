@@ -107,7 +107,10 @@ function CryptoProviderDirectoryPage() {
             <li>Choose a provider and confirm that its services are available to you in Rwanda.</li>
             <li>Create and verify your own provider account, then review all costs and risks.</li>
             <li>Purchase and manage any contract directly with that provider, if you choose.</li>
-            <li>Mining data and rewards will appear here only after the provider independently verifies them.</li>
+            <li>
+              Mining data and rewards will appear here only after the provider independently verifies
+              them.
+            </li>
           </ol>
           <p className="mt-3 text-xs leading-5 text-muted-foreground">
             Provider account linking, live order creation, mining telemetry and payouts are not
