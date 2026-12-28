@@ -92,7 +92,9 @@ function CryptoProviderDirectoryPage() {
                       {provider.product}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full border px-2 py-1 text-xs font-medium">
+                  <span
+                    className="shrink-0 rounded-full border px-2 py-1 text-xs font-medium"
+                  >
                     Candidate only
                   </span>
                 </div>
