@@ -110,9 +110,7 @@ function CryptoProviderDirectoryPage() {
         </section>
 
         <section className="space-y-3 rounded-2xl border p-5 sm:p-6">
-          <h2 className="text-lg font-semibold">
-            How member connections will work
-          </h2>
+          <h2 className="text-lg font-semibold">How member connections will work</h2>
           <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
             <li>
               Create and verify your own provider account directly on its
