@@ -87,6 +87,27 @@ function UnifiedMiningCenterPage() {
           </div>
         </section>
 
+        <section className="rounded-2xl border p-5 sm:p-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-lg font-semibold">Admin personal mining stays separate</h2>
+              <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
+                The administrator keeps a separate personal mining workspace in the Admin Dashboard.
+                Admin devices, provider contracts, mining activity, rewards and payouts must use the
+                admin ledger and must never be mixed with member devices, balances, rewards or payouts.
+                Member commissions are accounted for separately under the verified net-profit rules.
+              </p>
+              <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                Admin personal mining is not member mining and does not create earnings until a real
+                provider or miner confirms hashrate and a payout is independently verified.
+              </p>
+            </div>
+            <Link to="/crypto-mining-admin" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border px-4 py-2 text-center text-sm font-semibold">
+              Open admin mining <ArrowRight className="ml-2 size-4" />
+            </Link>
+          </div>
+        </section>
+
         <section className="rounded-2xl border p-5">
           <h2 className="font-semibold">Verified activity, separate balances</h2>
           <p className="mt-2 text-sm text-muted-foreground">
