@@ -8,7 +8,11 @@ import {
 } from "react";
 import { DICTS, LANGS, type Dict, type Lang } from "./i18n-dict";
 
-type Ctx = { lang: Lang; t: Dict; setLang: (l: Lang) => void };
+type Ctx = {
+  lang: Lang;
+  t: Dict;
+  setLang: (l: Lang) => void;
+};
 const LangContext = createContext<Ctx>({
   lang: "en",
   t: DICTS.en,
