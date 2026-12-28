@@ -6,7 +6,12 @@ import { requireSupabaseFunctionAuth } from "@/lib/supabase-function-auth";
 import { assertModuleAccess } from "@/lib/module-access";
 import { publicClient } from "@/lib/public.server";
 
-export const MINING_PROVIDER_ALLOWLIST = ["BitFuFu", "Bitdeer", "NiceHash", "Mining Rig Rentals"] as const;
+export const MINING_PROVIDER_ALLOWLIST = [
+  "BitFuFu",
+  "Bitdeer",
+  "NiceHash",
+  "Mining Rig Rentals",
+] as const;
 
 type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 async function assertAdmin(ctx: Ctx) {
