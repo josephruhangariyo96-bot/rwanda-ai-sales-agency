@@ -6,6 +6,8 @@ import { requireSupabaseFunctionAuth } from "@/lib/supabase-function-auth";
 import { assertModuleAccess } from "@/lib/module-access";
 import { publicClient } from "@/lib/public.server";
 
+export const MINING_PROVIDER_ALLOWLIST = ["BitFuFu", "Bitdeer", "NiceHash", "Mining Rig Rentals"] as const;
+
 type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 async function assertAdmin(ctx: Ctx) {
   const { data, error } = await ctx.supabase.rpc("has_role", {
@@ -22,7 +24,7 @@ const httpsUrl = z
   .refine((value) => value.startsWith("https://"), "Use an HTTPS evidence URL.");
 const contractInput = z
   .object({
-    provider_name: z.string().trim().min(2).max(160),
+    provider_name: z.enum(MINING_PROVIDER_ALLOWLIST),
     title: z.string().trim().min(5).max(200),
     description: z.string().trim().min(20).max(5000),
     mining_asset: z
@@ -64,6 +66,7 @@ export const listActiveMiningContracts = createServerFn({ method: "GET" }).handl
     )
     .eq("status", "verified")
     .eq("is_active", true)
+    .in("provider_name", [...MINING_PROVIDER_ALLOWLIST])
     .order("created_at", { ascending: false });
   if (error) throw new Error("Mining offers could not be loaded.");
   return (data ?? []).map((row) => ({
