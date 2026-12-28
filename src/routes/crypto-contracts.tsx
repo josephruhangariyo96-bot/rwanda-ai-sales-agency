@@ -117,7 +117,10 @@ function CryptoProviderDirectoryPage() {
               When a secure, provider-approved account-link integration is released, connect only
               your own account using its documented least-privilege authorization.
             </li>
-            <li>Mining data and rewards will appear here only after the provider independently verifies them.</li>
+            <li>
+              Mining data and rewards will appear here only after the provider independently
+              verifies them.
+            </li>
           </ol>
           <p className="text-xs leading-5 text-muted-foreground">
             Provider account linking, live order creation, mining telemetry and payouts are not
