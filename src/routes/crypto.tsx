@@ -1282,10 +1282,7 @@ function CryptoHubPage() {
             <li>Huza konti ya pool na dashboard kugira ngo tubone metrics zemejwe.</li>
           </ul>
           <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs font-medium">
-            Status: Nta provider integration yemejwe irakora ku banyamuryango. Buri
-            munyamuryango akoresha konti ye bwite kuri BitFuFu, Bitdeer, NiceHash cyangwa
-            Mining Rig Rentals. Metrics na rewards byemerwa ari uko byagenzuwe mu buryo
-            bwigenga.
+            {"Status: Nta provider integration yemejwe irakora ku banyamuryango. Buri munyamuryango akoresha konti ye bwite kuri BitFuFu, Bitdeer, NiceHash cyangwa Mining Rig Rentals. Metrics na rewards byemerwa ari uko byagenzuwe mu buryo bwigenga."}
           </p>
         </article>
       </section>
