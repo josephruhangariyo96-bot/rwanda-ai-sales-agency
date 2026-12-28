@@ -67,7 +67,6 @@ export function OwnerPersonalMiningPanel() {
           device_label: String(values.get("device_label")),
           device_model: String(values.get("device_model") ?? ""),
           worker_name: String(values.get("worker_name") ?? ""),
-          pool_endpoint: String(values.get("pool_endpoint") ?? ""),
           hardware_evidence_url: String(values.get("hardware_evidence_url") ?? "") || undefined,
           provider_account_reference: String(values.get("provider_account_reference") ?? ""),
           notes: String(values.get("notes") ?? ""),
@@ -260,10 +259,6 @@ export function OwnerPersonalMiningPanel() {
         <div className="space-y-1">
           <Label>Worker name</Label>
           <Input name="worker_name" placeholder="worker01" />
-        </div>
-        <div className="space-y-1">
-          <Label>Pool endpoint</Label>
-          <Input name="pool_endpoint" placeholder="stratum endpoint" />
         </div>
         <div className="space-y-1">
           <Label>Provider account / subaccount</Label>
