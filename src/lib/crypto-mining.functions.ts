@@ -601,11 +601,10 @@ export const updateMiningContractLifecycle = createServerFn({ method: "POST" })
   });
 
 const ownerMiningDeviceInput = z.object({
-  provider: z.enum(["viabtc", "f2pool", "antpool", "other"]),
+  provider: z.enum(["other"]),
   device_label: z.string().trim().min(2).max(120),
   device_model: z.string().trim().max(160).optional(),
   worker_name: z.string().trim().max(160).optional(),
-  pool_endpoint: z.string().trim().max(300).optional(),
   hardware_evidence_url: httpsUrl.optional(),
   provider_account_reference: z.string().trim().max(180).optional(),
   notes: z.string().trim().max(1000).optional(),
@@ -676,7 +675,7 @@ export const recordOwnerMiningPayoutEvidence = createServerFn({ method: "POST" }
     z
       .object({
         device_id: z.string().uuid().optional(),
-        provider: z.enum(["viabtc", "f2pool", "antpool", "other"]),
+        provider: z.enum(["other"]),
         amount: z.number().positive().max(1000000000),
         asset: z
           .string()

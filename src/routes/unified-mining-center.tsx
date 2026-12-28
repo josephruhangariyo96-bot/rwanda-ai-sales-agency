@@ -180,73 +180,12 @@ function UnifiedMiningCenterPage() {
           <p className="rounded-xl border p-4 text-sm text-muted-foreground">
             Current status: free resources are testnet or faucet opportunities, not cash-paying mining jobs. Hosted providers below remain candidates until Rwanda eligibility, live hashrate delivery and a real payout are independently evidenced. Production has no recorded member mining settlements or payouts yet.
           </p>
-          <div className="space-y-3 rounded-xl border p-4">
-            <div>
-              <h3 className="font-semibold">Hosted mining providers to compare</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                These are public cloud/hosted-hashrate or hashrate-marketplace candidates, not approved offers. Rwanda account eligibility, live capacity, final price, contract terms and a successful test payout must be checked before any member is asked to pay. No earnings are guaranteed.
-              </p>
-            </div>
-            <div className="grid gap-3 md:grid-cols-2">
-              <article className="rounded-lg bg-muted/40 p-3">
-                <h4 className="font-semibold">BitFuFu — cloud hashrate / miner hosting</h4>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Publishes cloud-mining plans and miner-with-hosting listings. Its published S21XP
-                  listing shows 270 TH/s and a hosting fee of $0.068/kWh; that is a listing snapshot,
-                  not a profit estimate or confirmation of Rwanda availability.
-                </p>
-                <a href="https://www.bitfufu.com/" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Official BitFuFu site</a>
-                <span className="mt-2 block text-xs text-muted-foreground">Status: candidate. Rwanda is not named in BitFuFu's published cloud-hashrate restricted-country list, but that does not guarantee account/KYC approval. Verify before payment.</span>
-                <a href="https://www.bitfufu.com/" target="_blank" rel="noreferrer" className="mt-2 inline-flex rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">Open provider to register / check access</a>
-              </article>
-              <article className="rounded-lg bg-muted/40 p-3">
-                <h4 className="font-semibold">Bitdeer — cloud hashrate plans</h4>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Publishes BTC hashrate plans with separate hashrate and electricity/operations fees.
-                  Some plans are limited or sold out; confirm a currently purchasable plan and all
-                  recurring fees before comparing returns.
-                </p>
-                <a href="https://www.bitdeer.com/cloud-mining" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Official Bitdeer cloud mining</a>
-                <span className="mt-2 block text-xs text-muted-foreground">Status: candidate. Bitdeer's product restrictions are not exhaustive; confirm Rwanda cloud-mining access with support/KYC before payment.</span>
-                <a href="https://www.bitdeer.com/cloud-mining" target="_blank" rel="noreferrer" className="mt-2 inline-flex rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">Open cloud plans / check access</a>
-              </article>
-              <article className="rounded-lg bg-muted/40 p-3">
-                <h4 className="font-semibold">NiceHash — hashrate marketplace</h4>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Marketplace for buying/selling hashrate, not a fixed hosted-mining contract. Requires
-                  pool configuration and careful price/fee/profitability checks; intended for experienced
-                  users, not a guaranteed-earnings offer.
-                </p>
-                <a href="https://www.nicehash.com/" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Official NiceHash site</a>
-                <span className="mt-2 block text-xs text-muted-foreground">Status: advanced candidate. Full KYC is required; country and product eligibility must be confirmed.</span>
-                <a href="https://www.nicehash.com/my/register" target="_blank" rel="noreferrer" className="mt-2 inline-flex rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">Open NiceHash registration</a>
-              </article>
-              <article className="rounded-lg bg-muted/40 p-3">
-                <h4 className="font-semibold">ECOS — cloud mining & miner hosting</h4>
-                <p className="mt-1 text-sm text-muted-foreground">Offers BTC cloud-mining contracts and hosting-related services. Check live contract duration, service charges, payout threshold, cancellation terms and country eligibility on the official site.</p>
-                <a href="https://ecos.am/" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Official ECOS site</a>
-                <span className="mt-2 block text-xs text-muted-foreground">Status: candidate. Rwanda access, KYC and currently available contracts have not been verified by this agency.</span>
-                <a href="https://ecos.am/" target="_blank" rel="noreferrer" className="mt-2 inline-flex rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">Open ECOS / check access</a>
-              </article>
-              <article className="rounded-lg bg-muted/40 p-3">
-                <h4 className="font-semibold">Mining Rig Rentals — on-demand hashrate marketplace</h4>
-                <p className="mt-1 text-sm text-muted-foreground">Marketplace where renters choose listed mining rigs, algorithm and pool destination. This is short-term rented hashrate from marketplace sellers, not a fixed cloud-mining contract; compare rig delivery, rental price, accepted shares and pool payout rules.</p>
-                <a href="https://www.miningrigrentals.com/" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Official Mining Rig Rentals</a>
-                <span className="mt-2 block text-xs text-muted-foreground">Status: marketplace candidate. Rwanda account/payment eligibility and live SHA-256 rig inventory have not been verified by this agency. Rental profitability is not guaranteed.</span>
-                <a href="https://www.miningrigrentals.com/register" target="_blank" rel="noreferrer" className="mt-2 inline-flex rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">Open marketplace / check access</a>
-              </article>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Members can open the official provider pages above now to create or check their own accounts.
-              This is an external provider hand-off, not an in-app purchase or connected API. Do not send
-              money until the provider confirms Rwanda eligibility, exact order terms and total cost.
-              The agency does not collect provider passwords or member deposits through these links.
-            </p>
-            <p className="text-xs text-muted-foreground">
-              A provider is promoted to Verified only after legal identity, Rwanda eligibility, live
-              hashrate delivery, complete fees, payout threshold/schedule, withdrawal test and refund
-              terms are independently evidenced. A mining pool is not itself a hosted-hashrate contract.
-            </p>
+          <div className="rounded-xl border p-4 text-sm text-muted-foreground">
+            Pool-specific setup and API connections have been removed from this dashboard.
+            Members should not enter pool credentials, API keys, worker passwords or payout
+            details here. Mining remains unavailable until a separately reviewed provider
+            integration, compatible hardware or verified hashrate source, and legal approval
+            are established.
           </div>
         </section>
 
