@@ -1284,7 +1284,12 @@ function CryptoHubPage() {
             <li>Shyiramo pool URL na worker details muri miner; ntushyiremo wallet private key.</li>
             <li>Huza konti ya pool na dashboard kugira ngo tubone metrics zemejwe.</li>
           </ul>
-          <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs font-medium">Status: Nta provider integration yemejwe irakora ku banyamuryango. Buri munyamuryango akoresha konti ye bwite kuri BitFuFu, Bitdeer, NiceHash cyangwa Mining Rig Rentals. Metrics na rewards byemerwa ari uko byagenzuwe mu buryo bwigenga.</p>
+          <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs font-medium">
+            Status: Nta provider integration yemejwe irakora ku banyamuryango.
+            Buri munyamuryango akoresha konti ye bwite kuri BitFuFu, Bitdeer,
+            NiceHash cyangwa Mining Rig Rentals. Metrics na rewards byemerwa
+            ari uko byagenzuwe mu buryo bwigenga.
+          </p>
         </article>
       </section>
       <section className="mt-10 grid gap-6 lg:grid-cols-2">
