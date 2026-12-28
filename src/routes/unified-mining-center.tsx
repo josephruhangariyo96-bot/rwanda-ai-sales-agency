@@ -180,6 +180,22 @@ function UnifiedMiningCenterPage() {
           <p className="rounded-xl border p-4 text-sm text-muted-foreground">
             Current status: free resources are testnet or faucet opportunities, not cash-paying mining jobs. Hosted providers below remain candidates until Rwanda eligibility, live hashrate delivery and a real payout are independently evidenced. Production has no recorded member mining settlements or payouts yet.
           </p>
+          <div className="rounded-xl border p-5">
+            <h3 className="font-semibold">Selected mining providers</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Only these four providers are retained in the mining contract catalogue:
+            </p>
+            <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+              <li className="rounded-lg border p-3">BitFuFu</li>
+              <li className="rounded-lg border p-3">Bitdeer</li>
+              <li className="rounded-lg border p-3">NiceHash</li>
+              <li className="rounded-lg border p-3">Mining Rig Rentals</li>
+            </ul>
+            <p className="mt-3 text-xs text-muted-foreground">
+              These are approved candidate names, not active integrations. Rwanda access, current offers,
+              fees, live hashrate and payout capability must be verified separately before any member pays.
+            </p>
+          </div>
           <div className="rounded-xl border p-4 text-sm text-muted-foreground">
             Pool-specific setup and API connections have been removed from this dashboard.
             Members should not enter pool credentials, API keys, worker passwords or payout
