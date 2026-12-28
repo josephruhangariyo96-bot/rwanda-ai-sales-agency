@@ -102,9 +102,9 @@ function UnifiedMiningCenterPage() {
                 provider or miner confirms hashrate and a payout is independently verified.
               </p>
             </div>
-            <Link to="/crypto-mining-admin" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border px-4 py-2 text-center text-sm font-semibold">
-              Open admin mining <ArrowRight className="ml-2 size-4" />
-            </Link>
+            <p className="text-sm font-medium sm:max-w-48 sm:text-right">
+              Access: Admin Dashboard → Personal Mining
+            </p>
           </div>
         </section>
 
