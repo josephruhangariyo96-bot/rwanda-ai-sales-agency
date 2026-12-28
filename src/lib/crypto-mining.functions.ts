@@ -165,7 +165,11 @@ export const submitMiningPaymentProof = createServerFn({ method: "POST" })
         payer_momo_number: z.string().trim().min(8).max(32).optional(),
         transaction_reference: z.string().trim().min(6).max(200).optional(),
         crypto_network: z.literal("TRC20").optional(),
-        tx_hash: z.string().trim().regex(/^[A-Fa-f0-9]{64}$/).optional(),
+        tx_hash: z
+          .string()
+          .trim()
+          .regex(/^[A-Fa-f0-9]{64}$/)
+          .optional(),
       })
       .parse(value),
   )
