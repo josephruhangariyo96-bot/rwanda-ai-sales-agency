@@ -133,10 +133,11 @@ function CryptoProviderDirectoryPage() {
         <section className="rounded-2xl border p-5 sm:p-6">
           <h2 className="font-semibold">Profit and commission policy</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Commissions apply only to independently verified, realized net mining profit—not
-            deposits, contract principal, transfers, estimates or unverified rewards. Without an
-            eligible referrer: 20% platform and 80% member. With an eligible referrer: 15% platform,
-            5% referrer and 80% member.
+            Commissions apply only to independently verified, realized net mining
+            profit—not deposits, contract principal, transfers, estimates or
+            unverified rewards. Without an eligible referrer: 20% platform and 80%
+            member. With an eligible referrer: 15% platform, 5% referrer and 80%
+            member.
           </p>
         </section>
       </main>
