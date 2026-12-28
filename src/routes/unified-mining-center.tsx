@@ -186,10 +186,18 @@ function UnifiedMiningCenterPage() {
               Only these four providers are retained in the mining contract catalogue:
             </p>
             <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-              <li className="rounded-lg border p-3">BitFuFu</li>
-              <li className="rounded-lg border p-3">Bitdeer</li>
-              <li className="rounded-lg border p-3">NiceHash</li>
-              <li className="rounded-lg border p-3">Mining Rig Rentals</li>
+              <li className="rounded-lg border p-3">
+                <a href="https://www.bitfufu.com/" target="_blank" rel="noreferrer" className="font-medium underline underline-offset-4">BitFuFu — Official website</a>
+              </li>
+              <li className="rounded-lg border p-3">
+                <a href="https://www.bitdeer.com/" target="_blank" rel="noreferrer" className="font-medium underline underline-offset-4">Bitdeer — Official website</a>
+              </li>
+              <li className="rounded-lg border p-3">
+                <a href="https://www.nicehash.com/" target="_blank" rel="noreferrer" className="font-medium underline underline-offset-4">NiceHash — Official website</a>
+              </li>
+              <li className="rounded-lg border p-3">
+                <a href="https://www.miningrigrentals.com/" target="_blank" rel="noreferrer" className="font-medium underline underline-offset-4">Mining Rig Rentals — Official website</a>
+              </li>
             </ul>
             <p className="mt-3 text-xs text-muted-foreground">
               These are approved candidate names, not active integrations. Rwanda access, current offers,
