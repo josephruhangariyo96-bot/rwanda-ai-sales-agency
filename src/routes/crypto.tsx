@@ -1263,7 +1263,9 @@ function CryptoHubPage() {
             <li>Niba nta mobile miner yemewe ihari, koresha opportunities/rewards tracker gusa.</li>
           </ul>
           <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs font-medium">
-            Status: Mobile mining provider ntirahuzwa. Nta hashrate cyangwa earnings by'ibihimbano.
+            {
+              "Status: Nta provider integration yemejwe irakora ku banyamuryango. Izo provider ni candidates gusa, si providers zemejwe cyangwa zahujwe n'uru rubuga. Mbere yo gukoresha imwe, genzura ko yemera abakoresha bo mu Rwanda, KYC, amasezerano, fees, uburyo bwo kwishyura no kubikuza. Nta metrics cyangwa earnings byemejwe n'iyi dashboard kugeza habonetse gihamya yigenga."
+            }
           </p>
         </article>
         <article className="rounded-2xl border bg-card p-5">
@@ -1282,8 +1284,9 @@ function CryptoHubPage() {
             <li>Huza konti ya pool na dashboard kugira ngo tubone metrics zemejwe.</li>
           </ul>
           <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs font-medium">
-            Status: F2Pool read-only metrics ziraboneka kuri admin integration; member-specific
-            miner connection iracyategurwa.
+            {
+              "Status: Nta provider integration yemejwe irakora ku banyamuryango. Izo provider ni candidates gusa, si providers zemejwe cyangwa zahujwe n'uru rubuga. Mbere yo gukoresha imwe, genzura ko yemera abakoresha bo mu Rwanda, KYC, amasezerano, fees, uburyo bwo kwishyura no kubikuza. Nta metrics cyangwa earnings byemejwe n'iyi dashboard kugeza habonetse gihamya yigenga."
+            }
           </p>
         </article>
       </section>
