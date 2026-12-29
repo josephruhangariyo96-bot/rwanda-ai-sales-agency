@@ -32,7 +32,7 @@ select ok(
 );
 
 select ok(
-  not exists (
+  exists (
     select 1 from pg_trigger t
     join pg_class c on c.oid=t.tgrelid
     join pg_namespace n on n.oid=c.relnamespace
@@ -40,8 +40,14 @@ select ok(
       and c.relname='crypto_mining_profit_settlements'
       and t.tgname='crypto_mining_profit_owner_commission'
       and not t.tgisinternal
-  ),
-  'profit settlement does not post commission or member wallet credit early'
+  )
+  and position('insert into public.owner_commission_ledger' in lower(pg_get_functiondef(
+    'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
+  ))) > 0
+  and position('wallet_ledger' in lower(pg_get_functiondef(
+    'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
+  ))) = 0,
+  'verified settlement allocates commission once without an early general-wallet credit'
 );
 
 select ok(
