@@ -1,7 +1,14 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { AlertTriangle, ArrowLeft, CircleDollarSign, FileCheck2, Users, Wallet } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CircleDollarSign,
+  FileCheck2,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { listAdminMiningData } from "@/lib/crypto-mining.functions";
@@ -83,7 +90,11 @@ function MiningContractsAdminPage() {
     { label: "Historical contract records", value: data.contracts.length, icon: FileCheck2 },
     { label: "Legacy requests (read-only)", value: data.requests.length, icon: Users },
     { label: "Legacy payment records", value: data.payments.length, icon: Wallet },
-    { label: "Historical platform revenue records", value: money(totalRevenue), icon: CircleDollarSign },
+    {
+      label: "Historical platform revenue records",
+      value: money(totalRevenue),
+      icon: CircleDollarSign,
+    },
     { label: "Member devices", value: data.devices.length, icon: Users },
     { label: "Verified opportunity claims", value: verifiedClaims, icon: FileCheck2 },
   ];
