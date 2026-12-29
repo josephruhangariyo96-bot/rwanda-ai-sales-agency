@@ -63,19 +63,13 @@ select ok(
 );
 
 select ok(
-  position('email_confirmed_at' in lower(pg_get_functiondef(
+  position('provider-authenticated mining settlement is not configured' in lower(pg_get_functiondef(
     'public.admin_record_crypto_mining_profit_settlement(uuid,text,numeric,numeric,text)'::regprocedure
   ))) > 0
-  and position('deleted_at' in lower(pg_get_functiondef(
+  and position('insert into public.crypto_mining_profit_settlements' in lower(pg_get_functiondef(
     'public.admin_record_crypto_mining_profit_settlement(uuid,text,numeric,numeric,text)'::regprocedure
-  ))) > 0
-  and position('banned_until' in lower(pg_get_functiondef(
-    'public.admin_record_crypto_mining_profit_settlement(uuid,text,numeric,numeric,text)'::regprocedure
-  ))) > 0
-  and position('crypto_referral_codes' in lower(pg_get_functiondef(
-    'public.admin_record_crypto_mining_profit_settlement(uuid,text,numeric,numeric,text)'::regprocedure
-  ))) > 0,
-  'settlement RPC uses the same active-referrer predicate'
+  ))) = 0,
+  'cash settlement RPC remains fail-closed until provider-authenticated evidence exists'
 );
 
 select ok(
