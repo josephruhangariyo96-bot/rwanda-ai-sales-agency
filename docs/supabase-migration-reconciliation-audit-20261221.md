@@ -155,7 +155,6 @@ The current approved candidate list is **BitFuFu, Bitdeer, NiceHash, and Mining 
 
 This follow-up was read-only. No production migrations, schema, RLS policies, grants, auth settings, secrets, user roles, balances, rewards, payments, withdrawals, or deployments were modified. The audit PR remains unmerged.
 
-
 ## Cross-module release gate snapshot — 2026-12-28
 
 This section consolidates the current release evidence across the single
