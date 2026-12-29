@@ -1,6 +1,8 @@
+<!-- prettier-ignore-start -->
+
 # Crypto Harvest Hub — provider onboarding (member-owned model)
 
-Last reviewed: 2026-12-28. This is an engineering and due-diligence checklist, not an endorsement of any supplier or proof of an active integration.
+Last reviewed: 2026-12-29. This is an engineering and due-diligence checklist, not an endorsement of any supplier or proof of an active integration.
 
 ## Owner-approved operating model
 
@@ -89,3 +91,57 @@ Keep owner personal mining, member-owned provider contracts, provider telemetry,
 - The live provider connection remains disabled until the relevant acceptance tests and independent payout evidence pass.
 
 Until all gates pass, each provider status must remain `CANDIDATE_UNVERIFIED` or `SANDBOX_ONLY`. This document does not authorize production migrations, secret changes, provider purchases, member charges, wallet operations, or payouts.
+
+## Provider-specific evidence review — 2026-12-29
+
+This review records what official public provider material does and does not establish. It does not establish that a Rwanda resident has passed KYC or can purchase a particular product. Obtain written confirmation from each provider for the exact product, country, payout route, and account type before enabling a live connection.
+
+### BitFuFu
+
+- Official restricted-country guidance lists restrictions for cloud hashrate and other services; Rwanda is not named in the published list reviewed on 2026-12-29.
+- BitFuFu also states that restricted-person scope is not exhaustive and includes internal compliance and sanctions restrictions.
+- Individual KYC is required; unverified accounts cannot trade. KYC may require government ID and recent proof of address.
+- Result: retain as `CANDIDATE_UNVERIFIED`. Absence from a published restricted list is not written Rwanda approval.
+
+Official references:
+- https://help.bitfufu.com/en/article/which-country-users-are-currently-not-supported-1pw3jbb/
+- https://help.bitfufu.com/en/article/kyc-levels-and-benefits-qr1osl/
+- https://help.bitfufu.com/en/article/how-to-complete-the-kyc-verification-1gdo5s5/
+
+### Bitdeer
+
+- Official restricted-person guidance says its lists are non-exhaustive and that restrictions vary by product; cloud-mining availability is subject to additional regional restrictions and compliance review.
+- The public material reviewed does not positively confirm Rwanda eligibility for a specific cloud-hashrate product or payout method.
+- Result: retain as `CANDIDATE_UNVERIFIED`; request written confirmation for Rwanda, product, KYC, and payout eligibility.
+
+Official reference:
+- https://bitdeersupport.zendesk.com/hc/en-us/articles/4407184504077-Who-can-t-use-our-service-at-the-moment
+
+### NiceHash
+
+- Official API documentation provides a TEST environment on testnet and a separate PRODUCTION API domain. Testnet orders and balances are not real mining or withdrawable income.
+- API keys have granular permissions, including separate permissions for viewing wallet data, placing hashpower orders, managing pools/rigs, and withdrawals. Start with read-only permissions only; never request withdrawal or order-placement permissions for an initial integration.
+- NiceHash states KYC is mandatory for users, and its cloud-mining terms require KYC and enabled 2FA for VMM. Product availability, Rwanda eligibility, and the member's ability to receive payouts still require direct confirmation.
+- Result: retain as `SANDBOX_ONLY` for a documented testnet/read-only technical evaluation, and `CANDIDATE_UNVERIFIED` for production. Do not represent testnet activity as income.
+
+Official references:
+- https://www.nicehash.com/docs/
+- https://www.nicehash.com/support/general-help/kyc/what-is-kyc
+- https://www.nicehash.com/legal-privacy/terms
+
+### Mining Rig Rentals
+
+- Official API documentation exists, but its published reseller/broker policies make the account holder the renter/reseller of record, place customer payment and legal responsibilities on that business, and prohibit using MRR as a pass-through payment processor or withdrawing to third-party/fourth-party wallets.
+- This reseller structure is not equivalent to each member independently owning and funding their own provider account. Do not use one agency account to pool member funds, create member balances backed by the agency account, or distribute MRR withdrawals to members.
+- Result: keep `CANDIDATE_UNVERIFIED` and do not integrate a reseller/agency-mediated flow. A member's own direct account may be considered only after MRR confirms the exact member-owned use case and payout arrangement in writing.
+
+Official references:
+- https://www.miningrigrentals.com/helpcenter/User-Account/117
+- https://www.miningrigrentals.com/helpcenter/User-Account/123
+- https://www.miningrigrentals.com/apidocv2
+
+### Release decision
+
+No provider is approved for live Rwanda member mining or agency-mediated payouts by this public-source review. Continue only with public discovery and safe read-only/testnet evaluation. Production activation requires written provider confirmation, secure member-owned authorization, Rwanda legal review, end-to-end ownership/isolation tests, authenticated reward events, and independent payout reconciliation.
+
+<!-- prettier-ignore-end -->
