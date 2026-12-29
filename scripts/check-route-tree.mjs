@@ -30,6 +30,7 @@ const requiredRoutes = [
   { path: "/daily-morning", route: "DailyMorningRoute" },
   { path: "/jobs-careers", route: "JobsCareersRoute" },
   { path: "/mining-memberships", route: "MiningMembershipsRoute" },
+  { path: "/status", route: "StatusRoute" },
   { path: "/unified-mining-center", route: "UnifiedMiningCenterRoute" },
   // Authenticated destinations must also remain registered.
   { path: "/admin", route: "AdminRoute" },
