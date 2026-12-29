@@ -5,12 +5,7 @@
 export type DesktopPlatform = "windows" | "macos" | "linux";
 
 export type MinerLifecycleState =
-  | "idle"
-  | "starting"
-  | "running"
-  | "stopping"
-  | "stopped"
-  | "error";
+  "idle" | "starting" | "running" | "stopping" | "stopped" | "error";
 
 export type ResourceLimits = {
   maxCpuPercent: number;
@@ -44,11 +39,7 @@ export interface DesktopCredentialVault {
 
 export interface VisibleMinerAdapter {
   getSnapshot(): Promise<LocalMinerSnapshot>;
-  start(config: {
-    pool: string;
-    workerName: string;
-    limits: ResourceLimits;
-  }): Promise<void>;
+  start(config: { pool: string; workerName: string; limits: ResourceLimits }): Promise<void>;
   stop(): Promise<void>;
 }
 
@@ -113,10 +104,7 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
   if (unpaidBalance !== null && typeof unpaidBalance !== "string") {
     throw new Error("Invalid unpaid balance.");
   }
-  if (
-    typeof unpaidBalance === "string" &&
-    !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(unpaidBalance)
-  ) {
+  if (typeof unpaidBalance === "string" && !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(unpaidBalance)) {
     throw new Error("Invalid unpaid balance.");
   }
 
