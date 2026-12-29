@@ -7,9 +7,9 @@ describe("Daily Morning provider failure classification", () => {
       name: "TimeoutError",
     });
 
-    expect(
-      providerFailure("GDELT", { status: "rejected", reason: timeout }),
-    ).toBe("GDELT: timeout");
+    expect(providerFailure("GDELT", { status: "rejected", reason: timeout })).toBe(
+      "GDELT: timeout",
+    );
   });
 
   it("records HTTP status codes without exposing response bodies", () => {
@@ -38,8 +38,8 @@ describe("Daily Morning provider failure classification", () => {
   });
 
   it("distinguishes an empty successful response from a rejected provider", () => {
-    expect(
-      providerFailure("GDELT", { status: "fulfilled", value: [] }),
-    ).toBe("GDELT: no_valid_articles");
+    expect(providerFailure("GDELT", { status: "fulfilled", value: [] })).toBe(
+      "GDELT: no_valid_articles",
+    );
   });
 });
