@@ -1,0 +1,100 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const routePath = resolve(process.cwd(), "src/routes/crypto-contracts.tsx");
+const functionsPath = resolve(process.cwd(), "src/lib/crypto-mining.functions.ts");
+const adminPath = resolve(process.cwd(), "src/routes/crypto-mining-admin.tsx");
+const routeSource = readFileSync(routePath, "utf8");
+const functionsSource = readFileSync(functionsPath, "utf8");
+const adminSource = readFileSync(adminPath, "utf8");
+const route = routeSource.replace(/\s+/g, " ");
+
+describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
+  it("lists retained provider candidates and Rwanda caveats", () => {
+    expect(route).toContain("BitFuFu");
+    expect(route).toContain("Bitdeer");
+    expect(route).toContain("NiceHash");
+    expect(route).toContain("Mining Rig Rentals");
+    expect(route).toContain("Candidate only");
+    expect(route).toContain("Rwanda eligibility");
+    expect(route).toContain("not active integrations");
+    expect(route).toContain("Rwanda eligibility, member API linking and live payouts not verified");
+    expect(route).toContain("Testnet is not real mining");
+    expect(route).toContain("written clarification is required");
+  });
+
+  it("preserves read-only member mining request and payment history", () => {
+    expect(route).toContain("My previous mining requests");
+    expect(route).toContain("listMyMiningRequests");
+    expect(route).toContain("Historical payment status");
+    expect(route).toContain("my-crypto-mining-requests");
+    expect(functionsSource).toContain('.eq("user_id", context.userId)');
+  });
+
+  it("does not include excluded providers", () => {
+    expect(routeSource).not.toContain("ViaBTC");
+    expect(routeSource).not.toContain("F2Pool");
+    expect(routeSource).not.toContain("AntPool");
+    expect(functionsSource).not.toContain("ViaBTC");
+    expect(functionsSource).not.toContain("F2Pool");
+    expect(functionsSource).not.toContain("AntPool");
+  });
+
+  it("does not simulate mining activity", () => {
+    expect(route).toContain("No hashrate, reward or balance is simulated");
+  });
+
+  it("fails closed on agency-mediated mining actions", () => {
+    const purchase = functionsSource.indexOf("export const createMiningPurchaseRequest");
+    const payment = functionsSource.indexOf("export const submitMiningPaymentProof");
+    const admin = functionsSource.indexOf("export const listAdminMiningData");
+    expect(purchase).toBeGreaterThanOrEqual(0);
+    expect(payment).toBeGreaterThan(purchase);
+    expect(admin).toBeGreaterThan(payment);
+    const purchaseHandler = functionsSource.slice(purchase, payment);
+    const paymentHandler = functionsSource.slice(payment, admin);
+    expect(purchaseHandler).toContain("Agency-mediated mining purchases are disabled");
+    expect(paymentHandler).toContain("Agency mining-contract payment collection is disabled");
+    expect(purchaseHandler).not.toContain(".insert(");
+    expect(paymentHandler).not.toContain(".insert(");
+  });
+
+  it("does not expose the disabled agency-mediated self-purchase workflow to admins", () => {
+    expect(adminSource).toContain("Member-owned provider model");
+    expect(adminSource).toContain(
+      "Agency-mediated mining purchases and payment-proof submissions are disabled",
+    );
+    expect(adminSource).not.toContain("Admin self-purchase — mining contracts");
+    expect(adminSource).not.toContain("Submit my mining purchase request");
+    expect(adminSource).not.toContain("admin-own-mining-offers");
+  });
+
+  it("keeps legacy agency-managed contract, payment and activation writes disabled", () => {
+    const writeExports = [
+      ["export const createMiningContract", "export const reviewMiningContract"],
+      ["export const reviewMiningContract", "export const reviewMiningPurchaseRequest"],
+      ["export const reviewMiningPurchaseRequest", "export const reviewMiningPayment"],
+      ["export const reviewMiningPayment", "export const updateMiningContractLifecycle"],
+      ["export const updateMiningContractLifecycle", "const ownerMiningDeviceInput"],
+    ];
+
+    for (const [startMarker, endMarker] of writeExports) {
+      const start = functionsSource.indexOf(startMarker);
+      const end = functionsSource.indexOf(endMarker, start + startMarker.length);
+      expect(start).toBeGreaterThanOrEqual(0);
+      expect(end).toBeGreaterThan(start);
+      const endpoint = functionsSource.slice(start, end);
+      expect(endpoint).toContain(".handler(async () => {");
+      expect(endpoint).toContain("throw new Error(");
+      expect(endpoint).not.toContain(".insert(");
+      expect(endpoint).not.toContain(".update(");
+    }
+  });
+
+  it("discloses verified net-profit commissions", () => {
+    expect(route).toContain("verified, realized net mining profit");
+    expect(route).toContain("15% platform, 5% referrer and 80%");
+    expect(route).toContain("Buy any service only inside your own provider account");
+  });
+});
