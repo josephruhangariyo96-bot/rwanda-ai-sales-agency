@@ -66,9 +66,7 @@ export interface DesktopCompanionAdapter {
 }
 
 /** Validate metrics received from an authenticated provider API before displaying them. */
-export function validatePoolConfirmedSnapshot(
-  value: unknown,
-): PoolConfirmedSnapshot {
+export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnapshot {
   if (!value || typeof value !== "object") {
     throw new Error("Provider telemetry is missing.");
   }
