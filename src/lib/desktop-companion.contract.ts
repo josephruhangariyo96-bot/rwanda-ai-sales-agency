@@ -68,52 +68,82 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
   }
 
   const data = value as Record<string, unknown>;
-  const validProvider =
-    typeof data.provider === "string" && /^[a-z0-9][a-z0-9_-]{1,39}$/.test(data.provider);
-  const validAsset = typeof data.asset === "string" && /^[A-Z0-9]{2,12}$/.test(data.asset);
-  const validWorker =
-    typeof data.workerName === "string" &&
-    data.workerName.trim().length > 0 &&
-    data.workerName.length <= 120;
-  const validHashrate =
-    data.acceptedHashrate === null ||
-    (typeof data.acceptedHashrate === "number" &&
-      Number.isFinite(data.acceptedHashrate) &&
-      data.acceptedHashrate >= 0);
-  const validHashrateUnit =
-    data.hashrateUnit === null ||
-    (typeof data.hashrateUnit === "string" &&
-      data.hashrateUnit.trim().length > 0 &&
-      data.hashrateUnit.length <= 16);
-  const validBalance =
-    data.unpaidBalance === null ||
-    (typeof data.unpaidBalance === "string" &&
-      /^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(data.unpaidBalance));
-  const validCurrency =
-    data.currency === null ||
-    (typeof data.currency === "string" && /^[A-Z0-9]{2,12}$/.test(data.currency));
-  const validTimestamp =
-    typeof data.observedAt === "string" &&
-    !Number.isNaN(Date.parse(data.observedAt)) &&
-    new Date(data.observedAt).toISOString() === data.observedAt;
+  const provider = data.provider;
+  if (typeof provider !== "string" || !/^[a-z0-9][a-z0-9_-]{1,39}$/.test(provider)) {
+    throw new Error("Invalid provider identifier.");
+  }
 
-  if (!validProvider) throw new Error("Invalid provider identifier.");
-  if (!validAsset) throw new Error("Invalid provider asset.");
-  if (!validWorker) throw new Error("Invalid provider worker name.");
-  if (!validHashrate) throw new Error("Invalid accepted hashrate.");
-  if (!validHashrateUnit) throw new Error("Invalid hashrate unit.");
-  if (!validBalance) throw new Error("Invalid unpaid balance.");
-  if (!validCurrency) throw new Error("Invalid balance currency.");
-  if (!validTimestamp) throw new Error("Invalid telemetry timestamp.");
+  const asset = data.asset;
+  if (typeof asset !== "string" || !/^[A-Z0-9]{2,12}$/.test(asset)) {
+    throw new Error("Invalid provider asset.");
+  }
+
+  const workerName = data.workerName;
+  if (typeof workerName !== "string") {
+    throw new Error("Invalid provider worker name.");
+  }
+  const normalizedWorkerName = workerName.trim();
+  if (normalizedWorkerName.length === 0 || workerName.length > 120) {
+    throw new Error("Invalid provider worker name.");
+  }
+
+  const acceptedHashrate = data.acceptedHashrate;
+  if (acceptedHashrate !== null && typeof acceptedHashrate !== "number") {
+    throw new Error("Invalid accepted hashrate.");
+  }
+  if (
+    typeof acceptedHashrate === "number" &&
+    (!Number.isFinite(acceptedHashrate) || acceptedHashrate < 0)
+  ) {
+    throw new Error("Invalid accepted hashrate.");
+  }
+
+  const hashrateUnit = data.hashrateUnit;
+  if (hashrateUnit !== null && typeof hashrateUnit !== "string") {
+    throw new Error("Invalid hashrate unit.");
+  }
+  if (
+    typeof hashrateUnit === "string" &&
+    (hashrateUnit.trim().length === 0 || hashrateUnit.length > 16)
+  ) {
+    throw new Error("Invalid hashrate unit.");
+  }
+
+  const unpaidBalance = data.unpaidBalance;
+  if (unpaidBalance !== null && typeof unpaidBalance !== "string") {
+    throw new Error("Invalid unpaid balance.");
+  }
+  if (
+    typeof unpaidBalance === "string" &&
+    !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(unpaidBalance)
+  ) {
+    throw new Error("Invalid unpaid balance.");
+  }
+
+  const currency = data.currency;
+  if (currency !== null && typeof currency !== "string") {
+    throw new Error("Invalid balance currency.");
+  }
+  if (typeof currency === "string" && !/^[A-Z0-9]{2,12}$/.test(currency)) {
+    throw new Error("Invalid balance currency.");
+  }
+
+  const observedAt = data.observedAt;
+  if (typeof observedAt !== "string" || Number.isNaN(Date.parse(observedAt))) {
+    throw new Error("Invalid telemetry timestamp.");
+  }
+  if (new Date(observedAt).toISOString() !== observedAt) {
+    throw new Error("Invalid telemetry timestamp.");
+  }
 
   return {
-    provider: data.provider as string,
-    asset: data.asset as string,
-    workerName: (data.workerName as string).trim(),
-    acceptedHashrate: data.acceptedHashrate as number | null,
-    hashrateUnit: data.hashrateUnit as string | null,
-    unpaidBalance: data.unpaidBalance as string | null,
-    currency: data.currency as string | null,
-    observedAt: data.observedAt as string,
+    provider,
+    asset,
+    workerName: normalizedWorkerName,
+    acceptedHashrate: acceptedHashrate as number | null,
+    hashrateUnit: hashrateUnit as string | null,
+    unpaidBalance: unpaidBalance as string | null,
+    currency: currency as string | null,
+    observedAt,
   };
 }
