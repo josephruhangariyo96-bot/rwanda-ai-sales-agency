@@ -25,21 +25,25 @@ const providers = [
     name: "BitFuFu",
     url: "https://www.bitfufu.com/",
     product: "Hosted cloud hashrate and mining services",
+    readiness: "Rwanda eligibility, member API linking and live payouts not verified.",
   },
   {
     name: "Bitdeer",
     url: "https://www.bitdeer.com/",
     product: "Cloud hashrate and mining infrastructure services",
+    readiness: "Rwanda eligibility, member API linking and live payouts not verified.",
   },
   {
     name: "NiceHash",
     url: "https://www.nicehash.com/",
     product: "Hashpower marketplace and mining services",
+    readiness: "Read-only API design requires member-owned credentials; production account access and payouts are not verified. Testnet is not real mining.",
   },
   {
     name: "Mining Rig Rentals",
     url: "https://www.miningrigrentals.com/",
     product: "Marketplace for mining rig rentals",
+    readiness: "Current reseller/renter-of-record terms conflict with the member-owned direct-provider model; written clarification is required.",
   },
 ];
 
@@ -122,6 +126,7 @@ function CryptoProviderDirectoryPage() {
                   <div>
                     <h3 className="text-lg font-semibold">{provider.name}</h3>
                     <p className="mt-1 text-sm text-muted-foreground">{provider.product}</p>
+                    <p className="mt-2 text-xs leading-5 text-muted-foreground">{provider.readiness}</p>
                   </div>
                   <span className="shrink-0 rounded-full border px-2 py-1 text-xs font-medium">
                     Candidate only
