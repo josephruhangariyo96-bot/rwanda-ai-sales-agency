@@ -74,15 +74,15 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   it(
     "keeps provider-direct member payments and verified-profit-only commission disclosures",
     () => {
-    expect(normalizedRouteSource).toContain(
-      "Buy any service only inside your own provider account",
-    );
-    expect(normalizedRouteSource).toContain(
-      "verified, realized net mining profit",
-    );
-    expect(normalizedRouteSource).toContain(
-      "15% platform, 5% referrer and 80%",
-    );
+      expect(normalizedRouteSource).toContain(
+        "Buy any service only inside your own provider account",
+      );
+      expect(normalizedRouteSource).toContain(
+        "verified, realized net mining profit",
+      );
+      expect(normalizedRouteSource).toContain(
+        "15% platform, 5% referrer and 80%",
+      );
     },
   );
 });
