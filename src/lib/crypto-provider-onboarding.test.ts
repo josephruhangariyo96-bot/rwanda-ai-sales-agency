@@ -20,6 +20,10 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain("NiceHash");
     expect(route).toContain("Mining Rig Rentals");
     expect(route).toContain("Candidate only");
+    expect(route).toContain(
+      "Provider candidates only; member account linking and live rewards are not enabled.",
+    );
+    expect(route).not.toContain("connect your own eligible mining account");
     expect(route).toContain("Rwanda eligibility");
     expect(route).toContain("not active integrations");
     expect(route).toContain("Rwanda eligibility, member API linking and live payouts not verified");
