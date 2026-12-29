@@ -25,9 +25,7 @@ function latin1(value: string, field: string): Uint8Array {
   for (let index = 0; index < value.length; index += 1) {
     const code = value.charCodeAt(index);
     if (code > 0xff) {
-      throw new Error(
-        `NiceHash ${field} must contain only ISO-8859-1 characters.`,
-      );
+      throw new Error(`NiceHash ${field} must contain only ISO-8859-1 characters.`);
     }
     bytes[index] = code;
   }
@@ -35,10 +33,7 @@ function latin1(value: string, field: string): Uint8Array {
 }
 
 function joinWithNullSeparators(fields: Uint8Array[]): Uint8Array {
-  const size = fields.reduce(
-    (total, field) => total + field.length,
-    fields.length - 1,
-  );
+  const size = fields.reduce((total, field) => total + field.length, fields.length - 1);
   const result = new Uint8Array(size);
   let offset = 0;
   fields.forEach((field, index) => {
@@ -53,9 +48,7 @@ function joinWithNullSeparators(fields: Uint8Array[]): Uint8Array {
  * Builds the exact byte sequence described by NiceHash's official API docs.
  * The body, when present, is appended as raw bytes after one NUL separator.
  */
-export function buildNiceHashSignaturePayload(
-  input: NiceHashSigningInput,
-): Uint8Array {
+export function buildNiceHashSignaturePayload(input: NiceHashSigningInput): Uint8Array {
   const required: Array<[string, string]> = [
     ["API key", input.apiKey],
     ["timestamp", input.timestamp],
@@ -66,9 +59,7 @@ export function buildNiceHashSignaturePayload(
   ];
   for (const [field, value] of required) {
     if (!value || value.trim() !== value) {
-      throw new Error(
-        `NiceHash ${field} is required and must not contain surrounding whitespace.`,
-      );
+      throw new Error(`NiceHash ${field} is required and must not contain surrounding whitespace.`);
     }
   }
 
@@ -76,16 +67,12 @@ export function buildNiceHashSignaturePayload(
     throw new Error("NiceHash HTTP method must be uppercase.");
   }
   if (!input.path.startsWith("/") || input.path.includes("?")) {
-    throw new Error(
-      "NiceHash path must start with / and must not include a query string.",
-    );
+    throw new Error("NiceHash path must start with / and must not include a query string.");
   }
 
   const query = input.query ?? "";
   if (query.startsWith("?") || query.includes("#")) {
-    throw new Error(
-      "NiceHash query must omit the leading ? and URL fragment.",
-    );
+    throw new Error("NiceHash query must omit the leading ? and URL fragment.");
   }
 
   const fields = [
@@ -110,9 +97,7 @@ export function buildNiceHashSignaturePayload(
 }
 
 /** Returns the lowercase hexadecimal HMAC-SHA256 signature. */
-export async function signNiceHashRequest(
-  input: NiceHashSigningInput,
-): Promise<string> {
+export async function signNiceHashRequest(input: NiceHashSigningInput): Promise<string> {
   if (!input.apiSecret) throw new Error("NiceHash API secret is required.");
   const key = await globalThis.crypto.subtle.importKey(
     "raw",
@@ -126,7 +111,7 @@ export async function signNiceHashRequest(
     key,
     buildNiceHashSignaturePayload(input),
   );
-  return Array.from(new Uint8Array(signature), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
+  return Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, "0")).join(
+    "",
+  );
 }
