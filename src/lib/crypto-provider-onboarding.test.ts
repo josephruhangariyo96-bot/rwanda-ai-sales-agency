@@ -118,4 +118,17 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain('rel="noopener noreferrer"');
     expect(routeSource).not.toContain('href="http://');
   });
+
+  it("fails closed until owner personal payouts have an independent reviewer", () => {
+    const start = functionsSource.indexOf("export const reviewOwnerMiningPayoutEvidence");
+    const end = functionsSource.indexOf("export const getMyMiningMembership", start);
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    const endpoint = functionsSource.slice(start, end);
+    expect(endpoint).toContain("Independent reviewer workflow is not configured");
+    expect(endpoint).not.toContain(".update(");
+    expect(endpoint).not.toContain(".insert(");
+    expect(adminSource).toContain("Awaiting independent reviewer");
+    expect(adminSource).not.toContain("Confirm verified payout");
+  });
 });
