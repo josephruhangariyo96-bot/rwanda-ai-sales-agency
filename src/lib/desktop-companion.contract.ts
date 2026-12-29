@@ -76,24 +76,38 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
   if (typeof data.asset !== "string" || !/^[A-Z0-9]{2,12}$/.test(data.asset)) {
     throw new Error("Invalid provider asset.");
   }
-  if (typeof data.workerName !== "string" || data.workerName.trim().length < 1 || data.workerName.length > 120) {
+  if (
+    typeof data.workerName !== "string" ||
+    data.workerName.trim().length < 1 ||
+    data.workerName.length > 120
+  ) {
     throw new Error("Invalid provider worker name.");
   }
-  if (data.acceptedHashrate !== null &&
-      (typeof data.acceptedHashrate !== "number" || !Number.isFinite(data.acceptedHashrate) || data.acceptedHashrate < 0)) {
+  if (
+    data.acceptedHashrate !== null &&
+    (typeof data.acceptedHashrate !== "number" ||
+      !Number.isFinite(data.acceptedHashrate) ||
+      data.acceptedHashrate < 0)
+  ) {
     throw new Error("Invalid accepted hashrate.");
   }
   if (data.hashrateUnit !== null && typeof data.hashrateUnit !== "string") {
     throw new Error("Invalid hashrate unit.");
   }
-  if (data.unpaidBalance !== null &&
-      (typeof data.unpaidBalance !== "string" || !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(data.unpaidBalance))) {
+  if (
+    data.unpaidBalance !== null &&
+    (typeof data.unpaidBalance !== "string" ||
+      !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(data.unpaidBalance))
+  ) {
     throw new Error("Invalid unpaid balance.");
   }
   if (data.currency !== null && typeof data.currency !== "string") {
     throw new Error("Invalid balance currency.");
   }
-  if (typeof data.observedAt !== "string" || Number.isNaN(Date.parse(data.observedAt))) {
+  if (
+    typeof data.observedAt !== "string" ||
+    Number.isNaN(Date.parse(data.observedAt))
+  ) {
     throw new Error("Invalid telemetry timestamp.");
   }
   return {
