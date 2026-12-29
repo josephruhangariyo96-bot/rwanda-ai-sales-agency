@@ -14,11 +14,6 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --no-save
-      - name: Diagnose provider telemetry formatting
-        shell: bash
-        run: |
-          bunx prettier src/lib/desktop-companion.contract.ts > /tmp/desktop-companion.contract.formatted.ts
-          diff -u src/lib/desktop-companion.contract.ts /tmp/desktop-companion.contract.formatted.ts || true
       - name: Check formatting of changed files
         shell: bash
         run: |
