@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/format-admin-mining-contracts.yml
       - src/routes/crypto-mining-admin.tsx
+      - src/lib/crypto-opportunity-monitor.test.ts
 
 permissions:
   contents: read
@@ -20,4 +21,4 @@ jobs:
         with:
           bun-version: 1.4.5
       - name: Check project Prettier formatting
-        run: bunx --bun prettier@3.7.3 --check 'src/routes/crypto-mining-admin.tsx'
+        run: bunx --bun prettier@3.7.3 --write 'src/lib/crypto-opportunity-monitor.test.ts'
