@@ -10,7 +10,6 @@ import {
   createOwnerMiningDevice,
   listOwnerPersonalMining,
   recordOwnerMiningPayoutEvidence,
-  reviewOwnerMiningPayoutEvidence,
 } from "@/lib/crypto-mining.functions";
 
 type Provider = "other";
@@ -77,30 +76,6 @@ export function OwnerPersonalMiningPanel() {
       await refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Device could not be saved.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const onReviewPayout = async (id: string, status: "confirmed" | "rejected") => {
-    if (
-      status === "confirmed" &&
-      !window.confirm(
-        "Confirm that you independently checked the provider payout and the transaction on the relevant blockchain explorer?",
-      )
-    )
-      return;
-    setBusy(true);
-    try {
-      await reviewPayout({ data: { id, status } });
-      toast.success(
-        status === "confirmed"
-          ? "Personal mining payout evidence confirmed. No funds were transferred."
-          : "Personal mining payout evidence rejected.",
-      );
-      await refresh();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Personal payout review failed.");
     } finally {
       setBusy(false);
     }
@@ -398,25 +373,7 @@ export function OwnerPersonalMiningPanel() {
                   {payout.status.replaceAll("_", " ")}
                 </Badge>
                 {payout.status === "pending_evidence" ? (
-                  <>
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={busy || !payout.transaction_hash || !payout.evidence_url}
-                      onClick={() => void onReviewPayout(payout.id, "confirmed")}
-                    >
-                      Confirm verified payout
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => void onReviewPayout(payout.id, "rejected")}
-                    >
-                      Reject
-                    </Button>
-                  </>
+                  <Badge variant="outline">Awaiting independent reviewer</Badge>
                 ) : null}
               </div>
             </article>
