@@ -1,5 +1,5 @@
 begin;
-select plan(4);
+select plan(6);
 
 select ok(
   exists (
@@ -30,6 +30,21 @@ select ok(
 select ok(
   has_function_privilege('anon','public.submit_marketplace_order_payment_proof(text,text,text,text)','EXECUTE'),
   'guest proof submission grant is preserved'
+);
+
+
+select ok(
+  position('invalid_payer_number' in lower(pg_get_functiondef(
+    'public.submit_marketplace_order_payment_proof(text,text,text,text)'::regprocedure
+  ))) > 0,
+  'MoMo proof requires a Rwanda-format payer number'
+);
+
+select ok(
+  position('payer_number_not_applicable' in lower(pg_get_functiondef(
+    'public.submit_marketplace_order_payment_proof(text,text,text,text)'::regprocedure
+  ))) > 0,
+  'crypto proof rejects a MoMo payer number'
 );
 
 select * from finish();
