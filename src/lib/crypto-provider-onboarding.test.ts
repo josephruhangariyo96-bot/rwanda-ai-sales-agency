@@ -17,6 +17,9 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain("Candidate only");
     expect(route).toContain("Rwanda eligibility");
     expect(route).toContain("not active integrations");
+    expect(route).toContain("Rwanda eligibility, member API linking and live payouts not verified");
+    expect(route).toContain("Testnet is not real mining");
+    expect(route).toContain("written clarification is required");
   });
 
   it("preserves read-only member mining request and payment history", () => {
