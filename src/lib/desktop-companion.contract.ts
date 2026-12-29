@@ -5,13 +5,7 @@
  */
 export type DesktopPlatform = "windows" | "macos" | "linux";
 
-export type MinerLifecycleState =
-  | "idle"
-  | "starting"
-  | "running"
-  | "stopping"
-  | "stopped"
-  | "error";
+export type MinerLifecycleState = "idle" | "starting" | "running" | "stopping" | "stopped" | "error";
 
 export type ResourceLimits = {
   /** Maximum CPU percentage the adapter is allowed to request (1–100). */
