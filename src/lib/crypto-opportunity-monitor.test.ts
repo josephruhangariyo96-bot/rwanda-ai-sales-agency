@@ -24,10 +24,7 @@ describe("countIncompleteSourceChecks", () => {
   });
 
   it("does not schedule retired mining providers for discovery checks", () => {
-    const routeSource = readFileSync(
-      "src/routes/api.crypto-opportunity-discovery.ts",
-      "utf8",
-    );
+    const routeSource = readFileSync("src/routes/api.crypto-opportunity-discovery.ts", "utf8");
 
     expect(routeSource).not.toContain("ViaBTC");
     expect(routeSource).not.toContain("F2Pool");
