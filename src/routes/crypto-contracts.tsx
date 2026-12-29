@@ -12,7 +12,7 @@ export const Route = createFileRoute("/crypto-contracts")({
   head: () =>
     pageHead(
       "Crypto Harvest Hub — Provider Options",
-      "Compare provider candidates. Direct member account linking and live mining rewards are not enabled yet.",
+      "Provider candidates only; member account linking and live rewards are not enabled.",
       "/crypto-contracts",
     ),
   component: CryptoProviderDirectoryPage,
