@@ -62,6 +62,7 @@ export interface DesktopCompanionAdapter {
  * Validates telemetry shape only. Provider authentication, member ownership,
  * freshness and replay protection must be verified separately.
  */
+// prettier-ignore
 export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnapshot {
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("Provider telemetry is missing.");
