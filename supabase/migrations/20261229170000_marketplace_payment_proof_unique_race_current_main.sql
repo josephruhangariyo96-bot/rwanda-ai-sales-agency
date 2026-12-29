@@ -58,6 +58,57 @@ begin
   if v_payment.status <> 'pending' then
     return jsonb_build_object('ok',false,'error','invalid_state');
   end if;
+  if v_payment.method='momo'
+     and btrim(coalesce(p_payer_number,'')) !~ '^([+]?(2507[0-9]{8})|07[0-9]{8})    select 1 from public.marketplace_order_payments
+    where lower(transaction_reference)=lower(v_tx)
+  ) then
+    return jsonb_build_object('ok',false,'error','duplicate_reference');
+  end if;
+
+  -- The pre-check gives the normal fast response. The unique index remains
+  -- authoritative when two different orders race with the same reference.
+  begin
+    update public.marketplace_order_payments
+    set status='submitted',
+        payer_number=nullif(btrim(coalesce(p_payer_number,'')),''),
+        transaction_reference=v_tx,
+        submitted_at=now()
+    where id=v_payment.id;
+  exception
+    when unique_violation then
+      get stacked diagnostics v_constraint_name = constraint_name;
+      if v_constraint_name = 'marketplace_order_payments_unique_transaction' then
+        return jsonb_build_object('ok',false,'error','duplicate_reference');
+      end if;
+      raise;
+  end;
+  return jsonb_build_object('ok',true,'status','submitted');
+end;
+$$;
+
+-- Confirm the concurrency guard exists; do not replace it with an application-only pre-check.
+do $assert$
+begin
+  if not exists (
+    select 1 from pg_indexes
+    where schemaname='public'
+      and tablename='marketplace_order_payments'
+      and indexname='marketplace_order_payments_unique_transaction'
+      and indexdef ilike '%unique%'
+      and indexdef ilike '%lower(transaction_reference)%'
+  ) then
+    raise exception 'Required unique transaction-reference index is missing';
+  end if;
+end;
+$assert$;
+
+commit;
+ then
+    return jsonb_build_object('ok',false,'error','invalid_payer_number');
+  end if;
+  if v_payment.method='crypto' and btrim(coalesce(p_payer_number,'')) <> '' then
+    return jsonb_build_object('ok',false,'error','payer_number_not_applicable');
+  end if;
   if exists (
     select 1 from public.marketplace_order_payments
     where lower(transaction_reference)=lower(v_tx)
