@@ -15,12 +15,7 @@ describe("countIncompleteSourceChecks", () => {
   });
 
   it("reports a complete run only when every official source is reachable", () => {
-    expect(
-      countIncompleteSourceChecks([
-        { status: "reachable" },
-        { status: "reachable" },
-      ]),
-    ).toBe(0);
+    expect(countIncompleteSourceChecks([{ status: "reachable" }, { status: "reachable" }])).toBe(0);
   });
 
   it("does not schedule retired mining providers for discovery checks", () => {
