@@ -1,8 +1,7 @@
 -- Regression coverage for the admin personal-mining ledger access path.
--- The server functions authenticate the caller, assert the admin role, and use
--- the caller's authenticated client. These RLS policies are the database boundary.
+-- Payout status changes must go through the independent-review SECURITY DEFINER RPC.
 begin;
-select plan(10);
+select plan(12);
 
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.owner_mining_devices'::regclass),
@@ -14,7 +13,7 @@ select ok(
 );
 select ok(
   has_table_privilege('authenticated', 'public.owner_mining_devices', 'SELECT,INSERT,UPDATE'),
-  'authenticated role has only the table operations needed by the admin server workflow'
+  'authenticated role has the table operations needed for owner device registration'
 );
 select ok(
   not has_table_privilege('anon', 'public.owner_mining_devices', 'SELECT,INSERT,UPDATE,DELETE'),
@@ -45,8 +44,9 @@ select ok(
   'device inserts must be attributed to the signed-in admin'
 );
 select ok(
-  has_table_privilege('authenticated', 'public.owner_mining_payouts', 'SELECT,INSERT,UPDATE'),
-  'authenticated role has the table operations needed for owner payout evidence'
+  has_table_privilege('authenticated', 'public.owner_mining_payouts', 'SELECT,INSERT')
+  and not has_table_privilege('authenticated', 'public.owner_mining_payouts', 'UPDATE'),
+  'authenticated admins can submit/read payout evidence but cannot directly change payout status'
 );
 select ok(
   not has_table_privilege('anon', 'public.owner_mining_payouts', 'SELECT,INSERT,UPDATE,DELETE'),
@@ -67,16 +67,18 @@ select ok(
   'payout policy restricts rows to the signed-in admin owner'
 );
 select ok(
-  exists (
-    select 1 from pg_policies
-    where schemaname = 'public'
-      and tablename = 'owner_mining_payouts'
-      and policyname = 'owner_mining_payouts_admin_owner_access'
-      and with_check ilike '%owner_user_id%'
-      and with_check ilike '%auth.uid%'
-      and with_check ilike '%user_roles%'
-  ),
-  'payout inserts and updates are restricted to the signed-in admin owner'
+  (select relrowsecurity from pg_class where oid = 'public.owner_mining_payout_reviews'::regclass),
+  'payout review audit table keeps RLS enabled'
+);
+select ok(
+  not has_table_privilege('authenticated', 'public.owner_mining_payout_reviews', 'SELECT,INSERT,UPDATE,DELETE')
+  and not has_table_privilege('anon', 'public.owner_mining_payout_reviews', 'SELECT,INSERT,UPDATE,DELETE'),
+  'clients cannot read or mutate the immutable payout review audit table directly'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.review_owner_mining_payout(uuid,text,text)', 'EXECUTE')
+  and (select prosecdef from pg_proc where oid = 'public.review_owner_mining_payout(uuid,text,text)'::regprocedure),
+  'authenticated callers use the scoped SECURITY DEFINER review RPC'
 );
 
 select * from finish();
