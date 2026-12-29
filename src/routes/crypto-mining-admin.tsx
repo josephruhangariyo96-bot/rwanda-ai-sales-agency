@@ -58,7 +58,9 @@ function MiningContractsAdminPage() {
 
   if (dataQuery.isPending) {
     return (
-      <main className="mx-auto max-w-5xl px-4 py-16">Checking administrator permissions…</main>
+      <main className="mx-auto max-w-5xl px-4 py-16">
+        Checking administrator permissions…
+      </main>
     );
   }
 
