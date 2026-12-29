@@ -63,7 +63,10 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   it("does not expose the disabled agency-mediated self-purchase workflow to admins", () => {
     expect(adminSource).toContain("Member-owned provider model");
     expect(adminSource).toContain(
-      "Agency-mediated mining purchases and payment-proof submissions are disabled",
+      "Members must open and fund their own provider accounts directly.",
+    );
+    expect(adminSource).toContain(
+      "Provider account linking, written Rwanda eligibility, live hashrate verification and provider-authenticated member payouts are not yet enabled.",
     );
     expect(adminSource).not.toContain("Admin self-purchase — mining contracts");
     expect(adminSource).not.toContain("Submit my mining purchase request");
