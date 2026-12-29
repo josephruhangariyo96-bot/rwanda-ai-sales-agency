@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const routePath = new URL("../routes/crypto-contracts.tsx", import.meta.url);
-const functionsPath = new URL("./crypto-mining.functions.ts", import.meta.url);
+const routePath = resolve(process.cwd(), "src/routes/crypto-contracts.tsx");
+const functionsPath = resolve(process.cwd(), "src/lib/crypto-mining.functions.ts");
 const routeSource = readFileSync(routePath, "utf8");
 const functionsSource = readFileSync(functionsPath, "utf8");
 const route = routeSource.replace(/\s+/g, " ");
