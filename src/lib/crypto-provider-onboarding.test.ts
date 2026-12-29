@@ -6,7 +6,7 @@ const routePath = resolve(process.cwd(), "src/routes/crypto-contracts.tsx");
 const functionsPath = resolve(process.cwd(), "src/lib/crypto-mining.functions.ts");
 const routeSource = readFileSync(routePath, "utf8");
 const functionsSource = readFileSync(functionsPath, "utf8");
-const route = routeSource.replace(/\s+/g, " ");
+const route = routeSource.replace(/\\s+/g, " ");
 
 describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   it("lists retained provider candidates and Rwanda caveats", () => {
@@ -17,6 +17,14 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain("Candidate only");
     expect(route).toContain("Rwanda eligibility");
     expect(route).toContain("not active integrations");
+  });
+
+  it("preserves read-only member mining request and payment history", () => {
+    expect(route).toContain("My previous mining requests");
+    expect(route).toContain("listMyMiningRequests");
+    expect(route).toContain("Historical payment status");
+    expect(route).toContain("my-crypto-mining-requests");
+    expect(functionsSource).toContain('.eq("user_id", context.userId)');
   });
 
   it("does not include excluded providers", () => {
