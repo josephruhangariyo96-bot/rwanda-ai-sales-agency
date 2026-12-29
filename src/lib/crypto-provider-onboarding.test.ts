@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const routeSource = readFileSync(new URL("../routes/crypto-contracts.tsx", import.meta.url), "utf8");
 const functionsSource = readFileSync(new URL("./crypto-mining.functions.ts", import.meta.url), "utf8");
-const normalizedRouteSource = routeSource.replace(/\\s+/g, " ");
+const normalizedRouteSource = routeSource.replace(/\s+/g, " ");
 
 describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   it("shows only the retained provider candidates with explicit Rwanda eligibility caveats", () => {
