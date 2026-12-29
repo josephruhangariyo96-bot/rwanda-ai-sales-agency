@@ -101,4 +101,22 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain("15% platform, 5% referrer and 80%");
     expect(route).toContain("Buy any service only inside your own provider account");
   });
+
+  it("opens official provider links with safe external-link attributes", () => {
+    const providerUrls = [
+      "https://www.bitfufu.com/",
+      "https://www.bitdeer.com/",
+      "https://www.nicehash.com/",
+      "https://www.miningrigrentals.com/",
+    ];
+
+    for (const url of providerUrls) {
+      expect(routeSource).toContain(url);
+    }
+
+    expect(route).toContain('target="_blank"');
+    expect(route).toContain('rel="noopener noreferrer"');
+    expect(routeSource).not.toContain('href="http://');
+  });
+
 });
