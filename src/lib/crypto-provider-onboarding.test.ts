@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const routeSource = readFileSync(new URL("../routes/crypto-contracts.tsx", import.meta.url), "utf8");
-const functionsSource = readFileSync(new URL("./crypto-mining.functions.ts", import.meta.url), "utf8");
-const route = routeSource.replace(/\\s+/g, " ");
+const routePath = new URL("../routes/crypto-contracts.tsx", import.meta.url);
+const functionsPath = new URL("./crypto-mining.functions.ts", import.meta.url);
+const routeSource = readFileSync(routePath, "utf8");
+const functionsSource = readFileSync(functionsPath, "utf8");
+const route = routeSource.replace(/\s+/g, " ");
 
 describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   it("lists retained provider candidates and Rwanda caveats", () => {
