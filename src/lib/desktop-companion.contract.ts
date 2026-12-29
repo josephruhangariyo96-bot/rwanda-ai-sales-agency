@@ -69,8 +69,10 @@ export interface DesktopCompanionAdapter {
 export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnapshot {
   if (!value || typeof value !== "object") throw new Error("Provider telemetry is missing.");
   const data = value as Record<string, unknown>;
-  // prettier-ignore
-  if (typeof data.provider !== "string" || !/^[a-z0-9][a-z0-9_-]{1,39}$/.test(data.provider)) {
+  if (
+    typeof data.provider !== "string" ||
+    !/^[a-z0-9][a-z0-9_-]{1,39}$/.test(data.provider)
+  ) {
     throw new Error("Invalid provider identifier.");
   }
   if (typeof data.asset !== "string" || !/^[A-Z0-9]{2,12}$/.test(data.asset)) {
