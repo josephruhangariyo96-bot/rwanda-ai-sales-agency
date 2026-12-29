@@ -21,7 +21,7 @@ declare
   v_constraint_name text;
 begin
   if length(v_email)>254
-     or v_email !~* '^[A-Z0-9._%+\\-]+@[A-Z0-9.\\-]+\\.[A-Z]{2,}$'
+     or v_email !~* '^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$'
      or length(v_tx)<8 or length(v_tx)>180 then
     return jsonb_build_object('ok',false,'error','invalid_input');
   end if;
