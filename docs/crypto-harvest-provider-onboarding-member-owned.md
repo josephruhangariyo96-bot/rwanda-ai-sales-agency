@@ -1,3 +1,5 @@
+<!-- prettier-ignore-start -->
+
 # Crypto Harvest Hub — provider onboarding (member-owned model)
 
 Last reviewed: 2026-12-29. This is an engineering and due-diligence checklist, not an endorsement of any supplier or proof of an active integration.
@@ -141,3 +143,5 @@ Official references:
 ### Release decision
 
 No provider is approved for live Rwanda member mining or agency-mediated payouts by this public-source review. Continue only with public discovery and safe read-only/testnet evaluation. Production activation requires written provider confirmation, secure member-owned authorization, Rwanda legal review, end-to-end ownership/isolation tests, authenticated reward events, and independent payout reconciliation.
+
+<!-- prettier-ignore-end -->
