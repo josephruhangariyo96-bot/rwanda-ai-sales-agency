@@ -84,7 +84,7 @@ begin
   insert into public.crypto_audit_events(
     actor_user_id,action,target_type,target_id,metadata
   ) values (
-    v_actor,'mining_profit_withdrawal_' || p_decision || 'd',
+    v_actor,'mining_profit_withdrawal_' || case when p_decision='approve' then 'approved' else 'rejected' end,
     'crypto_mining_profit_withdrawal_requests',v_request.id::text,
     jsonb_build_object(
       'request_reference',v_request.request_reference,
@@ -97,7 +97,7 @@ begin
 
   return jsonb_build_object(
     'ok',true,'withdrawal_request_id',v_request.id,
-    'status',p_decision || 'd'
+    'status',case when p_decision='approve' then 'approved' else 'rejected' end
   );
 end;
 $function$;
