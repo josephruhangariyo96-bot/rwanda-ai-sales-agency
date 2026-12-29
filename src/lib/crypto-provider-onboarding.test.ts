@@ -19,9 +19,7 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain("Candidate only");
     expect(route).toContain("Rwanda eligibility");
     expect(route).toContain("not active integrations");
-    expect(route).toContain(
-      "Rwanda eligibility, member API linking and live payouts not verified",
-    );
+    expect(route).toContain("Rwanda eligibility, member API linking and live payouts not verified");
     expect(route).toContain("Testnet is not real mining");
     expect(route).toContain("written clarification is required");
   });
@@ -48,12 +46,8 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   });
 
   it("fails closed on agency-mediated mining actions", () => {
-    const purchase = functionsSource.indexOf(
-      "export const createMiningPurchaseRequest",
-    );
-    const payment = functionsSource.indexOf(
-      "export const submitMiningPaymentProof",
-    );
+    const purchase = functionsSource.indexOf("export const createMiningPurchaseRequest");
+    const payment = functionsSource.indexOf("export const submitMiningPaymentProof");
     const admin = functionsSource.indexOf("export const listAdminMiningData");
     expect(purchase).toBeGreaterThanOrEqual(0);
     expect(payment).toBeGreaterThan(purchase);
@@ -61,16 +55,12 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     const purchaseHandler = functionsSource.slice(purchase, payment);
     const paymentHandler = functionsSource.slice(payment, admin);
     expect(purchaseHandler).toContain("Agency-mediated mining purchases are disabled");
-    expect(paymentHandler).toContain(
-      "Agency mining-contract payment collection is disabled",
-    );
+    expect(paymentHandler).toContain("Agency mining-contract payment collection is disabled");
     expect(purchaseHandler).not.toContain(".insert(");
     expect(paymentHandler).not.toContain(".insert(");
   });
 
-  it(
-    "does not expose the disabled agency-mediated self-purchase workflow to admins",
-    () => {
+  it("does not expose the disabled agency-mediated self-purchase workflow to admins", () => {
     expect(adminSource).toContain("Member-owned provider model");
     expect(adminSource).toContain(
       "Agency-mediated mining purchases and payment-proof submissions are disabled",
