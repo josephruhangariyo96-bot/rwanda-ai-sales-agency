@@ -26,6 +26,7 @@ This is deliberately a pure utility: it performs no fetch, stores no credentials
 5. Keep settlement and payouts disabled until independent production provider events and reconciliation tests pass.
 
 Official references:
+
 - https://www.nicehash.com/docs/
 - https://www.nicehash.com/support/general-help/organizations/organization-permissions
 - https://www.nicehash.com/legal-privacy/terms
