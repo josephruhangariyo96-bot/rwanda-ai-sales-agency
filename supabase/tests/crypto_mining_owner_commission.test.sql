@@ -1,6 +1,6 @@
--- Regression checks for evidence-only mining settlement.
--- Commission allocation is intentionally paused until the atomic withdrawal
--- transaction and its referral/member split are implemented and tested.
+-- Regression checks for mining settlement-time commission allocation.
+-- The settlement trigger is installed, but the admin settlement RPC remains fail-closed
+-- until provider-authenticated reward and payout verification is implemented.
 select plan(8);
 
 select ok(
@@ -15,7 +15,7 @@ select ok(
 
 select ok(
   to_regprocedure('public.capture_crypto_mining_profit_owner_commission()') is not null,
-  'retired settlement-time trigger function is retained but inactive'
+  'settlement-time commission trigger function exists for verified settlement rows'
 );
 
 select ok(
