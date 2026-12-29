@@ -70,7 +70,6 @@ export interface DesktopCompanionAdapter {
  * This is deliberately not an authenticity check: callers must verify provider
  * signatures/credentials, member ownership, freshness and replay protection first.
  */
-// prettier-ignore
 export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnapshot {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("Provider telemetry is missing.");
