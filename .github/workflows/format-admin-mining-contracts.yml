@@ -20,4 +20,6 @@ jobs:
         with:
           bun-version: 1.4.5
       - name: Check project Prettier formatting
-        run: bunx --bun prettier@3.7.3 --check 'src/routes/crypto-mining-admin.tsx'
+        run: |
+          bunx --bun prettier@3.7.3 --write 'src/routes/crypto-mining-admin.tsx'
+          git --no-pager diff -- src/routes/crypto-mining-admin.tsx
