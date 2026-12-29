@@ -3,21 +3,6 @@ import { countIncompleteSourceChecks } from "@/lib/crypto-opportunity-monitor";
 
 const SOURCES = [
   {
-    name: "ViaBTC",
-    url: "https://www.viabtc.com/",
-    category: "pow_mining",
-  },
-  {
-    name: "F2Pool",
-    url: "https://www.f2pool.com/",
-    category: "pow_mining",
-  },
-  {
-    name: "AntPool",
-    url: "https://www.antpool.com/",
-    category: "pow_mining",
-  },
-  {
     name: "Coinbase Developer Platform Faucets",
     url: "https://www.coinbase.com/developer-platform/products/faucet",
     category: "faucet",
@@ -88,8 +73,8 @@ async function run(request: Request) {
     (opportunities ?? []).map((opportunity) => [opportunity.official_url, opportunity.id]),
   );
 
-  // Check sources concurrently: seven serial network checks could exceed the
-  // serverless request duration even when every individual source is healthy.
+  // Check the remaining official faucet sources concurrently to stay inside
+  // the short execution window available on the free hosting tier.
   const results = await Promise.all(
     SOURCES.map(async (source) => {
       const opportunityId = opportunityIds.get(source.url) ?? null;
