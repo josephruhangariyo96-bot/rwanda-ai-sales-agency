@@ -3,18 +3,19 @@ import { describe, expect, it } from "vitest";
 
 const routeSource = readFileSync(new URL("../routes/crypto-contracts.tsx", import.meta.url), "utf8");
 const functionsSource = readFileSync(new URL("./crypto-mining.functions.ts", import.meta.url), "utf8");
+const normalizedRouteSource = routeSource.replace(/\\s+/g, " ");
 
 describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   it("shows only the retained provider candidates with explicit Rwanda eligibility caveats", () => {
     for (const provider of ["BitFuFu", "Bitdeer", "NiceHash", "Mining Rig Rentals"]) {
-      expect(routeSource).toContain(provider);
+      expect(normalizedRouteSource).toContain(provider);
     }
 
-    expect(routeSource).toContain("Candidate only");
-    expect(routeSource).toContain("Rwanda eligibility");
-    expect(routeSource).toContain("not active integrations");
-    expect(routeSource).toContain("Provider account linking, live order creation, mining telemetry and payouts are not");
-    expect(routeSource).toContain("No hashrate, reward or balance is simulated");
+    expect(normalizedRouteSource).toContain("Candidate only");
+    expect(normalizedRouteSource).toContain("Rwanda eligibility");
+    expect(normalizedRouteSource).toContain("not active integrations");
+    expect(normalizedRouteSource).toContain("Provider account linking, live order creation, mining telemetry and payouts are not");
+    expect(normalizedRouteSource).toContain("No hashrate, reward or balance is simulated");
   });
 
   it("does not reintroduce providers that the owner excluded", () => {
@@ -43,8 +44,8 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   });
 
   it("keeps provider-direct member payments and verified-profit-only commission disclosures", () => {
-    expect(routeSource).toContain("Buy any service only inside your own provider account");
-    expect(routeSource).toContain("verified, realized net mining profit");
-    expect(routeSource).toContain("15% platform, 5% referrer and 80%");
+    expect(normalizedRouteSource).toContain("Buy any service only inside your own provider account");
+    expect(normalizedRouteSource).toContain("verified, realized net mining profit");
+    expect(normalizedRouteSource).toContain("15% platform, 5% referrer and 80%");
   });
 });
