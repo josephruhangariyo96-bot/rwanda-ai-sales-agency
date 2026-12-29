@@ -300,7 +300,9 @@ export const createMiningContract = createServerFn({ method: "POST" })
   .middleware([requireSupabaseFunctionAuth])
   .validator((value: unknown) => contractInput.parse(value))
   .handler(async () => {
-    throw new Error("Legacy agency-managed mining contract registration is disabled. Keep provider purchases in member-owned provider accounts.");
+    throw new Error(
+      "Legacy agency-managed mining contract registration is disabled. Keep provider purchases in member-owned provider accounts.",
+    );
   });
 
 export const reviewMiningContract = createServerFn({ method: "POST" })
@@ -315,7 +317,9 @@ export const reviewMiningContract = createServerFn({ method: "POST" })
       .parse(value),
   )
   .handler(async () => {
-    throw new Error("Legacy agency-managed mining contract publication is disabled. Provider verification and direct member onboarding are not configured.");
+    throw new Error(
+      "Legacy agency-managed mining contract publication is disabled. Provider verification and direct member onboarding are not configured.",
+    );
   });
 
 export const reviewMiningPurchaseRequest = createServerFn({ method: "POST" })
@@ -330,7 +334,9 @@ export const reviewMiningPurchaseRequest = createServerFn({ method: "POST" })
       .parse(value),
   )
   .handler(async () => {
-    throw new Error("Legacy agency-mediated mining purchase requests are read-only and cannot be approved or rejected as new provider orders.");
+    throw new Error(
+      "Legacy agency-mediated mining purchase requests are read-only and cannot be approved or rejected as new provider orders.",
+    );
   });
 
 export const reviewMiningPayment = createServerFn({ method: "POST" })
@@ -345,7 +351,9 @@ export const reviewMiningPayment = createServerFn({ method: "POST" })
       .parse(value),
   )
   .handler(async () => {
-    throw new Error("Legacy agency-mediated mining payment proofs are read-only. Verify and pay only through the member's own provider account.");
+    throw new Error(
+      "Legacy agency-mediated mining payment proofs are read-only. Verify and pay only through the member's own provider account.",
+    );
   });
 
 export const updateMiningContractLifecycle = createServerFn({ method: "POST" })
@@ -361,7 +369,9 @@ export const updateMiningContractLifecycle = createServerFn({ method: "POST" })
       .parse(value),
   )
   .handler(async () => {
-    throw new Error("Legacy agency-managed mining contract activation is disabled. Provider-authenticated member contract confirmation is not configured.");
+    throw new Error(
+      "Legacy agency-managed mining contract activation is disabled. Provider-authenticated member contract confirmation is not configured.",
+    );
   });
 
 const ownerMiningDeviceInput = z.object({
