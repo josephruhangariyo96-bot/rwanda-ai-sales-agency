@@ -1,12 +1,75 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { extname, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const routePath = resolve(process.cwd(), "src/routes/crypto-contracts.tsx");
-const functionsPath = resolve(process.cwd(), "src/lib/crypto-mining.functions.ts");
+const root = process.cwd();
+const routePath = resolve(root, "src/routes/crypto-contracts.tsx");
+const functionsPath = resolve(root, "src/lib/crypto-mining.functions.ts");
 const routeSource = readFileSync(routePath, "utf8");
 const functionsSource = readFileSync(functionsPath, "utf8");
-const route = routeSource.replace(/\s+/g, " ");
+const route = routeSource.replace(/\\s+/g, " ");
+
+const ignoredDirectories = new Set([
+  ".git",
+  "node_modules",
+  "dist",
+  "build",
+  "coverage",
+  ".output",
+  ".vercel",
+  "android",
+  "ios",
+]);
+const textExtensions = new Set([
+  ".cjs",
+  ".css",
+  ".html",
+  ".js",
+  ".json",
+  ".jsx",
+  ".md",
+  ".mjs",
+  ".sql",
+  ".toml",
+  ".ts",
+  ".tsx",
+  ".yml",
+  ".yaml",
+]);
+
+function findRetiredProviderReferences(directory: string): string[] {
+  const matches: string[] = [];
+
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (!ignoredDirectories.has(entry.name)) {
+        matches.push(...findRetiredProviderReferences(resolve(directory, entry.name)));
+      }
+      continue;
+    }
+
+    const filePath = resolve(directory, entry.name);
+    if (
+      !entry.isFile() ||
+      relative(root, filePath) === "src/lib/crypto-provider-onboarding.test.ts" ||
+      !textExtensions.has(extname(entry.name).toLowerCase())
+    ) {
+      continue;
+    }
+
+    const source = readFileSync(filePath, "utf8");
+    const retiredNames = [
+      ["Via", "BTC"].join(""),
+      ["F2", "Pool"].join(""),
+      ["Ant", "Pool"].join(""),
+    ];
+    if (retiredNames.some((name) => new RegExp(name, "i").test(source))) {
+      matches.push(relative(root, filePath));
+    }
+  }
+
+  return matches;
+}
 
 describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   it("lists retained provider candidates and Rwanda caveats", () => {
@@ -27,13 +90,8 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(functionsSource).toContain('.eq("user_id", context.userId)');
   });
 
-  it("does not include excluded providers", () => {
-    expect(routeSource).not.toContain("ViaBTC");
-    expect(routeSource).not.toContain("F2Pool");
-    expect(routeSource).not.toContain("AntPool");
-    expect(functionsSource).not.toContain("ViaBTC");
-    expect(functionsSource).not.toContain("F2Pool");
-    expect(functionsSource).not.toContain("AntPool");
+  it("scans the repository for references to retired mining providers", () => {
+    expect(findRetiredProviderReferences(root)).toEqual([]);
   });
 
   it("does not simulate mining activity", () => {
