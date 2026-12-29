@@ -37,13 +37,19 @@ const providers = [
     name: "NiceHash",
     url: "https://www.nicehash.com/",
     product: "Hashpower marketplace and mining services",
-    readiness: "Read-only API design requires member-owned credentials; production account access and payouts are not verified. Testnet is not real mining.",
+    readiness: [
+      "Read-only API design requires member-owned credentials; production account",
+      "access and payouts are not verified. Testnet is not real mining.",
+    ].join(" "),
   },
   {
     name: "Mining Rig Rentals",
     url: "https://www.miningrigrentals.com/",
     product: "Marketplace for mining rig rentals",
-    readiness: "Current reseller/renter-of-record terms conflict with the member-owned direct-provider model; written clarification is required.",
+    readiness: [
+      "Current reseller/renter-of-record terms conflict with the member-owned",
+      "direct-provider model; written clarification is required.",
+    ].join(" "),
   },
 ];
 
