@@ -66,12 +66,8 @@ export interface DesktopCompanionAdapter {
 }
 
 /** Validate metrics received from an authenticated provider API before displaying them. */
-export function validatePoolConfirmedSnapshot(
-  value: unknown,
-): PoolConfirmedSnapshot {
-  if (!value || typeof value !== "object") {
-    throw new Error("Provider telemetry is missing.");
-  }
+export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnapshot {
+  if (!value || typeof value !== "object") throw new Error("Provider telemetry is missing.");
   const data = value as Record<string, unknown>;
   if (
     typeof data.provider !== "string" ||
@@ -110,10 +106,7 @@ export function validatePoolConfirmedSnapshot(
   if (data.currency !== null && typeof data.currency !== "string") {
     throw new Error("Invalid balance currency.");
   }
-  if (
-    typeof data.observedAt !== "string" ||
-    Number.isNaN(Date.parse(data.observedAt))
-  ) {
+  if (typeof data.observedAt !== "string" || Number.isNaN(Date.parse(data.observedAt))) {
     throw new Error("Invalid telemetry timestamp.");
   }
   return {
