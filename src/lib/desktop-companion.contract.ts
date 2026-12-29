@@ -77,10 +77,7 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
   ) {
     throw new Error("Invalid provider identifier.");
   }
-  if (
-    typeof data.asset !== "string" ||
-    !/^[A-Z0-9]{2,12}$/.test(data.asset)
-  ) {
+  if (typeof data.asset !== "string" || !/^[A-Z0-9]{2,12}$/.test(data.asset)) {
     throw new Error("Invalid provider asset.");
   }
   if (
@@ -111,10 +108,7 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
   if (data.currency !== null && typeof data.currency !== "string") {
     throw new Error("Invalid balance currency.");
   }
-  if (
-    typeof data.observedAt !== "string" ||
-    Number.isNaN(Date.parse(data.observedAt))
-  ) {
+  if (typeof data.observedAt !== "string" || Number.isNaN(Date.parse(data.observedAt))) {
     throw new Error("Invalid telemetry timestamp.");
   }
   return {
