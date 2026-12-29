@@ -186,7 +186,9 @@ function CryptoProviderDirectoryPage() {
                     {money(request.quoted_amount_usd)} · {request.contract_months_snapshot} months
                   </p>
                   {request.admin_note ? (
-                    <p className="text-sm text-muted-foreground">Admin note: {request.admin_note}</p>
+                    <p className="text-sm text-muted-foreground">
+                      Admin note: {request.admin_note}
+                    </p>
                   ) : null}
                   {request.provider_contract_reference ? (
                     <div className="rounded-lg bg-muted/50 p-3 text-sm">
