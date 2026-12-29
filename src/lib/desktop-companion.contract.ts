@@ -71,7 +71,10 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
     throw new Error("Provider telemetry is missing.");
   }
   const data = value as Record<string, unknown>;
-  if (typeof data.provider !== "string" || !/^[a-z0-9][a-z0-9_-]{1,39}$/.test(data.provider)) {
+  if (
+    typeof data.provider !== "string" ||
+    !/^[a-z0-9][a-z0-9_-]{1,39}$/.test(data.provider)
+  ) {
     throw new Error("Invalid provider identifier.");
   }
   if (typeof data.asset !== "string" || !/^[A-Z0-9]{2,12}$/.test(data.asset)) {
@@ -103,7 +106,7 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
   if (
     data.unpaidBalance !== null &&
     (typeof data.unpaidBalance !== "string" ||
-      !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(data.unpaidBalance))
+      !/^(?:0|[1-9]\\d*)(?:\\.\\d+)?$/.test(data.unpaidBalance))
   ) {
     throw new Error("Invalid unpaid balance.");
   }
