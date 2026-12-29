@@ -35,6 +35,6 @@ grant execute on function public.admin_record_crypto_mining_profit_settlement(uu
   to authenticated;
 
 comment on function public.admin_record_crypto_mining_profit_settlement(uuid,text,numeric,numeric,text) is
-  'Fail-closed: manual admin-entered profit/cost/reference/evidence cannot create cash mining settlements. Enable only after provider-authenticated payout event verification and replay protection are implemented.';
+  'Fail-closed: does not credit member wallets or owner commissions. Manual admin-entered profit/cost/reference/evidence cannot create cash mining settlements. Enable only after provider-authenticated payout event verification and replay protection are implemented.';
 
 commit;
