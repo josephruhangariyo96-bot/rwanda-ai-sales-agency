@@ -1,7 +1,9 @@
 /**
  * Platform-neutral contract for the future desktop companion.
- * Implementations must use the OS credential vault and a visible, user-controlled miner adapter.
- * This file intentionally contains no process-launching or mining implementation.
+ * Implementations must use the OS credential vault and a visible,
+ * user-controlled miner adapter.
+ * This file intentionally contains no process-launching or mining
+ * implementation.
  */
 export type DesktopPlatform = "windows" | "macos" | "linux";
 
@@ -22,7 +24,10 @@ export type ResourceLimits = {
 
 export type LocalMinerSnapshot = {
   state: MinerLifecycleState;
-  /** Local hashrate is diagnostic only; it is not proof of accepted pool work or earnings. */
+  /**
+   * Local hashrate is diagnostic only; it is not proof of accepted pool work
+   * or earnings.
+   */
   localHashrate: number | null;
   localHashrateUnit: string | null;
   startedAt: string | null;
@@ -49,7 +54,10 @@ export interface DesktopCredentialVault {
 
 export interface VisibleMinerAdapter {
   getSnapshot(): Promise<LocalMinerSnapshot>;
-  /** Must require an explicit user action and use only a configured, authorized miner. */
+  /**
+   * Must require an explicit user action and use only a configured,
+   * authorized miner.
+   */
   start(config: {
     pool: string;
     workerName: string;
@@ -70,7 +78,9 @@ export interface DesktopCompanionAdapter {
  * This is deliberately not an authenticity check: callers must verify provider
  * signatures/credentials, member ownership, freshness and replay protection first.
  */
-export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnapshot {
+export function validatePoolConfirmedSnapshot(
+  value: unknown,
+): PoolConfirmedSnapshot {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("Provider telemetry is missing.");
   }
@@ -116,7 +126,8 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
   }
   if (
     data.currency !== null &&
-    (typeof data.currency !== "string" || !/^[A-Z0-9]{2,12}$/.test(data.currency))
+    (typeof data.currency !== "string" ||
+      !/^[A-Z0-9]{2,12}$/.test(data.currency))
   ) {
     throw new Error("Invalid balance currency.");
   }
