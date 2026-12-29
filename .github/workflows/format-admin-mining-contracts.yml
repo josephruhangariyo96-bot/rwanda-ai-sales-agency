@@ -20,6 +20,4 @@ jobs:
         with:
           bun-version: 1.4.5
       - name: Check project Prettier formatting
-        run: |
-          bunx --bun prettier@3.7.3 --write 'src/lib/crypto-provider-onboarding.test.ts'
-          git --no-pager diff -- src/lib/crypto-provider-onboarding.test.ts
+        run: bunx --bun prettier@3.7.3 --check 'src/routes/crypto-mining-admin.tsx'
