@@ -50,11 +50,7 @@ export interface DesktopCredentialVault {
 export interface VisibleMinerAdapter {
   getSnapshot(): Promise<LocalMinerSnapshot>;
   /** Must require an explicit user action and use only a configured, authorized miner. */
-  start(config: {
-    pool: string;
-    workerName: string;
-    limits: ResourceLimits;
-  }): Promise<void>;
+  start(config: { pool: string; workerName: string; limits: ResourceLimits }): Promise<void>;
   /** Must stop only the process owned by this companion instance. */
   stop(): Promise<void>;
 }
@@ -66,9 +62,7 @@ export interface DesktopCompanionAdapter {
 }
 
 /** Validate metrics received from an authenticated provider API before displaying them. */
-export function validatePoolConfirmedSnapshot(
-  value: unknown,
-): PoolConfirmedSnapshot {
+export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnapshot {
   if (!value || typeof value !== "object") {
     throw new Error("Provider telemetry is missing.");
   }
@@ -79,10 +73,7 @@ export function validatePoolConfirmedSnapshot(
   ) {
     throw new Error("Invalid provider identifier.");
   }
-  if (
-    typeof data.asset !== "string" ||
-    !/^[A-Z0-9]{2,12}$/.test(data.asset)
-  ) {
+  if (typeof data.asset !== "string" || !/^[A-Z0-9]{2,12}$/.test(data.asset)) {
     throw new Error("Invalid provider asset.");
   }
   if (
@@ -113,10 +104,7 @@ export function validatePoolConfirmedSnapshot(
   if (data.currency !== null && typeof data.currency !== "string") {
     throw new Error("Invalid balance currency.");
   }
-  if (
-    typeof data.observedAt !== "string" ||
-    Number.isNaN(Date.parse(data.observedAt))
-  ) {
+  if (typeof data.observedAt !== "string" || Number.isNaN(Date.parse(data.observedAt))) {
     throw new Error("Invalid telemetry timestamp.");
   }
   return {
