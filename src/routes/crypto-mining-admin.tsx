@@ -57,7 +57,9 @@ function MiningContractsAdminPage() {
   const data = dataQuery.data;
 
   if (dataQuery.isPending) {
-    return <main className="mx-auto max-w-5xl px-4 py-16">Checking administrator permissions…</main>;
+    return (
+      <main className="mx-auto max-w-5xl px-4 py-16">Checking administrator permissions…</main>
+    );
   }
 
   if (dataQuery.isError || !data) {
@@ -138,7 +140,8 @@ function MiningContractsAdminPage() {
             <h2 className="text-xl font-semibold">Member-owned provider model</h2>
             <p className="text-sm text-muted-foreground">
               Members must open and fund their own provider accounts directly. The agency does not
-              collect provider contract payments, register agency-owned member contracts, or activate
+              collect provider contract payments, register agency-owned member contracts, or
+              activate
               legacy purchases. Provider account linking, written Rwanda eligibility, live hashrate
               verification and provider-authenticated member payouts are not yet enabled.
             </p>
