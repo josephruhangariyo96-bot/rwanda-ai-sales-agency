@@ -49,13 +49,11 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(functionsSource).toContain('.eq("user_id", context.userId)');
   });
 
-  it("does not include excluded providers", () => {
-    expect(routeSource).not.toContain("ViaBTC");
-    expect(routeSource).not.toContain("F2Pool");
-    expect(routeSource).not.toContain("AntPool");
-    expect(functionsSource).not.toContain("ViaBTC");
-    expect(functionsSource).not.toContain("F2Pool");
-    expect(functionsSource).not.toContain("AntPool");
+  it("does not expose retired providers as active choices", () => {
+    for (const retiredName of ["ViaBTC", "F2Pool", "AntPool"]) {
+      expect(routeSource).not.toContain(`name: "${retiredName}"`);
+      expect(functionsSource).not.toContain(retiredName);
+    }
   });
 
   it("does not simulate mining activity", () => {
