@@ -4,8 +4,10 @@ import { describe, expect, it } from "vitest";
 
 const routePath = resolve(process.cwd(), "src/routes/crypto-contracts.tsx");
 const functionsPath = resolve(process.cwd(), "src/lib/crypto-mining.functions.ts");
+const adminPath = resolve(process.cwd(), "src/routes/crypto-mining-admin.tsx");
 const routeSource = readFileSync(routePath, "utf8");
 const functionsSource = readFileSync(functionsPath, "utf8");
+const adminSource = readFileSync(adminPath, "utf8");
 const route = routeSource.replace(/\s+/g, " ");
 
 describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
@@ -56,6 +58,14 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(paymentHandler).toContain("Agency mining-contract payment collection is disabled");
     expect(purchaseHandler).not.toContain(".insert(");
     expect(paymentHandler).not.toContain(".insert(");
+  });
+
+  it("does not expose the disabled agency-mediated self-purchase workflow to admins", () => {
+    expect(adminSource).toContain("Member-owned provider model");
+    expect(adminSource).toContain("Agency-mediated mining purchases and payment-proof submissions are disabled");
+    expect(adminSource).not.toContain("Admin self-purchase — mining contracts");
+    expect(adminSource).not.toContain("Submit my mining purchase request");
+    expect(adminSource).not.toContain("admin-own-mining-offers");
   });
 
   it("discloses verified net-profit commissions", () => {
