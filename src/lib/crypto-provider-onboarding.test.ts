@@ -19,7 +19,9 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain("Candidate only");
     expect(route).toContain("Rwanda eligibility");
     expect(route).toContain("not active integrations");
-    expect(route).toContain("Rwanda eligibility, member API linking and live payouts not verified");
+    expect(route).toContain(
+      "Rwanda eligibility, member API linking and live payouts not verified",
+    );
     expect(route).toContain("Testnet is not real mining");
     expect(route).toContain("written clarification is required");
   });
@@ -62,7 +64,9 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
 
   it("does not expose the disabled agency-mediated self-purchase workflow to admins", () => {
     expect(adminSource).toContain("Member-owned provider model");
-    expect(adminSource).toContain("Agency-mediated mining purchases and payment-proof submissions are disabled");
+    expect(adminSource).toContain(
+      "Agency-mediated mining purchases and payment-proof submissions are disabled",
+    );
     expect(adminSource).not.toContain("Admin self-purchase — mining contracts");
     expect(adminSource).not.toContain("Submit my mining purchase request");
     expect(adminSource).not.toContain("admin-own-mining-offers");
