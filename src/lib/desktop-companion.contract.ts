@@ -104,7 +104,10 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
   if (data.currency !== null && typeof data.currency !== "string") {
     throw new Error("Invalid balance currency.");
   }
-  if (typeof data.observedAt !== "string" || Number.isNaN(Date.parse(data.observedAt))) {
+  if (
+    typeof data.observedAt !== "string" ||
+    Number.isNaN(Date.parse(data.observedAt))
+  ) {
     throw new Error("Invalid telemetry timestamp.");
   }
   return {
