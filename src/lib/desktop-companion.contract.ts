@@ -106,7 +106,7 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
   if (
     data.unpaidBalance !== null &&
     (typeof data.unpaidBalance !== "string" ||
-      !/^(?:0|[1-9]\\d*)(?:\\.\\d+)?$/.test(data.unpaidBalance))
+      !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(data.unpaidBalance))
   ) {
     throw new Error("Invalid unpaid balance.");
   }
