@@ -32,11 +32,8 @@ describe("scheduled crypto opportunity discovery sources", () => {
       "utf8",
     );
 
-    for (const retiredProvider of ["ViaBTC", "F2Pool", "AntPool"]) {
-      expect(route).not.toContain(retiredProvider);
-    }
-    for (const retiredDomain of ["viabtc.com", "f2pool.com", "antpool.com"]) {
-      expect(route).not.toContain(retiredDomain);
-    }
+    expect(route).not.toMatch(
+      /ViaBTC|F2Pool|AntPool|viabtc\.com|f2pool\.com|antpool\.com/i,
+    );
   });
 });
