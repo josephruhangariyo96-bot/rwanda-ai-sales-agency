@@ -149,64 +149,10 @@ export const createMiningPurchaseRequest = createServerFn({ method: "POST" })
       })
       .parse(value),
   )
-  .handler(async ({ context, data }) => {
-    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
-    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (roleError || !isAdmin) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const db = context.supabase as any;
-      const { data: activeMembership, error: membershipError } = await db
-        .from("member_memberships")
-        .select("id,expires_at")
-        .eq("user_id", context.userId)
-        .eq("status", "active")
-        .gt("expires_at", new Date().toISOString())
-        .order("expires_at", { ascending: false })
-        .limit(1);
-      if (membershipError || !activeMembership?.length) {
-        throw new Error(
-          "An active monthly membership is required before purchasing a mining contract. Choose the Monthly plan, submit payment, and wait for administrator verification.",
-        );
-      }
-    }
-    const { data: contract, error: contractError } = await context.supabase
-      .from("crypto_mining_contracts")
-      .select(
-        "id,title,provider_name,hashrate_unit,min_units,max_units,price_per_unit_usd,platform_fee_bps,contract_months",
-      )
-      .eq("id", data.contract_id)
-      .eq("status", "verified")
-      .eq("is_active", true)
-      .maybeSingle();
-    if (contractError || !contract) throw new Error("This mining offer is no longer available.");
-    if (
-      data.requested_units < Number(contract.min_units) ||
-      data.requested_units > Number(contract.max_units)
-    ) {
-      throw new Error("The requested units are outside this contract's allowed range.");
-    }
-    const quote = Number((Number(contract.price_per_unit_usd) * data.requested_units).toFixed(2));
-    const { data: request, error } = await context.supabase
-      .from("crypto_mining_purchase_requests")
-      .insert({
-        contract_id: contract.id,
-        user_id: context.userId,
-        requested_units: data.requested_units,
-        quoted_amount_usd: quote,
-        platform_fee_bps_snapshot: contract.platform_fee_bps,
-        contract_title_snapshot: contract.title,
-        provider_snapshot: contract.provider_name,
-        hashrate_unit_snapshot: contract.hashrate_unit,
-        contract_months_snapshot: contract.contract_months,
-        member_note: data.member_note || null,
-      })
-      .select("id,reference,quoted_amount_usd,status")
-      .single();
-    if (error || !request) throw new Error("Your purchase request could not be submitted.");
-    return { ...request, quoted_amount_usd: Number(request.quoted_amount_usd) };
+  .handler(async () => {
+    throw new Error(
+      "Agency-mediated mining purchases are disabled. Members must purchase directly from their own provider account.",
+    );
   });
 
 export const submitMiningPaymentProof = createServerFn({ method: "POST" })
@@ -225,48 +171,12 @@ export const submitMiningPaymentProof = createServerFn({ method: "POST" })
           .regex(/^[A-Fa-f0-9]{64}$/)
           .optional(),
       })
-      .superRefine((value, ctx) => {
-        if (value.method === "momo" && (!value.payer_momo_number || !value.transaction_reference)) {
-          ctx.addIssue({
-            code: "custom",
-            message: "Enter the payer's MoMo number and transaction ID.",
-          });
-        }
-        if (value.method === "crypto" && (value.crypto_network !== "TRC20" || !value.tx_hash)) {
-          ctx.addIssue({ code: "custom", message: "Enter the USDT TRC20 transaction hash." });
-        }
-      })
       .parse(value),
   )
-  .handler(async ({ context, data }) => {
-    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
-    const { data: request, error: requestError } = await context.supabase
-      .from("crypto_mining_purchase_requests")
-      .select("id,user_id,status,quoted_amount_usd")
-      .eq("id", data.purchase_request_id)
-      .eq("user_id", context.userId)
-      .maybeSingle();
-    if (requestError || !request || request.status !== "approved") {
-      throw new Error("Payment can only be submitted for an approved purchase request.");
-    }
-    const row = {
-      purchase_request_id: request.id,
-      user_id: context.userId,
-      amount_usd: Number(request.quoted_amount_usd),
-      method: data.method,
-      crypto_network: data.method === "crypto" ? "TRC20" : null,
-      payer_momo_number: data.method === "momo" ? (data.payer_momo_number ?? null) : null,
-      transaction_reference: data.method === "momo" ? (data.transaction_reference ?? null) : null,
-      tx_hash: data.method === "crypto" ? (data.tx_hash ?? null) : null,
-    };
-    const { error } = await context.supabase.from("crypto_mining_contract_payments").insert(row);
-    if (error)
-      throw new Error(
-        error.code === "23505"
-          ? "Payment proof has already been submitted for this request."
-          : "Payment proof could not be submitted.",
-      );
-    return { ok: true };
+  .handler(async () => {
+    throw new Error(
+      "Agency mining-contract payment collection is disabled. Pay a provider only through your own verified provider account.",
+    );
   });
 
 export const listAdminMiningData = createServerFn({ method: "GET" })
@@ -389,17 +299,10 @@ export const listAdminMiningData = createServerFn({ method: "GET" })
 export const createMiningContract = createServerFn({ method: "POST" })
   .middleware([requireSupabaseFunctionAuth])
   .validator((value: unknown) => contractInput.parse(value))
-  .handler(async ({ context, data }) => {
-    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
-    await assertAdmin(context);
-    const { error } = await context.supabase.from("crypto_mining_contracts").insert({
-      ...data,
-      status: "pending_review",
-      is_active: false,
-      created_by: context.userId,
-    });
-    if (error) throw new Error("Mining contract could not be saved.");
-    return { ok: true };
+  .handler(async () => {
+    throw new Error(
+      "Legacy agency-managed mining contract registration is disabled. Keep provider purchases in member-owned provider accounts.",
+    );
   });
 
 export const reviewMiningContract = createServerFn({ method: "POST" })
@@ -413,35 +316,10 @@ export const reviewMiningContract = createServerFn({ method: "POST" })
       })
       .parse(value),
   )
-  .handler(async ({ context, data }) => {
-    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
-    await assertAdmin(context);
-    let update = context.supabase
-      .from("crypto_mining_contracts")
-      .update({
-        status: data.status,
-        is_active: data.status === "verified",
-        verification_notes: data.verification_notes,
-        ...(data.status === "verified"
-          ? { verified_at: new Date().toISOString(), verified_by: context.userId }
-          : data.status === "rejected"
-            ? { verified_at: null, verified_by: null }
-            : {}),
-      })
-      .eq("id", data.id);
-
-    // Pause only a currently verified offer; preserve its verification provenance.
-    update =
-      data.status === "paused"
-        ? update.eq("status", "verified").eq("is_active", true)
-        : update.eq("status", "pending_review");
-
-    const { data: updated, error } = await update.select("id").maybeSingle();
-    if (error || !updated)
-      throw new Error(
-        "Contract review could not be saved. Check that all verification evidence is present.",
-      );
-    return { ok: true };
+  .handler(async () => {
+    throw new Error(
+      "Legacy agency-managed mining contract publication is disabled. Provider verification and direct member onboarding are not configured.",
+    );
   });
 
 export const reviewMiningPurchaseRequest = createServerFn({ method: "POST" })
@@ -455,33 +333,10 @@ export const reviewMiningPurchaseRequest = createServerFn({ method: "POST" })
       })
       .parse(value),
   )
-  .handler(async ({ context, data }) => {
-    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
-    await assertAdmin(context);
-    const { data: existing, error: existingError } = await context.supabase
-      .from("crypto_mining_purchase_requests")
-      .select("id,user_id,status")
-      .eq("id", data.id)
-      .maybeSingle();
-    if (existingError || !existing || existing.status !== "pending_review")
-      throw new Error("Purchase request review failed or it has already been reviewed.");
-    if (existing.user_id === context.userId)
-      throw new Error("An administrator cannot review their own mining purchase request.");
-    const { data: updated, error } = await context.supabase
-      .from("crypto_mining_purchase_requests")
-      .update({
-        status: data.status,
-        admin_note: data.admin_note ?? null,
-        reviewed_by: context.userId,
-        reviewed_at: new Date().toISOString(),
-      })
-      .eq("id", data.id)
-      .eq("status", "pending_review")
-      .select("id")
-      .maybeSingle();
-    if (error || !updated)
-      throw new Error("Purchase request review failed or it has already been reviewed.");
-    return { ok: true };
+  .handler(async () => {
+    throw new Error(
+      "Legacy agency-mediated mining purchase requests are read-only and cannot be approved or rejected as new provider orders.",
+    );
   });
 
 export const reviewMiningPayment = createServerFn({ method: "POST" })
@@ -495,53 +350,10 @@ export const reviewMiningPayment = createServerFn({ method: "POST" })
       })
       .parse(value),
   )
-  .handler(async ({ context, data }) => {
-    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
-    await assertAdmin(context);
-    const { data: existing, error: existingError } = await context.supabase
-      .from("crypto_mining_contract_payments")
-      .select("id,user_id,purchase_request_id,status")
-      .eq("id", data.id)
-      .maybeSingle();
-    if (existingError || !existing || existing.status !== "submitted")
-      throw new Error("Payment proof review failed or it has already been reviewed.");
-    if (existing.user_id === context.userId)
-      throw new Error("An administrator cannot verify or reject their own mining payment.");
-
-    // Bind the proof to its parent request before an administrator can verify it.
-    // This prevents a mismatched payment.user_id from being used to approve another
-    // member's purchase request (or a request that is no longer approved).
-    const { data: purchaseRequest, error: purchaseRequestError } = await context.supabase
-      .from("crypto_mining_purchase_requests")
-      .select("id,user_id,status")
-      .eq("id", existing.purchase_request_id)
-      .maybeSingle();
-    if (
-      purchaseRequestError ||
-      !purchaseRequest ||
-      purchaseRequest.user_id !== existing.user_id ||
-      purchaseRequest.status !== "approved"
-    ) {
-      throw new Error("Payment proof does not match an approved purchase request.");
-    }
-
-    const { data: updated, error } = await context.supabase
-      .from("crypto_mining_contract_payments")
-      .update({
-        status: data.status,
-        admin_note: data.admin_note ?? null,
-        reviewed_by: context.userId,
-        reviewed_at: new Date().toISOString(),
-      })
-      .eq("id", data.id)
-      .eq("user_id", existing.user_id)
-      .eq("purchase_request_id", purchaseRequest.id)
-      .eq("status", "submitted")
-      .select("id")
-      .maybeSingle();
-    if (error || !updated)
-      throw new Error("Payment proof review failed or it has already been reviewed.");
-    return { ok: true };
+  .handler(async () => {
+    throw new Error(
+      "Legacy agency-mediated mining payment proofs are read-only. Verify and pay only through the member's own provider account.",
+    );
   });
 
 export const updateMiningContractLifecycle = createServerFn({ method: "POST" })
@@ -556,56 +368,10 @@ export const updateMiningContractLifecycle = createServerFn({ method: "POST" })
       })
       .parse(value),
   )
-  .handler(async ({ context, data }) => {
-    await assertModuleAccess(context.supabase, "crypto_harvest_hub");
-    await assertAdmin(context);
-    const { data: request, error: requestError } = await context.supabase
-      .from("crypto_mining_purchase_requests")
-      .select("id,status")
-      .eq("id", data.id)
-      .maybeSingle();
-    if (requestError || !request) throw new Error("Purchase request not found.");
-
-    if (data.status === "active") {
-      if (request.status !== "approved" || !data.provider_contract_reference) {
-        throw new Error(
-          "Only an approved request with a provider contract reference can be activated.",
-        );
-      }
-      const { data: payment, error: paymentError } = await context.supabase
-        .from("crypto_mining_contract_payments")
-        .select("id")
-        .eq("purchase_request_id", data.id)
-        .eq("status", "verified")
-        .maybeSingle();
-      if (paymentError || !payment)
-        throw new Error("A verified payment is required before contract activation.");
-    } else if (request.status !== "active") {
-      throw new Error("Only an active contract can be marked completed.");
-    }
-
-    const now = new Date().toISOString();
-    const { data: updated, error } = await context.supabase
-      .from("crypto_mining_purchase_requests")
-      .update({
-        status: data.status,
-        provider_contract_reference:
-          data.status === "active" ? data.provider_contract_reference : undefined,
-        activation_note: data.activation_note ?? null,
-        activated_at: data.status === "active" ? now : undefined,
-        completed_at: data.status === "completed" ? now : null,
-        reviewed_by: context.userId,
-        reviewed_at: now,
-      })
-      .eq("id", data.id)
-      .eq("status", request.status)
-      .select("id")
-      .maybeSingle();
-    if (error || !updated)
-      throw new Error(
-        "Contract lifecycle update failed. Refresh and check the current request status.",
-      );
-    return { ok: true };
+  .handler(async () => {
+    throw new Error(
+      "Legacy agency-managed mining contract activation is disabled. Provider-authenticated member contract confirmation is not configured.",
+    );
   });
 
 const ownerMiningDeviceInput = z.object({
