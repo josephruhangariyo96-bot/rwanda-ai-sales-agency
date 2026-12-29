@@ -30,7 +30,8 @@ export type LocalMinerSnapshot = {
 };
 
 export type PoolConfirmedSnapshot = {
-  provider: "f2pool";
+  /** Provider slug returned by the authenticated provider adapter. */
+  provider: string;
   asset: string;
   workerName: string;
   acceptedHashrate: number | null;
@@ -66,7 +67,12 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
     throw new Error("Provider telemetry is missing.");
   }
   const data = value as Record<string, unknown>;
-  if (data.provider !== "f2pool") throw new Error("Unsupported telemetry provider.");
+  if (
+    typeof data.provider !== "string" ||
+    !/^[a-z0-9][a-z0-9_-]{1,39}$/.test(data.provider)
+  ) {
+    throw new Error("Invalid provider identifier.");
+  }
   if (typeof data.asset !== "string" || !/^[A-Z0-9]{2,12}$/.test(data.asset)) {
     throw new Error("Invalid provider asset.");
   }
@@ -91,7 +97,7 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
     throw new Error("Invalid telemetry timestamp.");
   }
   return {
-    provider: "f2pool",
+    provider: data.provider,
     asset: data.asset,
     workerName: data.workerName.trim(),
     acceptedHashrate: data.acceptedHashrate as number | null,
