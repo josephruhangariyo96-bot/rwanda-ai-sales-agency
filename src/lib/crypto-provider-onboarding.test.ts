@@ -8,18 +8,23 @@ const discoveryPath = resolve(process.cwd(), "src/routes/api.crypto-opportunity-
 const routeSource = readFileSync(routePath, "utf8");
 const functionsSource = readFileSync(functionsPath, "utf8");
 const discoverySource = readFileSync(discoveryPath, "utf8");
-const route = routeSource.replace(/\s+/g, " ");
+const route = routeSource.replace(/\\s+/g, " ");
 
 describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
-  it("lists retained provider candidates and makes Rwanda availability caveats explicit", () => {
-    expect(route).toContain("BitFuFu");
-    expect(route).toContain("Bitdeer");
-    expect(route).toContain("NiceHash");
-    expect(route).toContain("Mining Rig Rentals");
-    expect(route).toMatch(/Candidate\s+only/);
-    expect(route).toMatch(/Rwanda eligibility[\s\S]*not yet been independently confirmed/);
-    expect(route).toMatch(/not active\s+integrations/);
-  });
+  it(
+    "lists retained provider candidates and makes Rwanda availability caveats explicit",
+    () => {
+      expect(route).toContain("BitFuFu");
+      expect(route).toContain("Bitdeer");
+      expect(route).toContain("NiceHash");
+      expect(route).toContain("Mining Rig Rentals");
+      expect(route).toMatch(/Candidate\\s+only/);
+      expect(route).toMatch(
+        /Rwanda eligibility[\\s\\S]*not yet been independently confirmed/,
+      );
+      expect(route).toMatch(/not active\\s+integrations/);
+    },
+  );
 
   it("preserves read-only member mining request and payment history", () => {
     expect(route).toContain("My previous mining requests");
@@ -29,16 +34,19 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(functionsSource).toContain('.eq("user_id", context.userId)');
   });
 
-  it("excludes retired pool providers from the active discovery monitor and member route", () => {
-    for (const retiredName of ["ViaBTC", "F2Pool", "AntPool"]) {
-      expect(routeSource).not.toContain(retiredName);
-      expect(functionsSource).not.toContain(retiredName);
-      expect(discoverySource).not.toContain(retiredName);
-    }
-    expect(discoverySource).not.toContain("viabtc.com");
-    expect(discoverySource).not.toContain("f2pool.com");
-    expect(discoverySource).not.toContain("antpool.com");
-  });
+  it(
+    "excludes retired pool providers from the active discovery monitor and member route",
+    () => {
+      for (const retiredName of ["ViaBTC", "F2Pool", "AntPool"]) {
+        expect(routeSource).not.toContain(retiredName);
+        expect(functionsSource).not.toContain(retiredName);
+        expect(discoverySource).not.toContain(retiredName);
+      }
+      expect(discoverySource).not.toContain("viabtc.com");
+      expect(discoverySource).not.toContain("f2pool.com");
+      expect(discoverySource).not.toContain("antpool.com");
+    },
+  );
 
   it("does not simulate mining activity", () => {
     expect(route).toContain("No hashrate, reward or balance is simulated");
@@ -62,6 +70,6 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   it("discloses verified net-profit commissions and direct provider purchases", () => {
     expect(route).toContain("verified, realized net mining profit");
     expect(route).toContain("15% platform, 5% referrer and 80%");
-    expect(route).toMatch(/Buy any service\s+only inside your own provider account/);
+    expect(route).toMatch(/Buy any service\\s+only inside your own provider account/);
   });
 });
