@@ -3,21 +3,6 @@ import { countIncompleteSourceChecks } from "@/lib/crypto-opportunity-monitor";
 
 const SOURCES = [
   {
-    name: "ViaBTC",
-    url: "https://www.viabtc.com/",
-    category: "pow_mining",
-  },
-  {
-    name: "F2Pool",
-    url: "https://www.f2pool.com/",
-    category: "pow_mining",
-  },
-  {
-    name: "AntPool",
-    url: "https://www.antpool.com/",
-    category: "pow_mining",
-  },
-  {
     name: "Coinbase Developer Platform Faucets",
     url: "https://www.coinbase.com/developer-platform/products/faucet",
     category: "faucet",
@@ -88,8 +73,7 @@ async function run(request: Request) {
     (opportunities ?? []).map((opportunity) => [opportunity.official_url, opportunity.id]),
   );
 
-  // Check sources concurrently: seven serial network checks could exceed the
-  // serverless request duration even when every individual source is healthy.
+  // Check sources concurrently to stay inside the free hosting execution window.
   const results = await Promise.all(
     SOURCES.map(async (source) => {
       const opportunityId = opportunityIds.get(source.url) ?? null;
@@ -118,7 +102,6 @@ async function run(request: Request) {
           status = "reachable";
         }
 
-        // We only need response headers to establish reachability.
         try {
           await response.body?.cancel();
         } catch {
@@ -193,9 +176,6 @@ async function run(request: Request) {
     }),
   );
 
-  // A redirect is not a verified source check: it may point to a regional,
-  // login, or changed destination that needs admin review. Keep the run partial
-  // until the source is reachable at its configured official URL.
   const failed = countIncompleteSourceChecks(results);
   const persisted = results.filter((result) => result.persisted).length;
 
