@@ -126,7 +126,9 @@ function CryptoProviderDirectoryPage() {
                   <div>
                     <h3 className="text-lg font-semibold">{provider.name}</h3>
                     <p className="mt-1 text-sm text-muted-foreground">{provider.product}</p>
-                    <p className="mt-2 text-xs leading-5 text-muted-foreground">{provider.readiness}</p>
+                    <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                      {provider.readiness}
+                    </p>
                   </div>
                   <span className="shrink-0 rounded-full border px-2 py-1 text-xs font-medium">
                     Candidate only
