@@ -25,21 +25,29 @@ const providers = [
     name: "BitFuFu",
     url: "https://www.bitfufu.com/",
     product: "Hosted cloud hashrate and mining services",
-    readiness: "Rwanda eligibility, member API linking and live payouts not verified.",
+    readiness: [
+      "HOLD: BitFuFu's published cloud-hashrate payout policy says its service uses Antpool or F2Pool. Those pool brands are retired from this platform. Do not treat BitFuFu as an approved route until it confirms in writing that members can use an alternative pool. Rwanda eligibility, member API linking and live payouts are also unverified.",
+    ].join(" "),
+    policyUrl:
+      "https://help.bitfufu.com/en/article/mining-pool-output-and-payment-rules-10x0ttu/",
   },
   {
     name: "Bitdeer",
     url: "https://www.bitdeer.com/",
     product: "Cloud hashrate and mining infrastructure services",
-    readiness: "Rwanda eligibility, member API linking and live payouts not verified.",
+    readiness: [
+      "Rwanda eligibility is not confirmed; Bitdeer states that restrictions can vary by product and its restricted-person list is not exhaustive. Confirm cloud-mining access with support before paying. Member API linking and live payouts are not verified.",
+    ].join(" "),
+    policyUrl:
+      "https://bitdeersupport.zendesk.com/hc/en-us/articles/4407184504077-Who-can-t-use-our-service-at-the-moment",
   },
   {
     name: "NiceHash",
     url: "https://www.nicehash.com/",
     product: "Hashpower marketplace and mining services",
     readiness: [
-      "Read-only API design requires member-owned credentials; production account",
-      "access and payouts are not verified. Testnet is not real mining.",
+      "KYC is mandatory for NiceHash users. Rwanda eligibility, production account",
+      "access, member API linking and payouts are not verified. Testnet is not real mining.",
     ].join(" "),
   },
   {
@@ -47,9 +55,9 @@ const providers = [
     url: "https://www.miningrigrentals.com/",
     product: "Marketplace for mining rig rentals",
     readiness: [
-      "Current reseller/renter-of-record terms conflict with the member-owned",
-      "direct-provider model; written clarification is required.",
+      "API v2 private account actions require each account's API key, secret, nonce and signature. MRR's reseller model makes the account holder the renter of record and responsible for customer payments and support. Confirm that each member can use an individual direct account before enabling this provider.",
     ].join(" "),
+    policyUrl: "https://www.miningrigrentals.com/helpcenter/User-Account/123",
   },
 ];
 
@@ -140,14 +148,26 @@ function CryptoProviderDirectoryPage() {
                     Candidate only
                   </span>
                 </div>
-                <a
-                  className="mt-5 inline-flex items-center gap-2 text-sm text-primary underline"
-                  href={provider.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Visit official provider <ExternalLink className="size-4" />
-                </a>
+                <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
+                  <a
+                    className="inline-flex items-center gap-2 text-sm text-primary underline"
+                    href={provider.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Visit official provider <ExternalLink className="size-4" />
+                  </a>
+                  {"policyUrl" in provider ? (
+                    <a
+                      className="inline-flex items-center gap-2 text-sm text-muted-foreground underline"
+                      href={provider.policyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Read provider policy <ExternalLink className="size-4" />
+                    </a>
+                  ) : null}
+                </div>
               </article>
             ))}
           </div>
