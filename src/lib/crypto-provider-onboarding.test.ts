@@ -8,7 +8,7 @@ const discoveryPath = resolve(process.cwd(), "src/routes/api.crypto-opportunity-
 const routeSource = readFileSync(routePath, "utf8");
 const functionsSource = readFileSync(functionsPath, "utf8");
 const discoverySource = readFileSync(discoveryPath, "utf8");
-const route = routeSource.replace(/\\s+/g, " ");
+const route = routeSource.replace(/\s+/g, " ");
 
 describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   it(
@@ -18,11 +18,11 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
       expect(route).toContain("Bitdeer");
       expect(route).toContain("NiceHash");
       expect(route).toContain("Mining Rig Rentals");
-      expect(route).toMatch(/Candidate\\s+only/);
+      expect(route).toMatch(/Candidate\s+only/);
       expect(route).toMatch(
-        /Rwanda eligibility[\\s\\S]*not yet been independently confirmed/,
+        /Rwanda eligibility[\s\S]*not yet been independently confirmed/,
       );
-      expect(route).toMatch(/not active\\s+integrations/);
+      expect(route).toMatch(/not active\s+integrations/);
     },
   );
 
@@ -70,6 +70,6 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   it("discloses verified net-profit commissions and direct provider purchases", () => {
     expect(route).toContain("verified, realized net mining profit");
     expect(route).toContain("15% platform, 5% referrer and 80%");
-    expect(route).toMatch(/Buy any service\\s+only inside your own provider account/);
+    expect(route).toMatch(/Buy any service\s+only inside your own provider account/);
   });
 });
