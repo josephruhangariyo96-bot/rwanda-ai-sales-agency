@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { buildNiceHashSignaturePayload, signNiceHashRequest } from "./nicehash-api-signing";
+import {
+  buildNiceHashSignaturePayload,
+  signNiceHashRequest,
+} from "./nicehash-api-signing";
 
 describe("NiceHash REST signing primitives", () => {
   const sample = {
     apiKey: "4ebd366d-76f4-4400-a3b6-e51515d054d6",
-    apiSecret: "fd8a1652-728b-42fe-82b8-f623e56da8850750f5bf-ce66-4ca7-8b84-93651abc723b",
+    apiSecret:
+      "fd8a1652-728b-42fe-82b8-f623e56da8850750f5bf-ce66-4ca7-8b84-93651abc723b",
     timestamp: "1543597115712",
     nonce: "9675d0f8-1325-484b-9594-c9d6d3268890",
     organizationId: "da41b3bc-3d0b-4226-b7ea-aee73f94a518",
@@ -20,7 +24,9 @@ describe("NiceHash REST signing primitives", () => {
   });
 
   it("preserves the empty separator fields required by the signing format", () => {
-    const payload = new TextDecoder().decode(buildNiceHashSignaturePayload(sample));
+    const payload = new TextDecoder().decode(
+      buildNiceHashSignaturePayload(sample),
+    );
     expect(payload.split("\0")).toEqual([
       sample.apiKey,
       sample.timestamp,
@@ -41,12 +47,12 @@ describe("NiceHash REST signing primitives", () => {
   });
 
   it("rejects lowercase methods and malformed paths", () => {
-    expect(() => buildNiceHashSignaturePayload({ ...sample, method: "get" })).toThrow(
-      "must be uppercase",
-    );
-    expect(() => buildNiceHashSignaturePayload({ ...sample, path: "/api?x=1" })).toThrow(
-      "must not include a query string",
-    );
+    expect(() =>
+      buildNiceHashSignaturePayload({ ...sample, method: "get" }),
+    ).toThrow("must be uppercase");
+    expect(() =>
+      buildNiceHashSignaturePayload({ ...sample, path: "/api?x=1" }),
+    ).toThrow("must not include a query string");
   });
 
   it("rejects non-Latin-1 request header and URL fields instead of signing different bytes", () => {
