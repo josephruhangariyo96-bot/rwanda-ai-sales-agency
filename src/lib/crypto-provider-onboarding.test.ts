@@ -118,5 +118,4 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain('rel="noopener noreferrer"');
     expect(routeSource).not.toContain('href="http://');
   });
-
 });
