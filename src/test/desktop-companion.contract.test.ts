@@ -1,8 +1,8 @@
 import { validatePoolConfirmedSnapshot } from "@/lib/desktop-companion.contract";
 
-describe("pool-confirmed desktop telemetry contract", () => {
+describe("provider-confirmed desktop telemetry contract", () => {
   const valid = {
-    provider: "f2pool",
+    provider: "provider-test",
     asset: "BTC",
     workerName: "worker-01",
     acceptedHashrate: 125.5,
@@ -12,12 +12,13 @@ describe("pool-confirmed desktop telemetry contract", () => {
     observedAt: "2026-12-07T10:00:00.000Z",
   };
 
-  it("accepts a valid provider snapshot", () => {
+  it("accepts a valid provider snapshot without binding the contract to one vendor", () => {
     expect(validatePoolConfirmedSnapshot(valid)).toEqual(valid);
   });
 
-  it("rejects telemetry that is not identified as provider-confirmed", () => {
-    expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "local-estimate" })).toThrow();
+  it("rejects malformed provider identifiers and missing telemetry", () => {
+    expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "local estimate" })).toThrow();
+    expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "" })).toThrow();
     expect(() => validatePoolConfirmedSnapshot(null)).toThrow();
   });
 
