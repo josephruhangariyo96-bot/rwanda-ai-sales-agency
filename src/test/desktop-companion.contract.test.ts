@@ -1,6 +1,6 @@
 import { validatePoolConfirmedSnapshot } from "@/lib/desktop-companion.contract";
 
-describe("provider-confirmed desktop telemetry contract", () => {
+describe("provider-confirmed desktop telemetry", () => {
   const valid = {
     provider: "provider-test",
     asset: "BTC",
@@ -12,19 +12,21 @@ describe("provider-confirmed desktop telemetry contract", () => {
     observedAt: "2026-12-07T10:00:00.000Z",
   };
 
-  it("accepts a valid provider snapshot without binding the contract to one vendor", () => {
+  it("accepts valid provider snapshots", () => {
     expect(validatePoolConfirmedSnapshot(valid)).toEqual(valid);
   });
 
-  it("rejects malformed provider identifiers and missing telemetry", () => {
+  it("rejects invalid providers and missing data", () => {
     expect(() =>
       validatePoolConfirmedSnapshot({ ...valid, provider: "local estimate" }),
     ).toThrow();
-    expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "" })).toThrow();
+    expect(() =>
+      validatePoolConfirmedSnapshot({ ...valid, provider: "" }),
+    ).toThrow();
     expect(() => validatePoolConfirmedSnapshot(null)).toThrow();
   });
 
-  it("rejects negative, infinite, or malformed hashrate values", () => {
+  it("rejects invalid hashrate values", () => {
     for (const acceptedHashrate of [-1, Number.POSITIVE_INFINITY, "100"]) {
       expect(() =>
         validatePoolConfirmedSnapshot({ ...valid, acceptedHashrate }),
@@ -32,7 +34,7 @@ describe("provider-confirmed desktop telemetry contract", () => {
     }
   });
 
-  it("rejects malformed balance and timestamps", () => {
+  it("rejects invalid balances and timestamps", () => {
     expect(() =>
       validatePoolConfirmedSnapshot({ ...valid, unpaidBalance: "-2" }),
     ).toThrow();
@@ -44,7 +46,7 @@ describe("provider-confirmed desktop telemetry contract", () => {
     ).toThrow();
   });
 
-  it("allows unavailable provider metrics to remain null", () => {
+  it("allows missing provider metrics", () => {
     const result = validatePoolConfirmedSnapshot({
       ...valid,
       acceptedHashrate: null,
