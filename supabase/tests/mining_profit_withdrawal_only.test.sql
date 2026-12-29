@@ -3,13 +3,19 @@ begin;
 select plan(3);
 
 select ok(
-  not exists (
+  exists (
     select 1 from pg_trigger
     where tgrelid = 'public.crypto_mining_profit_settlements'::regclass
       and tgname = 'crypto_mining_profit_owner_commission'
       and not tgisinternal
-  ),
-  'settlement inserts cannot invoke the legacy immediate 20/80 wallet-credit trigger'
+  )
+  and position('owner_commission_ledger' in lower(pg_get_functiondef(
+    'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
+  ))) > 0
+  and position('wallet_ledger' in lower(pg_get_functiondef(
+    'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
+  ))) = 0,
+  'settlement commission allocation never duplicates member profit into the general wallet'
 );
 
 select ok(
