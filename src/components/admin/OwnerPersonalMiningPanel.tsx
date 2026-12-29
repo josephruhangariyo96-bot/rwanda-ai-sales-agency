@@ -265,8 +265,8 @@ export function OwnerPersonalMiningPanel() {
                   {device.device_label} {device.device_model ? "· " + device.device_model : ""}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {providerLabel[device.provider as Provider] ?? "Legacy provider record"} · {device.asset} /{device.algorithm}{" "}
-                  · Worker: {device.worker_name || "not set"}
+                  {providerLabel[device.provider as Provider] ?? "Legacy provider record"} ·{" "}
+                  {device.asset} /{device.algorithm} · Worker: {device.worker_name || "not set"}
                 </p>
               </div>
               <Badge variant="outline">{device.status}</Badge>
