@@ -317,10 +317,10 @@ function MiningContractsAdminPage() {
           <div className="space-y-2">
             <h2 className="text-xl font-semibold">Member-owned provider model</h2>
             <p className="text-sm text-muted-foreground">
-              Agency-mediated mining purchases and payment-proof submissions are disabled.
-              Members must create and fund their own provider accounts directly. Provider account
-              linking, Rwanda eligibility, live hashrate and verified payouts are not yet enabled.
-              Do not approve a legacy request as a new live mining purchase.
+              Agency-mediated mining purchases and payment-proof submissions are disabled. Members
+              must create and fund their own provider accounts directly. Provider account linking,
+              Rwanda eligibility, live hashrate and verified payouts are not yet enabled. Do not
+              approve a legacy request as a new live mining purchase.
             </p>
           </div>
         </div>
@@ -952,9 +952,7 @@ function MiningContractsAdminPage() {
         </p>
       </section>
 
-      <section
-        className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-sm text-muted-foreground"
-      >
+      <section className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 text-sm text-muted-foreground">
         <div className="flex items-center gap-2 font-semibold text-amber-700 dark:text-amber-300">
           <AlertTriangle className="size-4" />
           Compliance and settlement control
