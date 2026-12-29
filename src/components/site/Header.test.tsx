@@ -64,7 +64,7 @@ describe("site navigation", () => {
   it("keeps the icon-only menu control and desktop navigation available on the homepage", () => {
     mockUseRouterState.mockReturnValue(true);
     render(<Header />);
-    const menuButton = screen.getByRole("button", { name: "Open menu" });
+    const menuButton = screen.getByRole("button", { name: "Open navigation" });
     expect(menuButton).toBeInTheDocument();
     expect(screen.getByText("EN")).toBeInTheDocument();
     expect(menuButton).toHaveTextContent(/^$/);
@@ -81,13 +81,13 @@ describe("site navigation", () => {
       "/auth?portal=member",
     );
 
-    const openButton = screen.getByRole("button", { name: "Open menu" });
+    const openButton = screen.getByRole("button", { name: "Open navigation" });
     expect(openButton).toHaveAttribute("aria-expanded", "false");
 
     fireEvent.click(openButton);
 
     const nav = screen.getByRole("navigation", { name: "Mobile" });
-    const closeButton = screen.getByRole("button", { name: "Close menu" });
+    const closeButton = screen.getByRole("button", { name: "Close navigation" });
     expect(closeButton).toHaveAttribute("aria-expanded", "true");
 
     const links = [
@@ -112,8 +112,8 @@ describe("site navigation", () => {
 
   it("closes the menu when the close control is tapped", () => {
     render(<Header />);
-    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
-    fireEvent.click(screen.getByRole("button", { name: "Close menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close navigation" }));
 
     const nav = screen.queryByRole("navigation", { name: "Mobile" });
     expect(nav).not.toBeInTheDocument();
@@ -121,7 +121,7 @@ describe("site navigation", () => {
 
   it("closes the menu after selecting a module", () => {
     render(<Header />);
-    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
 
     const nav = screen.getByRole("navigation", { name: "Mobile" });
     const moduleLink = within(nav).getByRole("link", {
