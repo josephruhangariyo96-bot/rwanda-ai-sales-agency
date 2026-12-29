@@ -71,7 +71,9 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(paymentHandler).not.toContain(".insert(");
   });
 
-  it("keeps provider-direct member payments and verified-profit-only commission disclosures", () => {
+  it(
+    "keeps provider-direct member payments and verified-profit-only commission disclosures",
+    () => {
     expect(normalizedRouteSource).toContain(
       "Buy any service only inside your own provider account",
     );
@@ -81,5 +83,6 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(normalizedRouteSource).toContain(
       "15% platform, 5% referrer and 80%",
     );
-  });
+    },
+  );
 });
