@@ -15,11 +15,10 @@ select ok(
   'API roles cannot invoke the internal settlement allocation function directly'
 );
 select ok(
-  position('allocates 15/5/80 with a valid referrer' in lower(obj_description(
-    'public.admin_record_crypto_mining_profit_settlement(uuid,text,numeric,numeric,text)'::regprocedure,
-    'pg_proc'
+  position('provider-authenticated mining settlement is not configured' in lower(pg_get_functiondef(
+    'public.admin_record_crypto_mining_profit_settlement(uuid,text,numeric,numeric,text)'::regprocedure
   ))) > 0,
-  'settlement RPC documents the canonical settlement-time commission policy'
+  'settlement RPC remains fail-closed until provider proof is available'
 );
 
 select * from finish();
