@@ -25,9 +25,8 @@ const providers = [
     name: "BitFuFu",
     url: "https://www.bitfufu.com/",
     product: "Hosted cloud hashrate and mining services",
-    readiness: [
+    readiness:
       "HOLD: BitFuFu's published cloud-hashrate payout policy says its service uses Antpool or F2Pool. Those pool brands are retired from this platform. Do not treat BitFuFu as an approved route until it confirms in writing that members can use an alternative pool. Rwanda eligibility, member API linking and live payouts are also unverified.",
-    ].join(" "),
     policyUrl:
       "https://help.bitfufu.com/en/article/mining-pool-output-and-payment-rules-10x0ttu/",
   },
@@ -35,9 +34,8 @@ const providers = [
     name: "Bitdeer",
     url: "https://www.bitdeer.com/",
     product: "Cloud hashrate and mining infrastructure services",
-    readiness: [
+    readiness:
       "Rwanda eligibility is not confirmed; Bitdeer states that restrictions can vary by product and its restricted-person list is not exhaustive. Confirm cloud-mining access with support before paying. Member API linking and live payouts are not verified.",
-    ].join(" "),
     policyUrl:
       "https://bitdeersupport.zendesk.com/hc/en-us/articles/4407184504077-Who-can-t-use-our-service-at-the-moment",
   },
@@ -54,9 +52,8 @@ const providers = [
     name: "Mining Rig Rentals",
     url: "https://www.miningrigrentals.com/",
     product: "Marketplace for mining rig rentals",
-    readiness: [
+    readiness:
       "API v2 private account actions require each account's API key, secret, nonce and signature. MRR's reseller model makes the account holder the renter of record and responsible for customer payments and support. Confirm that each member can use an individual direct account before enabling this provider.",
-    ].join(" "),
     policyUrl: "https://www.miningrigrentals.com/helpcenter/User-Account/123",
   },
 ];
