@@ -28,25 +28,14 @@ describe("countIncompleteSourceChecks", () => {
 describe("scheduled crypto opportunity discovery sources", () => {
   it("does not scan retired mining providers", () => {
     const route = readFileSync(
-      resolve(
-        process.cwd(),
-        "src/routes/api.crypto-opportunity-discovery.ts",
-      ),
+      resolve(process.cwd(), "src/routes/api.crypto-opportunity-discovery.ts"),
       "utf8",
     );
 
-    for (const retiredProvider of [
-      "ViaBTC",
-      "F2Pool",
-      "AntPool",
-    ]) {
+    for (const retiredProvider of ["ViaBTC", "F2Pool", "AntPool"]) {
       expect(route).not.toContain(retiredProvider);
     }
-    for (const retiredDomain of [
-      "viabtc.com",
-      "f2pool.com",
-      "antpool.com",
-    ]) {
+    for (const retiredDomain of ["viabtc.com", "f2pool.com", "antpool.com"]) {
       expect(route).not.toContain(retiredDomain);
     }
   });
