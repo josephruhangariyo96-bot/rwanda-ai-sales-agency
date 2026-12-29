@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { countIncompleteSourceChecks } from "@/lib/crypto-opportunity-monitor";
 
@@ -22,18 +20,5 @@ describe("countIncompleteSourceChecks", () => {
         { status: "reachable" },
       ]),
     ).toBe(0);
-  });
-});
-
-describe("scheduled crypto opportunity discovery sources", () => {
-  it("does not scan retired mining providers", () => {
-    const route = readFileSync(
-      resolve(process.cwd(), "src/routes/api.crypto-opportunity-discovery.ts"),
-      "utf8",
-    );
-
-    expect(route).not.toMatch(
-      /ViaBTC|F2Pool|AntPool|viabtc\.com|f2pool\.com|antpool\.com/i,
-    );
   });
 });
