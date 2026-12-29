@@ -25,7 +25,6 @@ describe("countIncompleteSourceChecks", () => {
   });
 });
 
-
 describe("scheduled crypto opportunity discovery sources", () => {
   it("does not scan retired mining providers", () => {
     const route = readFileSync(
