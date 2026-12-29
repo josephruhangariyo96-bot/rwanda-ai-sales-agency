@@ -134,7 +134,7 @@ async function collectFromGoogleNews() {
   return parseGoogleNewsRss(await response.text());
 }
 
-function providerFailure(name: string, result: PromiseSettledResult<unknown>) {
+export function providerFailure(name: string, result: PromiseSettledResult<unknown>) {
   if (result.status === "fulfilled") return `${name}: no_valid_articles`;
 
   const reason = result.reason;
@@ -156,12 +156,39 @@ function providerFailure(name: string, result: PromiseSettledResult<unknown>) {
   return `${name}: provider_error`;
 }
 
+async function collectWithProviderMetrics(
+  provider: string,
+  collect: () => Promise<NonNullable<ReturnType<typeof normalize>>[]>,
+) {
+  const startedAt = Date.now();
+  try {
+    const articles = await collect();
+    console.info("[Daily Morning prepare] Provider result", {
+      provider,
+      elapsedMs: Date.now() - startedAt,
+      outcome: articles.length > 0 ? "success" : "no_valid_articles",
+      articleCount: articles.length,
+    });
+    return articles;
+  } catch (error) {
+    const outcome = providerFailure(provider, { status: "rejected", reason: error }).slice(
+      provider.length + 2,
+    );
+    console.warn("[Daily Morning prepare] Provider failure", {
+      provider,
+      elapsedMs: Date.now() - startedAt,
+      outcome,
+    });
+    throw error;
+  }
+}
+
 export async function collectCandidates() {
   // Query both providers concurrently and cap each request at four seconds so a stalled
   // external news API cannot consume the Vercel function's full execution window.
   const [gdeltResult, rssResult] = await Promise.allSettled([
-    collectFromGdelt(),
-    collectFromGoogleNews(),
+    collectWithProviderMetrics("GDELT", collectFromGdelt),
+    collectWithProviderMetrics("Google News RSS", collectFromGoogleNews),
   ]);
 
   if (gdeltResult.status === "fulfilled" && gdeltResult.value.length > 0) {
