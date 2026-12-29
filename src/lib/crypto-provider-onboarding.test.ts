@@ -1,14 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const routeSource = readFileSync(
-  new URL("../routes/crypto-contracts.tsx", import.meta.url),
-  "utf8",
-);
-const functionsSource = readFileSync(
-  new URL("./crypto-mining.functions.ts", import.meta.url),
-  "utf8",
-);
+const routeSource = readFileSync(new URL("../routes/crypto-contracts.tsx", import.meta.url), "utf8");
+const functionsSource = readFileSync(new URL("./crypto-mining.functions.ts", import.meta.url), "utf8");
 const route = routeSource.replace(/\\s+/g, " ");
 
 describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
@@ -36,24 +30,16 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   });
 
   it("fails closed on agency-mediated mining actions", () => {
-    const purchase = functionsSource.indexOf(
-      "export const createMiningPurchaseRequest",
-    );
-    const payment = functionsSource.indexOf(
-      "export const submitMiningPaymentProof",
-    );
+    const purchase = functionsSource.indexOf("export const createMiningPurchaseRequest");
+    const payment = functionsSource.indexOf("export const submitMiningPaymentProof");
     const admin = functionsSource.indexOf("export const listAdminMiningData");
     expect(purchase).toBeGreaterThanOrEqual(0);
     expect(payment).toBeGreaterThan(purchase);
     expect(admin).toBeGreaterThan(payment);
     const purchaseHandler = functionsSource.slice(purchase, payment);
     const paymentHandler = functionsSource.slice(payment, admin);
-    expect(purchaseHandler).toContain(
-      "Agency-mediated mining purchases are disabled",
-    );
-    expect(paymentHandler).toContain(
-      "Agency mining-contract payment collection is disabled",
-    );
+    expect(purchaseHandler).toContain("Agency-mediated mining purchases are disabled");
+    expect(paymentHandler).toContain("Agency mining-contract payment collection is disabled");
     expect(purchaseHandler).not.toContain(".insert(");
     expect(paymentHandler).not.toContain(".insert(");
   });
@@ -61,8 +47,6 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   it("discloses verified net-profit commissions", () => {
     expect(route).toContain("verified, realized net mining profit");
     expect(route).toContain("15% platform, 5% referrer and 80%");
-    expect(route).toContain(
-      "Buy any service only inside your own provider account",
-    );
+    expect(route).toContain("Buy any service only inside your own provider account");
   });
 });
