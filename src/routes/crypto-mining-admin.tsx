@@ -143,8 +143,8 @@ function MiningContractsAdminPage() {
             <h2 className="text-xl font-semibold">Member-owned provider model</h2>
             <p className="text-sm text-muted-foreground">
               Members must open and fund their own provider accounts directly. The agency does not
-              collect provider payments, register agency-owned member contracts, or activate
-              legacy purchases. Provider account linking, written Rwanda eligibility, live hashrate
+              collect provider payments, register agency-owned member contracts, or activate legacy
+              purchases. Provider account linking, written Rwanda eligibility, live hashrate
               verification and provider-authenticated member payouts are not yet enabled.
             </p>
             <div className="flex flex-wrap gap-2">
