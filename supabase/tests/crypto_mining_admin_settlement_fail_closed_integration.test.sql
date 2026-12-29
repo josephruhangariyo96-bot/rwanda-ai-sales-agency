@@ -31,13 +31,13 @@ begin
   perform set_config('test.mining_owner_commission_before_count',
     (select count(*) from public.owner_commission_ledger
       where module_key = 'crypto_harvest_hub'
-        and source_table = 'crypto_mining_profit_settlements'), true);
+        and source_table = 'crypto_mining_profit_settlements')::text, true);
   perform set_config('test.mining_referral_commission_before_count',
     (select count(*) from public.crypto_referral_commissions
-      where source_provider = 'crypto_harvest_hub_settlement'), true);
+      where source_provider = 'crypto_harvest_hub_settlement')::text, true);
   perform set_config('test.mining_wallet_before_count',
     (select count(*) from public.wallet_ledger
-      where entry_type = 'mining_profit'), true);
+      where entry_type = 'mining_profit')::text, true);
 end
 $$;
 
