@@ -70,6 +70,28 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(adminSource).not.toContain("admin-own-mining-offers");
   });
 
+  it("keeps legacy agency-managed contract, payment and activation writes disabled", () => {
+    const writeExports = [
+      ["export const createMiningContract", "export const reviewMiningContract"],
+      ["export const reviewMiningContract", "export const reviewMiningPurchaseRequest"],
+      ["export const reviewMiningPurchaseRequest", "export const reviewMiningPayment"],
+      ["export const reviewMiningPayment", "export const updateMiningContractLifecycle"],
+      ["export const updateMiningContractLifecycle", "const ownerMiningDeviceInput"],
+    ];
+
+    for (const [startMarker, endMarker] of writeExports) {
+      const start = functionsSource.indexOf(startMarker);
+      const end = functionsSource.indexOf(endMarker, start + startMarker.length);
+      expect(start).toBeGreaterThanOrEqual(0);
+      expect(end).toBeGreaterThan(start);
+      const endpoint = functionsSource.slice(start, end);
+      expect(endpoint).toContain(".handler(async () => {");
+      expect(endpoint).toContain("throw new Error(");
+      expect(endpoint).not.toContain(".insert(");
+      expect(endpoint).not.toContain(".update(");
+    }
+  });
+
   it("discloses verified net-profit commissions", () => {
     expect(route).toContain("verified, realized net mining profit");
     expect(route).toContain("15% platform, 5% referrer and 80%");
