@@ -1,0 +1,21 @@
+name: Temporary mining admin formatter
+on:
+  push:
+    branches:
+      - fix/mining-admin-readonly-main-20261229
+    paths:
+      - "src/routes/crypto-mining-admin.tsx"
+      - ".github/workflows/temp-prettier-mining-admin.yml"
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --no-save
+      - name: Print exact Prettier formatting diff
+        run: |
+          bunx --bun prettier@3.7.3 --write src/routes/crypto-mining-admin.tsx
+          git diff -- src/routes/crypto-mining-admin.tsx
