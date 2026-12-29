@@ -5,9 +5,11 @@ import { describe, expect, it } from "vitest";
 const routePath = resolve(process.cwd(), "src/routes/crypto-contracts.tsx");
 const functionsPath = resolve(process.cwd(), "src/lib/crypto-mining.functions.ts");
 const adminPath = resolve(process.cwd(), "src/routes/crypto-mining-admin.tsx");
+const ownerPanelPath = resolve(process.cwd(), "src/components/admin/OwnerPersonalMiningPanel.tsx");
 const routeSource = readFileSync(routePath, "utf8");
 const functionsSource = readFileSync(functionsPath, "utf8");
 const adminSource = readFileSync(adminPath, "utf8");
+const ownerPanelSource = readFileSync(ownerPanelPath, "utf8");
 const admin = adminSource.replace(/\s+/g, " ");
 const route = routeSource.replace(/\s+/g, " ");
 
@@ -117,5 +119,18 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain('target="_blank"');
     expect(route).toContain('rel="noopener noreferrer"');
     expect(routeSource).not.toContain('href="http://');
+  });
+
+  it("fails closed until owner personal payouts have an independent reviewer", () => {
+    const start = functionsSource.indexOf("export const reviewOwnerMiningPayoutEvidence");
+    const end = functionsSource.indexOf("export const getMyMiningMembership", start);
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    const endpoint = functionsSource.slice(start, end);
+    expect(endpoint).toContain("Independent reviewer workflow is not configured");
+    expect(endpoint).not.toContain(".update(");
+    expect(endpoint).not.toContain(".insert(");
+    expect(ownerPanelSource).toContain("Awaiting independent reviewer");
+    expect(ownerPanelSource).not.toContain("Confirm verified payout");
   });
 });
