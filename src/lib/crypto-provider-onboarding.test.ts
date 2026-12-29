@@ -4,22 +4,24 @@ import { describe, expect, it } from "vitest";
 
 const routePath = resolve(process.cwd(), "src/routes/crypto-contracts.tsx");
 const functionsPath = resolve(process.cwd(), "src/lib/crypto-mining.functions.ts");
+const discoveryPath = resolve(process.cwd(), "src/routes/api.crypto-opportunity-discovery.ts");
 const routeSource = readFileSync(routePath, "utf8");
 const functionsSource = readFileSync(functionsPath, "utf8");
+const discoverySource = readFileSync(discoveryPath, "utf8");
 const route = routeSource.replace(/\s+/g, " ");
 
 describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
-  it("lists retained provider candidates and Rwanda caveats", () => {
+  it("lists provider candidates and Rwanda caveats", () => {
     expect(route).toContain("BitFuFu");
     expect(route).toContain("Bitdeer");
     expect(route).toContain("NiceHash");
     expect(route).toContain("Mining Rig Rentals");
-    expect(route).toContain("Candidate only");
-    expect(route).toContain("Rwanda eligibility");
-    expect(route).toContain("not active integrations");
+    expect(route).toMatch(/Candidate\s+only/);
+    expect(route).toMatch(/Rwanda eligibility[\s\S]*not yet been independently confirmed/);
+    expect(route).toMatch(/not active\s+integrations/);
   });
 
-  it("preserves read-only member mining request and payment history", () => {
+  it("preserves member mining request history", () => {
     expect(route).toContain("My previous mining requests");
     expect(route).toContain("listMyMiningRequests");
     expect(route).toContain("Historical payment status");
@@ -27,20 +29,22 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(functionsSource).toContain('.eq("user_id", context.userId)');
   });
 
-  it("does not include excluded providers", () => {
-    expect(routeSource).not.toContain("ViaBTC");
-    expect(routeSource).not.toContain("F2Pool");
-    expect(routeSource).not.toContain("AntPool");
-    expect(functionsSource).not.toContain("ViaBTC");
-    expect(functionsSource).not.toContain("F2Pool");
-    expect(functionsSource).not.toContain("AntPool");
+  it("excludes retired providers from active routes", () => {
+    for (const retiredName of ["ViaBTC", "F2Pool", "AntPool"]) {
+      expect(routeSource).not.toContain(retiredName);
+      expect(functionsSource).not.toContain(retiredName);
+      expect(discoverySource).not.toContain(retiredName);
+    }
+    expect(discoverySource).not.toContain("viabtc.com");
+    expect(discoverySource).not.toContain("f2pool.com");
+    expect(discoverySource).not.toContain("antpool.com");
   });
 
   it("does not simulate mining activity", () => {
     expect(route).toContain("No hashrate, reward or balance is simulated");
   });
 
-  it("fails closed on agency-mediated mining actions", () => {
+  it("blocks agency-mediated mining payments", () => {
     const purchase = functionsSource.indexOf("export const createMiningPurchaseRequest");
     const payment = functionsSource.indexOf("export const submitMiningPaymentProof");
     const admin = functionsSource.indexOf("export const listAdminMiningData");
@@ -55,9 +59,9 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(paymentHandler).not.toContain(".insert(");
   });
 
-  it("discloses verified net-profit commissions", () => {
+  it("discloses net-profit commissions and direct purchases", () => {
     expect(route).toContain("verified, realized net mining profit");
     expect(route).toContain("15% platform, 5% referrer and 80%");
-    expect(route).toContain("Buy any service only inside your own provider account");
+    expect(route).toMatch(/Buy any service\s+only inside your own provider account/);
   });
 });
