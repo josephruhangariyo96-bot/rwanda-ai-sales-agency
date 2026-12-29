@@ -1,6 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
 import { AlertTriangle, ExternalLink, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
+import { supabase } from "@/integrations/supabase/client";
+import { listMyMiningRequests } from "@/lib/crypto-mining.functions";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/crypto-contracts")({
@@ -12,6 +17,8 @@ export const Route = createFileRoute("/crypto-contracts")({
     ),
   component: CryptoProviderDirectoryPage,
 });
+
+type MemberRequest = Awaited<ReturnType<typeof listMyMiningRequests>>[number];
 
 const providers = [
   {
@@ -36,7 +43,39 @@ const providers = [
   },
 ];
 
+const money = (amount: number) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 2,
+  }).format(amount);
+
 function CryptoProviderDirectoryPage() {
+  const fetchMyRequests = useServerFn(listMyMiningRequests);
+  const [userId, setUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getUser().then(({ data }) => {
+      if (active) setUserId(data.user?.id ?? null);
+    });
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) setUserId(session?.user?.id ?? null);
+    });
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, []);
+
+  const requestsQuery = useQuery({
+    queryKey: ["my-crypto-mining-requests", userId],
+    queryFn: () => fetchMyRequests(),
+    enabled: Boolean(userId),
+    retry: false,
+  });
+  const requests: MemberRequest[] = requestsQuery.data ?? [];
+
   return (
     <>
       <PageHeader
@@ -99,6 +138,93 @@ function CryptoProviderDirectoryPage() {
               </article>
             ))}
           </div>
+        </section>
+
+        <section className="rounded-2xl border p-5 sm:p-6">
+          <div>
+            <h2 className="text-xl font-bold">My previous mining requests</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Read-only history is preserved. New agency-mediated contract purchases and payment
+              submissions are disabled; existing records are not changed.
+            </p>
+          </div>
+          {!userId ? (
+            <p className="mt-4 rounded-lg bg-muted/50 p-4 text-sm text-muted-foreground">
+              Sign in to view your own historical mining requests.
+            </p>
+          ) : null}
+          {userId && requestsQuery.isPending ? (
+            <p className="mt-4 text-sm text-muted-foreground">Loading your requests…</p>
+          ) : null}
+          {userId && requestsQuery.isError ? (
+            <p role="alert" className="mt-4 text-sm text-destructive">
+              Your requests could not be loaded. Refresh or sign in again.
+            </p>
+          ) : null}
+          {userId && requestsQuery.isSuccess && requests.length === 0 ? (
+            <p className="mt-4 rounded-lg border p-4 text-sm text-muted-foreground">
+              No previous mining requests were found on your account.
+            </p>
+          ) : null}
+          {userId && requests.length > 0 ? (
+            <div className="mt-4 space-y-3">
+              {requests.map((request) => (
+                <article key={request.id} className="space-y-2 rounded-xl border bg-card p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <h3 className="font-semibold">{request.contract_title_snapshot}</h3>
+                      <p className="text-xs text-muted-foreground">
+                        {request.reference} · {request.provider_snapshot}
+                      </p>
+                    </div>
+                    <span className="rounded-full border px-2.5 py-1 text-xs font-semibold capitalize">
+                      {request.status.replaceAll("_", " ")}
+                    </span>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {request.requested_units} {request.hashrate_unit_snapshot} ·{" "}
+                    {money(request.quoted_amount_usd)} · {request.contract_months_snapshot} months
+                  </p>
+                  {request.admin_note ? (
+                    <p className="text-sm text-muted-foreground">Admin note: {request.admin_note}</p>
+                  ) : null}
+                  {request.provider_contract_reference ? (
+                    <div className="rounded-lg bg-muted/50 p-3 text-sm">
+                      <p className="font-semibold">
+                        Historical provider reference: {request.provider_contract_reference}
+                      </p>
+                      {request.activation_note ? (
+                        <p className="mt-1 text-muted-foreground">{request.activation_note}</p>
+                      ) : null}
+                      {request.activated_at ? (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Recorded activation: {new Date(request.activated_at).toLocaleString()}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {request.completed_at ? (
+                    <p className="text-sm text-muted-foreground">
+                      Recorded completion: {new Date(request.completed_at).toLocaleString()}
+                    </p>
+                  ) : null}
+                  {request.payment ? (
+                    <div className="rounded-lg bg-muted/50 p-3 text-sm">
+                      <p className="font-semibold">
+                        Historical payment status:{" "}
+                        <span className="capitalize">{request.payment.status}</span>
+                      </p>
+                      <p className="mt-1 break-all text-muted-foreground">
+                        {request.payment.method === "momo"
+                          ? `MTN MoMo · ${request.payment.transaction_reference ?? "Reference pending"}`
+                          : `USDT ${request.payment.crypto_network} · ${request.payment.tx_hash ?? "Hash pending"}`}
+                      </p>
+                    </div>
+                  ) : null}
+                </article>
+              ))}
+            </div>
+          ) : null}
         </section>
 
         <section className="rounded-2xl border p-5 sm:p-6">
