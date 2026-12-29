@@ -17,21 +17,31 @@ describe("provider-confirmed desktop telemetry contract", () => {
   });
 
   it("rejects malformed provider identifiers and missing telemetry", () => {
-    expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "local estimate" })).toThrow();
+    expect(() =>
+      validatePoolConfirmedSnapshot({ ...valid, provider: "local estimate" }),
+    ).toThrow();
     expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "" })).toThrow();
     expect(() => validatePoolConfirmedSnapshot(null)).toThrow();
   });
 
   it("rejects negative, infinite, or malformed hashrate values", () => {
     for (const acceptedHashrate of [-1, Number.POSITIVE_INFINITY, "100"]) {
-      expect(() => validatePoolConfirmedSnapshot({ ...valid, acceptedHashrate })).toThrow();
+      expect(() =>
+        validatePoolConfirmedSnapshot({ ...valid, acceptedHashrate }),
+      ).toThrow();
     }
   });
 
   it("rejects malformed balance and timestamps", () => {
-    expect(() => validatePoolConfirmedSnapshot({ ...valid, unpaidBalance: "-2" })).toThrow();
-    expect(() => validatePoolConfirmedSnapshot({ ...valid, unpaidBalance: "1e5" })).toThrow();
-    expect(() => validatePoolConfirmedSnapshot({ ...valid, observedAt: "not-a-date" })).toThrow();
+    expect(() =>
+      validatePoolConfirmedSnapshot({ ...valid, unpaidBalance: "-2" }),
+    ).toThrow();
+    expect(() =>
+      validatePoolConfirmedSnapshot({ ...valid, unpaidBalance: "1e5" }),
+    ).toThrow();
+    expect(() =>
+      validatePoolConfirmedSnapshot({ ...valid, observedAt: "not-a-date" }),
+    ).toThrow();
   });
 
   it("allows unavailable provider metrics to remain null", () => {
