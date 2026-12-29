@@ -180,7 +180,7 @@ export function Header() {
             <div className="relative xl:hidden">
               <button
                 type="button"
-                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-main-navigation"
                 onClick={() => setMobileMenuOpen((open) => !open)}
