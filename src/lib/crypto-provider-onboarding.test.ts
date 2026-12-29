@@ -8,7 +8,7 @@ const adminPath = resolve(process.cwd(), "src/routes/crypto-mining-admin.tsx");
 const routeSource = readFileSync(routePath, "utf8");
 const functionsSource = readFileSync(functionsPath, "utf8");
 const adminSource = readFileSync(adminPath, "utf8");
-const admin = adminSource.replace(/\\s+/g, " ");
+const admin = adminSource.replace(/\s+/g, " ");
 const route = routeSource.replace(/\s+/g, " ");
 
 describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
