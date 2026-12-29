@@ -3,7 +3,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, ArrowLeft, CheckCircle2, CircleDollarSign, FileCheck2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  CircleDollarSign,
+  FileCheck2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -72,9 +78,7 @@ function MiningContractsAdminPage() {
   });
   const data = dataQuery.data;
   const refresh = async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining"] }),
-    ]);
+    await queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining"] });
   };
 
   const onCreateContract = async (event: FormEvent<HTMLFormElement>) => {
