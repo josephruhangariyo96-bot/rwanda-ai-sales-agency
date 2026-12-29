@@ -26,12 +26,18 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).not.toContain("connect your own eligible mining account");
     expect(route).toContain("Rwanda eligibility");
     expect(route).toContain("not active integrations");
-    expect(route).toContain("Rwanda eligibility, member API linking and live payouts are also unverified");
+    expect(route).toContain(
+      "Rwanda eligibility, member API linking and live payouts are also unverified",
+    );
     expect(route).toContain("uses Antpool or F2Pool");
     expect(route).toContain("KYC is mandatory for NiceHash users");
-    expect(route).toContain("API v2 private account actions require each account's API key");
+    expect(route).toContain(
+      "API v2 private account actions require each account's API key",
+    );
     expect(route).toContain("Read provider policy");
-    expect(route).toContain("Confirm that each member can use an individual direct account before enabling this provider.");
+    expect(route).toContain(
+      "Confirm that each member can use an individual direct account before enabling this provider.",
+    );
     expect(route).toContain("Testnet is not real mining");
   });
 
