@@ -90,7 +90,6 @@ Keep owner personal mining, member-owned provider contracts, provider telemetry,
 
 Until all gates pass, each provider status must remain `CANDIDATE_UNVERIFIED` or `SANDBOX_ONLY`. This document does not authorize production migrations, secret changes, provider purchases, member charges, wallet operations, or payouts.
 
-
 ## Provider-specific evidence review — 2026-12-29
 
 This review records what official public provider material does and does not establish. It does not establish that a Rwanda resident has passed KYC or can purchase a particular product. Obtain written confirmation from each provider for the exact product, country, payout route, and account type before enabling a live connection.
