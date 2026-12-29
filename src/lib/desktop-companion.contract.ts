@@ -50,7 +50,11 @@ export interface DesktopCredentialVault {
 export interface VisibleMinerAdapter {
   getSnapshot(): Promise<LocalMinerSnapshot>;
   /** Must require an explicit user action and use only a configured, authorized miner. */
-  start(config: { pool: string; workerName: string; limits: ResourceLimits }): Promise<void>;
+  start(config: {
+    pool: string;
+    workerName: string;
+    limits: ResourceLimits;
+  }): Promise<void>;
   /** Must stop only the process owned by this companion instance. */
   stop(): Promise<void>;
 }
