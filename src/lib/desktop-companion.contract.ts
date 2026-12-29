@@ -1,9 +1,6 @@
 /**
- * Platform-neutral contract for the future desktop companion.
- * Implementations must use the OS credential vault and a visible,
- * user-controlled miner adapter.
- * This file intentionally contains no process-launching or mining
- * implementation.
+ * Contract for a visible, user-controlled desktop companion.
+ * No process-launching or mining implementation is included.
  */
 export type DesktopPlatform = "windows" | "macos" | "linux";
 
@@ -16,18 +13,12 @@ export type MinerLifecycleState =
   | "error";
 
 export type ResourceLimits = {
-  /** Maximum CPU percentage the adapter is allowed to request (1–100). */
   maxCpuPercent: number;
-  /** Maximum memory in MiB the adapter is allowed to request. */
   maxMemoryMiB: number;
 };
 
 export type LocalMinerSnapshot = {
   state: MinerLifecycleState;
-  /**
-   * Local hashrate is diagnostic only; it is not proof of accepted pool work
-   * or earnings.
-   */
   localHashrate: number | null;
   localHashrateUnit: string | null;
   startedAt: string | null;
@@ -35,7 +26,6 @@ export type LocalMinerSnapshot = {
 };
 
 export type PoolConfirmedSnapshot = {
-  /** Provider slug returned by the authenticated provider adapter. */
   provider: string;
   asset: string;
   workerName: string;
@@ -54,16 +44,11 @@ export interface DesktopCredentialVault {
 
 export interface VisibleMinerAdapter {
   getSnapshot(): Promise<LocalMinerSnapshot>;
-  /**
-   * Must require an explicit user action and use only a configured,
-   * authorized miner.
-   */
   start(config: {
     pool: string;
     workerName: string;
     limits: ResourceLimits;
   }): Promise<void>;
-  /** Must stop only the process owned by this companion instance. */
   stop(): Promise<void>;
 }
 
@@ -74,9 +59,8 @@ export interface DesktopCompanionAdapter {
 }
 
 /**
- * Validate the shape of a snapshot from an authenticated provider adapter.
- * This is deliberately not an authenticity check: callers must verify provider
- * signatures/credentials, member ownership, freshness and replay protection first.
+ * Checks telemetry shape only. Callers must authenticate the provider,
+ * verify member ownership, freshness and replay protection separately.
  */
 export function validatePoolConfirmedSnapshot(
   value: unknown,
@@ -84,16 +68,20 @@ export function validatePoolConfirmedSnapshot(
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("Provider telemetry is missing.");
   }
+
   const data = value as Record<string, unknown>;
+
   if (
     typeof data.provider !== "string" ||
     !/^[a-z0-9][a-z0-9_-]{1,39}$/.test(data.provider)
   ) {
     throw new Error("Invalid provider identifier.");
   }
+
   if (typeof data.asset !== "string" || !/^[A-Z0-9]{2,12}$/.test(data.asset)) {
     throw new Error("Invalid provider asset.");
   }
+
   if (
     typeof data.workerName !== "string" ||
     data.workerName.trim().length < 1 ||
@@ -101,6 +89,7 @@ export function validatePoolConfirmedSnapshot(
   ) {
     throw new Error("Invalid provider worker name.");
   }
+
   if (
     data.acceptedHashrate !== null &&
     (typeof data.acceptedHashrate !== "number" ||
@@ -109,6 +98,7 @@ export function validatePoolConfirmedSnapshot(
   ) {
     throw new Error("Invalid accepted hashrate.");
   }
+
   if (
     data.hashrateUnit !== null &&
     (typeof data.hashrateUnit !== "string" ||
@@ -117,6 +107,7 @@ export function validatePoolConfirmedSnapshot(
   ) {
     throw new Error("Invalid hashrate unit.");
   }
+
   if (
     data.unpaidBalance !== null &&
     (typeof data.unpaidBalance !== "string" ||
@@ -124,6 +115,7 @@ export function validatePoolConfirmedSnapshot(
   ) {
     throw new Error("Invalid unpaid balance.");
   }
+
   if (
     data.currency !== null &&
     (typeof data.currency !== "string" ||
@@ -131,6 +123,7 @@ export function validatePoolConfirmedSnapshot(
   ) {
     throw new Error("Invalid balance currency.");
   }
+
   if (
     typeof data.observedAt !== "string" ||
     Number.isNaN(Date.parse(data.observedAt)) ||
@@ -138,6 +131,7 @@ export function validatePoolConfirmedSnapshot(
   ) {
     throw new Error("Invalid telemetry timestamp.");
   }
+
   return {
     provider: data.provider,
     asset: data.asset,
