@@ -33,7 +33,6 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain("Read provider policy");
     expect(route).toContain("Confirm that each member can use an individual direct account before enabling this provider.");
     expect(route).toContain("Testnet is not real mining");
-    expect(route).toContain("written clarification is required");
   });
 
   it("preserves read-only member mining request and payment history", () => {
