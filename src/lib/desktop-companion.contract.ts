@@ -100,10 +100,7 @@ export function validatePoolConfirmedSnapshot(
   ) {
     throw new Error("Invalid accepted hashrate.");
   }
-  if (
-    data.hashrateUnit !== null &&
-    typeof data.hashrateUnit !== "string"
-  ) {
+  if (data.hashrateUnit !== null && typeof data.hashrateUnit !== "string") {
     throw new Error("Invalid hashrate unit.");
   }
   if (
@@ -113,10 +110,7 @@ export function validatePoolConfirmedSnapshot(
   ) {
     throw new Error("Invalid unpaid balance.");
   }
-  if (
-    data.currency !== null &&
-    typeof data.currency !== "string"
-  ) {
+  if (data.currency !== null && typeof data.currency !== "string") {
     throw new Error("Invalid balance currency.");
   }
   if (
