@@ -6,7 +6,12 @@
 export type DesktopPlatform = "windows" | "macos" | "linux";
 
 export type MinerLifecycleState =
-  "idle" | "starting" | "running" | "stopping" | "stopped" | "error";
+  | "idle"
+  | "starting"
+  | "running"
+  | "stopping"
+  | "stopped"
+  | "error";
 
 export type ResourceLimits = {
   /** Maximum CPU percentage the adapter is allowed to request (1–100). */
@@ -56,9 +61,15 @@ export interface DesktopCompanionAdapter {
   readonly miner: VisibleMinerAdapter;
 }
 
-/** Validate metrics received from an authenticated provider API before displaying them. */
+/**
+ * Validate the shape of a snapshot from an authenticated provider adapter.
+ * This is deliberately not an authenticity check: callers must verify provider
+ * signatures/credentials, member ownership, freshness and replay protection first.
+ */
 export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnapshot {
-  if (!value || typeof value !== "object") throw new Error("Provider telemetry is missing.");
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("Provider telemetry is missing.");
+  }
   const data = value as Record<string, unknown>;
   if (typeof data.provider !== "string" || !/^[a-z0-9][a-z0-9_-]{1,39}$/.test(data.provider)) {
     throw new Error("Invalid provider identifier.");
@@ -81,7 +92,12 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
   ) {
     throw new Error("Invalid accepted hashrate.");
   }
-  if (data.hashrateUnit !== null && typeof data.hashrateUnit !== "string") {
+  if (
+    data.hashrateUnit !== null &&
+    (typeof data.hashrateUnit !== "string" ||
+      data.hashrateUnit.trim().length < 1 ||
+      data.hashrateUnit.length > 16)
+  ) {
     throw new Error("Invalid hashrate unit.");
   }
   if (
@@ -91,10 +107,17 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
   ) {
     throw new Error("Invalid unpaid balance.");
   }
-  if (data.currency !== null && typeof data.currency !== "string") {
+  if (
+    data.currency !== null &&
+    (typeof data.currency !== "string" || !/^[A-Z0-9]{2,12}$/.test(data.currency))
+  ) {
     throw new Error("Invalid balance currency.");
   }
-  if (typeof data.observedAt !== "string" || Number.isNaN(Date.parse(data.observedAt))) {
+  if (
+    typeof data.observedAt !== "string" ||
+    Number.isNaN(Date.parse(data.observedAt)) ||
+    new Date(data.observedAt).toISOString() !== data.observedAt
+  ) {
     throw new Error("Invalid telemetry timestamp.");
   }
   return {
