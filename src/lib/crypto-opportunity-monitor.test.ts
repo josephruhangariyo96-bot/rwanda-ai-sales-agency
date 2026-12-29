@@ -28,7 +28,10 @@ describe("countIncompleteSourceChecks", () => {
 describe("scheduled crypto opportunity discovery sources", () => {
   it("does not scan retired mining providers", () => {
     const route = readFileSync(
-      resolve(process.cwd(), "src/routes/api.crypto-opportunity-discovery.ts"),
+      resolve(
+        process.cwd(),
+        "src/routes/api.crypto-opportunity-discovery.ts",
+      ),
       "utf8",
     );
 
