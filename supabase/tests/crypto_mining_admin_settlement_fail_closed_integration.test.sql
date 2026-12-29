@@ -29,15 +29,15 @@ begin
   perform set_config('test.mining_settlement_before_count',
     (select count(*)::text from public.crypto_mining_profit_settlements), true);
   perform set_config('test.mining_owner_commission_before_count',
-    (select count(*) from public.owner_commission_ledger
+    (select count(*)::text from public.owner_commission_ledger
       where module_key = 'crypto_harvest_hub'
-        and source_table = 'crypto_mining_profit_settlements')::text, true);
+        and source_table = 'crypto_mining_profit_settlements'), true);
   perform set_config('test.mining_referral_commission_before_count',
-    (select count(*) from public.crypto_referral_commissions
-      where source_provider = 'crypto_harvest_hub_settlement')::text, true);
+    (select count(*)::text from public.crypto_referral_commissions
+      where source_provider = 'crypto_harvest_hub_settlement'), true);
   perform set_config('test.mining_wallet_before_count',
-    (select count(*) from public.wallet_ledger
-      where entry_type = 'mining_profit')::text, true);
+    (select count(*)::text from public.wallet_ledger
+      where entry_type = 'mining_profit'), true);
 end
 $$;
 
@@ -50,9 +50,9 @@ select set_config('request.jwt.claims',
   )::text, true);
 
 select throws_ok(
-  $$select public.admin_record_crypto_mining_profit_settlement(
+  $call$select public.admin_record_crypto_mining_profit_settlement(
     null, 'manual-test-reference', 100, 10, 'https://example.invalid/evidence'
-  )$$,
+  )$call$,
   '55000',
   'Provider-authenticated mining settlement is not configured; manual profit values, references, and evidence URLs cannot credit member or commission ledgers',
   'authenticated admin cannot settle mining profit without provider-authenticated evidence'
@@ -66,20 +66,20 @@ select is(
   'failed admin settlement creates no mining settlement row'
 );
 select is(
-  (select count(*)::text from public.owner_commission_ledger
+  (select count(*) from public.owner_commission_ledger
     where module_key = 'crypto_harvest_hub'
       and source_table = 'crypto_mining_profit_settlements'),
   current_setting('test.mining_owner_commission_before_count')::bigint,
   'failed admin settlement creates no owner commission'
 );
 select is(
-  (select count(*)::text from public.crypto_referral_commissions
+  (select count(*) from public.crypto_referral_commissions
     where source_provider = 'crypto_harvest_hub_settlement'),
   current_setting('test.mining_referral_commission_before_count')::bigint,
   'failed admin settlement creates no referral commission'
 );
 select is(
-  (select count(*)::text from public.wallet_ledger where entry_type = 'mining_profit'),
+  (select count(*) from public.wallet_ledger where entry_type = 'mining_profit'),
   current_setting('test.mining_wallet_before_count')::bigint,
   'failed admin settlement creates no member mining wallet credit'
 );
