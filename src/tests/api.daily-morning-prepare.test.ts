@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   collectCandidates,
   deduplicate,
+  isValidCronAuthorization,
   normalize,
   parseGoogleNewsRss,
 } from "../routes/api.daily-morning-prepare";
@@ -33,6 +34,21 @@ function response(body: string, status = 200): Response {
     text: async () => body,
   } as Response;
 }
+
+describe("Daily Morning cron authorization comparison", () => {
+  it("accepts only the exact configured bearer token", () => {
+    expect(isValidCronAuthorization("Bearer test-cron-secret", "test-cron-secret")).toBe(true);
+    expect(isValidCronAuthorization("Bearer wrong-secret", "test-cron-secret")).toBe(false);
+  });
+
+  it("rejects missing, empty and length-mismatched credentials safely", () => {
+    expect(isValidCronAuthorization(null, "test-cron-secret")).toBe(false);
+    expect(isValidCronAuthorization("Bearer test-cron-secret", undefined)).toBe(false);
+    expect(isValidCronAuthorization("", "test-cron-secret")).toBe(false);
+    expect(isValidCronAuthorization("Bearer x", "test-cron-secret")).toBe(false);
+    expect(isValidCronAuthorization("Bearer test-cron-secret-extra", "test-cron-secret")).toBe(false);
+  });
+});
 
 describe("Daily Morning source parsing", () => {
   it("decodes CDATA and escaped XML entities", () => {
