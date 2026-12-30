@@ -127,7 +127,9 @@ async function collectFromGdelt() {
   return deduplicate(
     (Array.isArray(payload.articles) ? payload.articles : [])
       .map(normalize)
-      .filter((article): article is NonNullable<typeof article> => article !== null)
+      .filter(
+        (article): article is NonNullable<typeof article> => article !== null,
+      )
       .slice(0, 30),
   );
 }
