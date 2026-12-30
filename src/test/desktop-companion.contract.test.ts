@@ -2,7 +2,7 @@ import { validatePoolConfirmedSnapshot } from "@/lib/desktop-companion.contract"
 
 describe("provider-confirmed desktop telemetry", () => {
   const valid = {
-    provider: "provider-test",
+    provider: "nicehash",
     asset: "BTC",
     workerName: "worker-01",
     acceptedHashrate: 125.5,
@@ -19,6 +19,8 @@ describe("provider-confirmed desktop telemetry", () => {
   it("rejects invalid providers and missing data", () => {
     expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "local estimate" })).toThrow();
     expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "" })).toThrow();
+    expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "unknown-pool" })).toThrow();
+    expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "f2pool" })).toThrow();
     expect(() => validatePoolConfirmedSnapshot(null)).toThrow();
     expect(() => validatePoolConfirmedSnapshot([])).toThrow();
   });
