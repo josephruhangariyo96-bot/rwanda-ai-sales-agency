@@ -187,16 +187,16 @@ function UnifiedMiningCenterPage() {
             </p>
             <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
               <li className="rounded-lg border p-3">
-                <a href="https://www.bitfufu.com/" target="_blank" rel="noreferrer" className="font-medium underline underline-offset-4">BitFuFu — Official website</a>
+                <a href="https://www.bitfufu.com/" target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">BitFuFu — Official website</a>
               </li>
               <li className="rounded-lg border p-3">
-                <a href="https://www.bitdeer.com/" target="_blank" rel="noreferrer" className="font-medium underline underline-offset-4">Bitdeer — Official website</a>
+                <a href="https://www.bitdeer.com/" target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">Bitdeer — Official website</a>
               </li>
               <li className="rounded-lg border p-3">
-                <a href="https://www.nicehash.com/" target="_blank" rel="noreferrer" className="font-medium underline underline-offset-4">NiceHash — Official website</a>
+                <a href="https://www.nicehash.com/" target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">NiceHash — Official website</a>
               </li>
               <li className="rounded-lg border p-3">
-                <a href="https://www.miningrigrentals.com/" target="_blank" rel="noreferrer" className="font-medium underline underline-offset-4">Mining Rig Rentals — Official website</a>
+                <a href="https://www.miningrigrentals.com/" target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">Mining Rig Rentals — Official website</a>
               </li>
             </ul>
             <p className="mt-3 text-xs text-muted-foreground">
