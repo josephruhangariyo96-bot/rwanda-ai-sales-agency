@@ -5,12 +5,7 @@
 export type DesktopPlatform = "windows" | "macos" | "linux";
 
 export type MinerLifecycleState =
-  | "idle"
-  | "starting"
-  | "running"
-  | "stopping"
-  | "stopped"
-  | "error";
+  "idle" | "starting" | "running" | "stopping" | "stopped" | "error";
 
 export type ResourceLimits = {
   maxCpuPercent: number;
@@ -65,10 +60,7 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
 
   const data = value as Record<string, unknown>;
   const provider = data.provider;
-  if (
-    typeof provider !== "string" ||
-    !/^[a-z0-9][a-z0-9_-]{1,39}$/.test(provider)
-  ) {
+  if (typeof provider !== "string" || !/^[a-z0-9][a-z0-9_-]{1,39}$/.test(provider)) {
     throw new Error("Invalid provider identifier.");
   }
 
@@ -112,10 +104,7 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
   if (unpaidBalance !== null && typeof unpaidBalance !== "string") {
     throw new Error("Invalid unpaid balance.");
   }
-  if (
-    typeof unpaidBalance === "string" &&
-    !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(unpaidBalance)
-  ) {
+  if (typeof unpaidBalance === "string" && !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(unpaidBalance)) {
     throw new Error("Invalid unpaid balance.");
   }
 

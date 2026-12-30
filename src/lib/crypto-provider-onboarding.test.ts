@@ -17,9 +17,7 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain("NiceHash");
     expect(route).toContain("Mining Rig Rentals");
     expect(route).toMatch(/Candidate\s+only/);
-    expect(route).toMatch(
-      /Rwanda eligibility[\s\S]*not yet been independently confirmed/,
-    );
+    expect(route).toMatch(/Rwanda eligibility[\s\S]*not yet been independently confirmed/);
     expect(route).toMatch(/not active\s+integrations/);
   });
 

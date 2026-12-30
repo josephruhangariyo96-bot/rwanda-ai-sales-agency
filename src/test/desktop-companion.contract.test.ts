@@ -17,51 +17,33 @@ describe("provider-confirmed desktop telemetry", () => {
   });
 
   it("rejects invalid providers and missing data", () => {
-    expect(() =>
-      validatePoolConfirmedSnapshot({ ...valid, provider: "local estimate" }),
-    ).toThrow();
-    expect(() =>
-      validatePoolConfirmedSnapshot({ ...valid, provider: "" }),
-    ).toThrow();
+    expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "local estimate" })).toThrow();
+    expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "" })).toThrow();
     expect(() => validatePoolConfirmedSnapshot(null)).toThrow();
     expect(() => validatePoolConfirmedSnapshot([])).toThrow();
   });
 
   it("rejects invalid hashrate values and units", () => {
     for (const acceptedHashrate of [-1, Number.POSITIVE_INFINITY, "100"]) {
-      expect(() =>
-        validatePoolConfirmedSnapshot({ ...valid, acceptedHashrate }),
-      ).toThrow();
+      expect(() => validatePoolConfirmedSnapshot({ ...valid, acceptedHashrate })).toThrow();
     }
     for (const hashrateUnit of ["", "   ", "TH/s".repeat(5)]) {
-      expect(() =>
-        validatePoolConfirmedSnapshot({ ...valid, hashrateUnit }),
-      ).toThrow();
+      expect(() => validatePoolConfirmedSnapshot({ ...valid, hashrateUnit })).toThrow();
     }
   });
 
   it("rejects invalid balances and currencies", () => {
     for (const unpaidBalance of ["-2", "1e5", "NaN", " 0.1"]) {
-      expect(() =>
-        validatePoolConfirmedSnapshot({ ...valid, unpaidBalance }),
-      ).toThrow();
+      expect(() => validatePoolConfirmedSnapshot({ ...valid, unpaidBalance })).toThrow();
     }
     for (const currency of ["btc", "BTC/USD", ""]) {
-      expect(() =>
-        validatePoolConfirmedSnapshot({ ...valid, currency }),
-      ).toThrow();
+      expect(() => validatePoolConfirmedSnapshot({ ...valid, currency })).toThrow();
     }
   });
 
   it("requires a canonical ISO timestamp", () => {
-    for (const observedAt of [
-      "not-a-date",
-      "2026-12-07",
-      "2026-12-07T10:00:00Z",
-    ]) {
-      expect(() =>
-        validatePoolConfirmedSnapshot({ ...valid, observedAt }),
-      ).toThrow();
+    for (const observedAt of ["not-a-date", "2026-12-07", "2026-12-07T10:00:00Z"]) {
+      expect(() => validatePoolConfirmedSnapshot({ ...valid, observedAt })).toThrow();
     }
   });
 
