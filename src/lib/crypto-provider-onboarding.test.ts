@@ -51,9 +51,9 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   it("exposes exactly the four approved provider candidates", () => {
     const providerBlock =
       routeSource.match(/const providers = \[([\s\S]*?)\n\];/)?.[1] ?? "";
-    const providerNames = [
-      ...providerBlock.matchAll(/name: "([^"]+)"/g),
-    ].map((match) => match[1]);
+    const providerNames = [...providerBlock.matchAll(/name: "([^"]+)"/g)].map(
+      (match) => match[1],
+    );
     expect(providerNames).toEqual([
       "BitFuFu",
       "Bitdeer",
