@@ -24,8 +24,10 @@ export type LocalMinerSnapshot = {
   lastErrorCode: string | null;
 };
 
+export type MiningProviderId = "bitfufu" | "bitdeer" | "nicehash" | "miningrigrentals";
+
 export type PoolConfirmedSnapshot = {
-  provider: string;
+  provider: MiningProviderId;
   asset: string;
   workerName: string;
   acceptedHashrate: number | null;
@@ -66,8 +68,17 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
 
   const data = value as Record<string, unknown>;
   const provider = data.provider;
-  if (typeof provider !== "string" || !/^[a-z0-9][a-z0-9_-]{1,39}$/.test(provider)) {
-    throw new Error("Invalid provider identifier.");
+  const supportedProviders: readonly MiningProviderId[] = [
+    "bitfufu",
+    "bitdeer",
+    "nicehash",
+    "miningrigrentals",
+  ];
+  if (
+    typeof provider !== "string" ||
+    !supportedProviders.includes(provider as MiningProviderId)
+  ) {
+    throw new Error("Unsupported mining provider.");
   }
 
   const asset = data.asset;
