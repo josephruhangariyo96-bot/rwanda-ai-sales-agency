@@ -418,10 +418,22 @@ begin
       'status',v_existing.status,'idempotent_replay',true);
   end if;
 
+  -- Keep withdrawal attribution aligned with the settlement-time eligibility
+  -- rule. Commissions are already allocated at verified settlement and are not
+  -- recalculated or charged again when the member requests a withdrawal.
   select a.referrer_user_id into v_referrer
   from public.crypto_referral_attributions a
-  where a.referred_user_id = v_member and a.referrer_user_id <> v_member
-  order by a.created_at limit 1;
+  join auth.users u on u.id = a.referrer_user_id
+  join public.crypto_referral_codes c
+    on c.user_id = a.referrer_user_id
+   and c.referral_code = a.referral_code
+  where a.referred_user_id = v_member
+    and a.referrer_user_id <> v_member
+    and u.email_confirmed_at is not null
+    and u.deleted_at is null
+    and (u.banned_until is null or u.banned_until <= now())
+  order by a.created_at
+  limit 1;
 
   select s.owner_user_id into v_owner
   from public.owner_commission_settings s
