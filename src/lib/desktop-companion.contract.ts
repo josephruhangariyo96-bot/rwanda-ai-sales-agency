@@ -5,12 +5,7 @@
 export type DesktopPlatform = "windows" | "macos" | "linux";
 
 export type MinerLifecycleState =
-  | "idle"
-  | "starting"
-  | "running"
-  | "stopping"
-  | "stopped"
-  | "error";
+  "idle" | "starting" | "running" | "stopping" | "stopped" | "error";
 
 export type ResourceLimits = {
   maxCpuPercent: number;
