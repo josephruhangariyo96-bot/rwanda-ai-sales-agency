@@ -1,0 +1,31 @@
+name: Temporary Prettier repair for PR 707
+
+on:
+  push:
+    branches:
+      - fix/desktop-telemetry-provider-neutral-20261230
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    if: github.ref == 'refs/heads/fix/desktop-telemetry-provider-neutral-20261230'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --no-save
+      - name: Format only the three failing files
+        run: bunx prettier --write src/lib/crypto-provider-onboarding.test.ts src/lib/desktop-companion.contract.ts src/test/desktop-companion.contract.test.ts
+      - name: Commit formatted files
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/lib/crypto-provider-onboarding.test.ts src/lib/desktop-companion.contract.ts src/test/desktop-companion.contract.test.ts
+            git commit -m "style(crypto): apply Prettier to desktop provider contracts"
+            git push
+          fi
