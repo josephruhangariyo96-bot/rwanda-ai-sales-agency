@@ -45,6 +45,48 @@ describe("generateWithConfiguredProviders", () => {
     );
   });
 
+  it("rejects too-short Gemini content and falls back to OpenRouter", async () => {
+    const fetchImpl = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ candidates: [{ content: { parts: [{ text: "Too short" }] } }] }),
+          { status: 200 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            choices: [{ message: { content: "A complete OpenRouter fallback result." } }],
+          }),
+          { status: 200 },
+        ),
+      );
+
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const result = await generateWithConfiguredProviders(
+      input,
+      {
+        geminiApiKey: "gemini-key",
+        openRouterApiKeys: ["router-key"],
+        minContentLength: 30,
+        maxContentLength: 1200,
+      },
+      fetchImpl,
+    );
+
+    expect(result).toEqual({
+      ok: true,
+      content: "A complete OpenRouter fallback result.",
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(fetchImpl.mock.calls[0]?.[0]).toContain("generativelanguage.googleapis.com");
+    expect(fetchImpl.mock.calls[1]?.[0]).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect(warn).toHaveBeenCalledWith("[AI] Gemini provider fallback", {
+      error: "empty_response",
+    });
+  });
+
   it("falls back from Gemini to each distinct OpenRouter key until one succeeds", async () => {
     const fetchImpl = vi
       .fn<(url: string, init: RequestInit) => Promise<Response>>()
