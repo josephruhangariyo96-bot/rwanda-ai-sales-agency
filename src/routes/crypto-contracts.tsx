@@ -118,6 +118,20 @@ function CryptoProviderDirectoryPage() {
           </p>
         </section>
 
+        <section className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 sm:p-6">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="size-5 text-amber-600" />
+            <h2 className="font-semibold">Rwanda authorization gate</h2>
+          </div>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            Mining-facility operation and virtual-asset activities may require authorization under
+            Rwanda Law No. 023/2026. This platform has not verified that a member-owned provider
+            arrangement is exempt or authorized. Do not activate, fund, or connect a mining service
+            through this platform until the relevant regulator or qualified Rwanda counsel confirms
+            the legal requirements in writing. This notice is not legal advice.
+          </p>
+        </section>
+
         <section className="space-y-4">
           <div>
             <h2 className="text-2xl font-bold">Official provider websites</h2>
