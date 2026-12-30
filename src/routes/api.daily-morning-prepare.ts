@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
 
 type Article = {
@@ -207,9 +208,16 @@ export async function collectCandidates() {
   );
 }
 
+export function isValidCronAuthorization(header: string | null, secret: string | undefined) {
+  if (!secret || !header) return false;
+  const expected = Buffer.from(`Bearer ${secret}`);
+  const provided = Buffer.from(header);
+  return provided.length === expected.length && timingSafeEqual(provided, expected);
+}
+
 export async function prepareDailyMorningEdition(request: Request) {
   const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!isValidCronAuthorization(request.headers.get("authorization"), secret)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
