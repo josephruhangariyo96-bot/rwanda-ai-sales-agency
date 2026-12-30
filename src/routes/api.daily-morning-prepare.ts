@@ -19,7 +19,9 @@ function kigaliDate() {
     month: "2-digit",
     day: "2-digit",
   }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value]),
+  );
   return `${values.year}-${values.month}-${values.day}`;
 }
 
@@ -94,7 +96,9 @@ export function parseGoogleNewsRss(xml: string) {
         : undefined;
       return normalize({ title, url, domain: source || undefined, seendate });
     })
-    .filter((article): article is NonNullable<typeof article> => article !== null)
+    .filter(
+      (article): article is NonNullable<typeof article> => article !== null,
+    )
     .slice(0, 30);
 
   return deduplicate(articles);
@@ -150,12 +154,16 @@ async function collectFromGoogleNews() {
   return parseGoogleNewsRss(await response.text());
 }
 
-export function providerFailure(name: string, result: PromiseSettledResult<unknown>) {
+export function providerFailure(
+  name: string,
+  result: PromiseSettledResult<unknown>,
+) {
   if (result.status === "fulfilled") return `${name}: no_valid_articles`;
 
   const reason = result.reason;
   if (
-    (reason instanceof Error && (reason.name === "AbortError" || reason.name === "TimeoutError")) ||
+    (reason instanceof Error &&
+      (reason.name === "AbortError" || reason.name === "TimeoutError")) ||
     (typeof DOMException !== "undefined" &&
       reason instanceof DOMException &&
       reason.name === "TimeoutError")
@@ -187,9 +195,10 @@ async function collectWithProviderMetrics(
     });
     return articles;
   } catch (error) {
-    const outcome = providerFailure(provider, { status: "rejected", reason: error }).slice(
-      provider.length + 2,
-    );
+    const outcome = providerFailure(provider, {
+      status: "rejected",
+      reason: error,
+    }).slice(provider.length + 2);
     console.warn("[Daily Morning prepare] Provider failure", {
       provider,
       elapsedMs: Date.now() - startedAt,
@@ -241,7 +250,10 @@ export async function prepareDailyMorningEdition(request: Request) {
 
   if (lookupError) {
     console.error("[Daily Morning prepare] Lookup failed", lookupError.message);
-    return Response.json({ error: "Could not check today's edition." }, { status: 500 });
+    return Response.json(
+      { error: "Could not check today's edition." },
+      { status: 500 },
+    );
   }
   if (existing) {
     return Response.json({
@@ -260,10 +272,16 @@ export async function prepareDailyMorningEdition(request: Request) {
       "[Daily Morning prepare] Source providers unavailable",
       error instanceof Error ? error.message : "unknown error",
     );
-    return Response.json({ ok: false, status: "source_unavailable", editionDate }, { status: 502 });
+    return Response.json(
+      { ok: false, status: "source_unavailable", editionDate },
+      { status: 502 },
+    );
   }
   if (articles.length === 0) {
-    return Response.json({ ok: false, status: "no_valid_sources", editionDate }, { status: 502 });
+    return Response.json(
+      { ok: false, status: "no_valid_sources", editionDate },
+      { status: 502 },
+    );
   }
 
   const sourceUrls = articles.map((article) => article.url);
@@ -311,8 +329,14 @@ export async function prepareDailyMorningEdition(request: Request) {
         editionDate,
       });
     }
-    console.error("[Daily Morning prepare] Draft insert failed", insertError.message);
-    return Response.json({ error: "Could not save the review draft." }, { status: 500 });
+    console.error(
+      "[Daily Morning prepare] Draft insert failed",
+      insertError.message,
+    );
+    return Response.json(
+      { error: "Could not save the review draft." },
+      { status: 500 },
+    );
   }
 
   return Response.json({
