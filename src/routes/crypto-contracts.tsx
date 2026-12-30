@@ -167,7 +167,9 @@ function CryptoProviderDirectoryPage() {
                   </a>
                   {"policyUrl" in provider ? (
                     <a
-                      className="inline-flex items-center gap-2 text-sm text-muted-foreground underline"
+                      className={
+                        "inline-flex items-center gap-2 text-sm text-muted-foreground underline"
+                      }
                       href={provider.policyUrl}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -258,9 +260,11 @@ function CryptoProviderDirectoryPage() {
                         <span className="capitalize">{request.payment.status}</span>
                       </p>
                       <p className="mt-1 break-all text-muted-foreground">
-                        {request.payment.method === "momo"
-                          ? `MTN MoMo · ${request.payment.transaction_reference ?? "Reference pending"}`
-                          : `USDT ${request.payment.crypto_network} · ${request.payment.tx_hash ?? "Hash pending"}`}
+                        {request.payment.method === "momo" ? (
+                          `MTN MoMo · ${request.payment.transaction_reference ?? "Reference pending"}`
+                        ) : (
+                          `USDT ${request.payment.crypto_network} · ${request.payment.tx_hash ?? "Hash pending"}`
+                        )}
                       </p>
                     </div>
                   ) : null}
