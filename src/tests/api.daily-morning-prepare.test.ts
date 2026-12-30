@@ -37,13 +37,19 @@ function response(body: string, status = 200): Response {
 
 describe("Daily Morning cron authorization comparison", () => {
   it("accepts only the exact configured bearer token", () => {
-    expect(isValidCronAuthorization("Bearer test-cron-secret", "test-cron-secret")).toBe(true);
-    expect(isValidCronAuthorization("Bearer wrong-secret", "test-cron-secret")).toBe(false);
+    expect(
+      isValidCronAuthorization("Bearer test-cron-secret", "test-cron-secret"),
+    ).toBe(true);
+    expect(
+      isValidCronAuthorization("Bearer wrong-secret", "test-cron-secret"),
+    ).toBe(false);
   });
 
   it("rejects missing, empty and length-mismatched credentials safely", () => {
     expect(isValidCronAuthorization(null, "test-cron-secret")).toBe(false);
-    expect(isValidCronAuthorization("Bearer test-cron-secret", undefined)).toBe(false);
+    expect(
+      isValidCronAuthorization("Bearer test-cron-secret", undefined),
+    ).toBe(false);
     expect(isValidCronAuthorization("", "test-cron-secret")).toBe(false);
     expect(isValidCronAuthorization("Bearer x", "test-cron-secret")).toBe(false);
     expect(
