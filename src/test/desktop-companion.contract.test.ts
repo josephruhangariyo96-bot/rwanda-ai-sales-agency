@@ -1,7 +1,4 @@
-import {
-  DESKTOP_TELEMETRY_PROVIDER_ALLOWLIST,
-  validatePoolConfirmedSnapshot,
-} from "@/lib/desktop-companion.contract";
+import { DESKTOP_TELEMETRY_PROVIDER_ALLOWLIST, validatePoolConfirmedSnapshot } from "@/lib/desktop-companion.contract";
 
 describe("provider-confirmed desktop telemetry", () => {
   const valid = {
@@ -24,14 +21,7 @@ describe("provider-confirmed desktop telemetry", () => {
   });
 
   it("rejects invalid providers and missing data", () => {
-    for (const provider of [
-      "ViaBTC",
-      "F2Pool",
-      "AntPool",
-      "local estimate",
-      "",
-      null,
-    ]) {
+    for (const provider of ["ViaBTC", "F2Pool", "AntPool", "local estimate", "", null]) {
       expect(() => validatePoolConfirmedSnapshot({ ...valid, provider })).toThrow();
     }
     expect(() => validatePoolConfirmedSnapshot(null)).toThrow();
