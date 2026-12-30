@@ -46,7 +46,9 @@ describe("Daily Morning cron authorization comparison", () => {
     expect(isValidCronAuthorization("Bearer test-cron-secret", undefined)).toBe(false);
     expect(isValidCronAuthorization("", "test-cron-secret")).toBe(false);
     expect(isValidCronAuthorization("Bearer x", "test-cron-secret")).toBe(false);
-    expect(isValidCronAuthorization("Bearer test-cron-secret-extra", "test-cron-secret")).toBe(false);
+    expect(
+      isValidCronAuthorization("Bearer test-cron-secret-extra", "test-cron-secret"),
+    ).toBe(false);
   });
 });
 

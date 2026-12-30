@@ -212,10 +212,7 @@ export function isValidCronAuthorization(header: string | null, secret: string |
   if (!secret || !header) return false;
   const expected = Buffer.from(`Bearer ${secret}`);
   const provided = Buffer.from(header);
-  return (
-    provided.length === expected.length &&
-    timingSafeEqual(provided, expected)
-  );
+  return provided.length === expected.length && timingSafeEqual(provided, expected);
 }
 
 export async function prepareDailyMorningEdition(request: Request) {
