@@ -27,6 +27,9 @@ function latin1(value: string, field: string): Uint8Array {
     if (code > 0xff) {
       throw new Error(`NiceHash ${field} must contain only ISO-8859-1 characters.`);
     }
+    if (code < 0x20 || code === 0x7f) {
+      throw new Error(`NiceHash ${field} must not contain ASCII control characters.`);
+    }
     bytes[index] = code;
   }
   return bytes;
