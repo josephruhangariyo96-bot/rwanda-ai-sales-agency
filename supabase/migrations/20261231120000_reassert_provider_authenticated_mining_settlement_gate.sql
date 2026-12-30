@@ -37,6 +37,6 @@ grant execute on function public.admin_record_crypto_mining_profit_settlement(uu
   to authenticated;
 
 comment on function public.admin_record_crypto_mining_profit_settlement(uuid,text,numeric,numeric,text) is
-  'Fail-closed: admin-entered profit, costs, payout references and evidence URLs cannot create cash mining settlements. Enable only after provider-authenticated payout event verification, member-account ownership validation, signature verification and replay protection are implemented.';
+  'Fail-closed: provider verification is pending. This settlement RPC does not credit member wallets or owner commissions; manual profit values, costs, payout references and evidence URLs cannot create cash mining settlements. Enable only after provider-authenticated payout event verification, member-account ownership validation, signature verification and replay protection are implemented.';
 
 commit;
