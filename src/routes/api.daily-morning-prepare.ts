@@ -150,7 +150,10 @@ async function collectFromGoogleNews() {
   return parseGoogleNewsRss(await response.text());
 }
 
-export function providerFailure(name: string, result: PromiseSettledResult<unknown>) {
+export function providerFailure(
+  name: string,
+  result: PromiseSettledResult<unknown>,
+) {
   if (result.status === "fulfilled") return `${name}: no_valid_articles`;
 
   const reason = result.reason;
@@ -267,7 +270,10 @@ export async function prepareDailyMorningEdition(request: Request) {
     );
   }
   if (articles.length === 0) {
-    return Response.json({ ok: false, status: "no_valid_sources", editionDate }, { status: 502 });
+    return Response.json(
+      { ok: false, status: "no_valid_sources", editionDate },
+      { status: 502 },
+    );
   }
 
   const sourceUrls = articles.map((article) => article.url);
