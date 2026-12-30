@@ -27,8 +27,7 @@ export const DESKTOP_TELEMETRY_PROVIDER_ALLOWLIST = [
   "Mining Rig Rentals",
 ] as const;
 
-export type DesktopTelemetryProvider =
-  (typeof DESKTOP_TELEMETRY_PROVIDER_ALLOWLIST)[number];
+export type DesktopTelemetryProvider = (typeof DESKTOP_TELEMETRY_PROVIDER_ALLOWLIST)[number];
 
 export type PoolConfirmedSnapshot = {
   provider: DesktopTelemetryProvider;
@@ -72,9 +71,7 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
   const provider = data.provider;
   if (
     typeof provider !== "string" ||
-    !DESKTOP_TELEMETRY_PROVIDER_ALLOWLIST.includes(
-      provider as DesktopTelemetryProvider,
-    )
+    !DESKTOP_TELEMETRY_PROVIDER_ALLOWLIST.includes(provider as DesktopTelemetryProvider)
   ) {
     throw new Error("Unsupported telemetry provider.");
   }
