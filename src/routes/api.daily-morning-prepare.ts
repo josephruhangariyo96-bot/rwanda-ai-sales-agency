@@ -75,7 +75,9 @@ function decodeXml(value: string) {
 }
 
 function readXmlTag(item: string, tag: string) {
-  const match = item.match(new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i"));
+  const match = item.match(
+    new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i"),
+  );
   return match?.[1] ? decodeXml(match[1].trim()) : "";
 }
 
@@ -153,7 +155,8 @@ export function providerFailure(name: string, result: PromiseSettledResult<unkno
 
   const reason = result.reason;
   if (
-    (reason instanceof Error && (reason.name === "AbortError" || reason.name === "TimeoutError")) ||
+    (reason instanceof Error &&
+      (reason.name === "AbortError" || reason.name === "TimeoutError")) ||
     (typeof DOMException !== "undefined" &&
       reason instanceof DOMException &&
       reason.name === "TimeoutError")
@@ -258,7 +261,10 @@ export async function prepareDailyMorningEdition(request: Request) {
       "[Daily Morning prepare] Source providers unavailable",
       error instanceof Error ? error.message : "unknown error",
     );
-    return Response.json({ ok: false, status: "source_unavailable", editionDate }, { status: 502 });
+    return Response.json(
+      { ok: false, status: "source_unavailable", editionDate },
+      { status: 502 },
+    );
   }
   if (articles.length === 0) {
     return Response.json({ ok: false, status: "no_valid_sources", editionDate }, { status: 502 });
