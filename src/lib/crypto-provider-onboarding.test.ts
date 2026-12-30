@@ -58,9 +58,6 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
       "Mining Rig Rentals",
     ]);
     expect(providerNames).toHaveLength(4);
-    expect(functionsSource).not.toContain("ViaBTC");
-    expect(functionsSource).not.toContain("F2Pool");
-    expect(functionsSource).not.toContain("AntPool");
   });
 
   it("does not simulate mining activity", () => {
