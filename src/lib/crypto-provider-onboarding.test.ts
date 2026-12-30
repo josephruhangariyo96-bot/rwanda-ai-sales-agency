@@ -3,10 +3,16 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const routePath = resolve(process.cwd(), "src/routes/crypto-contracts.tsx");
-const discoveryPath = resolve(process.cwd(), "src/routes/api.crypto-opportunity-discovery.ts");
+const discoveryPath = resolve(
+  process.cwd(),
+  "src/routes/api.crypto-opportunity-discovery.ts",
+);
 const functionsPath = resolve(process.cwd(), "src/lib/crypto-mining.functions.ts");
 const adminPath = resolve(process.cwd(), "src/routes/crypto-mining-admin.tsx");
-const ownerPanelPath = resolve(process.cwd(), "src/components/admin/OwnerPersonalMiningPanel.tsx");
+const ownerPanelPath = resolve(
+  process.cwd(),
+  "src/components/admin/OwnerPersonalMiningPanel.tsx",
+);
 const routeSource = readFileSync(routePath, "utf8");
 const discoverySource = readFileSync(discoveryPath, "utf8");
 const functionsSource = readFileSync(functionsPath, "utf8");
