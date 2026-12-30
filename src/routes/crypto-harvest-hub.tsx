@@ -316,12 +316,16 @@ function CryptoHarvestLanding() {
           >
             <p className="font-semibold">Kubahiriza amategeko yo mu Rwanda</p>
             <p className="mt-1 text-muted-foreground">
-              Itegeko nº 023/2026 rigenga ibikorwa by'umutungo koranabuhanga rishobora gusaba
-              uruhushya ku bikorwa bimwe na bimwe byo kwamamaza cyangwa gutanga serivisi zijyanye na
-              crypto. Kubera iyo mpamvu, paid crypto promotions, kwakira deposits no gucunga
-              amafaranga y'abanyamuryango ntibikorwa muri iyi Hub kugeza habonetse isuzuma
-              ry'amategeko n'uruhushya rukenewe. Iyi Hub igenewe amakuru rusange n'uburezi gusa; si
-              inama y'ishoramari.
+              Itegeko nº 023/2026 rigenga ubucuruzi bw'umutungo koranabuhanga rishyiraho
+              ibisabwa ku gutanga serivisi z'umutungo koranabuhanga no ku gukoresha mining facility.
+              Ribuza ikigo gukora mining facility kitabiherewe uburenganzira n'Urwego
+              Ngenzuramikorere rufatanyije n'inzego zibishinzwe. Kubera ko bitaramenyekana niba
+              uburyo bwa member-owned provider connections bujyanye n'ibyo bisabwa, iyi Hub
+              ntizakoresha mining facility, ngo icunge mining cyangwa ngo ifungure provider account
+              linking kugeza habonetse ibisobanuro byanditse n'uruhushya rukenewe. Paid crypto
+              promotions, kwakira deposits no gucunga amafaranga y'abanyamuryango na byo
+              birafunze kugeza habonetse isuzuma ry'amategeko. Iyi Hub igenewe amakuru rusange
+              n'uburezi gusa; si inama y'ishoramari.
             </p>
           </div>
         </div>
