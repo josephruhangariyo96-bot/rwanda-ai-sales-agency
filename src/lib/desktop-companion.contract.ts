@@ -29,8 +29,17 @@ export type LocalMinerSnapshot = {
   lastErrorCode: string | null;
 };
 
+export const DESKTOP_PROVIDER_IDS = [
+  "bitfufu",
+  "bitdeer",
+  "nicehash",
+  "mining-rig-rentals",
+] as const;
+
+export type DesktopProviderId = (typeof DESKTOP_PROVIDER_IDS)[number];
+
 export type PoolConfirmedSnapshot = {
-  provider: "f2pool";
+  provider: DesktopProviderId;
   asset: string;
   workerName: string;
   acceptedHashrate: number | null;
@@ -62,42 +71,90 @@ export interface DesktopCompanionAdapter {
 
 /** Validate metrics received from an authenticated provider API before displaying them. */
 export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnapshot {
-  if (!value || typeof value !== "object") {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("Provider telemetry is missing.");
   }
+
   const data = value as Record<string, unknown>;
-  if (data.provider !== "f2pool") throw new Error("Unsupported telemetry provider.");
-  if (typeof data.asset !== "string" || !/^[A-Z0-9]{2,12}$/.test(data.asset)) {
+  const provider = data.provider;
+  if (
+    typeof provider !== "string" ||
+    !DESKTOP_PROVIDER_IDS.includes(provider as DesktopProviderId)
+  ) {
+    throw new Error("Unsupported provider candidate.");
+  }
+
+  const asset = data.asset;
+  if (typeof asset !== "string" || !/^[A-Z0-9]{2,12}$/.test(asset)) {
     throw new Error("Invalid provider asset.");
   }
-  if (typeof data.workerName !== "string" || data.workerName.trim().length < 1 || data.workerName.length > 120) {
+
+  const workerName = data.workerName;
+  if (typeof workerName !== "string") {
     throw new Error("Invalid provider worker name.");
   }
-  if (data.acceptedHashrate !== null &&
-      (typeof data.acceptedHashrate !== "number" || !Number.isFinite(data.acceptedHashrate) || data.acceptedHashrate < 0)) {
+  const normalizedWorkerName = workerName.trim();
+  if (normalizedWorkerName.length === 0 || workerName.length > 120) {
+    throw new Error("Invalid provider worker name.");
+  }
+
+  const acceptedHashrate = data.acceptedHashrate;
+  if (acceptedHashrate !== null && typeof acceptedHashrate !== "number") {
     throw new Error("Invalid accepted hashrate.");
   }
-  if (data.hashrateUnit !== null && typeof data.hashrateUnit !== "string") {
+  if (
+    typeof acceptedHashrate === "number" &&
+    (!Number.isFinite(acceptedHashrate) || acceptedHashrate < 0)
+  ) {
+    throw new Error("Invalid accepted hashrate.");
+  }
+
+  const hashrateUnit = data.hashrateUnit;
+  if (hashrateUnit !== null && typeof hashrateUnit !== "string") {
     throw new Error("Invalid hashrate unit.");
   }
-  if (data.unpaidBalance !== null &&
-      (typeof data.unpaidBalance !== "string" || !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(data.unpaidBalance))) {
+  if (
+    typeof hashrateUnit === "string" &&
+    (hashrateUnit.trim().length === 0 || hashrateUnit.length > 16)
+  ) {
+    throw new Error("Invalid hashrate unit.");
+  }
+
+  const unpaidBalance = data.unpaidBalance;
+  if (unpaidBalance !== null && typeof unpaidBalance !== "string") {
     throw new Error("Invalid unpaid balance.");
   }
-  if (data.currency !== null && typeof data.currency !== "string") {
+  if (
+    typeof unpaidBalance === "string" &&
+    !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(unpaidBalance)
+  ) {
+    throw new Error("Invalid unpaid balance.");
+  }
+
+  const currency = data.currency;
+  if (currency !== null && typeof currency !== "string") {
     throw new Error("Invalid balance currency.");
   }
-  if (typeof data.observedAt !== "string" || Number.isNaN(Date.parse(data.observedAt))) {
+  if (typeof currency === "string" && !/^[A-Z0-9]{2,12}$/.test(currency)) {
+    throw new Error("Invalid balance currency.");
+  }
+
+  const observedAt = data.observedAt;
+  if (typeof observedAt !== "string" || Number.isNaN(Date.parse(observedAt))) {
     throw new Error("Invalid telemetry timestamp.");
   }
+  if (new Date(observedAt).toISOString() !== observedAt) {
+    throw new Error("Invalid telemetry timestamp.");
+  }
+
   return {
-    provider: "f2pool",
-    asset: data.asset,
-    workerName: data.workerName.trim(),
-    acceptedHashrate: data.acceptedHashrate as number | null,
-    hashrateUnit: data.hashrateUnit as string | null,
-    unpaidBalance: data.unpaidBalance as string | null,
-    currency: data.currency as string | null,
-    observedAt: data.observedAt,
+    provider: provider as DesktopProviderId,
+    asset,
+    workerName: normalizedWorkerName,
+    acceptedHashrate: acceptedHashrate as number | null,
+    hashrateUnit: hashrateUnit as string | null,
+    unpaidBalance: unpaidBalance as string | null,
+    currency: currency as string | null,
+    observedAt,
   };
 }
