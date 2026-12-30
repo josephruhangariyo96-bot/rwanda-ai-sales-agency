@@ -1,0 +1,21 @@
+name: Temporary Prettier formatting diagnosis
+
+on:
+  pull_request:
+    paths:
+      - "src/lib/desktop-companion.contract.ts"
+      - ".github/workflows/prettier-debug.yml"
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --no-save
+      - name: Show Prettier's expected formatting
+        run: |
+          bunx prettier src/lib/desktop-companion.contract.ts > /tmp/desktop-companion.contract.ts
+          diff -u src/lib/desktop-companion.contract.ts /tmp/desktop-companion.contract.ts || true
