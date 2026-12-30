@@ -26,7 +26,7 @@ const providers = [
     url: "https://www.bitfufu.com/",
     product: "Hosted cloud hashrate and mining services",
     readiness:
-      "HOLD: BitFuFu's published cloud-hashrate payout policy says its service uses Antpool or F2Pool. Those pool brands are retired from this platform. Do not treat BitFuFu as an approved route until it confirms in writing that members can use an alternative pool. Rwanda eligibility, member API linking and live payouts are also unverified.",
+      "HOLD: BitFuFu's published cloud-hashrate payout route has not been shown to meet this platform's retained-provider policy. Do not enable it until the provider confirms in writing that members can use a compatible direct payout route. Rwanda eligibility, member API linking and live payouts are also unverified.",
     policyUrl:
       "https://help.bitfufu.com/en/article/mining-pool-output-and-payment-rules-10x0ttu/",
   },
