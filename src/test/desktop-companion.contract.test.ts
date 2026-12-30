@@ -1,8 +1,11 @@
-import { validatePoolConfirmedSnapshot } from "@/lib/desktop-companion.contract";
+import {
+  DESKTOP_TELEMETRY_PROVIDER_ALLOWLIST,
+  validatePoolConfirmedSnapshot,
+} from "@/lib/desktop-companion.contract";
 
-describe("provider-confirmed desktop telemetry contract", () => {
+describe("provider-confirmed desktop telemetry", () => {
   const valid = {
-    provider: "NiceHash",
+    provider: "provider-test",
     asset: "BTC",
     workerName: "worker-01",
     acceptedHashrate: 125.5,
@@ -12,20 +15,20 @@ describe("provider-confirmed desktop telemetry contract", () => {
     observedAt: "2026-12-07T10:00:00.000Z",
   };
 
-  it("accepts snapshots for the four retained provider candidates", () => {
-    for (const provider of ["BitFuFu", "Bitdeer", "NiceHash", "Mining Rig Rentals"]) {
+  it("accepts the four retained provider candidates", () => {
+    for (const provider of DESKTOP_TELEMETRY_PROVIDER_ALLOWLIST) {
       expect(
         validatePoolConfirmedSnapshot({ ...valid, provider }).provider,
       ).toBe(provider);
     }
   });
 
-  it("rejects retired, unknown, and missing provider identifiers", () => {
+  it("rejects invalid providers and missing data", () => {
     for (const provider of [
       "ViaBTC",
       "F2Pool",
       "AntPool",
-      "unknown-provider",
+      "local estimate",
       "",
       null,
     ]) {
@@ -35,30 +38,26 @@ describe("provider-confirmed desktop telemetry contract", () => {
     expect(() => validatePoolConfirmedSnapshot([])).toThrow();
   });
 
-  it("rejects negative, infinite, or malformed hashrate values", () => {
+  it("rejects invalid hashrate values and units", () => {
     for (const acceptedHashrate of [-1, Number.POSITIVE_INFINITY, "100"]) {
-      expect(() =>
-        validatePoolConfirmedSnapshot({ ...valid, acceptedHashrate }),
-      ).toThrow();
+      expect(() => validatePoolConfirmedSnapshot({ ...valid, acceptedHashrate })).toThrow();
+    }
+    for (const hashrateUnit of ["", "   ", "TH/s".repeat(5)]) {
+      expect(() => validatePoolConfirmedSnapshot({ ...valid, hashrateUnit })).toThrow();
     }
   });
 
-  it("rejects malformed balance, currency, and timestamps", () => {
+  it("rejects invalid balances and currencies", () => {
     for (const unpaidBalance of ["-2", "1e5", "NaN", " 0.1"]) {
-      expect(() =>
-        validatePoolConfirmedSnapshot({ ...valid, unpaidBalance }),
-      ).toThrow();
+      expect(() => validatePoolConfirmedSnapshot({ ...valid, unpaidBalance })).toThrow();
     }
     for (const currency of ["btc", "BTC/USD", ""]) {
-      expect(() =>
-        validatePoolConfirmedSnapshot({ ...valid, currency }),
-      ).toThrow();
+      expect(() => validatePoolConfirmedSnapshot({ ...valid, currency })).toThrow();
     }
-    for (const observedAt of [
-      "not-a-date",
-      "2026-12-07",
-      "2026-12-07T10:00:00Z",
-    ]) {
+  });
+
+  it("requires a canonical ISO timestamp", () => {
+    for (const observedAt of ["not-a-date", "2026-12-07", "2026-12-07T10:00:00Z"]) {
       expect(() => validatePoolConfirmedSnapshot({ ...valid, observedAt })).toThrow();
     }
   });
@@ -71,7 +70,6 @@ describe("provider-confirmed desktop telemetry contract", () => {
       unpaidBalance: null,
       currency: null,
     });
-
     expect(result.acceptedHashrate).toBeNull();
     expect(result.hashrateUnit).toBeNull();
     expect(result.unpaidBalance).toBeNull();
