@@ -53,7 +53,7 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
 
   it("keeps provider activation gated on Rwanda mining-facility authorization clarification", () => {
     const hubPath = resolve(process.cwd(), "src/routes/crypto-harvest-hub.tsx");
-    const hubSource = readFileSync(hubPath, "utf8").replace(/\\s+/g, " ");
+    const hubSource = readFileSync(hubPath, "utf8").replace(/\s+/g, " ");
     expect(hubSource).toContain("mining facility");
     expect(hubSource).toContain("uruhushya");
     expect(hubSource).toContain("provider account");
