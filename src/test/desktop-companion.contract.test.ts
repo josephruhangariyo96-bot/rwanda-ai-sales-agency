@@ -5,7 +5,7 @@ import {
 
 describe("provider-confirmed desktop telemetry", () => {
   const valid = {
-    provider: "provider-test",
+    provider: "NiceHash",
     asset: "BTC",
     workerName: "worker-01",
     acceptedHashrate: 125.5,
