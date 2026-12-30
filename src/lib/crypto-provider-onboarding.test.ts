@@ -29,7 +29,6 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain(
       "Rwanda eligibility, member API linking and live payouts are also unverified",
     );
-    expect(route).toContain("uses Antpool or F2Pool");
     expect(route).toContain("KYC is mandatory for NiceHash users");
     expect(route).toContain(
       "API v2 private account actions require each account's API key",
@@ -49,11 +48,19 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(functionsSource).toContain('.eq("user_id", context.userId)');
   });
 
-  it("does not expose retired providers as active choices", () => {
-    for (const retiredName of ["ViaBTC", "F2Pool", "AntPool"]) {
-      expect(routeSource).not.toContain(`name: "${retiredName}"`);
-      expect(functionsSource).not.toContain(retiredName);
-    }
+  it("exposes exactly the four approved provider candidates", () => {
+    const providerBlock = routeSource.match(/const providers = \[([\s\S]*?)\n\];/)?.[1] ?? "";
+    const providerNames = [...providerBlock.matchAll(/name: "([^"]+)"/g)].map((match) => match[1]);
+    expect(providerNames).toEqual([
+      "BitFuFu",
+      "Bitdeer",
+      "NiceHash",
+      "Mining Rig Rentals",
+    ]);
+    expect(providerNames).toHaveLength(4);
+    expect(functionsSource).not.toContain("ViaBTC");
+    expect(functionsSource).not.toContain("F2Pool");
+    expect(functionsSource).not.toContain("AntPool");
   });
 
   it("does not simulate mining activity", () => {
