@@ -17,6 +17,7 @@ declare
   v_payment public.marketplace_order_payments%rowtype;
   v_hash text;
   v_tx text := btrim(coalesce(p_transaction_reference, ''));
+  v_payer text := regexp_replace(btrim(coalesce(p_payer_number, '')), '[[:space:]-]', '', 'g');
   v_constraint_name text;
 begin
   if length(v_email) > 254
@@ -69,7 +70,62 @@ begin
   end if;
 
   if v_payment.method = 'momo'
-     and btrim(coalesce(p_payer_number, '')) !~ '^([+]?(2507[0-9]{8})|07[0-9]{8})$' then
+     and v_payer !~ '^([+]?(2507[0-9]{8})|07[0-9]{8}) then
+    return jsonb_build_object('ok', false, 'error', 'invalid_payer_number');
+  end if;
+
+  if v_payment.method = 'crypto'
+     and v_payer <> '' then
+    return jsonb_build_object('ok', false, 'error', 'payer_number_not_applicable');
+  end if;
+
+  if exists (
+    select 1
+    from public.marketplace_order_payments
+    where lower(transaction_reference) = lower(v_tx)
+  ) then
+    return jsonb_build_object('ok', false, 'error', 'duplicate_reference');
+  end if;
+
+  -- The unique index remains authoritative when concurrent requests race.
+  begin
+    update public.marketplace_order_payments
+    set status = 'submitted',
+        payer_number = case when v_payment.method = 'momo' then nullif(v_payer, '') else null end,
+        transaction_reference = v_tx,
+        submitted_at = now()
+    where id = v_payment.id;
+  exception
+    when unique_violation then
+      get stacked diagnostics v_constraint_name = constraint_name;
+      if v_constraint_name = 'marketplace_order_payments_unique_transaction' then
+        return jsonb_build_object('ok', false, 'error', 'duplicate_reference');
+      end if;
+      raise;
+  end;
+
+  return jsonb_build_object('ok', true, 'status', 'submitted');
+end;
+$$;
+
+do $assert$
+begin
+  if not exists (
+    select 1
+    from pg_indexes
+    where schemaname = 'public'
+      and tablename = 'marketplace_order_payments'
+      and indexname = 'marketplace_order_payments_unique_transaction'
+      and indexdef ilike '%unique%'
+      and indexdef ilike '%lower(transaction_reference)%'
+  ) then
+    raise exception 'Required unique transaction-reference index is missing';
+  end if;
+end;
+$assert$;
+
+commit;
+ then
     return jsonb_build_object('ok', false, 'error', 'invalid_payer_number');
   end if;
 
