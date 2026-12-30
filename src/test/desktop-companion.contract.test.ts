@@ -1,8 +1,8 @@
 import { validatePoolConfirmedSnapshot } from "@/lib/desktop-companion.contract";
 
-describe("pool-confirmed desktop telemetry contract", () => {
+describe("provider-confirmed desktop telemetry contract", () => {
   const valid = {
-    provider: "f2pool",
+    provider: "NiceHash",
     asset: "BTC",
     workerName: "worker-01",
     acceptedHashrate: 125.5,
@@ -12,28 +12,65 @@ describe("pool-confirmed desktop telemetry contract", () => {
     observedAt: "2026-12-07T10:00:00.000Z",
   };
 
-  it("accepts a valid provider snapshot", () => {
-    expect(validatePoolConfirmedSnapshot(valid)).toEqual(valid);
+  it("accepts snapshots for the four retained provider candidates", () => {
+    for (const provider of [
+      "BitFuFu",
+      "Bitdeer",
+      "NiceHash",
+      "Mining Rig Rentals",
+    ]) {
+      expect(validatePoolConfirmedSnapshot({ ...valid, provider }).provider).toBe(
+        provider,
+      );
+    }
   });
 
-  it("rejects telemetry that is not identified as provider-confirmed", () => {
-    expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "local-estimate" })).toThrow();
+  it("rejects retired, unknown, and missing provider identifiers", () => {
+    for (const provider of [
+      "ViaBTC",
+      "F2Pool",
+      "AntPool",
+      "unknown-provider",
+      "",
+      null,
+    ]) {
+      expect(() => validatePoolConfirmedSnapshot({ ...valid, provider })).toThrow();
+    }
     expect(() => validatePoolConfirmedSnapshot(null)).toThrow();
+    expect(() => validatePoolConfirmedSnapshot([])).toThrow();
   });
 
   it("rejects negative, infinite, or malformed hashrate values", () => {
     for (const acceptedHashrate of [-1, Number.POSITIVE_INFINITY, "100"]) {
-      expect(() => validatePoolConfirmedSnapshot({ ...valid, acceptedHashrate })).toThrow();
+      expect(() =>
+        validatePoolConfirmedSnapshot({ ...valid, acceptedHashrate }),
+      ).toThrow();
     }
   });
 
-  it("rejects malformed balance and timestamps", () => {
-    expect(() => validatePoolConfirmedSnapshot({ ...valid, unpaidBalance: "-2" })).toThrow();
-    expect(() => validatePoolConfirmedSnapshot({ ...valid, unpaidBalance: "1e5" })).toThrow();
-    expect(() => validatePoolConfirmedSnapshot({ ...valid, observedAt: "not-a-date" })).toThrow();
+  it("rejects malformed balance, currency, and timestamps", () => {
+    for (const unpaidBalance of ["-2", "1e5", "NaN", " 0.1"]) {
+      expect(() =>
+        validatePoolConfirmedSnapshot({ ...valid, unpaidBalance }),
+      ).toThrow();
+    }
+    for (const currency of ["btc", "BTC/USD", ""]) {
+      expect(() =>
+        validatePoolConfirmedSnapshot({ ...valid, currency }),
+      ).toThrow();
+    }
+    for (const observedAt of [
+      "not-a-date",
+      "2026-12-07",
+      "2026-12-07T10:00:00Z",
+    ]) {
+      expect(() =>
+        validatePoolConfirmedSnapshot({ ...valid, observedAt }),
+      ).toThrow();
+    }
   });
 
-  it("allows unavailable provider metrics to remain null", () => {
+  it("allows unavailable provider metrics to remain explicitly null", () => {
     const result = validatePoolConfirmedSnapshot({
       ...valid,
       acceptedHashrate: null,
@@ -41,7 +78,10 @@ describe("pool-confirmed desktop telemetry contract", () => {
       unpaidBalance: null,
       currency: null,
     });
+
     expect(result.acceptedHashrate).toBeNull();
+    expect(result.hashrateUnit).toBeNull();
     expect(result.unpaidBalance).toBeNull();
+    expect(result.currency).toBeNull();
   });
 });
