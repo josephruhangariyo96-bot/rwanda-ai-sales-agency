@@ -108,7 +108,10 @@ self.addEventListener("notificationclick", (event) => {
         (client) => new URL(client.url).origin === self.location.origin,
       );
       if (existing) {
-        return existing.navigate(targetUrl.href).then(() => existing.focus());
+        return existing
+          .navigate(targetUrl.href)
+          .then((navigatedClient) => (navigatedClient ?? existing).focus())
+          .catch(() => existing.focus());
       }
       return self.clients.openWindow(targetUrl.href);
     }),
