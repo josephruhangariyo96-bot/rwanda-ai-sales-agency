@@ -54,7 +54,11 @@ export async function generateWithConfiguredProviders(
   let lastResult: GatewayResult = { ok: false, error: "not_configured" };
   const geminiApiKey = config.geminiApiKey?.trim();
   if (geminiApiKey) {
-    lastResult = await generateWithGemini({ ...input, apiKey: geminiApiKey }, fetchImpl);
+    lastResult = enforceContentLength(
+      await generateWithGemini({ ...input, apiKey: geminiApiKey }, fetchImpl),
+      config.minContentLength,
+      config.maxContentLength,
+    );
     if (lastResult.ok) return lastResult;
     console.warn("[AI] Gemini provider fallback", { error: lastResult.error });
   }
