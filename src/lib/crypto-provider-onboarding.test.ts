@@ -17,7 +17,7 @@ const route = routeSource.replace(/\s+/g, " ");
 
 describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   it("labels hosted providers as candidates rather than verified offers", () => {
-    const miningCenter = miningCenterSource.replace(/\\s+/g, " ");
+    const miningCenter = miningCenterSource.replace(/\s+/g, " ");
     expect(miningCenter).toContain(
       "Review provider candidates, eligibility, fees and payout terms before paying.",
     );
