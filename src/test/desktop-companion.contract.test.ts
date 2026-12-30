@@ -1,4 +1,7 @@
-import { DESKTOP_TELEMETRY_PROVIDER_ALLOWLIST, validatePoolConfirmedSnapshot } from "@/lib/desktop-companion.contract";
+import {
+  DESKTOP_TELEMETRY_PROVIDER_ALLOWLIST,
+  validatePoolConfirmedSnapshot,
+} from "@/lib/desktop-companion.contract";
 
 describe("provider-confirmed desktop telemetry", () => {
   const valid = {
@@ -14,9 +17,7 @@ describe("provider-confirmed desktop telemetry", () => {
 
   it("accepts the four retained provider candidates", () => {
     for (const provider of DESKTOP_TELEMETRY_PROVIDER_ALLOWLIST) {
-      expect(
-        validatePoolConfirmedSnapshot({ ...valid, provider }).provider,
-      ).toBe(provider);
+      expect(validatePoolConfirmedSnapshot({ ...valid, provider }).provider).toBe(provider);
     }
   });
 
