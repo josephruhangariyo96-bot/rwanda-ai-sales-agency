@@ -52,12 +52,25 @@ export function deduplicate<T extends { url: string }>(articles: T[]) {
 
 function decodeXml(value: string) {
   return value
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
-    .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">");
+    .replace(/&gt;/g, ">")
+    .replace(/&#(x[0-9a-f]+|[0-9]+);/gi, (entity, code: string) => {
+      const codePoint = code[0].toLowerCase() === "x"
+        ? Number.parseInt(code.slice(1), 16)
+        : Number.parseInt(code, 10);
+      const isValidXmlCodePoint =
+        codePoint === 0x9 ||
+        codePoint === 0xa ||
+        codePoint === 0xd ||
+        (codePoint >= 0x20 && codePoint <= 0xd7ff) ||
+        (codePoint >= 0xe000 && codePoint <= 0xfffd) ||
+        (codePoint >= 0x10000 && codePoint <= 0x10ffff);
+      return isValidXmlCodePoint ? String.fromCodePoint(codePoint) : entity;
+    })
+    .replace(/&amp;/g, "&");
 }
 
 function readXmlTag(item: string, tag: string) {
@@ -66,7 +79,7 @@ function readXmlTag(item: string, tag: string) {
 }
 
 export function parseGoogleNewsRss(xml: string) {
-  const articles = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)]
+  const articles = [...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)]
     .map((match) => {
       const item = match[1];
       const title = readXmlTag(item, "title");
@@ -148,7 +161,7 @@ export function providerFailure(name: string, result: PromiseSettledResult<unkno
   }
 
   if (reason instanceof Error) {
-    const status = reason.message.match(/\bHTTP\s+(\d{3})\b/i)?.[1];
+    const status = reason.message.match(/\\bHTTP\\s+(\\d{3})\\b/i)?.[1];
     if (status) return `${name}: http_${status}`;
     if (reason.name === "TypeError") return `${name}: network_error`;
   }
@@ -264,9 +277,9 @@ export async function prepareDailyMorningEdition(request: Request) {
         `${index + 1}. ${article.title}`,
         `Publisher: ${article.publisher}`,
         `Source: ${article.url}`,
-      ].join("\n"),
+      ].join("\\n"),
     ),
-  ].join("\n\n");
+  ].join("\\n\\n");
 
   const { data: inserted, error: insertError } = await admin
     .from("daily_morning_editions")
