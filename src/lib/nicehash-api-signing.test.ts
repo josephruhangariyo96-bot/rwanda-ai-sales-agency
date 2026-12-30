@@ -49,6 +49,18 @@ describe("NiceHash REST signing primitives", () => {
     );
   });
 
+  it("rejects NUL and line-break control characters in signed header and URL fields", () => {
+    expect(() => buildNiceHashSignaturePayload({ ...sample, apiKey: "key\\u0000injected" })).toThrow(
+      "ASCII control characters",
+    );
+    expect(() => buildNiceHashSignaturePayload({ ...sample, nonce: "nonce\\r\\ninjected" })).toThrow(
+      "ASCII control characters",
+    );
+    expect(() => buildNiceHashSignaturePayload({ ...sample, query: "page=1\\u007f" })).toThrow(
+      "ASCII control characters",
+    );
+  });
+
   it("rejects non-Latin-1 request header and URL fields instead of signing different bytes", () => {
     expect(() => buildNiceHashSignaturePayload({ ...sample, path: "/mining/雪" })).toThrow(
       "ISO-8859-1",
