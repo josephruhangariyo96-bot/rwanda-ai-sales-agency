@@ -29,6 +29,9 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain("Rwanda eligibility, member API linking and live payouts not verified");
     expect(route).toContain("Testnet is not real mining");
     expect(route).toContain("written clarification is required");
+    expect(route).toContain("virtual asset mining facility");
+    expect(route).toContain("authorization");
+    expect(route).toContain("member-owned");
   });
 
   it("preserves read-only member mining request and payment history", () => {
@@ -46,6 +49,15 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(functionsSource).not.toContain("ViaBTC");
     expect(functionsSource).not.toContain("F2Pool");
     expect(functionsSource).not.toContain("AntPool");
+  });
+
+  it("keeps provider activation gated on Rwanda mining-facility authorization clarification", () => {
+    const hubPath = resolve(process.cwd(), "src/routes/crypto-harvest-hub.tsx");
+    const hubSource = readFileSync(hubPath, "utf8").replace(/\s+/g, " ");
+    expect(hubSource).toContain("mining facility");
+    expect(hubSource).toContain("uruhushya");
+    expect(hubSource).toContain("provider account");
+    expect(route).toContain("must be confirmed in writing with the regulator");
   });
 
   it("does not simulate mining activity", () => {

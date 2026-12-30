@@ -112,8 +112,11 @@ function CryptoProviderDirectoryPage() {
           </div>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             Rwanda eligibility and the availability of each provider&apos;s specific product have
-            not yet been independently confirmed. These links are provider candidates, not active
-            integrations or guarantees of earnings. Do not send money to the agency or to an
+            not yet been independently confirmed. Law No. 023/2026 restricts operating a virtual
+            asset mining facility without authorization. Whether a member-owned connection or mining
+            arrangement falls within those requirements must be confirmed in writing with the
+            regulator before activation. These links are provider candidates, not active
+            integrations or guarantees of earnings. Do not send money to the agency or an
             intermediary to buy mining contracts.
           </p>
         </section>
