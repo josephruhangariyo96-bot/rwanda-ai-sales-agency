@@ -191,9 +191,10 @@ async function collectWithProviderMetrics(
     });
     return articles;
   } catch (error) {
-    const outcome = providerFailure(provider, { status: "rejected", reason: error }).slice(
-      provider.length + 2,
-    );
+    const outcome = providerFailure(provider, {
+      status: "rejected",
+      reason: error,
+    }).slice(provider.length + 2);
     console.warn("[Daily Morning prepare] Provider failure", {
       provider,
       elapsedMs: Date.now() - startedAt,
@@ -245,7 +246,10 @@ export async function prepareDailyMorningEdition(request: Request) {
 
   if (lookupError) {
     console.error("[Daily Morning prepare] Lookup failed", lookupError.message);
-    return Response.json({ error: "Could not check today's edition." }, { status: 500 });
+    return Response.json(
+      { error: "Could not check today's edition." },
+      { status: 500 },
+    );
   }
   if (existing) {
     return Response.json({
@@ -321,8 +325,14 @@ export async function prepareDailyMorningEdition(request: Request) {
         editionDate,
       });
     }
-    console.error("[Daily Morning prepare] Draft insert failed", insertError.message);
-    return Response.json({ error: "Could not save the review draft." }, { status: 500 });
+    console.error(
+      "[Daily Morning prepare] Draft insert failed",
+      insertError.message,
+    );
+    return Response.json(
+      { error: "Could not save the review draft." },
+      { status: 500 },
+    );
   }
 
   return Response.json({
