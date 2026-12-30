@@ -5,7 +5,10 @@ import { describe, expect, it } from "vitest";
 const routePath = resolve(process.cwd(), "src/routes/crypto-contracts.tsx");
 const functionsPath = resolve(process.cwd(), "src/lib/crypto-mining.functions.ts");
 const adminPath = resolve(process.cwd(), "src/routes/crypto-mining-admin.tsx");
-const ownerPanelPath = resolve(process.cwd(), "src/components/admin/OwnerPersonalMiningPanel.tsx");
+const ownerPanelPath = resolve(
+  process.cwd(),
+  "src/components/admin/OwnerPersonalMiningPanel.tsx",
+);
 const routeSource = readFileSync(routePath, "utf8");
 const functionsSource = readFileSync(functionsPath, "utf8");
 const adminSource = readFileSync(adminPath, "utf8");
