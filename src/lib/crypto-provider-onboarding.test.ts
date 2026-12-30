@@ -3,10 +3,12 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const routePath = resolve(process.cwd(), "src/routes/crypto-contracts.tsx");
+const discoveryPath = resolve(process.cwd(), "src/routes/api.crypto-opportunity-discovery.ts");
 const functionsPath = resolve(process.cwd(), "src/lib/crypto-mining.functions.ts");
 const adminPath = resolve(process.cwd(), "src/routes/crypto-mining-admin.tsx");
 const ownerPanelPath = resolve(process.cwd(), "src/components/admin/OwnerPersonalMiningPanel.tsx");
 const routeSource = readFileSync(routePath, "utf8");
+const discoverySource = readFileSync(discoveryPath, "utf8");
 const functionsSource = readFileSync(functionsPath, "utf8");
 const adminSource = readFileSync(adminPath, "utf8");
 const ownerPanelSource = readFileSync(ownerPanelPath, "utf8");
@@ -46,6 +48,15 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(functionsSource).not.toContain("ViaBTC");
     expect(functionsSource).not.toContain("F2Pool");
     expect(functionsSource).not.toContain("AntPool");
+  });
+
+  it("keeps retired pool providers out of scheduled opportunity discovery", () => {
+    for (const retiredProvider of ["ViaBTC", "F2Pool", "AntPool"]) {
+      expect(discoverySource).not.toContain(retiredProvider);
+    }
+    expect(discoverySource).not.toContain("viabtc.com");
+    expect(discoverySource).not.toContain("f2pool.com");
+    expect(discoverySource).not.toContain("antpool.com");
   });
 
   it("does not simulate mining activity", () => {
