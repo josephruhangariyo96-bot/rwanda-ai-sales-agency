@@ -1,6 +1,7 @@
 /**
- * Contract for a visible, user-controlled desktop companion.
- * No process-launching or mining implementation is included.
+ * Platform-neutral contract for the future desktop companion.
+ * Implementations must use the OS credential vault and a visible, user-controlled miner adapter.
+ * This file intentionally contains no process-launching or mining implementation.
  */
 export type DesktopPlatform = "windows" | "macos" | "linux";
 
@@ -8,12 +9,15 @@ export type MinerLifecycleState =
   "idle" | "starting" | "running" | "stopping" | "stopped" | "error";
 
 export type ResourceLimits = {
+  /** Maximum CPU percentage the adapter is allowed to request (1–100). */
   maxCpuPercent: number;
+  /** Maximum memory in MiB the adapter is allowed to request. */
   maxMemoryMiB: number;
 };
 
 export type LocalMinerSnapshot = {
   state: MinerLifecycleState;
+  /** Local hashrate is diagnostic only; it is not proof of accepted pool work or earnings. */
   localHashrate: number | null;
   localHashrateUnit: string | null;
   startedAt: string | null;
@@ -39,7 +43,9 @@ export interface DesktopCredentialVault {
 
 export interface VisibleMinerAdapter {
   getSnapshot(): Promise<LocalMinerSnapshot>;
+  /** Must require an explicit user action and use only a configured, authorized miner. */
   start(config: { pool: string; workerName: string; limits: ResourceLimits }): Promise<void>;
+  /** Must stop only the process owned by this companion instance. */
   stop(): Promise<void>;
 }
 
