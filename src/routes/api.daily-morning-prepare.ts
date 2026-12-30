@@ -164,7 +164,7 @@ export function providerFailure(name: string, result: PromiseSettledResult<unkno
   }
 
   if (reason instanceof Error) {
-    const status = reason.message.match(/\\bHTTP\\s+(\\d{3})\\b/i)?.[1];
+    const status = reason.message.match(/\bHTTP\s+(\d{3})\b/i)?.[1];
     if (status) return `${name}: http_${status}`;
     if (reason.name === "TypeError") return `${name}: network_error`;
   }
@@ -280,9 +280,9 @@ export async function prepareDailyMorningEdition(request: Request) {
         `${index + 1}. ${article.title}`,
         `Publisher: ${article.publisher}`,
         `Source: ${article.url}`,
-      ].join("\\n"),
+      ].join("\n"),
     ),
-  ].join("\\n\\n");
+  ].join("\n\n");
 
   const { data: inserted, error: insertError } = await admin
     .from("daily_morning_editions")
