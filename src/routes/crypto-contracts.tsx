@@ -31,8 +31,7 @@ const providers = [
       "that members can use a compatible direct payout route. Rwanda eligibility, member API linking",
       "and live payouts are also unverified.",
     ].join(" "),
-    policyUrl:
-      "https://help.bitfufu.com/en/article/mining-pool-output-and-payment-rules-10x0ttu/",
+    policyUrl: "https://help.bitfufu.com/en/article/mining-pool-output-and-payment-rules-10x0ttu/",
   },
   {
     name: "Bitdeer",
@@ -260,11 +259,9 @@ function CryptoProviderDirectoryPage() {
                         <span className="capitalize">{request.payment.status}</span>
                       </p>
                       <p className="mt-1 break-all text-muted-foreground">
-                        {request.payment.method === "momo" ? (
-                          `MTN MoMo · ${request.payment.transaction_reference ?? "Reference pending"}`
-                        ) : (
-                          `USDT ${request.payment.crypto_network} · ${request.payment.tx_hash ?? "Hash pending"}`
-                        )}
+                        {request.payment.method === "momo"
+                          ? `MTN MoMo · ${request.payment.transaction_reference ?? "Reference pending"}`
+                          : `USDT ${request.payment.crypto_network} · ${request.payment.tx_hash ?? "Hash pending"}`}
                       </p>
                     </div>
                   ) : null}
