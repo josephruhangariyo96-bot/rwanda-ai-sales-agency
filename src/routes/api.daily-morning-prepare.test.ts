@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { providerFailure } from "./api.daily-morning-prepare";
+import { isValidCronAuthorization, providerFailure } from "./api.daily-morning-prepare";
 
 describe("Daily Morning provider failure classification", () => {
   it("distinguishes provider timeouts", () => {
@@ -41,5 +41,28 @@ describe("Daily Morning provider failure classification", () => {
     expect(providerFailure("GDELT", { status: "fulfilled", value: [] })).toBe(
       "GDELT: no_valid_articles",
     );
+  });
+});
+
+describe("Daily Morning cron authorization", () => {
+  it("accepts the exact configured bearer token", () => {
+    expect(isValidCronAuthorization("Bearer test-secret", "test-secret")).toBe(true);
+  });
+
+  it("rejects missing, empty, or mismatched credentials", () => {
+    expect(isValidCronAuthorization(null, "test-secret")).toBe(false);
+    expect(isValidCronAuthorization("Bearer test-secret", undefined)).toBe(false);
+    expect(isValidCronAuthorization("Bearer ", "")).toBe(false);
+    expect(isValidCronAuthorization("Bearer wrong-secret", "test-secret")).toBe(false);
+  });
+
+  it("rejects credentials with a different byte length safely", () => {
+    expect(isValidCronAuthorization("Bearer short", "a-much-longer-secret")).toBe(false);
+  });
+
+  it("does not accept alternate authorization schemes or extra whitespace", () => {
+    expect(isValidCronAuthorization("Basic test-secret", "test-secret")).toBe(false);
+    expect(isValidCronAuthorization("Bearer  test-secret", "test-secret")).toBe(false);
+    expect(isValidCronAuthorization("Bearer test-secret ", "test-secret")).toBe(false);
   });
 });
