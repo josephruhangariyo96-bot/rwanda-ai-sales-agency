@@ -1,5 +1,5 @@
 begin;
-select plan(6);
+select plan(8);
 
 select ok(
   exists (
@@ -45,6 +45,20 @@ select ok(
     'public.submit_marketplace_order_payment_proof(text,text,text,text)'::regprocedure
   ))) > 0,
   'crypto proof rejects a MoMo payer number'
+);
+
+select ok(
+  position('regexp_replace' in lower(pg_get_functiondef(
+    'public.submit_marketplace_order_payment_proof(text,text,text,text)'::regprocedure
+  ))) > 0,
+  'MoMo payer formatting is normalized before validation'
+);
+
+select ok(
+  position('payer_number = case when v_payment.method' in lower(pg_get_functiondef(
+    'public.submit_marketplace_order_payment_proof(text,text,text,text)'::regprocedure
+  ))) > 0,
+  'payer number is stored only for MoMo proofs'
 );
 
 select * from finish();
