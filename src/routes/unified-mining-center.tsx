@@ -5,10 +5,10 @@ import { pageHead } from "@/lib/seo";
 
 const items = [
   {
-    title: "Mining rentals & contracts",
-    description: "Review verified providers, fees and payout terms.",
+    title: "Mining provider candidates",
+    description: "Review provider candidates, verification status and payout requirements.",
     href: "/crypto-contracts",
-    action: "Review offers",
+    action: "Review candidates",
     icon: Pickaxe,
   },
   {
