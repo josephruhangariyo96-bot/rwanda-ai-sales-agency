@@ -70,7 +70,7 @@ begin
   end if;
 
   if v_payment.method = 'momo'
-     and v_payer !~ '^([+]?(2507[0-9]{8})|07[0-9]{8})
+     and v_payer !~ '^([+]?(2507[0-9]{8})|07[0-9]{8})$' then
     return jsonb_build_object('ok', false, 'error', 'invalid_payer_number');
   end if;
 
