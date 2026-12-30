@@ -5,10 +5,7 @@ import { describe, expect, it } from "vitest";
 const routePath = resolve(process.cwd(), "src/routes/crypto-contracts.tsx");
 const functionsPath = resolve(process.cwd(), "src/lib/crypto-mining.functions.ts");
 const adminPath = resolve(process.cwd(), "src/routes/crypto-mining-admin.tsx");
-const ownerPanelPath = resolve(
-  process.cwd(),
-  "src/components/admin/OwnerPersonalMiningPanel.tsx",
-);
+const ownerPanelPath = resolve(process.cwd(), "src/components/admin/OwnerPersonalMiningPanel.tsx");
 const routeSource = readFileSync(routePath, "utf8");
 const functionsSource = readFileSync(functionsPath, "utf8");
 const adminSource = readFileSync(adminPath, "utf8");
@@ -33,9 +30,7 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
       "Rwanda eligibility, member API linking and live payouts are also unverified",
     );
     expect(route).toContain("KYC is mandatory for NiceHash users");
-    expect(route).toContain(
-      "API v2 private account actions require each account's API key",
-    );
+    expect(route).toContain("API v2 private account actions require each account's API key");
     expect(route).toContain("Read provider policy");
     expect(route).toContain(
       "Confirm that each member can use an individual direct account before enabling this provider.",
@@ -52,17 +47,9 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   });
 
   it("exposes exactly the four approved provider candidates", () => {
-    const providerBlock =
-      routeSource.match(/const providers = \[([\s\S]*?)\n\];/)?.[1] ?? "";
-    const providerNames = [...providerBlock.matchAll(/name: "([^"]+)"/g)].map(
-      (match) => match[1],
-    );
-    expect(providerNames).toEqual([
-      "BitFuFu",
-      "Bitdeer",
-      "NiceHash",
-      "Mining Rig Rentals",
-    ]);
+    const providerBlock = routeSource.match(/const providers = \[([\s\S]*?)\n\];/)?.[1] ?? "";
+    const providerNames = [...providerBlock.matchAll(/name: "([^"]+)"/g)].map((match) => match[1]);
+    expect(providerNames).toEqual(["BitFuFu", "Bitdeer", "NiceHash", "Mining Rig Rentals"]);
     expect(providerNames).toHaveLength(4);
   });
 
