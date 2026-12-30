@@ -1,0 +1,21 @@
+name: Temporary Daily Morning formatter
+on:
+  push:
+    branches:
+      - fix/daily-morning-rss-entity-decoding-20261230
+jobs:
+  format-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --no-save
+      - name: Format target and print encoded output
+        run: |
+          bunx prettier --write src/routes/api.daily-morning-prepare.ts
+          echo "FORMATTED_FILE_BASE64_BEGIN"
+          base64 -w 0 src/routes/api.daily-morning-prepare.ts
+          echo
+          echo "FORMATTED_FILE_BASE64_END"
