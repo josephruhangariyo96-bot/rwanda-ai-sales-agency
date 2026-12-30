@@ -3,10 +3,12 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const routePath = resolve(process.cwd(), "src/routes/crypto-contracts.tsx");
+const miningCenterPath = resolve(process.cwd(), "src/routes/unified-mining-center.tsx");
 const functionsPath = resolve(process.cwd(), "src/lib/crypto-mining.functions.ts");
 const adminPath = resolve(process.cwd(), "src/routes/crypto-mining-admin.tsx");
 const ownerPanelPath = resolve(process.cwd(), "src/components/admin/OwnerPersonalMiningPanel.tsx");
 const routeSource = readFileSync(routePath, "utf8");
+const miningCenterSource = readFileSync(miningCenterPath, "utf8");
 const functionsSource = readFileSync(functionsPath, "utf8");
 const adminSource = readFileSync(adminPath, "utf8");
 const ownerPanelSource = readFileSync(ownerPanelPath, "utf8");
@@ -14,6 +16,16 @@ const admin = adminSource.replace(/\s+/g, " ");
 const route = routeSource.replace(/\s+/g, " ");
 
 describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
+  it("labels hosted providers as candidates rather than verified offers", () => {
+    const miningCenter = miningCenterSource.replace(/\s+/g, " ");
+    expect(miningCenter).toContain(
+      "Review provider candidates, eligibility, fees and payout terms before paying.",
+    );
+    expect(miningCenter).toContain('action: "Review candidates"');
+    expect(miningCenter).not.toContain("Review verified providers, fees and payout terms.");
+    expect(miningCenter).not.toContain('action: "Review offers"');
+  });
+
   it("lists retained provider candidates and Rwanda caveats", () => {
     expect(route).toContain("BitFuFu");
     expect(route).toContain("Bitdeer");
