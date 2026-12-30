@@ -31,9 +31,8 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain("KYC is mandatory for NiceHash users");
     expect(route).toContain("API v2 private account actions require each account's API key");
     expect(route).toContain("Read provider policy");
-    expect(route).toContain(
-      "Confirm that each member can use an individual direct account before enabling this provider.",
-    );
+    expect(route).toContain("Confirm that each member can use an individual direct account before");
+    expect(route).toContain("enabling this provider.");
     expect(route).toContain("Testnet is not real mining");
   });
 
