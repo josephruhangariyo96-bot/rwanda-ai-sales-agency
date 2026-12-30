@@ -14,12 +14,21 @@ describe("provider-confirmed desktop telemetry contract", () => {
 
   it("accepts snapshots for the four retained provider candidates", () => {
     for (const provider of ["BitFuFu", "Bitdeer", "NiceHash", "Mining Rig Rentals"]) {
-      expect(validatePoolConfirmedSnapshot({ ...valid, provider }).provider).toBe(provider);
+      expect(
+        validatePoolConfirmedSnapshot({ ...valid, provider }).provider,
+      ).toBe(provider);
     }
   });
 
   it("rejects retired, unknown, and missing provider identifiers", () => {
-    for (const provider of ["ViaBTC", "F2Pool", "AntPool", "unknown-provider", "", null]) {
+    for (const provider of [
+      "ViaBTC",
+      "F2Pool",
+      "AntPool",
+      "unknown-provider",
+      "",
+      null,
+    ]) {
       expect(() => validatePoolConfirmedSnapshot({ ...valid, provider })).toThrow();
     }
     expect(() => validatePoolConfirmedSnapshot(null)).toThrow();
@@ -36,10 +45,14 @@ describe("provider-confirmed desktop telemetry contract", () => {
 
   it("rejects malformed balance, currency, and timestamps", () => {
     for (const unpaidBalance of ["-2", "1e5", "NaN", " 0.1"]) {
-      expect(() => validatePoolConfirmedSnapshot({ ...valid, unpaidBalance })).toThrow();
+      expect(() =>
+        validatePoolConfirmedSnapshot({ ...valid, unpaidBalance }),
+      ).toThrow();
     }
     for (const currency of ["btc", "BTC/USD", ""]) {
-      expect(() => validatePoolConfirmedSnapshot({ ...valid, currency })).toThrow();
+      expect(() =>
+        validatePoolConfirmedSnapshot({ ...valid, currency }),
+      ).toThrow();
     }
     for (const observedAt of [
       "not-a-date",
