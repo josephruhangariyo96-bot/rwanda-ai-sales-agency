@@ -17,10 +17,16 @@ describe("provider-confirmed desktop telemetry", () => {
   });
 
   it("rejects invalid providers and missing data", () => {
-    expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "local estimate" })).toThrow();
+    expect(
+      () => validatePoolConfirmedSnapshot({ ...valid, provider: "local estimate" }),
+    ).toThrow();
     expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "" })).toThrow();
-    expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "unknown-pool" })).toThrow();
-    expect(() => validatePoolConfirmedSnapshot({ ...valid, provider: "f2pool" })).toThrow();
+    expect(
+      () => validatePoolConfirmedSnapshot({ ...valid, provider: "unknown-pool" }),
+    ).toThrow();
+    expect(
+      () => validatePoolConfirmedSnapshot({ ...valid, provider: "f2pool" }),
+    ).toThrow();
     expect(() => validatePoolConfirmedSnapshot(null)).toThrow();
     expect(() => validatePoolConfirmedSnapshot([])).toThrow();
   });
@@ -45,7 +51,9 @@ describe("provider-confirmed desktop telemetry", () => {
 
   it("requires a canonical ISO timestamp", () => {
     for (const observedAt of ["not-a-date", "2026-12-07", "2026-12-07T10:00:00Z"]) {
-      expect(() => validatePoolConfirmedSnapshot({ ...valid, observedAt })).toThrow();
+      expect(
+        () => validatePoolConfirmedSnapshot({ ...valid, observedAt }),
+      ).toThrow();
     }
   });
 
