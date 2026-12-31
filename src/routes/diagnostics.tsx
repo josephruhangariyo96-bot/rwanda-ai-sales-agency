@@ -116,11 +116,16 @@ function DiagnosticsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              {results.network === "ok" ? (\n                <Wifi className="size-5" />\n              ) : (\n                <WifiOff className="size-5" />\n              )}
+              {results.network === "ok" ? (
+                <Wifi className="size-5" />
+              ) : (
+                <WifiOff className="size-5" />
+              )}
               Connection checks
             </CardTitle>
             <CardDescription>
-              These checks run in your browser and do not collect passwords, tokens, or personal\n              data.
+              These checks run in your browser and do not collect passwords, tokens, or personal
+              data.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -132,7 +137,9 @@ function DiagnosticsPage() {
             <StatusRow
               label="Secure HTTPS"
               status={results.https}
-              detail={`Current page protocol: ${\n                typeof window === "undefined" ? "unknown" : window.location.protocol\n              }` }
+              detail={`Current page protocol: ${
+                typeof window === "undefined" ? "unknown" : window.location.protocol
+              }` }
             />
             <StatusRow
               label="Website response"
@@ -145,7 +152,9 @@ function DiagnosticsPage() {
                 Run checks again
               </Button>
               <p className="text-xs text-muted-foreground">
-                {results.checkedAt\n                  ? `Last checked: ${new Date(results.checkedAt).toLocaleString()}`\n                  : "Checking…"}
+                {results.checkedAt
+                  ? `Last checked: ${new Date(results.checkedAt).toLocaleString()}`
+                  : "Checking…"}
               </p>
             </div>
           </CardContent>
@@ -155,14 +164,22 @@ function DiagnosticsPage() {
           <CardHeader>
             <CardTitle>When the site does not open on mobile data</CardTitle>
             <CardDescription>
-              A DNS failure happens before this page can load, so this page cannot test or repair\n              a carrier's DNS resolver.
+              A DNS failure happens before this page can load, so this page cannot test or repair
+              a carrier's DNS resolver.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 text-sm text-muted-foreground">
             <p>1. Try the same address on Wi-Fi and mobile data, then compare the result.</p>
             <p>2. If available, try another trusted network or DNS resolver on your device.</p>
-            <p>\n              3. Record the network name, approximate time, and exact browser error. Do not\n              share passwords or authentication codes.\n            </p>
-            <p>\n              4. If this diagnostics page opens but a feature fails, report the page name and\n              the error shown; that is an application/API issue rather than a pre-load DNS\n              failure.\n            </p>
+            <p>
+              3. Record the network name, approximate time, and exact browser error. Do not
+              share passwords or authentication codes.
+            </p>
+            <p>
+              4. If this diagnostics page opens but a feature fails, report the page name and
+              the error shown; that is an application/API issue rather than a pre-load DNS
+              failure.
+            </p>
             <p className="rounded-lg bg-muted p-3 text-foreground">
               This page does not change DNS settings, contact the mobile carrier, or claim that the website is reachable from every network.
             </p>
