@@ -148,7 +148,8 @@ describe("Daily Morning source fallback", () => {
       .mockRejectedValueOnce(new Error("RSS offline"));
 
     await expect(collectCandidates()).rejects.toThrow(
-      "No Daily Morning source provider returned valid articles. | GDELT: provider_error | Google News RSS: provider_error",
+      "No Daily Morning source provider returned valid articles. | " +
+        "GDELT: provider_error | Google News RSS: provider_error",
     );
   });
 
@@ -181,7 +182,8 @@ describe("Daily Morning source fallback", () => {
       .mockRejectedValueOnce(new DOMException("another sensitive timeout", "TimeoutError"));
 
     await expect(collectCandidates()).rejects.toThrow(
-      "No Daily Morning source provider returned valid articles. | GDELT: timeout | Google News RSS: timeout",
+      "No Daily Morning source provider returned valid articles. | " +
+        "GDELT: timeout | Google News RSS: timeout",
     );
   });
 
