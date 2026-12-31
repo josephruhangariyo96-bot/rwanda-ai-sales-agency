@@ -1,5 +1,5 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { AlertTriangle, ArrowLeft, CircleDollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/crypto-mining-admin")({
   head: () =>
     pageHead(
       "Crypto Harvest Hub — Admin Mining & Contracts",
-      "Crypto Harvest Hub administration for personal mining, mining providers, member contracts, purchase requests and payment verification.",
+      "Crypto Harvest Hub read-only administration, member-owned provider status and historical mining records.",
       { noindex: true },
     ),
   component: MiningContractsAdminPage,
@@ -45,7 +45,6 @@ const money = (amount: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
 
 function MiningContractsAdminPage() {
-  const queryClient = useQueryClient();
   const fetchData = useServerFn(listAdminMiningData);
   const dataQuery = useQuery<AdminData>({
     queryKey: ["admin-crypto-mining"],
@@ -53,10 +52,6 @@ function MiningContractsAdminPage() {
     retry: false,
   });
   const data = dataQuery.data;
-  const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining"] });
-  };
-
   if (dataQuery.isPending)
     return (
       <main className="mx-auto max-w-5xl px-4 py-16">Checking administrator permissions…</main>
@@ -108,7 +103,7 @@ function MiningContractsAdminPage() {
         <div>
           <h1 className="text-3xl font-bold">Crypto Harvest Hub — Admin Mining & Contracts</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Provider verification, member orders, payment proof and real platform receipts.
+            Read-only oversight of personal mining, provider readiness and historical records.
           </p>
         </div>
         <Button asChild variant="outline">
@@ -124,15 +119,15 @@ function MiningContractsAdminPage() {
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border bg-card p-4">
-          <p className="text-sm text-muted-foreground">Verified active contracts</p>
+          <p className="text-sm text-muted-foreground">Historical verified contract records</p>
           <p className="mt-1 text-2xl font-bold">{verifiedContracts}</p>
         </div>
         <div className="rounded-xl border bg-card p-4">
-          <p className="text-sm text-muted-foreground">Requests awaiting review</p>
+          <p className="text-sm text-muted-foreground">Legacy requests (read-only)</p>
           <p className="mt-1 text-2xl font-bold">{pendingRequests}</p>
         </div>
         <div className="rounded-xl border bg-card p-4">
-          <p className="text-sm text-muted-foreground">Payment proofs awaiting review</p>
+          <p className="text-sm text-muted-foreground">Legacy payment proofs (read-only)</p>
           <p className="mt-1 text-2xl font-bold">{pendingPayments}</p>
         </div>
         <div className="rounded-xl border bg-card p-4">
