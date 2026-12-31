@@ -168,9 +168,7 @@ describe("Daily Morning source fallback", () => {
     );
   });
 
-  it(
-    "redacts arbitrary provider error messages and URL query secrets",
-    async () => {
+  it("redacts arbitrary provider error messages and URL query secrets", async () => {
       const fetchMock = vi.mocked(globalThis.fetch);
       fetchMock
         .mockRejectedValueOnce(
@@ -195,9 +193,7 @@ describe("Daily Morning source fallback", () => {
     },
   );
 
-  it(
-    "labels provider timeouts without exposing exception messages",
-    async () => {
+  it("labels provider timeouts without exposing exception messages", async () => {
       const fetchMock = vi.mocked(globalThis.fetch);
       fetchMock
         .mockRejectedValueOnce(
@@ -214,9 +210,7 @@ describe("Daily Morning source fallback", () => {
     },
   );
 
-  it(
-    "reports an empty GDELT result and an invalid RSS feed together",
-    async () => {
+  it("reports an empty GDELT result and an invalid RSS feed together", async () => {
       const fetchMock = vi.mocked(globalThis.fetch);
       fetchMock
         .mockResolvedValueOnce(response(JSON.stringify({ articles: [] })))
@@ -288,9 +282,7 @@ describe("Daily Morning prepare API", () => {
     else process.env.CRON_SECRET = originalSecret;
   });
 
-  it(
-    "rejects requests when CRON_SECRET is missing or authorization is wrong",
-    async () => {
+  it("rejects requests when CRON_SECRET is missing or authorization is wrong", async () => {
       const request = () =>
         new Request("https://example.test/api/daily-morning-prepare");
       delete process.env.CRON_SECRET;
@@ -308,9 +300,7 @@ describe("Daily Morning prepare API", () => {
     },
   );
 
-  it(
-    "returns the existing edition without contacting news providers",
-    async () => {
+  it("returns the existing edition without contacting news providers", async () => {
       const { admin } = makeAdmin({
         existing: { id: "edition-1", status: "published" },
       });
@@ -379,9 +369,7 @@ describe("Daily Morning prepare API", () => {
     });
   });
 
-  it(
-    "stores only an unpublished draft after successful source collection",
-    async () => {
+  it("stores only an unpublished draft after successful source collection", async () => {
       const { admin, chain, insertedRows } = makeAdmin();
       getAdminMock.mockResolvedValue(admin);
       vi.mocked(globalThis.fetch).mockResolvedValueOnce(
