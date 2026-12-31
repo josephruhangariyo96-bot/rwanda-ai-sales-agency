@@ -31,6 +31,8 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain("KYC is mandatory for NiceHash users");
     expect(route).toContain("API v2 private account actions require each account's API key");
     expect(route).toContain("Read provider policy");
+    expect(route).toContain("Rwanda regulatory checkpoint");
+    expect(route).toContain("Law No. 023/2026");
     expect(route).toContain("Confirm that each member can use an individual direct account before");
     expect(route).toContain("enabling this provider.");
     expect(route).toContain("Testnet is not real mining");
@@ -120,6 +122,7 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
       "https://help.bitfufu.com/en/article/mining-pool-output-and-payment-rules-10x0ttu/",
       "https://bitdeersupport.zendesk.com/hc/en-us/articles/4407184504077-Who-can-t-use-our-service-at-the-moment",
       "https://www.miningrigrentals.com/helpcenter/User-Account/123",
+      "https://www.cma.rw/fileadmin/user_upload/law_regulating_virtual_asset_business.pdf",
     ];
 
     for (const url of providerUrls) {
