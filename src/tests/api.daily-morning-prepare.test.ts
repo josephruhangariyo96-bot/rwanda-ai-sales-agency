@@ -362,8 +362,9 @@ describe("Daily Morning prepare API", () => {
     const request = new Request(
       "https://example.test/api/daily-morning-prepare",
       {
-      headers: { authorization: "Bearer test-cron-secret" },
-    });
+        headers: { authorization: "Bearer test-cron-secret" },
+      },
+    );
 
     const result = await prepareDailyMorningEdition(request);
     expect(result.status).toBe(200);
