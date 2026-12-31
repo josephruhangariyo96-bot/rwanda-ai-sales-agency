@@ -61,10 +61,12 @@ export function buildNiceHashSignaturePayload(input: NiceHashSigningInput): Uint
     ["path", input.path],
   ];
   for (const [field, value] of required) {
-    if ([...value].some((character) => {
-      const code = character.charCodeAt(0);
-      return code < 0x20 || code === 0x7f;
-    })) {
+    if (
+      [...value].some((character) => {
+        const code = character.charCodeAt(0);
+        return code < 0x20 || code === 0x7f;
+      })
+    ) {
       throw new Error(`NiceHash ${field} must not contain ASCII control characters.`);
     }
     if (!value || value.trim() !== value) {
