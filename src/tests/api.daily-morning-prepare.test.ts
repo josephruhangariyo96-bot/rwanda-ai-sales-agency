@@ -296,7 +296,8 @@ describe("Daily Morning prepare API", () => {
         "https://example.test/api/daily-morning-prepare",
         {
         headers: { authorization: "***" },
-      });
+      },
+    );
       expect((await prepareDailyMorningEdition(wrong)).status).toBe(401);
       expect(getAdminMock).not.toHaveBeenCalled();
     },
@@ -313,8 +314,9 @@ describe("Daily Morning prepare API", () => {
       const request = new Request(
         "https://example.test/api/daily-morning-prepare",
         {
-        headers: { authorization: "Bearer test-cron-secret" },
-      });
+          headers: { authorization: "Bearer test-cron-secret" },
+        },
+      );
 
       const response = await prepareDailyMorningEdition(request);
       expect(response.status).toBe(200);
