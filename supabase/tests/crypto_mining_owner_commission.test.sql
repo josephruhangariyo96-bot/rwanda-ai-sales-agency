@@ -125,7 +125,7 @@ select ok(
   'settlement RPC is unavailable to anon and performs its admin check for authenticated callers'
 );
 
-select * from finish();
+-- pgTAP finish() is intentionally deferred until all structural and transaction-level assertions run.
 
 
 -- Transaction-level commission allocation: no-referrer and eligible-referrer cases.
