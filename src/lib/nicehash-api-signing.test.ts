@@ -76,7 +76,7 @@ describe("NiceHash REST signing primitives", () => {
     }
   });
 
-  it("rejects non-Latin-1 request header and URL fields instead of signing different bytes", () => {
+  it("rejects non-Latin-1 signed fields", () => {
     expect(() => buildNiceHashSignaturePayload({ ...sample, path: "/mining/雪" })).toThrow(
       "ISO-8859-1",
     );
