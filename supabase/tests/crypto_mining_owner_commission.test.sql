@@ -3,7 +3,7 @@
 -- until provider-authenticated reward and payout verification is implemented.
 begin;
 
-select plan(25);
+select plan(27);
 
 select ok(
   to_regclass('public.crypto_mining_platform_revenue') is not null,
@@ -353,6 +353,36 @@ select is(
                       where provider_payout_reference = 'TEST-PAYOUT-INACTIVE-REF-685')),
   1,
   'inactive-referrer settlement creates exactly one owner commission row'
+);
+
+
+-- Provider payout references are globally unique. A replay with altered values
+-- must fail before the settlement trigger can create another commission.
+select throws_ok(
+  $replay$
+    insert into public.crypto_mining_profit_settlements (
+      purchase_request_id, member_user_id, provider_payout_reference,
+      gross_profit_usd, verified_costs_usd, owner_commission_usd,
+      member_profit_usd, evidence_url, verified_by
+    ) values (
+      '40000000-0000-4000-8000-000000000682',
+      '30000000-0000-4000-8000-000000000682',
+      'TEST-PAYOUT-NO-REF-681', 225, 25, 40, 160,
+      'https://example.invalid/conflicting-replay-evidence',
+      '30000000-0000-4000-8000-000000000681'
+    )
+  $replay$,
+  '23505',
+  'duplicate key value violates unique constraint "crypto_mining_profit_settlements_provider_reference_key"',
+  'conflicting replay of a provider payout reference is rejected'
+);
+select is(
+  (select count(*)::integer from public.owner_commission_ledger
+   where source_table = 'crypto_mining_profit_settlements'
+     and source_id = (select id from public.crypto_mining_profit_settlements
+                      where provider_payout_reference = 'TEST-PAYOUT-NO-REF-681')),
+  1,
+  'conflicting provider payout replay cannot create a second owner commission'
 );
 
 select * from finish();
