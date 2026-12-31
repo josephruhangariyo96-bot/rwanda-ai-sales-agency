@@ -83,7 +83,10 @@ function DiagnosticsPage() {
 
   const runChecks = useCallback(async () => {
     setResults({
-      network: typeof navigator !== "undefined" && navigator.onLine ? "ok" : "failed",
+      network:
+        typeof navigator !== "undefined" && navigator.onLine
+          ? "ok"
+          : "failed",
       https: window.location.protocol === "https:" ? "ok" : "failed",
       app: "checking",
       checkedAt: null,
