@@ -41,12 +41,12 @@ describe("NiceHash REST signing primitives", () => {
   });
 
   it("rejects lowercase methods and malformed paths", () => {
-    expect(() => buildNiceHashSignaturePayload({ ...sample, method: "get" })).toThrow(
-      "must be uppercase",
-    );
-    expect(() => buildNiceHashSignaturePayload({ ...sample, path: "/api?x=1" })).toThrow(
-      "must not include a query string",
-    );
+    expect(() =>
+      buildNiceHashSignaturePayload({ ...sample, method: "get" }),
+    ).toThrow("must be uppercase");
+    expect(() =>
+      buildNiceHashSignaturePayload({ ...sample, path: "/api?x=1" }),
+    ).toThrow("must not include a query string");
   });
 
   it("rejects NUL and line-break control characters in signed header and URL fields", () => {
@@ -77,8 +77,8 @@ describe("NiceHash REST signing primitives", () => {
   });
 
   it("rejects non-Latin-1 signed fields", () => {
-    expect(() => buildNiceHashSignaturePayload({ ...sample, path: "/mining/雪" })).toThrow(
-      "ISO-8859-1",
-    );
+    expect(() =>
+      buildNiceHashSignaturePayload({ ...sample, path: "/mining/雪" }),
+    ).toThrow("ISO-8859-1");
   });
 });
