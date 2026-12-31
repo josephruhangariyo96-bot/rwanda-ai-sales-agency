@@ -397,6 +397,8 @@ describe("Daily Morning public RSS parsing", () => {
   });
 
   it("decodes named and numeric entities without double-decoding", () => {
-    expect(parseGoogleNewsRss(rss("R&amp;D &#38; Africa"))[0]?.title).toBe("R&D & Africa");
+    expect(parseGoogleNewsRss(rss("R&amp;D &#38; Africa"))[0]?.title).toBe(
+      "R&D & Africa",
+    );
   });
 });
