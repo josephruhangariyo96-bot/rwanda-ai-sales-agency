@@ -36,7 +36,9 @@ function response(body: string, status = 200): Response {
 
 describe("Daily Morning source parsing", () => {
   it("decodes CDATA and escaped XML entities", () => {
-    const articles = parseGoogleNewsRss(rss(item({ title: "<![CDATA[ Rwanda &amp; Africa ]]>" })));
+    const articles = parseGoogleNewsRss(
+      rss(item({ title: "<![CDATA[ Rwanda &amp; Africa ]]>" })),
+    );
 
     expect(articles).toHaveLength(1);
     expect(articles[0].title).toBe("Rwanda & Africa");
@@ -373,7 +375,6 @@ describe("Daily Morning prepare API", () => {
     expect((await prepareDailyMorningEdition(request)).status).toBe(500);
   });
 });
-
 
 describe("Daily Morning public RSS parsing", () => {
   const rss = (title: string) =>
