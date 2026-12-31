@@ -26,7 +26,9 @@ describe("NiceHash REST signing primitives", () => {
   });
 
   it("preserves empty separator fields required by the signing format", () => {
-    const payload = new TextDecoder().decode(buildNiceHashSignaturePayload(sample));
+    const payload = new TextDecoder().decode(
+      buildNiceHashSignaturePayload(sample),
+    );
     expect(payload.split("\0")).toEqual([
       sample.apiKey,
       sample.timestamp,
