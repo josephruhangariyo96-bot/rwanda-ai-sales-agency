@@ -1332,8 +1332,9 @@ function CryptoHubPage() {
             <li>Huza konti ya pool na dashboard kugira ngo tubone metrics zemejwe.</li>
           </ul>
           <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs font-medium">
-            Status: F2Pool read-only metrics ziraboneka kuri admin integration; member-specific
-            miner connection iracyategurwa.
+            Status: ViaBTC, F2Pool na AntPool byakuwe muri provider options. Koresha gusa
+            providers ziri ku rutonde rwemewe; nta konti cyangwa mining metrics by'izi pools
+            bishobora gukoreshwa n'abanyamuryango.
           </p>
         </article>
       </section>
