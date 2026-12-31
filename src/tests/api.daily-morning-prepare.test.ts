@@ -381,7 +381,8 @@ describe("Daily Morning public RSS parsing", () => {
     [
       "<rss><channel><item><title>",
       title,
-      "</title><link>https://example.com/story</link><source>Example News</source></item></channel></rss>",
+      "</title><link>https://example.com/story</link>",
+      "<source>Example News</source></item></channel></rss>",
     ].join("");
 
   it("decodes valid decimal and hexadecimal XML character references", () => {
