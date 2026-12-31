@@ -29,8 +29,10 @@ export type LocalMinerSnapshot = {
   lastErrorCode: string | null;
 };
 
+export type MiningTelemetryProvider = "BitFuFu" | "Bitdeer" | "NiceHash" | "Mining Rig Rentals";
+
 export type PoolConfirmedSnapshot = {
-  provider: "f2pool";
+  provider: MiningTelemetryProvider;
   asset: string;
   workerName: string;
   acceptedHashrate: number | null;
@@ -66,7 +68,9 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
     throw new Error("Provider telemetry is missing.");
   }
   const data = value as Record<string, unknown>;
-  if (data.provider !== "f2pool") throw new Error("Unsupported telemetry provider.");
+  if (typeof data.provider !== "string" || !["BitFuFu", "Bitdeer", "NiceHash", "Mining Rig Rentals"].includes(data.provider)) {
+    throw new Error("Unsupported telemetry provider.");
+  }
   if (typeof data.asset !== "string" || !/^[A-Z0-9]{2,12}$/.test(data.asset)) {
     throw new Error("Invalid provider asset.");
   }
@@ -91,7 +95,7 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
     throw new Error("Invalid telemetry timestamp.");
   }
   return {
-    provider: "f2pool",
+    provider: data.provider as MiningTelemetryProvider,
     asset: data.asset,
     workerName: data.workerName.trim(),
     acceptedHashrate: data.acceptedHashrate as number | null,
