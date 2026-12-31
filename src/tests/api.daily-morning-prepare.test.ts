@@ -193,34 +193,34 @@ describe("Daily Morning source fallback", () => {
   it(
     "labels provider timeouts without exposing exception messages",
     async () => {
-    const fetchMock = vi.mocked(globalThis.fetch);
-    fetchMock
-      .mockRejectedValueOnce(
-        new DOMException("sensitive timeout details", "TimeoutError"),
-      )
-      .mockRejectedValueOnce(
-        new DOMException("another sensitive timeout", "TimeoutError"),
-      );
+      const fetchMock = vi.mocked(globalThis.fetch);
+      fetchMock
+        .mockRejectedValueOnce(
+          new DOMException("sensitive timeout details", "TimeoutError"),
+        )
+        .mockRejectedValueOnce(
+          new DOMException("another sensitive timeout", "TimeoutError"),
+        );
 
-    await expect(collectCandidates()).rejects.toThrow(
-      "No Daily Morning source provider returned valid articles. | " +
-        "GDELT: timeout | Google News RSS: timeout",
-    );
-  },
+      await expect(collectCandidates()).rejects.toThrow(
+        "No Daily Morning source provider returned valid articles. | " +
+          "GDELT: timeout | Google News RSS: timeout",
+      );
+    },
   );
 
   it(
     "reports an empty GDELT result and an invalid RSS feed together",
     async () => {
-    const fetchMock = vi.mocked(globalThis.fetch);
-    fetchMock
-      .mockResolvedValueOnce(response(JSON.stringify({ articles: [] })))
-      .mockResolvedValueOnce(response("<rss><channel></channel></rss>"));
+      const fetchMock = vi.mocked(globalThis.fetch);
+      fetchMock
+        .mockResolvedValueOnce(response(JSON.stringify({ articles: [] })))
+        .mockResolvedValueOnce(response("<rss><channel></channel></rss>"));
 
-    await expect(collectCandidates()).rejects.toThrow(
-      "GDELT: no_valid_articles | Google News RSS: no_valid_articles",
-    );
-  },
+      await expect(collectCandidates()).rejects.toThrow(
+        "GDELT: no_valid_articles | Google News RSS: no_valid_articles",
+      );
+    },
   );
 });
 
@@ -287,45 +287,45 @@ describe("Daily Morning prepare API", () => {
   it(
     "rejects requests when CRON_SECRET is missing or authorization is wrong",
     async () => {
-    const request = () =>
-      new Request("https://example.test/api/daily-morning-prepare");
-    delete process.env.CRON_SECRET;
-    expect((await prepareDailyMorningEdition(request())).status).toBe(401);
+      const request = () =>
+        new Request("https://example.test/api/daily-morning-prepare");
+      delete process.env.CRON_SECRET;
+      expect((await prepareDailyMorningEdition(request())).status).toBe(401);
 
-    process.env.CRON_SECRET = "test-cron-secret";
-    const wrong = new Request(
-      "https://example.test/api/daily-morning-prepare",
-      {
-      headers: { authorization: "***" },
-    });
-    expect((await prepareDailyMorningEdition(wrong)).status).toBe(401);
-    expect(getAdminMock).not.toHaveBeenCalled();
-  },
+      process.env.CRON_SECRET = "test-cron-secret";
+      const wrong = new Request(
+        "https://example.test/api/daily-morning-prepare",
+        {
+        headers: { authorization: "***" },
+      });
+      expect((await prepareDailyMorningEdition(wrong)).status).toBe(401);
+      expect(getAdminMock).not.toHaveBeenCalled();
+    },
   );
 
   it(
     "returns the existing edition without contacting news providers",
     async () => {
-    const { admin } = makeAdmin({
-      existing: { id: "edition-1", status: "published" },
-    });
-    getAdminMock.mockResolvedValue(admin);
-    const fetchMock = vi.mocked(globalThis.fetch);
-    const request = new Request(
-      "https://example.test/api/daily-morning-prepare",
-      {
-      headers: { authorization: "Bearer test-cron-secret" },
-    });
+      const { admin } = makeAdmin({
+        existing: { id: "edition-1", status: "published" },
+      });
+      getAdminMock.mockResolvedValue(admin);
+      const fetchMock = vi.mocked(globalThis.fetch);
+      const request = new Request(
+        "https://example.test/api/daily-morning-prepare",
+        {
+        headers: { authorization: "Bearer test-cron-secret" },
+      });
 
-    const response = await prepareDailyMorningEdition(request);
-    expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toMatchObject({
-      ok: true,
-      status: "already_exists",
-      editionStatus: "published",
-    });
-    expect(fetchMock).not.toHaveBeenCalled();
-  },
+      const response = await prepareDailyMorningEdition(request);
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toMatchObject({
+        ok: true,
+        status: "already_exists",
+        editionStatus: "published",
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
   );
 
   it("returns 500 when the edition lookup fails", async () => {
@@ -374,38 +374,38 @@ describe("Daily Morning prepare API", () => {
   it(
     "stores only an unpublished draft after successful source collection",
     async () => {
-    const { admin, chain, insertedRows } = makeAdmin();
-    getAdminMock.mockResolvedValue(admin);
-    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
-      response(
-        JSON.stringify({
-          articles: [
-            { title: "Rwanda update", url: "https://example.com/story" },
-          ],
-        }),
-      ),
-    );
-    const request = new Request(
-      "https://example.test/api/daily-morning-prepare",
-      {
-      headers: { authorization: "Bearer test-cron-secret" },
-    });
+      const { admin, chain, insertedRows } = makeAdmin();
+      getAdminMock.mockResolvedValue(admin);
+      vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+        response(
+          JSON.stringify({
+            articles: [
+              { title: "Rwanda update", url: "https://example.com/story" },
+            ],
+          }),
+        ),
+      );
+      const request = new Request(
+        "https://example.test/api/daily-morning-prepare",
+        {
+        headers: { authorization: "Bearer test-cron-secret" },
+      });
 
-    const result = await prepareDailyMorningEdition(request);
-    expect(result.status).toBe(200);
-    expect(insertedRows).toHaveLength(1);
-    expect(insertedRows[0]).toMatchObject({
-      status: "draft",
-      published_at: null,
-      created_by: null,
-      language: "en",
-    });
-    expect(chain.insert).toHaveBeenCalledTimes(1);
-    await expect(result.json()).resolves.toMatchObject({
-      status: "draft_prepared",
-      published: false,
-    });
-  },
+      const result = await prepareDailyMorningEdition(request);
+      expect(result.status).toBe(200);
+      expect(insertedRows).toHaveLength(1);
+      expect(insertedRows[0]).toMatchObject({
+        status: "draft",
+        published_at: null,
+        created_by: null,
+        language: "en",
+      });
+      expect(chain.insert).toHaveBeenCalledTimes(1);
+      await expect(result.json()).resolves.toMatchObject({
+        status: "draft_prepared",
+        published: false,
+      });
+    },
   );
 
   it("returns 500 for non-duplicate draft insert failures", async () => {
