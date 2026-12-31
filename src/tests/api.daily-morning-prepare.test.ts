@@ -174,14 +174,14 @@ describe("Daily Morning source fallback", () => {
           ),
         )
         .mockRejectedValueOnce(new Error("parser leaked sentinel-secret"));
-  
+
       let diagnostic = "";
       try {
         await collectCandidates();
       } catch (error) {
         diagnostic = error instanceof Error ? error.message : String(error);
       }
-  
+
       expect(diagnostic).toContain("GDELT: provider_error");
       expect(diagnostic).toContain("Google News RSS: provider_error");
       expect(diagnostic).not.toContain("sentinel-secret");
@@ -192,7 +192,7 @@ describe("Daily Morning source fallback", () => {
 
   it(
     "labels provider timeouts without exposing exception messages",
-      async () => {
+    async () => {
       const fetchMock = vi.mocked(globalThis.fetch);
       fetchMock
         .mockRejectedValueOnce(
@@ -201,27 +201,27 @@ describe("Daily Morning source fallback", () => {
         .mockRejectedValueOnce(
           new DOMException("another sensitive timeout", "TimeoutError"),
         );
-  
+
       await expect(collectCandidates()).rejects.toThrow(
         "No Daily Morning source provider returned valid articles. | " +
           "GDELT: timeout | Google News RSS: timeout",
+      );
     },
   );
-  });
 
   it(
-      "reports an empty GDELT result and an invalid RSS feed together",
-      async () => {
+    "reports an empty GDELT result and an invalid RSS feed together",
+    async () => {
       const fetchMock = vi.mocked(globalThis.fetch);
       fetchMock
         .mockResolvedValueOnce(response(JSON.stringify({ articles: [] })))
         .mockResolvedValueOnce(response("<rss><channel></channel></rss>"));
-  
+
       await expect(collectCandidates()).rejects.toThrow(
+        "GDELT: no_valid_articles | Google News RSS: no_valid_articles",
+      );
     },
   );
-    );
-  });
 });
 
 const { getAdminMock } = vi.hoisted(() => ({
