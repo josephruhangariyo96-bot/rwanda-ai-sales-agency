@@ -1,22 +1,11 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
-import { AlertTriangle, ArrowLeft, CheckCircle2, CircleDollarSign, FileCheck2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CircleDollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import {
-  createMiningContract,
   listAdminMiningData,
-  reviewMiningContract,
-  reviewMiningPayment,
-  reviewMiningPurchaseRequest,
-  updateMiningContractLifecycle,
-  MINING_PROVIDER_ALLOWLIST,
 } from "@/lib/crypto-mining.functions";
 import { pageHead } from "@/lib/seo";
 import { MiningControlSecurityPanel } from "@/components/admin/MiningControlSecurityPanel";
@@ -54,17 +43,10 @@ export const Route = createFileRoute("/crypto-mining-admin")({
 type AdminData = Awaited<ReturnType<typeof listAdminMiningData>>;
 const money = (amount: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
-const inputClass = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
 
 function MiningContractsAdminPage() {
   const queryClient = useQueryClient();
   const fetchData = useServerFn(listAdminMiningData);
-  const saveContract = useServerFn(createMiningContract);
-  const saveContractReview = useServerFn(reviewMiningContract);
-  const saveRequestReview = useServerFn(reviewMiningPurchaseRequest);
-  const saveLifecycle = useServerFn(updateMiningContractLifecycle);
-  const savePaymentReview = useServerFn(reviewMiningPayment);
-  const [busy, setBusy] = useState<string | null>(null);
   const dataQuery = useQuery<AdminData>({
     queryKey: ["admin-crypto-mining"],
     queryFn: () => fetchData(),
@@ -73,158 +55,6 @@ function MiningContractsAdminPage() {
   const data = dataQuery.data;
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ["admin-crypto-mining"] });
-  };
-
-  const onCreateContract = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const values = new FormData(form);
-    setBusy("create-contract");
-    try {
-      await saveContract({
-        data: {
-          provider_name: String(values.get("provider_name")),
-          title: String(values.get("title")),
-          description: String(values.get("description")),
-          mining_asset: String(values.get("mining_asset")),
-          network: String(values.get("network")),
-          facility_country: String(values.get("facility_country")),
-          facility_location: String(values.get("facility_location")),
-          facility_evidence_url: String(values.get("facility_evidence_url")),
-          electricity_source: String(values.get("electricity_source")),
-          electricity_evidence_url: String(values.get("electricity_evidence_url")),
-          hardware_details: String(values.get("hardware_details")),
-          hardware_evidence_url: String(values.get("hardware_evidence_url")),
-          hashrate_unit: String(values.get("hashrate_unit")) as "TH/s" | "GH/s" | "MH/s",
-          min_units: Number(values.get("min_units")),
-          max_units: Number(values.get("max_units")),
-          price_per_unit_usd: Number(values.get("price_per_unit_usd")),
-          contract_months: Number(values.get("contract_months")),
-          maintenance_fee_note: String(values.get("maintenance_fee_note")),
-          payout_terms: String(values.get("payout_terms")),
-          provider_terms_url: String(values.get("provider_terms_url")),
-          provider_identity_evidence_url: String(values.get("provider_identity_evidence_url")),
-          risk_disclosure: String(values.get("risk_disclosure")),
-          platform_fee_bps: 0,
-        },
-      });
-      form.reset();
-      toast.success(
-        "Contract saved as pending review. It is not visible to members until verified.",
-      );
-      await refresh();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Contract could not be saved.");
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const onContractReview = async (event: FormEvent<HTMLFormElement>, id: string) => {
-    event.preventDefault();
-    const values = new FormData(event.currentTarget);
-    const status = String(values.get("status")) as "verified" | "rejected" | "paused";
-    setBusy(id);
-    try {
-      await saveContractReview({
-        data: { id, status, verification_notes: String(values.get("verification_notes")) },
-      });
-      toast.success(
-        status === "verified" ? "Contract verified and published." : `Contract marked ${status}.`,
-      );
-      await refresh();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Contract review failed.");
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const reviewRequest = async (id: string, status: "approved" | "rejected", admin_note: string) => {
-    setBusy(id);
-    try {
-      await saveRequestReview({ data: { id, status, admin_note } });
-      toast.success(`Purchase request ${status}.`);
-      await refresh();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Purchase request review failed.");
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const onRequestReview = (
-    event: FormEvent<HTMLFormElement>,
-    id: string,
-    status: "approved" | "rejected",
-  ) => {
-    event.preventDefault();
-    const values = new FormData(event.currentTarget);
-    void reviewRequest(id, status, String(values.get("admin_note") ?? ""));
-  };
-
-  const reviewPayment = async (id: string, status: "verified" | "rejected", admin_note: string) => {
-    if (
-      status === "verified" &&
-      !window.confirm(
-        "Confirm you independently checked the MTN MoMo transaction or blockchain transaction and exact amount?",
-      )
-    )
-      return;
-    setBusy(id);
-    try {
-      await savePaymentReview({ data: { id, status, admin_note } });
-      toast.success(
-        status === "verified"
-          ? "Payment verified. Contract activation still requires independent provider confirmation."
-          : "Payment proof rejected.",
-      );
-      await refresh();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Payment review failed.");
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const onLifecycle = async (
-    event: FormEvent<HTMLFormElement>,
-    id: string,
-    status: "active" | "completed",
-  ) => {
-    event.preventDefault();
-    const values = new FormData(event.currentTarget);
-    setBusy(id);
-    try {
-      await saveLifecycle({
-        data: {
-          id,
-          status,
-          provider_contract_reference: String(values.get("provider_contract_reference") ?? ""),
-          activation_note: String(values.get("activation_note") ?? ""),
-        },
-      });
-      toast.success(
-        status === "active"
-          ? "Provider-confirmed contract activated for the member."
-          : "Contract marked completed.",
-      );
-      await refresh();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Contract lifecycle update failed.");
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const onPaymentReview = (
-    event: FormEvent<HTMLFormElement>,
-    id: string,
-    status: "verified" | "rejected",
-  ) => {
-    event.preventDefault();
-    const values = new FormData(event.currentTarget);
-    void reviewPayment(id, status, String(values.get("admin_note") ?? ""));
   };
 
   if (dataQuery.isPending)
@@ -328,136 +158,29 @@ function MiningContractsAdminPage() {
 
       <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
         <div className="flex items-center gap-2">
-          <FileCheck2 className="size-5 text-primary" />
-          <h2 className="text-xl font-semibold">Register a mining provider contract</h2>
+          <AlertTriangle className="size-5 text-primary" />
+          <h2 className="text-xl font-semibold">Legacy contract and payment workflows are read-only</h2>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          All evidence links must be HTTPS and must genuinely support the information entered. New
-          offers remain hidden until reviewed and verified by an administrator.
+          New provider contracts, agency-mediated purchases, payment-proof approvals and contract
+          activation are disabled. Members must use their own provider accounts and pay providers
+          directly. This dashboard preserves historical records for audit; it cannot publish offers,
+          approve purchases, verify agency-collected payments or activate mining contracts.
         </p>
-        <form onSubmit={(event) => void onCreateContract(event)} className="mt-5 space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="space-y-1">
-              <Label htmlFor="provider_name">Mining provider</Label>
-              <select
-                id="provider_name"
-                name="provider_name"
-                required
-                className={inputClass}
-                defaultValue=""
-              >
-                <option value="" disabled>
-                  Select one of the four providers
-                </option>
-                {MINING_PROVIDER_ALLOWLIST.map((provider) => (
-                  <option key={provider} value={provider}>
-                    {provider}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <Field name="title" label="Contract title" required />
-            <Field name="mining_asset" label="Mining asset (e.g. BTC)" required />
-            <Field name="network" label="Mining network" required />
-            <Field name="facility_country" label="Facility country" required />
-            <Field name="facility_location" label="Facility location / address" required />
-            <Field name="facility_evidence_url" label="Facility evidence URL" required type="url" />
-            <Field
-              name="electricity_evidence_url"
-              label="Electricity evidence URL"
-              required
-              type="url"
-            />
-            <Field name="hardware_evidence_url" label="Hardware evidence URL" required type="url" />
-            <Field
-              name="provider_identity_evidence_url"
-              label="Provider identity evidence URL"
-              required
-              type="url"
-            />
-            <Field
-              name="provider_terms_url"
-              label="Full provider contract URL"
-              required
-              type="url"
-            />
-            <Field
-              name="price_per_unit_usd"
-              label="Price per unit (USD)"
-              required
-              type="number"
-              min="0.01"
-              step="0.01"
-            />
-            <Field
-              name="min_units"
-              label="Minimum units"
-              required
-              type="number"
-              min="0.000001"
-              step="0.000001"
-            />
-            <Field
-              name="max_units"
-              label="Maximum units"
-              required
-              type="number"
-              min="0.000001"
-              step="0.000001"
-            />
-            <Field
-              name="contract_months"
-              label="Contract duration (months)"
-              required
-              type="number"
-              min="1"
-              max="120"
-            />
-            <div className="rounded-lg border bg-muted/30 p-3 text-sm sm:col-span-2">
-              <p className="font-semibold">
-                No platform commission is charged on membership or contract purchases. Mining
-                commissions apply only to eligible verified profit withdrawals.
-              </p>
-              <p className="mt-1 text-muted-foreground">
-                The full verified contract payment is allocated to the provider settlement, subject
-                to the contract terms.
-              </p>
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="hashrate_unit">Hashrate unit</Label>
-              <select id="hashrate_unit" name="hashrate_unit" className={inputClass}>
-                <option>TH/s</option>
-                <option>GH/s</option>
-                <option>MH/s</option>
-              </select>
-            </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-lg border bg-background p-3">
+            <p className="text-xs text-muted-foreground">Historical contracts</p>
+            <p className="text-2xl font-semibold">{data.contracts.length}</p>
           </div>
-          <LongField name="description" label="Offer description" required />
-          <LongField
-            name="electricity_source"
-            label="Electricity source and operating capacity"
-            required
-          />
-          <LongField
-            name="hardware_details"
-            label="Hardware model, ownership / hosting and measured hashrate evidence"
-            required
-          />
-          <LongField
-            name="maintenance_fee_note"
-            label="Maintenance, electricity and hosting fees"
-            required
-          />
-          <LongField
-            name="payout_terms"
-            label="Payout schedule, fees, thresholds and cancellation terms"
-            required
-          />
-          <LongField name="risk_disclosure" label="Contract-specific risks" required />
-          <Button type="submit" disabled={busy === "create-contract"}>
-            {busy === "create-contract" ? "Saving…" : "Save contract for review"}
-          </Button>
-        </form>
+          <div className="rounded-lg border bg-background p-3">
+            <p className="text-xs text-muted-foreground">Historical purchase requests</p>
+            <p className="text-2xl font-semibold">{data.requests.length}</p>
+          </div>
+          <div className="rounded-lg border bg-background p-3">
+            <p className="text-xs text-muted-foreground">Historical payment proofs</p>
+            <p className="text-2xl font-semibold">{data.payments.length}</p>
+          </div>
+        </div>
       </section>
 
       <section className="space-y-4">
@@ -590,294 +313,6 @@ function MiningContractsAdminPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold">Provider offers and verification</h2>
-        {data.contracts.map((item) => (
-          <article key={item.id} className="space-y-3 rounded-xl border bg-card p-5">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h3 className="font-semibold">{item.title}</h3>
-                <p className="text-sm text-muted-foreground">
-                  {item.provider_name} · {item.mining_asset} · {item.facility_country}
-                </p>
-              </div>
-              <Badge variant={item.status === "verified" ? "default" : "secondary"}>
-                {item.status}
-                {item.is_active ? " · active" : ""}
-              </Badge>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              <span>
-                {money(Number(item.price_per_unit_usd))} per unit · {item.contract_months} months ·{" "}
-                {item.hashrate_unit}
-              </span>
-              <span>Contract purchase fee {item.platform_fee_bps / 100}%</span>
-            </p>
-            <div className="flex flex-wrap gap-3 text-xs">
-              <a
-                className="text-primary underline"
-                href={item.provider_terms_url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Terms
-              </a>
-              {item.facility_evidence_url ? (
-                <a
-                  className="text-primary underline"
-                  href={item.facility_evidence_url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Facility evidence
-                </a>
-              ) : null}
-              {item.electricity_evidence_url ? (
-                <a
-                  className="text-primary underline"
-                  href={item.electricity_evidence_url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Electricity evidence
-                </a>
-              ) : null}
-              {item.hardware_evidence_url ? (
-                <a
-                  className="text-primary underline"
-                  href={item.hardware_evidence_url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Hardware evidence
-                </a>
-              ) : null}
-              {item.provider_identity_evidence_url ? (
-                <a
-                  className="text-primary underline"
-                  href={item.provider_identity_evidence_url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Provider identity
-                </a>
-              ) : null}
-            </div>
-            <form
-              onSubmit={(event) => void onContractReview(event, item.id)}
-              className="grid gap-3 border-t pt-3 sm:grid-cols-[180px_1fr_auto]"
-            >
-              <select
-                name="status"
-                className={inputClass}
-                defaultValue={item.status === "verified" ? "paused" : "verified"}
-              >
-                <option value="verified">Verify & publish</option>
-                <option value="paused">Pause offer</option>
-                <option value="rejected">Reject offer</option>
-              </select>
-              <Input
-                name="verification_notes"
-                placeholder="Verification notes (at least 20 characters)"
-                minLength={20}
-                required
-              />
-              <Button type="submit" variant="outline" disabled={busy === item.id}>
-                Save review
-              </Button>
-            </form>
-          </article>
-        ))}
-        {!data.contracts.length ? (
-          <p className="rounded-xl border p-5 text-sm text-muted-foreground">
-            No provider contracts have been registered yet.
-          </p>
-        ) : null}
-      </section>
-
-      <section className="space-y-4">
-        <h2 className="text-2xl font-bold">Member purchase requests</h2>
-        {data.requests.map((item) => (
-          <article key={item.id} className="space-y-3 rounded-xl border bg-card p-5">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h3 className="font-semibold">
-                  {item.reference} · {item.contract_title_snapshot}
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  {item.provider_snapshot} · {item.requested_units} units ·{" "}
-                  {money(item.quoted_amount_usd)}
-                </p>
-              </div>
-              <Badge variant="secondary">{item.status}</Badge>
-            </div>
-            {item.member_note ? (
-              <p className="text-sm text-muted-foreground">Member note: {item.member_note}</p>
-            ) : null}
-            {item.status === "pending_review" ? (
-              <form
-                className="flex flex-col gap-2 sm:flex-row"
-                onSubmit={(event) => void onRequestReview(event, item.id, "approved")}
-              >
-                <Input name="admin_note" placeholder="Optional admin note" />
-                <Button type="submit" disabled={busy === item.id}>
-                  Approve request
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={busy === item.id}
-                  onClick={(event) => {
-                    const form = event.currentTarget.form;
-                    if (form)
-                      void reviewRequest(
-                        item.id,
-                        "rejected",
-                        String(new FormData(form).get("admin_note") ?? ""),
-                      );
-                  }}
-                >
-                  Reject
-                </Button>
-              </form>
-            ) : null}
-            {item.status === "approved" ? (
-              <form
-                className="grid gap-2 border-t pt-3 sm:grid-cols-[1fr_1fr_auto]"
-                onSubmit={(event) => void onLifecycle(event, item.id, "active")}
-              >
-                <Input
-                  name="provider_contract_reference"
-                  placeholder="Provider contract / activation reference"
-                  minLength={3}
-                  required
-                />
-                <Input name="activation_note" placeholder="Provider activation confirmation note" />
-                <Button
-                  type="submit"
-                  disabled={
-                    busy === item.id ||
-                    !data.payments.some(
-                      (payment) =>
-                        payment.purchase_request_id === item.id && payment.status === "verified",
-                    )
-                  }
-                >
-                  Activate contract
-                </Button>
-                <p className="text-xs text-muted-foreground sm:col-span-3">
-                  Activation is allowed only after the member's payment has been verified and the
-                  provider confirms the contract reference.
-                </p>
-              </form>
-            ) : null}
-            {item.status === "active" ? (
-              <form
-                className="flex flex-wrap items-center gap-2 border-t pt-3"
-                onSubmit={(event) => void onLifecycle(event, item.id, "completed")}
-              >
-                <Input name="activation_note" placeholder="Completion note" />
-                <Button type="submit" variant="outline" disabled={busy === item.id}>
-                  Mark completed
-                </Button>
-              </form>
-            ) : null}
-            {item.status === "active" || item.status === "completed" ? (
-              <div className="space-y-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3">
-                <p className="text-sm font-semibold">
-                  Mining profit settlement is temporarily paused
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  The current database flow allocates the owner and member shares when profit is
-                  recorded. The approved policy requires the 5% referral and 15% platform split only
-                  when verified, withdrawable mining profit is withdrawn. Do not record a profit
-                  settlement here until the atomic withdrawal flow and its tests are ready.
-                </p>
-              </div>
-            ) : null}
-            {item.provider_contract_reference ? (
-              <p className="text-sm text-muted-foreground">
-                Provider reference: {item.provider_contract_reference}
-                {item.activation_note ? ` · ${item.activation_note}` : ""}
-              </p>
-            ) : null}
-            {item.admin_note ? (
-              <p className="text-sm text-muted-foreground">Admin note: {item.admin_note}</p>
-            ) : null}
-          </article>
-        ))}
-        {!data.requests.length ? (
-          <p className="rounded-xl border p-5 text-sm text-muted-foreground">
-            No member purchase requests yet.
-          </p>
-        ) : null}
-      </section>
-
-      <section className="space-y-4">
-        <div className="flex items-center gap-2">
-          <CheckCircle2 className="size-5 text-primary" />
-          <h2 className="text-2xl font-bold">Payment proof review</h2>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Before verifying, independently check the payment in the MTN account or on the correct
-          blockchain explorer. A submitted transaction reference is not proof of settlement by
-          itself.
-        </p>
-        {data.payments.map((item) => (
-          <article key={item.id} className="space-y-3 rounded-xl border bg-card p-5">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h3 className="font-semibold">
-                  {money(item.amount_usd)} · {item.method === "momo" ? "MTN MoMo" : "USDT TRC20"}
-                </h3>
-                <p className="break-all text-sm text-muted-foreground">
-                  {item.method === "momo"
-                    ? `${item.payer_momo_number} · ${item.transaction_reference}`
-                    : item.tx_hash}
-                </p>
-              </div>
-              <Badge variant={item.status === "verified" ? "default" : "secondary"}>
-                {item.status}
-              </Badge>
-            </div>
-            {item.status === "submitted" ? (
-              <form
-                className="flex flex-col gap-2 sm:flex-row"
-                onSubmit={(event) => void onPaymentReview(event, item.id, "verified")}
-              >
-                <Input name="admin_note" placeholder="Optional admin note" />
-                <Button type="submit" disabled={busy === item.id}>
-                  Verify payment
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={busy === item.id}
-                  onClick={(event) => {
-                    const form = event.currentTarget.form;
-                    if (form)
-                      void reviewPayment(
-                        item.id,
-                        "rejected",
-                        String(new FormData(form).get("admin_note") ?? ""),
-                      );
-                  }}
-                >
-                  Reject
-                </Button>
-              </form>
-            ) : item.admin_note ? (
-              <p className="text-sm text-muted-foreground">Admin note: {item.admin_note}</p>
-            ) : null}
-          </article>
-        ))}
-        {!data.payments.length ? (
-          <p className="rounded-xl border p-5 text-sm text-muted-foreground">
-            No mining payment proofs submitted yet.
-          </p>
-        ) : null}
-      </section>
-
-      <section className="space-y-4">
         <div className="flex items-center gap-2">
           <CircleDollarSign className="size-5 text-primary" />
           <h2 className="text-2xl font-bold">Confirmed platform revenue</h2>
@@ -968,47 +403,3 @@ function MiningContractsAdminPage() {
   );
 }
 
-function Field({
-  name,
-  label,
-  required,
-  type = "text",
-  min,
-  max,
-  step,
-  defaultValue,
-}: {
-  name: string;
-  label: string;
-  required?: boolean;
-  type?: string;
-  min?: string;
-  max?: string;
-  step?: string;
-  defaultValue?: string;
-}) {
-  return (
-    <div className="space-y-1">
-      <Label htmlFor={name}>{label}</Label>
-      <Input
-        id={name}
-        name={name}
-        type={type}
-        min={min}
-        max={max}
-        step={step}
-        defaultValue={defaultValue}
-        required={required}
-      />
-    </div>
-  );
-}
-
-function LongField({ name, label, required }: { name: string; label: string; required?: boolean }) {
-  return (
-    <div className="space-y-1">
-      <Label htmlFor={name}>{label}</Label>
-      <Textarea id={name} name={name} rows={3} required={required} />
-    </div>
-  );
-}
