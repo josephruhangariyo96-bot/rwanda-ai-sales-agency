@@ -52,13 +52,21 @@ function StatusRow({
         : status === "checking"
           ? LoaderCircle
           : AlertCircle;
+  const iconClassName = [
+    "mt-0.5 size-5 shrink-0",
+    status === "ok"
+      ? "text-emerald-600"
+      : status === "failed"
+        ? "text-destructive"
+        : "text-muted-foreground",
+    status === "checking" ? "animate-spin" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div className="flex items-start gap-3 border-b border-border py-4 last:border-0">
-      <Icon
-        aria-hidden="true"
-        className={`mt-0.5 size-5 shrink-0 ${status === "ok" ? "text-emerald-600" : status === "failed" ? "text-destructive" : "text-muted-foreground"} ${status === "checking" ? "animate-spin" : ""}`}
-      />
+      <Icon aria-hidden="true" className={iconClassName} />
       <div className="min-w-0">
         <p className="font-medium">{label}</p>
         <p className="text-sm text-muted-foreground">{detail}</p>
