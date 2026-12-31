@@ -70,6 +70,24 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(adminSource).not.toContain("admin-own-mining-offers");
   });
 
+  it("hides admin controls whose server actions are intentionally disabled", () => {
+    const hiddenSections = [
+      "Register a mining provider contract",
+      "Provider offers and verification",
+      "Member purchase requests",
+      "Payment proof review",
+    ];
+    for (const heading of hiddenSections) {
+      const headingIndex = adminSource.indexOf(heading);
+      expect(headingIndex).toBeGreaterThanOrEqual(0);
+      const sectionStart = adminSource.lastIndexOf("<section", headingIndex);
+      const sectionOpenEnd = adminSource.indexOf(">", sectionStart);
+      expect(sectionStart).toBeGreaterThanOrEqual(0);
+      expect(adminSource.slice(sectionStart, sectionOpenEnd)).toContain("hidden");
+    }
+    expect(adminSource).toContain("Legacy agency-managed workflows are read-only");
+  });
+
   it("keeps legacy agency-managed contract, payment and activation writes disabled", () => {
     const writeExports = [
       ["export const createMiningContract", "export const reviewMiningContract"],
