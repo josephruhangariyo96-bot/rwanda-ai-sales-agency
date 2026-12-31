@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { pageHead } from "@/lib/seo";
 import { getLocalActivityDate } from "@/lib/crypto-activity-date";
+import { getSafeOpportunityUrl } from "@/lib/crypto-opportunity-url";
 import {
   approveCryptoDevicePairing,
   listMyCryptoDevices,
@@ -493,6 +494,13 @@ function CryptoHubPage() {
 
   async function startOpportunity(opportunity: Opportunity) {
     if (!userId) return;
+    const providerUrl = getSafeOpportunityUrl(opportunity.official_url);
+    if (!providerUrl) {
+      toast.error("Official provider link is invalid or not secure HTTPS.");
+      return;
+    }
+    // Open synchronously from the member click; tracker persistence below does not start mining.
+    window.open(providerUrl, "_blank", "noopener,noreferrer");
     setSaving(true);
     const activityDate = getLocalActivityDate();
     // This records a member's intent to participate; it does not start mining or credit rewards.
