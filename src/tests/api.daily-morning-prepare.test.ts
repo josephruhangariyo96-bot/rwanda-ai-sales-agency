@@ -13,7 +13,8 @@ type ItemFields = {
   source?: string;
 };
 
-const rss = (items: string) => `<?xml version="1.0"?><rss><channel>${items}</channel></rss>`;
+const rss = (items: string) =>
+  `<?xml version="1.0"?><rss><channel>${items}</channel></rss>`;
 
 const item = (fields: ItemFields = {}) =>
   [
@@ -61,7 +62,10 @@ describe("Daily Morning source parsing", () => {
 
   it("rejects missing titles, URLs, malformed URLs and non-HTTPS URLs", () => {
     const missingTitle = item().replace("<title>A Rwanda headline</title>", "");
-    const missingUrl = item().replace("<link>https://example.com/story</link>", "");
+    const missingUrl = item().replace(
+      "<link>https://example.com/story</link>",
+      "",
+    );
     const articles = parseGoogleNewsRss(
       rss(
         item({ title: "" }) +
@@ -78,10 +82,14 @@ describe("Daily Morning source parsing", () => {
   });
 
   it("removes duplicate canonical URLs", () => {
-    const articles = parseGoogleNewsRss(rss(item() + item({ title: "Duplicate title" })));
+    const articles = parseGoogleNewsRss(
+      rss(item() + item({ title: "Duplicate title" })),
+    );
 
     expect(articles).toHaveLength(1);
-    expect(deduplicate([{ url: "https://a.test" }, { url: "https://a.test" }])).toHaveLength(1);
+    expect(
+      deduplicate([{ url: "https://a.test" }, { url: "https://a.test" }]),
+    ).toHaveLength(1);
   });
 });
 
@@ -138,7 +146,9 @@ describe("Daily Morning source fallback", () => {
       .mockResolvedValueOnce(response(JSON.stringify({ articles: [] })))
       .mockResolvedValueOnce(response("unavailable", 502));
 
-    await expect(collectCandidates()).rejects.toThrow("Google News RSS: http_502");
+    await expect(collectCandidates()).rejects.toThrow(
+      "Google News RSS: http_502",
+    );
   });
 
   it("returns a failure when both providers fail", async () => {
@@ -153,11 +163,15 @@ describe("Daily Morning source fallback", () => {
     );
   });
 
-  it("redacts arbitrary provider error messages and URL query secrets", async () => {
+  it(
+    "redacts arbitrary provider error messages and URL query secrets",
+    async () => {
     const fetchMock = vi.mocked(globalThis.fetch);
     fetchMock
       .mockRejectedValueOnce(
-        new Error("request failed https://provider.test/feed?token=sentinel-secret"),
+        new Error(
+          "request failed https://provider.test/feed?token=sentinel-secret",
+        ),
       )
       .mockRejectedValueOnce(new Error("parser leaked sentinel-secret"));
 
@@ -175,11 +189,17 @@ describe("Daily Morning source fallback", () => {
     expect(diagnostic).not.toContain("token=");
   });
 
-  it("labels provider timeouts without exposing exception messages", async () => {
+  it(
+    "labels provider timeouts without exposing exception messages",
+    async () => {
     const fetchMock = vi.mocked(globalThis.fetch);
     fetchMock
-      .mockRejectedValueOnce(new DOMException("sensitive timeout details", "TimeoutError"))
-      .mockRejectedValueOnce(new DOMException("another sensitive timeout", "TimeoutError"));
+      .mockRejectedValueOnce(
+        new DOMException("sensitive timeout details", "TimeoutError"),
+      )
+      .mockRejectedValueOnce(
+        new DOMException("another sensitive timeout", "TimeoutError"),
+      );
 
     await expect(collectCandidates()).rejects.toThrow(
       "No Daily Morning source provider returned valid articles. | " +
@@ -187,7 +207,9 @@ describe("Daily Morning source fallback", () => {
     );
   });
 
-  it("reports an empty GDELT result and an invalid RSS feed together", async () => {
+  it(
+    "reports an empty GDELT result and an invalid RSS feed together",
+    async () => {
     const fetchMock = vi.mocked(globalThis.fetch);
     fetchMock
       .mockResolvedValueOnce(response(JSON.stringify({ articles: [] })))
@@ -205,7 +227,9 @@ const { getAdminMock } = vi.hoisted(() => ({
 
 vi.mock("@/lib/public.server", () => ({ getAdmin: getAdminMock }));
 
-import { prepareDailyMorningEdition } from "../routes/api.daily-morning-prepare";
+import {
+  prepareDailyMorningEdition,
+} from "../routes/api.daily-morning-prepare";
 
 function makeAdmin(
   options: {
@@ -258,26 +282,35 @@ describe("Daily Morning prepare API", () => {
     else process.env.CRON_SECRET = originalSecret;
   });
 
-  it("rejects requests when CRON_SECRET is missing or authorization is wrong", async () => {
-    const request = () => new Request("https://example.test/api/daily-morning-prepare");
+  it(
+    "rejects requests when CRON_SECRET is missing or authorization is wrong",
+    async () => {
+    const request = () =>
+      new Request("https://example.test/api/daily-morning-prepare");
     delete process.env.CRON_SECRET;
     expect((await prepareDailyMorningEdition(request())).status).toBe(401);
 
     process.env.CRON_SECRET = "test-cron-secret";
-    const wrong = new Request("https://example.test/api/daily-morning-prepare", {
+    const wrong = new Request(
+      "https://example.test/api/daily-morning-prepare",
+      {
       headers: { authorization: "***" },
     });
     expect((await prepareDailyMorningEdition(wrong)).status).toBe(401);
     expect(getAdminMock).not.toHaveBeenCalled();
   });
 
-  it("returns the existing edition without contacting news providers", async () => {
+  it(
+    "returns the existing edition without contacting news providers",
+    async () => {
     const { admin } = makeAdmin({
       existing: { id: "edition-1", status: "published" },
     });
     getAdminMock.mockResolvedValue(admin);
     const fetchMock = vi.mocked(globalThis.fetch);
-    const request = new Request("https://example.test/api/daily-morning-prepare", {
+    const request = new Request(
+      "https://example.test/api/daily-morning-prepare",
+      {
       headers: { authorization: "Bearer test-cron-secret" },
     });
 
@@ -312,7 +345,9 @@ describe("Daily Morning prepare API", () => {
     vi.mocked(globalThis.fetch).mockResolvedValueOnce(
       response(
         JSON.stringify({
-          articles: [{ title: "Rwanda update", url: "https://example.com/story" }],
+          articles: [
+            { title: "Rwanda update", url: "https://example.com/story" },
+          ],
         }),
       ),
     );
@@ -328,7 +363,9 @@ describe("Daily Morning prepare API", () => {
     });
   });
 
-  it("stores only an unpublished draft after successful source collection", async () => {
+  it(
+    "stores only an unpublished draft after successful source collection",
+    async () => {
     const { admin, chain, insertedRows } = makeAdmin();
     getAdminMock.mockResolvedValue(admin);
     vi.mocked(globalThis.fetch).mockResolvedValueOnce(
@@ -388,13 +425,19 @@ describe("Daily Morning public RSS parsing", () => {
     ].join("");
 
   it("decodes valid decimal and hexadecimal XML character references", () => {
-    expect(parseGoogleNewsRss(rss("Rwanda &#233;conomie &#x1F30D;"))[0]?.title).toBe(
+    expect(
+      parseGoogleNewsRss(rss("Rwanda &#233;conomie &#x1F30D;"))[0]?.title,
+    ).toBe(
       "Rwanda économie 🌍",
     );
   });
 
-  it("preserves invalid XML code points instead of throwing or corrupting the feed", () => {
-    expect(parseGoogleNewsRss(rss("Rwanda &#0; &#xD800; update"))[0]?.title).toBe(
+  it(
+    "preserves invalid XML code points instead of throwing or corrupting the feed",
+    () => {
+    expect(
+      parseGoogleNewsRss(rss("Rwanda &#0; &#xD800; update"))[0]?.title,
+    ).toBe(
       "Rwanda &#0; &#xD800; update",
     );
   });
