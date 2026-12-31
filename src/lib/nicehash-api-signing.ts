@@ -61,6 +61,9 @@ export function buildNiceHashSignaturePayload(input: NiceHashSigningInput): Uint
     ["path", input.path],
   ];
   for (const [field, value] of required) {
+    if (/[\u0000-\u001f\u007f]/.test(value)) {
+      throw new Error(`NiceHash ${field} must not contain ASCII control characters.`);
+    }
     if (!value || value.trim() !== value) {
       throw new Error(`NiceHash ${field} is required and must not contain surrounding whitespace.`);
     }
