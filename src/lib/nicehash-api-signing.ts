@@ -27,6 +27,9 @@ function latin1(value: string, field: string): Uint8Array {
     if (code > 0xff) {
       throw new Error(`NiceHash ${field} must contain only ISO-8859-1 characters.`);
     }
+    if (code < 0x20 || code === 0x7f) {
+      throw new Error(`NiceHash ${field} must not contain ASCII control characters.`);
+    }
     bytes[index] = code;
   }
   return bytes;
@@ -58,6 +61,14 @@ export function buildNiceHashSignaturePayload(input: NiceHashSigningInput): Uint
     ["path", input.path],
   ];
   for (const [field, value] of required) {
+    if (
+      [...value].some((character) => {
+        const code = character.charCodeAt(0);
+        return code < 0x20 || code === 0x7f;
+      })
+    ) {
+      throw new Error(`NiceHash ${field} must not contain ASCII control characters.`);
+    }
     if (!value || value.trim() !== value) {
       throw new Error(`NiceHash ${field} is required and must not contain surrounding whitespace.`);
     }
