@@ -540,7 +540,7 @@ function CryptoHubPage() {
     }
     setSelectedParticipationId(participation.id);
     toast.success(
-      "Mine tracker yatangiye. Kora ibisabwa kuri official website; nta mining cyangwa amafaranga byikora.",
+      "Official provider website yafunguwe kandi activity tracker ibitswe. Ibi ntibitangira mining kandi ntibyemeza ko uzabona amafaranga.",
     );
     await load();
   }
