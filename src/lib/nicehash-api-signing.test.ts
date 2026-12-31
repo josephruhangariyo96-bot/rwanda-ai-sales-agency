@@ -13,15 +13,21 @@ describe("NiceHash REST signing primitives", () => {
     query: "algorithm=X16R&page=0&size=100",
   };
 
+  const expectControlCharacterRejection = (override: Partial<typeof sample>) => {
+    expect(() =>
+      buildNiceHashSignaturePayload({ ...sample, ...override }),
+    ).toThrow("ASCII control characters");
+  };
+
   it("matches the official NiceHash HMAC-SHA256 example", async () => {
     await expect(signNiceHashRequest(sample)).resolves.toBe(
       "21e6a16f6eb34ac476d59f969f548b47fffe3fea318d9c99e77fc710d2fed798",
     );
   });
 
-  it("preserves the empty separator fields required by the signing format", () => {
+  it("preserves empty separator fields required by the signing format", () => {
     const payload = new TextDecoder().decode(buildNiceHashSignaturePayload(sample));
-    expect(payload.split("\0")).toEqual([
+    expect(payload.split("\\0")).toEqual([
       sample.apiKey,
       sample.timestamp,
       sample.nonce,
@@ -49,31 +55,14 @@ describe("NiceHash REST signing primitives", () => {
     ).toThrow("must not include a query string");
   });
 
-  it("rejects NUL and line-break control characters in signed header and URL fields", () => {
-    expect(() =>
-      buildNiceHashSignaturePayload({ ...sample, apiKey: "key\u0000injected" }),
-    ).toThrow("ASCII control characters");
-    expect(() =>
-      buildNiceHashSignaturePayload({ ...sample, nonce: "nonce\r\ninjected" }),
-    ).toThrow("ASCII control characters");
-    expect(() =>
-      buildNiceHashSignaturePayload({ ...sample, query: "page=1\u007f" }),
-    ).toThrow("ASCII control characters");
-  });
-
-  it("rejects control characters in every remaining signed header and URL field", () => {
-    const cases = [
-      { timestamp: "1543597115712\nforged" },
-      { organizationId: "org\u0000forged" },
-      { method: "GET\r" },
-      { path: "/api\nforged" },
-    ];
-
-    for (const override of cases) {
-      expect(() =>
-        buildNiceHashSignaturePayload({ ...sample, ...override }),
-      ).toThrow("ASCII control characters");
-    }
+  it("rejects control characters in signed header and URL fields", () => {
+    expectControlCharacterRejection({ apiKey: "key\\u0000injected" });
+    expectControlCharacterRejection({ nonce: "nonce\\r\\ninjected" });
+    expectControlCharacterRejection({ query: "page=1\\u007f" });
+    expectControlCharacterRejection({ timestamp: "1543597115712\\nforged" });
+    expectControlCharacterRejection({ organizationId: "org\\u0000forged" });
+    expectControlCharacterRejection({ method: "GET\\r" });
+    expectControlCharacterRejection({ path: "/api\\nforged" });
   });
 
   it("rejects non-Latin-1 signed fields", () => {
