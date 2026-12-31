@@ -61,6 +61,21 @@ describe("NiceHash REST signing primitives", () => {
     );
   });
 
+  it("rejects control characters in every remaining signed header and URL field", () => {
+    const cases = [
+      { timestamp: "1543597115712\\nforged" },
+      { organizationId: "org\\u0000forged" },
+      { method: "GET\\r" },
+      { path: "/api\\nforged" },
+    ];
+
+    for (const override of cases) {
+      expect(() =>
+        buildNiceHashSignaturePayload({ ...sample, ...override }),
+      ).toThrow("ASCII control characters");
+    }
+  });
+
   it("rejects non-Latin-1 request header and URL fields instead of signing different bytes", () => {
     expect(() => buildNiceHashSignaturePayload({ ...sample, path: "/mining/雪" })).toThrow(
       "ISO-8859-1",
