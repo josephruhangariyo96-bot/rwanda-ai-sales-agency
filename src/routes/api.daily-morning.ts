@@ -85,15 +85,33 @@ function safeArticle(article: GdeltArticle) {
 }
 
 function decodeXml(value: string) {
+  const decodeNumericReference = (reference: string, digits: string, radix: number) => {
+    const codePoint = Number.parseInt(digits, radix);
+    const isXmlCharacter =
+      codePoint === 0x9 ||
+      codePoint === 0xa ||
+      codePoint === 0xd ||
+      (codePoint >= 0x20 && codePoint <= 0xd7ff) ||
+      (codePoint >= 0xe000 && codePoint <= 0xfffd) ||
+      (codePoint >= 0x10000 && codePoint <= 0x10ffff);
+    return Number.isSafeInteger(codePoint) && isXmlCharacter
+      ? String.fromCodePoint(codePoint)
+      : reference;
+  };
+
   return value
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([\da-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/&#(\\d+);/g, (reference, digits: string) =>
+      decodeNumericReference(reference, digits, 10),
+    )
+    .replace(/&#x([\\da-f]+);/gi, (reference, digits: string) =>
+      decodeNumericReference(reference, digits, 16),
+    )
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
-    .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">");
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
 }
 
 function readXmlTag(item: string, tag: string) {
@@ -101,7 +119,7 @@ function readXmlTag(item: string, tag: string) {
   return match?.[1] ? decodeXml(match[1].trim()) : "";
 }
 
-function parseGoogleNewsRss(xml: string) {
+export function parseGoogleNewsRss(xml: string) {
   return [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)]
     .map((match) => {
       const item = match[1];
