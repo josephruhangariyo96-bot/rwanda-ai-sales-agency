@@ -326,7 +326,7 @@ function MiningContractsAdminPage() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7">
+      <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5 sm:p-7" hidden>
         <div className="flex items-center gap-2">
           <FileCheck2 className="size-5 text-primary" />
           <h2 className="text-xl font-semibold">Register a mining provider contract</h2>
@@ -460,6 +460,14 @@ function MiningContractsAdminPage() {
         </form>
       </section>
 
+
+      <section className="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-5 sm:p-7" aria-label="Legacy mining workflows disabled">
+        <h2 className="text-lg font-semibold">Legacy agency-managed workflows are read-only</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Contract registration, member purchase approvals, payment-proof review and contract activation are hidden because their server actions are intentionally disabled. Keep historical records for audit only. Members must pay providers directly from their own accounts. Re-enable these controls only after provider-authenticated account linking, Rwanda eligibility, payout verification and compliance approval are complete.
+        </p>
+      </section>
+
       <section className="space-y-4">
         <h2 className="text-2xl font-bold">Mining operations oversight</h2>
         <p className="text-sm text-muted-foreground">
@@ -589,7 +597,7 @@ function MiningContractsAdminPage() {
         </div>
       </section>
 
-      <section className="space-y-4">
+      <section className="space-y-4" hidden>
         <h2 className="text-2xl font-bold">Provider offers and verification</h2>
         {data.contracts.map((item) => (
           <article key={item.id} className="space-y-3 rounded-xl border bg-card p-5">
@@ -694,7 +702,7 @@ function MiningContractsAdminPage() {
         ) : null}
       </section>
 
-      <section className="space-y-4">
+      <section className="space-y-4" hidden>
         <h2 className="text-2xl font-bold">Member purchase requests</h2>
         {data.requests.map((item) => (
           <article key={item.id} className="space-y-3 rounded-xl border bg-card p-5">
@@ -812,7 +820,7 @@ function MiningContractsAdminPage() {
         ) : null}
       </section>
 
-      <section className="space-y-4">
+      <section className="space-y-4" hidden>
         <div className="flex items-center gap-2">
           <CheckCircle2 className="size-5 text-primary" />
           <h2 className="text-2xl font-bold">Payment proof review</h2>
