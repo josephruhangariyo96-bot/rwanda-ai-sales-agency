@@ -68,17 +68,28 @@ export function validatePoolConfirmedSnapshot(value: unknown): PoolConfirmedSnap
     throw new Error("Provider telemetry is missing.");
   }
   const data = value as Record<string, unknown>;
-  if (typeof data.provider !== "string" || !["BitFuFu", "Bitdeer", "NiceHash", "Mining Rig Rentals"].includes(data.provider)) {
+  if (
+    typeof data.provider !== "string" ||
+    !["BitFuFu", "Bitdeer", "NiceHash", "Mining Rig Rentals"].includes(data.provider)
+  ) {
     throw new Error("Unsupported telemetry provider.");
   }
   if (typeof data.asset !== "string" || !/^[A-Z0-9]{2,12}$/.test(data.asset)) {
     throw new Error("Invalid provider asset.");
   }
-  if (typeof data.workerName !== "string" || data.workerName.trim().length < 1 || data.workerName.length > 120) {
+  if (
+    typeof data.workerName !== "string" ||
+    data.workerName.trim().length < 1 ||
+    data.workerName.length > 120
+  ) {
     throw new Error("Invalid provider worker name.");
   }
-  if (data.acceptedHashrate !== null &&
-      (typeof data.acceptedHashrate !== "number" || !Number.isFinite(data.acceptedHashrate) || data.acceptedHashrate < 0)) {
+  if (
+    data.acceptedHashrate !== null &&
+    (typeof data.acceptedHashrate !== "number" ||
+      !Number.isFinite(data.acceptedHashrate) ||
+      data.acceptedHashrate < 0)
+  ) {
     throw new Error("Invalid accepted hashrate.");
   }
   if (data.hashrateUnit !== null && typeof data.hashrateUnit !== "string") {
