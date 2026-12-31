@@ -13,7 +13,8 @@ type ItemFields = {
   source?: string;
 };
 
-const rss = (items: string) => `<?xml version="1.0"?><rss><channel>${items}</channel></rss>`;
+const rss = (items: string) =>
+  ['<?xml version="1.0"?>', "<rss><channel>", items, "</channel></rss>"].join("");
 
 const item = (fields: ItemFields = {}) =>
   [
@@ -146,7 +147,8 @@ describe("Daily Morning source fallback", () => {
       .mockRejectedValueOnce(new Error("RSS offline"));
 
     await expect(collectCandidates()).rejects.toThrow(
-      "No Daily Morning source provider returned valid articles. | GDELT: provider_error | Google News RSS: provider_error",
+      "No Daily Morning source provider returned valid articles. | " +
+        "GDELT: provider_error | Google News RSS: provider_error",
     );
   });
 
@@ -179,7 +181,8 @@ describe("Daily Morning source fallback", () => {
       .mockRejectedValueOnce(new DOMException("another sensitive timeout", "TimeoutError"));
 
     await expect(collectCandidates()).rejects.toThrow(
-      "No Daily Morning source provider returned valid articles. | GDELT: timeout | Google News RSS: timeout",
+      "No Daily Morning source provider returned valid articles. | " +
+        "GDELT: timeout | Google News RSS: timeout",
     );
   });
 
@@ -371,5 +374,31 @@ describe("Daily Morning prepare API", () => {
     });
 
     expect((await prepareDailyMorningEdition(request)).status).toBe(500);
+  });
+});
+
+describe("Daily Morning public RSS parsing", () => {
+  const rss = (title: string) =>
+    [
+      "<rss><channel><item><title>",
+      title,
+      "</title><link>https://example.com/story</link>",
+      "<source>Example News</source></item></channel></rss>",
+    ].join("");
+
+  it("decodes valid decimal and hexadecimal XML character references", () => {
+    expect(parseGoogleNewsRss(rss("Rwanda &#233;conomie &#x1F30D;"))[0]?.title).toBe(
+      "Rwanda économie 🌍",
+    );
+  });
+
+  it("preserves invalid XML code points instead of throwing or corrupting the feed", () => {
+    expect(parseGoogleNewsRss(rss("Rwanda &#0; &#xD800; update"))[0]?.title).toBe(
+      "Rwanda &#0; &#xD800; update",
+    );
+  });
+
+  it("decodes named and numeric entities without double-decoding", () => {
+    expect(parseGoogleNewsRss(rss("R&amp;D &#38; Africa"))[0]?.title).toBe("R&D & Africa");
   });
 });
