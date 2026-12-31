@@ -329,7 +329,9 @@ describe("Daily Morning prepare API", () => {
       lookupError: { message: "database unavailable" },
     });
     getAdminMock.mockResolvedValue(admin);
-    const request = new Request("https://example.test/api/daily-morning-prepare", {
+    const request = new Request(
+      "https://example.test/api/daily-morning-prepare",
+      {
       headers: { authorization: "Bearer test-cron-secret" },
     });
 
@@ -351,7 +353,9 @@ describe("Daily Morning prepare API", () => {
         }),
       ),
     );
-    const request = new Request("https://example.test/api/daily-morning-prepare", {
+    const request = new Request(
+      "https://example.test/api/daily-morning-prepare",
+      {
       headers: { authorization: "Bearer test-cron-secret" },
     });
 
@@ -371,11 +375,15 @@ describe("Daily Morning prepare API", () => {
     vi.mocked(globalThis.fetch).mockResolvedValueOnce(
       response(
         JSON.stringify({
-          articles: [{ title: "Rwanda update", url: "https://example.com/story" }],
+          articles: [
+            { title: "Rwanda update", url: "https://example.com/story" },
+          ],
         }),
       ),
     );
-    const request = new Request("https://example.test/api/daily-morning-prepare", {
+    const request = new Request(
+      "https://example.test/api/daily-morning-prepare",
+      {
       headers: { authorization: "Bearer test-cron-secret" },
     });
 
@@ -403,11 +411,15 @@ describe("Daily Morning prepare API", () => {
     vi.mocked(globalThis.fetch).mockResolvedValueOnce(
       response(
         JSON.stringify({
-          articles: [{ title: "Rwanda update", url: "https://example.com/story" }],
+          articles: [
+            { title: "Rwanda update", url: "https://example.com/story" },
+          ],
         }),
       ),
     );
-    const request = new Request("https://example.test/api/daily-morning-prepare", {
+    const request = new Request(
+      "https://example.test/api/daily-morning-prepare",
+      {
       headers: { authorization: "Bearer test-cron-secret" },
     });
 
