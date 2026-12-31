@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  buildNiceHashSignaturePayload,
-  signNiceHashRequest,
-} from "./nicehash-api-signing";
+import { buildNiceHashSignaturePayload, signNiceHashRequest } from "./nicehash-api-signing";
 
 describe("NiceHash REST signing primitives", () => {
   const sample = {
@@ -16,12 +13,9 @@ describe("NiceHash REST signing primitives", () => {
     query: "algorithm=X16R&page=0&size=100",
   };
 
-  const expectControlCharacterRejection = (
-    override: Partial<typeof sample>,
-  ) => {
-    expect(() =>
-      buildNiceHashSignaturePayload({ ...sample, ...override }),
-    ).toThrow("ASCII control characters");
+  const expectControlCharacterRejection = (override: Partial<typeof sample>) => {
+    const reject = () => buildNiceHashSignaturePayload({ ...sample, ...override });
+    expect(reject).toThrow("ASCII control characters");
   };
 
   it("matches the official NiceHash HMAC-SHA256 example", async () => {
@@ -31,9 +25,7 @@ describe("NiceHash REST signing primitives", () => {
   });
 
   it("preserves empty separator fields required by the signing format", () => {
-    const payload = new TextDecoder().decode(
-      buildNiceHashSignaturePayload(sample),
-    );
+    const payload = new TextDecoder().decode(buildNiceHashSignaturePayload(sample));
     expect(payload.split("\0")).toEqual([
       sample.apiKey,
       sample.timestamp,
@@ -54,12 +46,12 @@ describe("NiceHash REST signing primitives", () => {
   });
 
   it("rejects lowercase methods and malformed paths", () => {
-    expect(() =>
-      buildNiceHashSignaturePayload({ ...sample, method: "get" }),
-    ).toThrow("must be uppercase");
-    expect(() =>
-      buildNiceHashSignaturePayload({ ...sample, path: "/api?x=1" }),
-    ).toThrow("must not include a query string");
+    expect(() => buildNiceHashSignaturePayload({ ...sample, method: "get" })).toThrow(
+      "must be uppercase",
+    );
+    expect(() => buildNiceHashSignaturePayload({ ...sample, path: "/api?x=1" })).toThrow(
+      "must not include a query string",
+    );
   });
 
   it("rejects control characters in signed header and URL fields", () => {
@@ -73,8 +65,8 @@ describe("NiceHash REST signing primitives", () => {
   });
 
   it("rejects non-Latin-1 signed fields", () => {
-    expect(() =>
-      buildNiceHashSignaturePayload({ ...sample, path: "/mining/雪" }),
-    ).toThrow("ISO-8859-1");
+    expect(() => buildNiceHashSignaturePayload({ ...sample, path: "/mining/雪" })).toThrow(
+      "ISO-8859-1",
+    );
   });
 });
