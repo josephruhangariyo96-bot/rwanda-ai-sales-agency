@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  buildNiceHashSignaturePayload,
-  signNiceHashRequest,
-} from "./nicehash-api-signing";
+import { buildNiceHashSignaturePayload, signNiceHashRequest } from "./nicehash-api-signing";
 
 describe("NiceHash REST signing primitives", () => {
   const sample = {
