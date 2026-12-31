@@ -13,13 +13,18 @@ describe("NiceHash REST signing primitives", () => {
     query: "algorithm=X16R&page=0&size=100",
   };
 
+  const expectControlCharacterRejection = (override: Partial<typeof sample>) => {
+    const reject = () => buildNiceHashSignaturePayload({ ...sample, ...override });
+    expect(reject).toThrow("ASCII control characters");
+  };
+
   it("matches the official NiceHash HMAC-SHA256 example", async () => {
     await expect(signNiceHashRequest(sample)).resolves.toBe(
       "21e6a16f6eb34ac476d59f969f548b47fffe3fea318d9c99e77fc710d2fed798",
     );
   });
 
-  it("preserves the empty separator fields required by the signing format", () => {
+  it("preserves empty separator fields required by the signing format", () => {
     const payload = new TextDecoder().decode(buildNiceHashSignaturePayload(sample));
     expect(payload.split("\0")).toEqual([
       sample.apiKey,
@@ -49,7 +54,17 @@ describe("NiceHash REST signing primitives", () => {
     );
   });
 
-  it("rejects non-Latin-1 request header and URL fields instead of signing different bytes", () => {
+  it("rejects control characters in signed header and URL fields", () => {
+    expectControlCharacterRejection({ apiKey: "key\u0000injected" });
+    expectControlCharacterRejection({ nonce: "nonce\r\ninjected" });
+    expectControlCharacterRejection({ query: "page=1\u007f" });
+    expectControlCharacterRejection({ timestamp: "1543597115712\nforged" });
+    expectControlCharacterRejection({ organizationId: "org\u0000forged" });
+    expectControlCharacterRejection({ method: "GET\r" });
+    expectControlCharacterRejection({ path: "/api\nforged" });
+  });
+
+  it("rejects non-Latin-1 signed fields", () => {
     expect(() => buildNiceHashSignaturePayload({ ...sample, path: "/mining/雪" })).toThrow(
       "ISO-8859-1",
     );
