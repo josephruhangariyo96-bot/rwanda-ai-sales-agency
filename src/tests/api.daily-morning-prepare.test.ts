@@ -166,104 +166,105 @@ describe("Daily Morning source fallback", () => {
   it(
     "redacts arbitrary provider error messages and URL query secrets",
     async () => {
-      const fetchMock = vi.mocked(globalThis.fetch);
-      fetchMock
-        .mockRejectedValueOnce(
-          new Error(
-            "request failed https://provider.test/feed?token=sentinel-secret",
-          ),
-        )
-        .mockRejectedValueOnce(new Error("parser leaked sentinel-secret"));
-
-      let diagnostic = "";
-      try {
-        await collectCandidates();
-      } catch (error) {
-        diagnostic = error instanceof Error ? error.message : String(error);
-      }
-
-      expect(diagnostic).toContain("GDELT: provider_error");
-      expect(diagnostic).toContain("Google News RSS: provider_error");
-      expect(diagnostic).not.toContain("sentinel-secret");
-      expect(diagnostic).not.toContain("provider.test");
-      expect(diagnostic).not.toContain("token=");
-    },
-  );
-
-  it(
-    "labels provider timeouts without exposing exception messages",
-    async () => {
-      const fetchMock = vi.mocked(globalThis.fetch);
-      fetchMock
-        .mockRejectedValueOnce(
-          new DOMException("sensitive timeout details", "TimeoutError"),
-        )
-        .mockRejectedValueOnce(
-          new DOMException("another sensitive timeout", "TimeoutError"),
+        const fetchMock = vi.mocked(globalThis.fetch);
+        fetchMock
+          .mockRejectedValueOnce(
+            new Error(
+              "request failed https://provider.test/feed?token=sentinel-secret",
+            ),
+          )
+          .mockRejectedValueOnce(new Error("parser leaked sentinel-secret"));
+  
+        let diagnostic = "";
+        try {
+          await collectCandidates();
+        } catch (error) {
+          diagnostic = error instanceof Error ? error.message : String(error);
+        }
+  
+        expect(diagnostic).toContain("GDELT: provider_error");
+        expect(diagnostic).toContain("Google News RSS: provider_error");
+        expect(diagnostic).not.toContain("sentinel-secret");
+        expect(diagnostic).not.toContain("provider.test");
+        expect(diagnostic).not.toContain("token=");
+      },
+    );
+  
+    it(
+      "labels provider timeouts without exposing exception messages",
+      async () => {
+        const fetchMock = vi.mocked(globalThis.fetch);
+        fetchMock
+          .mockRejectedValueOnce(
+            new DOMException("sensitive timeout details", "TimeoutError"),
+          )
+          .mockRejectedValueOnce(
+            new DOMException("another sensitive timeout", "TimeoutError"),
+          );
+  
+        await expect(collectCandidates()).rejects.toThrow(
+          "No Daily Morning source provider returned valid articles. | " +
+            "GDELT: timeout | Google News RSS: timeout",
         );
-
-      await expect(collectCandidates()).rejects.toThrow(
-        "No Daily Morning source provider returned valid articles. | " +
-          "GDELT: timeout | Google News RSS: timeout",
-      );
-    },
-  );
-
-  it(
-    "reports an empty GDELT result and an invalid RSS feed together",
-    async () => {
-      const fetchMock = vi.mocked(globalThis.fetch);
-      fetchMock
-        .mockResolvedValueOnce(response(JSON.stringify({ articles: [] })))
-        .mockResolvedValueOnce(response("<rss><channel></channel></rss>"));
-
-      await expect(collectCandidates()).rejects.toThrow(
-        "GDELT: no_valid_articles | Google News RSS: no_valid_articles",
-      );
-    },
-  );
-});
-
-const { getAdminMock } = vi.hoisted(() => ({
-  getAdminMock: vi.fn(),
-}));
-
-vi.mock("@/lib/public.server", () => ({ getAdmin: getAdminMock }));
-
-import { prepareDailyMorningEdition } from "../routes/api.daily-morning-prepare";
-
-function makeAdmin(
-  options: {
-    existing?: { id: string; status: string } | null;
-    lookupError?: { message: string } | null;
-    insertError?: { code?: string; message: string } | null;
-  } = {},
-) {
-  const insertedRows: Record<string, unknown>[] = [];
-  type QueryChain = {
-    select: ReturnType<typeof vi.fn>;
-    eq: ReturnType<typeof vi.fn>;
-    maybeSingle: ReturnType<typeof vi.fn>;
-    insert: ReturnType<typeof vi.fn>;
-    single: ReturnType<typeof vi.fn>;
-  };
-  const chain = {} as QueryChain;
-  Object.assign(chain, {
-    select: vi.fn().mockReturnThis(),
-    eq: vi.fn().mockReturnThis(),
-    maybeSingle: vi.fn().mockResolvedValue({
-      data: options.existing ?? null,
-      error: options.lookupError ?? null,
-    }),
-    insert: vi.fn((row: Record<string, unknown>) => {
-      insertedRows.push(row);
-      return chain;
-    }),
-    single: vi.fn().mockResolvedValue({
-      data: options.insertError ? null : { id: "draft-123" },
-      error: options.insertError ?? null,
-    }),
+      },
+    );
+  
+    it(
+      "reports an empty GDELT result and an invalid RSS feed together",
+      async () => {
+        const fetchMock = vi.mocked(globalThis.fetch);
+        fetchMock
+          .mockResolvedValueOnce(response(JSON.stringify({ articles: [] })))
+          .mockResolvedValueOnce(response("<rss><channel></channel></rss>"));
+  
+        await expect(collectCandidates()).rejects.toThrow(
+          "GDELT: no_valid_articles | Google News RSS: no_valid_articles",
+        );
+      },
+    );
   });
+  
+  const { getAdminMock } = vi.hoisted(() => ({
+    getAdminMock: vi.fn(),
+  }));
+  
+  vi.mock("@/lib/public.server", () => ({ getAdmin: getAdminMock }));
+  
+  import { prepareDailyMorningEdition } from "../routes/api.daily-morning-prepare";
+  
+  function makeAdmin(
+    options: {
+      existing?: { id: string; status: string } | null;
+      lookupError?: { message: string } | null;
+      insertError?: { code?: string; message: string } | null;
+    } = {},
+  ) {
+    const insertedRows: Record<string, unknown>[] = [];
+    type QueryChain = {
+      select: ReturnType<typeof vi.fn>;
+      eq: ReturnType<typeof vi.fn>;
+      maybeSingle: ReturnType<typeof vi.fn>;
+      insert: ReturnType<typeof vi.fn>;
+      single: ReturnType<typeof vi.fn>;
+    };
+    const chain = {} as QueryChain;
+    Object.assign(chain, {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({
+        data: options.existing ?? null,
+        error: options.lookupError ?? null,
+      }),
+      insert: vi.fn((row: Record<string, unknown>) => {
+        insertedRows.push(row);
+        return chain;
+      }),
+      single: vi.fn().mockResolvedValue({
+        data: options.insertError ? null : { id: "draft-123" },
+        error: options.insertError ?? null,
+      }),
+    },
+  );
   return { admin: { from: vi.fn(() => chain) }, chain, insertedRows };
 }
 
@@ -286,44 +287,46 @@ describe("Daily Morning prepare API", () => {
   it(
     "rejects requests when CRON_SECRET is missing or authorization is wrong",
     async () => {
-    const request = () =>
-      new Request("https://example.test/api/daily-morning-prepare");
-    delete process.env.CRON_SECRET;
-    expect((await prepareDailyMorningEdition(request())).status).toBe(401);
-
-    process.env.CRON_SECRET = "test-cron-secret";
-    const wrong = new Request(
-      "https://example.test/api/daily-morning-prepare",
-      {
-      headers: { authorization: "***" },
-    });
-    expect((await prepareDailyMorningEdition(wrong)).status).toBe(401);
-    expect(getAdminMock).not.toHaveBeenCalled();
-  });
+      const request = () =>
+        new Request("https://example.test/api/daily-morning-prepare");
+      delete process.env.CRON_SECRET;
+      expect((await prepareDailyMorningEdition(request())).status).toBe(401);
+  
+      process.env.CRON_SECRET = "test-cron-secret";
+      const wrong = new Request(
+        "https://example.test/api/daily-morning-prepare",
+        {
+        headers: { authorization: "***" },
+      });
+      expect((await prepareDailyMorningEdition(wrong)).status).toBe(401);
+      expect(getAdminMock).not.toHaveBeenCalled();
+    },
+  );
 
   it(
     "returns the existing edition without contacting news providers",
     async () => {
-    const { admin } = makeAdmin({
-      existing: { id: "edition-1", status: "published" },
-    });
-    getAdminMock.mockResolvedValue(admin);
-    const fetchMock = vi.mocked(globalThis.fetch);
-    const request = new Request(
-      "https://example.test/api/daily-morning-prepare",
-      {
-      headers: { authorization: "Bearer test-cron-secret" },
-    });
-
-    const response = await prepareDailyMorningEdition(request);
-    expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toMatchObject({
-      ok: true,
-      status: "already_exists",
-      editionStatus: "published",
-    });
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
+      const { admin } = makeAdmin({
+        existing: { id: "edition-1", status: "published" },
+      });
+      getAdminMock.mockResolvedValue(admin);
+      const fetchMock = vi.mocked(globalThis.fetch);
+      const request = new Request(
+        "https://example.test/api/daily-morning-prepare",
+        {
+        headers: { authorization: "Bearer test-cron-secret" },
+      });
+  
+      const response = await prepareDailyMorningEdition(request);
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toMatchObject({
+        ok: true,
+        status: "already_exists",
+        editionStatus: "published",
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
 
   it("returns 500 when the edition lookup fails", async () => {
     const { admin } = makeAdmin({
@@ -371,38 +374,39 @@ describe("Daily Morning prepare API", () => {
   it(
     "stores only an unpublished draft after successful source collection",
     async () => {
-    const { admin, chain, insertedRows } = makeAdmin();
-    getAdminMock.mockResolvedValue(admin);
-    vi.mocked(globalThis.fetch).mockResolvedValueOnce(
-      response(
-        JSON.stringify({
-          articles: [
-            { title: "Rwanda update", url: "https://example.com/story" },
-          ],
-        }),
-      ),
-    );
-    const request = new Request(
-      "https://example.test/api/daily-morning-prepare",
-      {
-      headers: { authorization: "Bearer test-cron-secret" },
-    });
-
-    const result = await prepareDailyMorningEdition(request);
-    expect(result.status).toBe(200);
-    expect(insertedRows).toHaveLength(1);
-    expect(insertedRows[0]).toMatchObject({
-      status: "draft",
-      published_at: null,
-      created_by: null,
-      language: "en",
-    });
-    expect(chain.insert).toHaveBeenCalledTimes(1);
-    await expect(result.json()).resolves.toMatchObject({
-      status: "draft_prepared",
-      published: false,
-    });
-  });
+      const { admin, chain, insertedRows } = makeAdmin();
+      getAdminMock.mockResolvedValue(admin);
+      vi.mocked(globalThis.fetch).mockResolvedValueOnce(
+        response(
+          JSON.stringify({
+            articles: [
+              { title: "Rwanda update", url: "https://example.com/story" },
+            ],
+          }),
+        ),
+      );
+      const request = new Request(
+        "https://example.test/api/daily-morning-prepare",
+        {
+        headers: { authorization: "Bearer test-cron-secret" },
+      });
+  
+      const result = await prepareDailyMorningEdition(request);
+      expect(result.status).toBe(200);
+      expect(insertedRows).toHaveLength(1);
+      expect(insertedRows[0]).toMatchObject({
+        status: "draft",
+        published_at: null,
+        created_by: null,
+        language: "en",
+      });
+      expect(chain.insert).toHaveBeenCalledTimes(1);
+      await expect(result.json()).resolves.toMatchObject({
+        status: "draft_prepared",
+        published: false,
+      });
+    },
+  );
 
   it("returns 500 for non-duplicate draft insert failures", async () => {
     const { admin } = makeAdmin({
