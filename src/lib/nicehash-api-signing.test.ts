@@ -50,23 +50,23 @@ describe("NiceHash REST signing primitives", () => {
   });
 
   it("rejects NUL and line-break control characters in signed header and URL fields", () => {
-    expect(() => buildNiceHashSignaturePayload({ ...sample, apiKey: "key\u0000injected" })).toThrow(
-      "ASCII control characters",
-    );
-    expect(() => buildNiceHashSignaturePayload({ ...sample, nonce: "nonce\r\ninjected" })).toThrow(
-      "ASCII control characters",
-    );
-    expect(() => buildNiceHashSignaturePayload({ ...sample, query: "page=1\u007f" })).toThrow(
-      "ASCII control characters",
-    );
+    expect(() =>
+      buildNiceHashSignaturePayload({ ...sample, apiKey: "key\u0000injected" }),
+    ).toThrow("ASCII control characters");
+    expect(() =>
+      buildNiceHashSignaturePayload({ ...sample, nonce: "nonce\r\ninjected" }),
+    ).toThrow("ASCII control characters");
+    expect(() =>
+      buildNiceHashSignaturePayload({ ...sample, query: "page=1\u007f" }),
+    ).toThrow("ASCII control characters");
   });
 
   it("rejects control characters in every remaining signed header and URL field", () => {
     const cases = [
-      { timestamp: "1543597115712\\nforged" },
-      { organizationId: "org\\u0000forged" },
-      { method: "GET\\r" },
-      { path: "/api\\nforged" },
+      { timestamp: "1543597115712\nforged" },
+      { organizationId: "org\u0000forged" },
+      { method: "GET\r" },
+      { path: "/api\nforged" },
     ];
 
     for (const override of cases) {
