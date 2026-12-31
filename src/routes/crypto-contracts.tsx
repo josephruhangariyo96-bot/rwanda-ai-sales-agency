@@ -11,8 +11,8 @@ import { pageHead } from "@/lib/seo";
 export const Route = createFileRoute("/crypto-contracts")({
   head: () =>
     pageHead(
-      "Crypto Harvest Hub — Provider Options",
-      "Provider candidates only; member account linking and live rewards are not enabled.",
+      "Crypto Harvest Hub — Provider Connections",
+      "Review provider options and connect your own eligible mining account.",
       "/crypto-contracts",
     ),
   component: CryptoProviderDirectoryPage,
