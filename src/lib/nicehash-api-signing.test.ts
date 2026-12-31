@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildNiceHashSignaturePayload, signNiceHashRequest } from "./nicehash-api-signing";
+import {
+  buildNiceHashSignaturePayload,
+  signNiceHashRequest,
+} from "./nicehash-api-signing";
 
 describe("NiceHash REST signing primitives", () => {
   const sample = {
@@ -13,7 +16,9 @@ describe("NiceHash REST signing primitives", () => {
     query: "algorithm=X16R&page=0&size=100",
   };
 
-  const expectControlCharacterRejection = (override: Partial<typeof sample>) => {
+  const expectControlCharacterRejection = (
+    override: Partial<typeof sample>,
+  ) => {
     expect(() =>
       buildNiceHashSignaturePayload({ ...sample, ...override }),
     ).toThrow("ASCII control characters");
