@@ -457,14 +457,11 @@ describe("Daily Morning public RSS parsing", () => {
     ).toBe("Rwanda économie 🌍");
   });
 
-  it(
-    "preserves invalid XML code points instead of throwing or corrupting the feed",
-    () => {
-      expect(
-        parseGoogleNewsRss(rss("Rwanda &#0; &#xD800; update"))[0]?.title,
-      ).toBe("Rwanda &#0; &#xD800; update");
-    },
-  );
+  it("preserves invalid XML code points instead of throwing or corrupting the feed", () => {
+    expect(
+      parseGoogleNewsRss(rss("Rwanda &#0; &#xD800; update"))[0]?.title,
+    ).toBe("Rwanda &#0; &#xD800; update");
+  });
 
   it("decodes named and numeric entities without double-decoding", () => {
     expect(parseGoogleNewsRss(rss("R&amp;D &#38; Africa"))[0]?.title).toBe(
