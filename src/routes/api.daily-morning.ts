@@ -100,11 +100,11 @@ function decodeXml(value: string) {
   };
 
   return value
-    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
-    .replace(/&#(\\d+);/g, (reference, digits: string) =>
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&#(\d+);/g, (reference, digits: string) =>
       decodeNumericReference(reference, digits, 10),
     )
-    .replace(/&#x([\\da-f]+);/gi, (reference, digits: string) =>
+    .replace(/&#x([\da-f]+);/gi, (reference, digits: string) =>
       decodeNumericReference(reference, digits, 16),
     )
     .replace(/&quot;/g, '"')
