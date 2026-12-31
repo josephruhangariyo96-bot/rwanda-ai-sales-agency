@@ -295,9 +295,9 @@ describe("Daily Morning prepare API", () => {
       const wrong = new Request(
         "https://example.test/api/daily-morning-prepare",
         {
-        headers: { authorization: "***" },
-      },
-    );
+          headers: { authorization: "***" },
+        },
+      );
       expect((await prepareDailyMorningEdition(wrong)).status).toBe(401);
       expect(getAdminMock).not.toHaveBeenCalled();
     },
@@ -337,8 +337,9 @@ describe("Daily Morning prepare API", () => {
     const request = new Request(
       "https://example.test/api/daily-morning-prepare",
       {
-      headers: { authorization: "Bearer test-cron-secret" },
-    });
+        headers: { authorization: "Bearer test-cron-secret" },
+      },
+    );
 
     expect((await prepareDailyMorningEdition(request)).status).toBe(500);
     expect(globalThis.fetch).not.toHaveBeenCalled();
@@ -389,8 +390,9 @@ describe("Daily Morning prepare API", () => {
       const request = new Request(
         "https://example.test/api/daily-morning-prepare",
         {
-        headers: { authorization: "Bearer test-cron-secret" },
-      });
+          headers: { authorization: "Bearer test-cron-secret" },
+        },
+      );
 
       const result = await prepareDailyMorningEdition(request);
       expect(result.status).toBe(200);
@@ -451,10 +453,11 @@ describe("Daily Morning public RSS parsing", () => {
   it(
     "preserves invalid XML code points instead of throwing or corrupting the feed",
     () => {
-    expect(
-      parseGoogleNewsRss(rss("Rwanda &#0; &#xD800; update"))[0]?.title,
-    ).toBe("Rwanda &#0; &#xD800; update");
-  });
+      expect(
+        parseGoogleNewsRss(rss("Rwanda &#0; &#xD800; update"))[0]?.title,
+      ).toBe("Rwanda &#0; &#xD800; update");
+    },
+  );
 
   it("decodes named and numeric entities without double-decoding", () => {
     expect(parseGoogleNewsRss(rss("R&amp;D &#38; Africa"))[0]?.title).toBe(
