@@ -1,0 +1,34 @@
+name: Temporary Daily Morning formatter
+
+on:
+  push:
+    branches:
+      - fix/daily-morning-rss-invalid-xml-entities-20261231
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    if: ${{ !contains(github.event.head_commit.message, '[prettier-auto]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/daily-morning-rss-invalid-xml-entities-20261231
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --no-save
+      - run: bunx prettier --write src/tests/api.daily-morning-prepare.test.ts
+      - name: Commit formatted test
+        run: |
+          if git diff --quiet; then
+            echo "Already formatted"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/tests/api.daily-morning-prepare.test.ts
+          git commit -m "[prettier-auto] format Daily Morning tests"
+          git push
