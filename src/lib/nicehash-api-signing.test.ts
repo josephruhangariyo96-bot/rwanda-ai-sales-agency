@@ -14,9 +14,8 @@ describe("NiceHash REST signing primitives", () => {
   };
 
   const expectControlCharacterRejection = (override: Partial<typeof sample>) => {
-    expect(() =>
-      buildNiceHashSignaturePayload({ ...sample, ...override }),
-    ).toThrow("ASCII control characters");
+    const reject = () => buildNiceHashSignaturePayload({ ...sample, ...override });
+    expect(reject).toThrow("ASCII control characters");
   };
 
   it("matches the official NiceHash HMAC-SHA256 example", async () => {
