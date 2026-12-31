@@ -373,3 +373,25 @@ describe("Daily Morning prepare API", () => {
     expect((await prepareDailyMorningEdition(request)).status).toBe(500);
   });
 });
+
+
+describe("Daily Morning public RSS parsing", () => {
+  const rss = (title: string) =>
+    `<rss><channel><item><title>${title}</title><link>https://example.com/story</link><source>Example News</source></item></channel></rss>`;
+
+  it("decodes valid decimal and hexadecimal XML character references", () => {
+    expect(parseGoogleNewsRss(rss("Rwanda &#233;conomie &#x1F30D;"))[0]?.title).toBe(
+      "Rwanda économie 🌍",
+    );
+  });
+
+  it("preserves invalid XML code points instead of throwing or corrupting the feed", () => {
+    expect(parseGoogleNewsRss(rss("Rwanda &#0; &#xD800; update"))[0]?.title).toBe(
+      "Rwanda &#0; &#xD800; update",
+    );
+  });
+
+  it("decodes named entities after numeric references without double-decoding escaped text", () => {
+    expect(parseGoogleNewsRss(rss("R&amp;D &#38; Africa"))[0]?.title).toBe("R&D & Africa");
+  });
+});
