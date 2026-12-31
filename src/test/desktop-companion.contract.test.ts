@@ -2,7 +2,7 @@ import { validatePoolConfirmedSnapshot } from "@/lib/desktop-companion.contract"
 
 describe("pool-confirmed desktop telemetry contract", () => {
   const valid = {
-    provider: "f2pool",
+    provider: "BitFuFu",
     asset: "BTC",
     workerName: "worker-01",
     acceptedHashrate: 125.5,
@@ -14,6 +14,15 @@ describe("pool-confirmed desktop telemetry contract", () => {
 
   it("accepts a valid provider snapshot", () => {
     expect(validatePoolConfirmedSnapshot(valid)).toEqual(valid);
+  });
+
+  it("accepts snapshots only for the four retained provider identities", () => {
+    for (const provider of ["BitFuFu", "Bitdeer", "NiceHash", "Mining Rig Rentals"]) {
+      expect(validatePoolConfirmedSnapshot({ ...valid, provider }).provider).toBe(provider);
+    }
+    for (const provider of ["ViaBTC", "F2Pool", "AntPool", "f2pool", "local-estimate"]) {
+      expect(() => validatePoolConfirmedSnapshot({ ...valid, provider })).toThrow();
+    }
   });
 
   it("rejects telemetry that is not identified as provider-confirmed", () => {
