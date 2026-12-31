@@ -378,7 +378,11 @@ describe("Daily Morning prepare API", () => {
 
 describe("Daily Morning public RSS parsing", () => {
   const rss = (title: string) =>
-    `<rss><channel><item><title>${title}</title><link>https://example.com/story</link><source>Example News</source></item></channel></rss>`;
+    [
+      "<rss><channel><item><title>",
+      title,
+      "</title><link>https://example.com/story</link><source>Example News</source></item></channel></rss>",
+    ].join("");
 
   it("decodes valid decimal and hexadecimal XML character references", () => {
     expect(parseGoogleNewsRss(rss("Rwanda &#233;conomie &#x1F30D;"))[0]?.title).toBe(
