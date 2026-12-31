@@ -3,7 +3,7 @@
 -- until provider-authenticated reward and payout verification is implemented.
 begin;
 
-select plan(21);
+select plan(25);
 
 select ok(
   to_regclass('public.crypto_mining_platform_revenue') is not null,
@@ -135,8 +135,13 @@ values
  ('30000000-0000-4000-8000-000000000681','authenticated','authenticated','mining-owner-681@example.invalid',now(),now(),now()),
  ('30000000-0000-4000-8000-000000000682','authenticated','authenticated','mining-member-no-ref-682@example.invalid',now(),now(),now()),
  ('30000000-0000-4000-8000-000000000683','authenticated','authenticated','mining-member-ref-683@example.invalid',now(),now(),now()),
- ('30000000-0000-4000-8000-000000000684','authenticated','authenticated','mining-referrer-684@example.invalid',now(),now(),now())
+ ('30000000-0000-4000-8000-000000000684','authenticated','authenticated','mining-referrer-684@example.invalid',now(),now(),now()),
+ ('30000000-0000-4000-8000-000000000685','authenticated','authenticated','mining-banned-referrer-685@example.invalid',now(),now(),now()),
+ ('30000000-0000-4000-8000-000000000686','authenticated','authenticated','mining-member-inactive-ref-686@example.invalid',now(),now(),now())
 on conflict (id) do nothing;
+
+update auth.users set banned_until = now() + interval '1 day'
+where id = '30000000-0000-4000-8000-000000000685';
 
 insert into public.owner_commission_settings
   (singleton, owner_user_id, commission_rate_bps, commission_basis, active)
@@ -148,7 +153,8 @@ set owner_user_id = excluded.owner_user_id,
     active = excluded.active;
 
 insert into public.crypto_referral_codes (user_id, referral_code)
-values ('30000000-0000-4000-8000-000000000684', 'MININGREF684')
+values ('30000000-0000-4000-8000-000000000684', 'MININGREF684'),
+ ('30000000-0000-4000-8000-000000000685', 'MININGREF685')
 on conflict (user_id) do update set referral_code = excluded.referral_code;
 
 insert into public.crypto_referral_attributions
@@ -157,6 +163,10 @@ values (
   '30000000-0000-4000-8000-000000000683',
   '30000000-0000-4000-8000-000000000684',
   'MININGREF684'
+), (
+  '30000000-0000-4000-8000-000000000686',
+  '30000000-0000-4000-8000-000000000685',
+  'MININGREF685'
 );
 
 insert into public.crypto_mining_contracts (
@@ -195,6 +205,14 @@ insert into public.crypto_mining_purchase_requests (
   1, 100, 'Test Mining Contract', 'Test Provider', 'TH/s', 1,
   'active', '30000000-0000-4000-8000-000000000681', now(),
   'TEST-CONTRACT-WITH-REF', now()
+ ),
+ (
+  '40000000-0000-4000-8000-000000000686',
+  '40000000-0000-4000-8000-000000000681',
+  '30000000-0000-4000-8000-000000000686',
+  1, 100, 'Test Mining Contract', 'Test Provider', 'TH/s', 1,
+  'active', '30000000-0000-4000-8000-000000000681', now(),
+  'TEST-CONTRACT-INACTIVE-REF', now()
  );
 
 insert into public.crypto_mining_contract_payments (
@@ -211,6 +229,12 @@ insert into public.crypto_mining_contract_payments (
   '40000000-0000-4000-8000-000000000683',
   '30000000-0000-4000-8000-000000000683',
   100, 'momo', '0780000002', 'TEST-PAYMENT-WITH-REF', 'verified',
+  '30000000-0000-4000-8000-000000000681', now()
+ ),
+ (
+  '40000000-0000-4000-8000-000000000686',
+  '30000000-0000-4000-8000-000000000686',
+  100, 'momo', '0780000003', 'TEST-PAYMENT-INACTIVE-REF', 'verified',
   '30000000-0000-4000-8000-000000000681', now()
  );
 
@@ -231,6 +255,13 @@ insert into public.crypto_mining_profit_settlements (
   '30000000-0000-4000-8000-000000000683',
   'TEST-PAYOUT-WITH-REF-681', 125, 25, 15, 80,
   'https://example.invalid/with-ref-evidence',
+  '30000000-0000-4000-8000-000000000681'
+ ),
+ (
+  '40000000-0000-4000-8000-000000000686',
+  '30000000-0000-4000-8000-000000000686',
+  'TEST-PAYOUT-INACTIVE-REF-685', 125, 25, 20, 80,
+  'https://example.invalid/inactive-ref-evidence',
   '30000000-0000-4000-8000-000000000681'
  );
 
@@ -292,6 +323,36 @@ select is(
      and provider_event_id in ('TEST-PAYOUT-NO-REF-681','TEST-PAYOUT-WITH-REF-681')),
   1,
   'only the eligible-referrer settlement creates one referral commission ledger row'
+);
+
+select is(
+  (select commission_amount from public.owner_commission_ledger
+   where source_table = 'crypto_mining_profit_settlements'
+     and source_id = (select id from public.crypto_mining_profit_settlements
+                      where provider_payout_reference = 'TEST-PAYOUT-INACTIVE-REF-685')),
+  20::numeric,
+  'inactive referrer falls back to exactly 20% owner commission'
+);
+select is(
+  (select count(*)::integer from public.crypto_referral_commissions
+   where source_provider = 'crypto_harvest_hub_settlement'
+     and provider_event_id = 'TEST-PAYOUT-INACTIVE-REF-685'),
+  0,
+  'inactive referrer receives no referral commission'
+);
+select is(
+  (select member_profit_usd from public.crypto_mining_profit_settlements
+   where provider_payout_reference = 'TEST-PAYOUT-INACTIVE-REF-685'),
+  80::numeric,
+  'member with inactive referrer still receives 80% of verified net profit'
+);
+select is(
+  (select count(*)::integer from public.owner_commission_ledger
+   where source_table = 'crypto_mining_profit_settlements'
+     and source_id = (select id from public.crypto_mining_profit_settlements
+                      where provider_payout_reference = 'TEST-PAYOUT-INACTIVE-REF-685')),
+  1,
+  'inactive-referrer settlement creates exactly one owner commission row'
 );
 
 select * from finish();
