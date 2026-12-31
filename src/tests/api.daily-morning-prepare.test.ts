@@ -263,8 +263,7 @@ function makeAdmin(
       data: options.insertError ? null : { id: "draft-123" },
       error: options.insertError ?? null,
     }),
-  },
-  );
+  });
   return { admin: { from: vi.fn(() => chain) }, chain, insertedRows };
 }
 
@@ -444,9 +443,7 @@ describe("Daily Morning public RSS parsing", () => {
   it("decodes valid decimal and hexadecimal XML character references", () => {
     expect(
       parseGoogleNewsRss(rss("Rwanda &#233;conomie &#x1F30D;"))[0]?.title,
-    ).toBe(
-      "Rwanda économie 🌍",
-    );
+    ).toBe("Rwanda économie 🌍");
   });
 
   it(
@@ -454,9 +451,7 @@ describe("Daily Morning public RSS parsing", () => {
     () => {
     expect(
       parseGoogleNewsRss(rss("Rwanda &#0; &#xD800; update"))[0]?.title,
-    ).toBe(
-      "Rwanda &#0; &#xD800; update",
-    );
+    ).toBe("Rwanda &#0; &#xD800; update");
   });
 
   it("decodes named and numeric entities without double-decoding", () => {
