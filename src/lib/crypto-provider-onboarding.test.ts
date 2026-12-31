@@ -6,10 +6,12 @@ const routePath = resolve(process.cwd(), "src/routes/crypto-contracts.tsx");
 const functionsPath = resolve(process.cwd(), "src/lib/crypto-mining.functions.ts");
 const adminPath = resolve(process.cwd(), "src/routes/crypto-mining-admin.tsx");
 const ownerPanelPath = resolve(process.cwd(), "src/components/admin/OwnerPersonalMiningPanel.tsx");
+const discoveryPath = resolve(process.cwd(), "src/routes/api.crypto-opportunity-discovery.ts");
 const routeSource = readFileSync(routePath, "utf8");
 const functionsSource = readFileSync(functionsPath, "utf8");
 const adminSource = readFileSync(adminPath, "utf8");
 const ownerPanelSource = readFileSync(ownerPanelPath, "utf8");
+const discoverySource = readFileSync(discoveryPath, "utf8");
 const admin = adminSource.replace(/\s+/g, " ");
 const route = routeSource.replace(/\s+/g, " ");
 
@@ -46,6 +48,14 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(functionsSource).not.toContain("ViaBTC");
     expect(functionsSource).not.toContain("F2Pool");
     expect(functionsSource).not.toContain("AntPool");
+  });
+
+  it("keeps retired mining pools out of scheduled opportunity discovery", () => {
+    expect(discoverySource).not.toContain("ViaBTC");
+    expect(discoverySource).not.toContain("F2Pool");
+    expect(discoverySource).not.toContain("AntPool");
+    expect(discoverySource).toContain("Coinbase Developer Platform Faucets");
+    expect(discoverySource).toContain("Chainlink Official Testnet Faucets");
   });
 
   it("does not simulate mining activity", () => {
