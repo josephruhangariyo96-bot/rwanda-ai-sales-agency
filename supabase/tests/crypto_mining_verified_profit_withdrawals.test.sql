@@ -1,6 +1,6 @@
 begin;
 
-select plan(16);
+select plan(17);
 
 select ok(to_regclass('public.crypto_mining_profit_withdrawal_requests') is not null, 'mining-specific withdrawal request table exists');
 select ok(to_regclass('public.crypto_mining_profit_withdrawal_allocations') is not null, 'withdrawal source-allocation table exists');
@@ -54,5 +54,16 @@ select ok(
   'manual paid transitions fail closed; approval/rejection remain locked, idempotent and do not mutate allocated commissions'
 );
 
+select ok(
+  position('join auth.users u on u.id = a.referrer_user_id' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) > 0
+  and position('join public.crypto_referral_codes c' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) > 0
+  and position('u.email_confirmed_at is not null' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) > 0
+  and position('u.deleted_at is null' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) > 0
+  and position('u.banned_until is null or u.banned_until <= now()' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) > 0
+  and position('insert into public.owner_commission_ledger' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) = 0
+  and position('insert into public.crypto_referral_commissions' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) = 0,
+  'withdrawal attribution uses the same confirmed, active, non-self referral predicate and never allocates commissions again'
+);
+ 
 select * from finish();
 rollback;
