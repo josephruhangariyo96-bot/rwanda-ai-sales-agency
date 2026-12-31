@@ -27,7 +27,7 @@ describe("NiceHash REST signing primitives", () => {
 
   it("preserves empty separator fields required by the signing format", () => {
     const payload = new TextDecoder().decode(buildNiceHashSignaturePayload(sample));
-    expect(payload.split("\\0")).toEqual([
+    expect(payload.split("\0")).toEqual([
       sample.apiKey,
       sample.timestamp,
       sample.nonce,
@@ -56,13 +56,13 @@ describe("NiceHash REST signing primitives", () => {
   });
 
   it("rejects control characters in signed header and URL fields", () => {
-    expectControlCharacterRejection({ apiKey: "key\\u0000injected" });
-    expectControlCharacterRejection({ nonce: "nonce\\r\\ninjected" });
-    expectControlCharacterRejection({ query: "page=1\\u007f" });
-    expectControlCharacterRejection({ timestamp: "1543597115712\\nforged" });
-    expectControlCharacterRejection({ organizationId: "org\\u0000forged" });
-    expectControlCharacterRejection({ method: "GET\\r" });
-    expectControlCharacterRejection({ path: "/api\\nforged" });
+    expectControlCharacterRejection({ apiKey: "key\u0000injected" });
+    expectControlCharacterRejection({ nonce: "nonce\r\ninjected" });
+    expectControlCharacterRejection({ query: "page=1\u007f" });
+    expectControlCharacterRejection({ timestamp: "1543597115712\nforged" });
+    expectControlCharacterRejection({ organizationId: "org\u0000forged" });
+    expectControlCharacterRejection({ method: "GET\r" });
+    expectControlCharacterRejection({ path: "/api\nforged" });
   });
 
   it("rejects non-Latin-1 signed fields", () => {
