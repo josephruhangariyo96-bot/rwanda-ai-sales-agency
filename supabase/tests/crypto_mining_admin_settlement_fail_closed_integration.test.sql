@@ -1,7 +1,7 @@
 -- Execution-level regression: an authenticated administrator cannot create
 -- mining settlements from manually supplied values until provider verification exists.
 begin;
-select plan(5);
+select plan(6);
 
 do $$
 declare
@@ -56,6 +56,19 @@ select throws_ok(
   '55000',
   'Provider-authenticated mining settlement is not configured; manual profit values, references, and evidence URLs cannot credit member or commission ledgers',
   'authenticated admin cannot settle mining profit without provider-authenticated evidence'
+);
+
+select throws_ok(
+  $call$select public.admin_review_crypto_mining_profit_withdrawal(
+    '30000000-0000-4000-8000-000000000699'::uuid,
+    'paid',
+    'manual-test-payout',
+    'https://example.invalid/payout',
+    'manual test'
+  )$call$,
+  '55000',
+  'Manual payout confirmation is disabled; an authenticated provider or chain event is required',
+  'authenticated admin cannot mark a mining withdrawal paid without an authenticated payout event'
 );
 
 reset role;
