@@ -92,6 +92,20 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     }
   });
 
+  it("keeps legacy admin contract and payment workflows visibly read-only", () => {
+    expect(adminSource).toContain("Legacy contract and payment workflows are read-only");
+    expect(adminSource).toContain("Historical purchase requests");
+    expect(adminSource).toContain("Members must use their own provider accounts and pay providers directly");
+    expect(adminSource).not.toContain("Register a mining provider contract");
+    expect(adminSource).not.toContain("Save contract for review");
+    expect(adminSource).not.toContain("Verify payment");
+    expect(adminSource).not.toContain("Approve request");
+    expect(adminSource).not.toContain("Activate contract");
+    expect(adminSource).not.toContain("onCreateContract");
+    expect(adminSource).not.toContain("onPaymentReview");
+    expect(adminSource).not.toContain("onContractReview");
+  });
+
   it("discloses verified net-profit commissions", () => {
     expect(route).toContain("verified, realized net mining profit");
     expect(route).toContain("15% platform, 5% referrer and 80%");
