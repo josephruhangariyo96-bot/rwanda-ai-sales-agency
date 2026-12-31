@@ -25,21 +25,33 @@ const providers = [
     name: "BitFuFu",
     url: "https://www.bitfufu.com/",
     product: "Hosted cloud hashrate and mining services",
-    readiness: "Rwanda eligibility, member API linking and live payouts not verified.",
+    readiness: [
+      "HOLD: BitFuFu's published cloud-hashrate payout route has not been shown to meet this",
+      "platform's retained-provider policy. Do not enable it until the provider confirms in writing",
+      "that members can use a compatible direct payout route. Rwanda eligibility, member API linking",
+      "and live payouts are also unverified.",
+    ].join(" "),
+    policyUrl: "https://help.bitfufu.com/en/article/mining-pool-output-and-payment-rules-10x0ttu/",
   },
   {
     name: "Bitdeer",
     url: "https://www.bitdeer.com/",
     product: "Cloud hashrate and mining infrastructure services",
-    readiness: "Rwanda eligibility, member API linking and live payouts not verified.",
+    readiness: [
+      "Rwanda eligibility is not confirmed; Bitdeer states that restrictions can vary by product and",
+      "its restricted-person list is not exhaustive. Confirm cloud-mining access with support before",
+      "paying. Member API linking and live payouts are not verified.",
+    ].join(" "),
+    policyUrl:
+      "https://bitdeersupport.zendesk.com/hc/en-us/articles/4407184504077-Who-can-t-use-our-service-at-the-moment",
   },
   {
     name: "NiceHash",
     url: "https://www.nicehash.com/",
     product: "Hashpower marketplace and mining services",
     readiness: [
-      "Read-only API design requires member-owned credentials; production account",
-      "access and payouts are not verified. Testnet is not real mining.",
+      "KYC is mandatory for NiceHash users. Rwanda eligibility, production account",
+      "access, member API linking and payouts are not verified. Testnet is not real mining.",
     ].join(" "),
   },
   {
@@ -47,9 +59,12 @@ const providers = [
     url: "https://www.miningrigrentals.com/",
     product: "Marketplace for mining rig rentals",
     readiness: [
-      "Current reseller/renter-of-record terms conflict with the member-owned",
-      "direct-provider model; written clarification is required.",
+      "API v2 private account actions require each account's API key, secret, nonce and signature.",
+      "MRR's reseller model makes the account holder the renter of record and responsible for customer",
+      "payments and support. Confirm that each member can use an individual direct account before",
+      "enabling this provider.",
     ].join(" "),
+    policyUrl: "https://www.miningrigrentals.com/helpcenter/User-Account/123",
   },
 ];
 
@@ -118,6 +133,25 @@ function CryptoProviderDirectoryPage() {
           </p>
         </section>
 
+        <section className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 sm:p-6">
+          <h2 className="font-semibold">Rwanda regulatory checkpoint</h2>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            Rwanda Law No. 023/2026 restricts a legal entity from operating a virtual-asset mining
+            facility without authorization from the competent regulator in collaboration with
+            relevant authorities. The agency therefore does not operate or pool member mining
+            facilities. Obtain written regulatory guidance before enabling hosted mining, marketing
+            or any agency-operated mining service.
+          </p>
+          <a
+            className="mt-3 inline-flex items-center gap-2 text-sm text-primary underline"
+            href="https://www.cma.rw/fileadmin/user_upload/law_regulating_virtual_asset_business.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Read Rwanda virtual-asset law <ExternalLink className="size-4" />
+          </a>
+        </section>
+
         <section className="space-y-4">
           <div>
             <h2 className="text-2xl font-bold">Official provider websites</h2>
@@ -140,14 +174,28 @@ function CryptoProviderDirectoryPage() {
                     Candidate only
                   </span>
                 </div>
-                <a
-                  className="mt-5 inline-flex items-center gap-2 text-sm text-primary underline"
-                  href={provider.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Visit official provider <ExternalLink className="size-4" />
-                </a>
+                <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
+                  <a
+                    className="inline-flex items-center gap-2 text-sm text-primary underline"
+                    href={provider.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Visit official provider <ExternalLink className="size-4" />
+                  </a>
+                  {"policyUrl" in provider ? (
+                    <a
+                      className={
+                        "inline-flex items-center gap-2 text-sm text-muted-foreground underline"
+                      }
+                      href={provider.policyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Read provider policy <ExternalLink className="size-4" />
+                    </a>
+                  ) : null}
+                </div>
               </article>
             ))}
           </div>
