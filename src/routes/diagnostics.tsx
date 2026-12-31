@@ -1,9 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { AlertCircle, CheckCircle2, LoaderCircle, RefreshCw, Wifi, WifiOff } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  LoaderCircle,
+  RefreshCw,
+  Wifi,
+  WifiOff,
+} from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { pageHead } from "@/lib/seo";
 
 type CheckState = "checking" | "ok" | "failed" | "unknown";
@@ -97,7 +110,10 @@ function DiagnosticsPage() {
   useEffect(() => {
     void runChecks();
     const updateNetwork = () =>
-      setResults((current) => ({ ...current, network: navigator.onLine ? "ok" : "failed" }));
+      setResults((current) => ({
+        ...current,
+        network: navigator.onLine ? "ok" : "failed",
+      }));
     window.addEventListener("online", updateNetwork);
     window.addEventListener("offline", updateNetwork);
     return () => {
@@ -181,7 +197,8 @@ function DiagnosticsPage() {
               failure.
             </p>
             <p className="rounded-lg bg-muted p-3 text-foreground">
-              This page does not change DNS settings, contact the mobile carrier, or claim that the website is reachable from every network.
+              This page does not change DNS settings, contact the mobile carrier, or claim that
+              the website is reachable from every network.
             </p>
           </CardContent>
         </Card>
