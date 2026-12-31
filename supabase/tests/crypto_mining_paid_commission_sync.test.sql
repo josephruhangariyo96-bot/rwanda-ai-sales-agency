@@ -1,5 +1,5 @@
 begin;
-select plan(9);
+select plan(10);
 
 select ok(
   to_regprocedure('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)') is not null,
@@ -42,6 +42,11 @@ select ok(
 select ok(
   position('settlement_commissions_unchanged' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
   'audit metadata explicitly records that settlement commissions remain unchanged'
+);
+
+select ok(
+  position('admins cannot review their own mining withdrawal requests' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
+  'admin self-review remains blocked in the final post-migration override'
 );
 
 select * from finish();
