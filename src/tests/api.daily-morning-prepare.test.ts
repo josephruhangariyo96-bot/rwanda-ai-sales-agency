@@ -235,9 +235,7 @@ const { getAdminMock } = vi.hoisted(() => ({
 
 vi.mock("@/lib/public.server", () => ({ getAdmin: getAdminMock }));
 
-import {
-  prepareDailyMorningEdition,
-} from "../routes/api.daily-morning-prepare";
+import { prepareDailyMorningEdition } from "../routes/api.daily-morning-prepare";
 
 function makeAdmin(
   options: {
