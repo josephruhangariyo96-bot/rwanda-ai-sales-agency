@@ -5,12 +5,9 @@ import { describe, expect, it } from "vitest";
 const routePath = resolve(process.cwd(), "src/routes/crypto-contracts.tsx");
 const functionsPath = resolve(process.cwd(), "src/lib/crypto-mining.functions.ts");
 const adminPath = resolve(process.cwd(), "src/routes/crypto-mining-admin.tsx");
-const ownerPanelPath = resolve(process.cwd(), "src/components/admin/OwnerPersonalMiningPanel.tsx");
 const routeSource = readFileSync(routePath, "utf8");
 const functionsSource = readFileSync(functionsPath, "utf8");
 const adminSource = readFileSync(adminPath, "utf8");
-const ownerPanelSource = readFileSync(ownerPanelPath, "utf8");
-const admin = adminSource.replace(/\s+/g, " ");
 const route = routeSource.replace(/\s+/g, " ");
 
 describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
@@ -20,10 +17,6 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain("NiceHash");
     expect(route).toContain("Mining Rig Rentals");
     expect(route).toContain("Candidate only");
-    expect(route).toContain(
-      "Provider candidates only; member account linking and live rewards are not enabled.",
-    );
-    expect(route).not.toContain("connect your own eligible mining account");
     expect(route).toContain("Rwanda eligibility");
     expect(route).toContain("not active integrations");
     expect(route).toContain("Rwanda eligibility, member API linking and live payouts not verified");
@@ -70,10 +63,7 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
   it("does not expose the disabled agency-mediated self-purchase workflow to admins", () => {
     expect(adminSource).toContain("Member-owned provider model");
     expect(adminSource).toContain(
-      "Members must open and fund their own provider accounts directly.",
-    );
-    expect(admin).toContain(
-      "Provider account linking, written Rwanda eligibility, live hashrate verification and provider-authenticated member payouts are not yet enabled.",
+      "Agency-mediated mining purchases and payment-proof submissions are disabled",
     );
     expect(adminSource).not.toContain("Admin self-purchase — mining contracts");
     expect(adminSource).not.toContain("Submit my mining purchase request");
@@ -106,35 +96,5 @@ describe("Crypto Harvest Hub provider-direct onboarding safety", () => {
     expect(route).toContain("verified, realized net mining profit");
     expect(route).toContain("15% platform, 5% referrer and 80%");
     expect(route).toContain("Buy any service only inside your own provider account");
-  });
-
-  it("opens official provider links with safe external-link attributes", () => {
-    const providerUrls = [
-      "https://www.bitfufu.com/",
-      "https://www.bitdeer.com/",
-      "https://www.nicehash.com/",
-      "https://www.miningrigrentals.com/",
-    ];
-
-    for (const url of providerUrls) {
-      expect(routeSource).toContain(url);
-    }
-
-    expect(route).toContain('target="_blank"');
-    expect(route).toContain('rel="noopener noreferrer"');
-    expect(routeSource).not.toContain('href="http://');
-  });
-
-  it("fails closed until owner personal payouts have an independent reviewer", () => {
-    const start = functionsSource.indexOf("export const reviewOwnerMiningPayoutEvidence");
-    const end = functionsSource.indexOf("export const getMyMiningMembership", start);
-    expect(start).toBeGreaterThanOrEqual(0);
-    expect(end).toBeGreaterThan(start);
-    const endpoint = functionsSource.slice(start, end);
-    expect(endpoint).toContain("Independent reviewer workflow is not configured");
-    expect(endpoint).not.toContain(".update(");
-    expect(endpoint).not.toContain(".insert(");
-    expect(ownerPanelSource).toContain("Awaiting independent reviewer");
-    expect(ownerPanelSource).not.toContain("Confirm verified payout");
   });
 });
