@@ -18,13 +18,22 @@ select ok(
   and position('insert into public.owner_commission_ledger' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) = 0
   and position('insert into public.crypto_referral_commissions' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) = 0
   and position('update public.owner_commission_ledger' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) = 0
-  and position('update public.crypto_referral_commissions' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) = 0,
-  'withdrawal reserves the persisted member share and contains no commission ledger writes'
+  and position('update public.crypto_referral_commissions' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) = 0
+  and position('0.20' in lower(pg_get_functiondef('public.capture_crypto_mining_profit_owner_commission()'::regprocedure))) > 0
+  and position('0.15' in lower(pg_get_functiondef('public.capture_crypto_mining_profit_owner_commission()'::regprocedure))) > 0
+  and position('0.05' in lower(pg_get_functiondef('public.capture_crypto_mining_profit_owner_commission()'::regprocedure))) > 0
+  and position('v_expected_member := round(new.net_profit_usd - v_expected_owner - v_expected_referral, 8)' in lower(pg_get_functiondef('public.capture_crypto_mining_profit_owner_commission()'::regprocedure))) > 0,
+  'withdrawal reserves the persisted member share; settlement trigger preserves 20/80 without referrer and 15/5/80 with referrer'
 );
 select ok(
   position('crypto_mining_profit_settlements' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) > 0
-  and position('member_profit_usd' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) > 0,
-  'withdrawal is sourced from the member allocation persisted at settlement, not referral presence at withdrawal time'
+  and position('member_profit_usd' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) > 0
+  and position('crypto_referral_attributions' in lower(pg_get_functiondef('public.capture_crypto_mining_profit_owner_commission()'::regprocedure))) > 0
+  and position('crypto_referral_codes' in lower(pg_get_functiondef('public.capture_crypto_mining_profit_owner_commission()'::regprocedure))) > 0
+  and position('email_confirmed_at is not null' in lower(pg_get_functiondef('public.capture_crypto_mining_profit_owner_commission()'::regprocedure))) > 0
+  and position('deleted_at is null' in lower(pg_get_functiondef('public.capture_crypto_mining_profit_owner_commission()'::regprocedure))) > 0
+  and position('banned_until is null or u.banned_until <= now()' in lower(pg_get_functiondef('public.capture_crypto_mining_profit_owner_commission()'::regprocedure))) > 0,
+  'withdrawal uses the settled member allocation; commission attribution requires a valid, confirmed, active referrer'
 );
 select ok(position('wallet_conversion_quotes' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0 and position('valid_until' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0, 'withdrawal requires a live USD conversion quote and stores its snapshot');
 select ok(
@@ -37,8 +46,12 @@ select ok(
   and position('update public.owner_commission_ledger' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0
   and position('update public.crypto_referral_commissions' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0
   and position('delete from public.owner_commission_ledger' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0
-  and position('delete from public.crypto_referral_commissions' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0,
-  'manual paid transitions fail closed and withdrawal rejection contains no commission ledger mutations'
+  and position('delete from public.crypto_referral_commissions' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) = 0
+  and position('for update' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  and position('idempotent_replay' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  and position('only pending mining withdrawals can be approved' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0
+  and position('only pending or approved mining withdrawals can be rejected' in lower(pg_get_functiondef('public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure))) > 0,
+  'manual paid transitions fail closed; approval/rejection remain locked, idempotent and do not mutate allocated commissions'
 );
 
 select * from finish();
