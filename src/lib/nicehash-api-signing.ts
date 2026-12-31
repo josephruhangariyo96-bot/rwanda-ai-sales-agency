@@ -52,6 +52,7 @@ function joinWithNullSeparators(fields: Uint8Array[]): Uint8Array {
  * The body, when present, is appended as raw bytes after one NUL separator.
  */
 export function buildNiceHashSignaturePayload(input: NiceHashSigningInput): Uint8Array {
+  const query = input.query ?? "";
   const required: Array<[string, string]> = [
     ["API key", input.apiKey],
     ["timestamp", input.timestamp],
@@ -60,6 +61,18 @@ export function buildNiceHashSignaturePayload(input: NiceHashSigningInput): Uint
     ["method", input.method],
     ["path", input.path],
   ];
+
+  // Reject control characters before whitespace, method, or URL validation so
+  // every signed field receives the same unambiguous security check.
+  for (const [field, value] of [...required, ["query", query]]) {
+    for (let index = 0; index < value.length; index += 1) {
+      const code = value.charCodeAt(index);
+      if (code < 0x20 || code === 0x7f) {
+        throw new Error(`NiceHash ${field} must not contain ASCII control characters.`);
+      }
+    }
+  }
+
   for (const [field, value] of required) {
     if (!value || value.trim() !== value) {
       throw new Error(`NiceHash ${field} is required and must not contain surrounding whitespace.`);
@@ -73,7 +86,6 @@ export function buildNiceHashSignaturePayload(input: NiceHashSigningInput): Uint
     throw new Error("NiceHash path must start with / and must not include a query string.");
   }
 
-  const query = input.query ?? "";
   if (query.startsWith("?") || query.includes("#")) {
     throw new Error("NiceHash query must omit the leading ? and URL fragment.");
   }
