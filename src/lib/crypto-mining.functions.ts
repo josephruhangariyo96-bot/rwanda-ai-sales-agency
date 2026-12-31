@@ -511,10 +511,46 @@ export const reviewOwnerMiningPayoutEvidence = createServerFn({ method: "POST" }
       })
       .parse(value),
   )
-  .handler(async () => {
-    throw new Error(
-      "Independent reviewer workflow is not configured. Personal payout evidence remains pending and cannot be self-confirmed.",
-    );
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context);
+    // Confirmation requires a blockchain transaction hash and HTTPS evidence URL,
+    // enforced both here and by the database constraint. The authenticated client
+    // is additionally constrained by the admin-owner RLS policy.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = context.supabase as any;
+    const { data: existing, error: lookupError } = await db
+      .from("owner_mining_payouts")
+      .select("id,transaction_hash,evidence_url,status")
+      .eq("id", data.id)
+      .eq("owner_user_id", context.userId)
+      .maybeSingle();
+    if (lookupError || !existing || existing.status !== "pending_evidence") {
+      throw new Error("This personal payout is missing, or has already been reviewed.");
+    }
+    if (
+      data.status === "confirmed" &&
+      (typeof existing.transaction_hash !== "string" ||
+        existing.transaction_hash.trim().length < 12 ||
+        typeof existing.evidence_url !== "string" ||
+        !existing.evidence_url.startsWith("https://"))
+    ) {
+      throw new Error("A valid transaction hash and HTTPS provider evidence URL are required.");
+    }
+    const { data: updated, error } = await db
+      .from("owner_mining_payouts")
+      .update({
+        status: data.status,
+        confirmed_at: data.status === "confirmed" ? new Date().toISOString() : null,
+      })
+      .eq("id", data.id)
+      .eq("owner_user_id", context.userId)
+      .eq("status", "pending_evidence")
+      .select("id")
+      .maybeSingle();
+    if (error || !updated) {
+      throw new Error("Personal payout review could not be saved. Refresh and check its status.");
+    }
+    return { ok: true, status: data.status };
   });
 
 export const getMyMiningMembership = createServerFn({ method: "GET" })
