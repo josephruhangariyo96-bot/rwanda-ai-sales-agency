@@ -139,7 +139,7 @@ function DiagnosticsPage() {
               status={results.https}
               detail={`Current page protocol: ${
                 typeof window === "undefined" ? "unknown" : window.location.protocol
-              }` }
+              }`}
             />
             <StatusRow
               label="Website response"
