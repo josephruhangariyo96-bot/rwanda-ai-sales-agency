@@ -67,7 +67,7 @@ select throws_ok(
     'manual test'
   )$call$,
   '55000',
-  'Manual payout confirmation is disabled; an authenticated provider or chain event is required',
+  'Manual payout confirmation is disabled pending authenticated provider or chain evidence',
   'authenticated admin cannot mark a mining withdrawal paid without an authenticated payout event'
 );
 
