@@ -133,6 +133,25 @@ function CryptoProviderDirectoryPage() {
           </p>
         </section>
 
+        <section className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 sm:p-6">
+          <h2 className="font-semibold">Rwanda regulatory checkpoint</h2>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            Rwanda Law No. 023/2026 restricts a legal entity from operating a virtual-asset mining
+            facility without authorization from the competent regulator in collaboration with
+            relevant authorities. The agency therefore does not operate or pool member mining
+            facilities. Obtain written regulatory guidance before enabling hosted mining, marketing
+            or any agency-operated mining service.
+          </p>
+          <a
+            className="mt-3 inline-flex items-center gap-2 text-sm text-primary underline"
+            href="https://www.cma.rw/fileadmin/user_upload/law_regulating_virtual_asset_business.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Read Rwanda virtual-asset law <ExternalLink className="size-4" />
+          </a>
+        </section>
+
         <section className="space-y-4">
           <div>
             <h2 className="text-2xl font-bold">Official provider websites</h2>
