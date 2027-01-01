@@ -51,7 +51,9 @@ const NICEHASH_FORBIDDEN_PERMISSIONS = new Set(["WIFU", "VHOR", "MARI"]);
 export function assertNiceHashReadOnlyPermissions(
   permissions: readonly string[],
 ): void {
-  const normalized = permissions.map((permission) => permission.trim().toUpperCase());
+  const normalized = permissions.map(
+    (permission) => permission.trim().toUpperCase(),
+  );
   if (
     normalized.length === 0 ||
     !normalized.includes(NICEHASH_ALLOWED_PERMISSION) ||
@@ -61,7 +63,9 @@ export function assertNiceHashReadOnlyPermissions(
         NICEHASH_FORBIDDEN_PERMISSIONS.has(permission),
     )
   ) {
-    throw new Error("NiceHash API key must have only the VMDS read-only mining-data permission.");
+    throw new Error(
+      "NiceHash API key must have only the VMDS read-only mining-data permission.",
+    );
   }
 }
 
