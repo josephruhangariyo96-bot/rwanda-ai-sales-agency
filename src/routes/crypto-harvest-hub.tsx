@@ -293,8 +293,7 @@ function CryptoHarvestLanding() {
             Crypto Harvest Hub
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
-            Ahantu hamwe ho gukoresha telefoni ucunga mining rentals, contracts, amahirwe ya free,
-            airdrops, testnets na learn-and-earn.
+            Ahantu hamwe ho gusanga amakuru ya mining providers, amahirwe ya free, airdrops, testnets na learn-and-earn. Provider linking na mining payouts ntibirafungurwa muri platform.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild>
@@ -395,18 +394,15 @@ function CryptoHarvestLanding() {
           </p>
           <h2 className="mt-2 text-2xl font-bold">Mining Power & Equipment Rentals</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Abanyamuryango bazajya bakodesha mining power cyangwa ibikoresho ku gihe cy'amasezerano
-            cyagenzuwe. Rental offer izerekana provider, algorithm, hashrate, igihe, igiciro, fees,
-            payout threshold, ibihugu yemera n'ibimenyetso by'ibikorwa.
+            Abanyamuryango bashobora gusoma amakuru ya providers no kugenzura eligibility n'amasezerano yabo. Nta mining power rental cyangwa contract purchase ikorwa muri platform kugeza provider integration, legal eligibility n'ibimenyetso bya rewards byemejwe.
           </p>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             <li>• Rental plans z'igihe gitandukanye n'ubunini bwa hashrate.</li>
-            <li>• Gukoresha no gukurikirana byose ukoresheje telefone.</li>
+            <li>• Kureba provider information ukoresheje telefone; ibi ntibitangiza mining.</li>
             <li>• Admin agenzura provider, contract, payment na payout evidence.</li>
           </ul>
           <p className="mt-5 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-xs leading-5 text-muted-foreground">
-            Rental catalogue izafungurwa gusa iyo provider, amasezerano, ibiciro n'ibimenyetso
-            byagenzuwe. Nta rental iriho ubu yemejwe; ntukohereze amafaranga ku muntu ku giti cye.
+            Provider directory ni amakuru gusa. Member account linking, rental orders, mining telemetry na payouts birafunze. Ntukohereze amafaranga ku muntu ku giti cye cyangwa ngo ufate ko iyi platform yemeje rental.
           </p>
           <Button asChild className="mt-4" variant="outline">
             <Link to="/crypto-contracts">
