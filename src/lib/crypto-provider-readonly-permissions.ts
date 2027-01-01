@@ -51,8 +51,8 @@ const NICEHASH_FORBIDDEN_PERMISSIONS = new Set(["WIFU", "VHOR", "MARI"]);
 export function assertNiceHashReadOnlyPermissions(
   permissions: readonly string[],
 ): void {
-  const normalized = permissions.map(
-    (permission) => permission.trim().toUpperCase(),
+  const normalized = permissions.map((permission) =>
+    permission.trim().toUpperCase(),
   );
   if (
     normalized.length === 0 ||
