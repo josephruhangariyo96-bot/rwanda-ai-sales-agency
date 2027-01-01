@@ -12,6 +12,10 @@ describe("Crypto Harvest Hub provider allowlist", () => {
     expect(new Set(MINING_PROVIDER_ALLOWLIST).size).toBe(4);
   });
 
+  it("is immutable at runtime", () => {
+    expect(Object.isFrozen(MINING_PROVIDER_ALLOWLIST)).toBe(true);
+  });
+
   it("does not re-enable retired providers", () => {
     expect(MINING_PROVIDER_ALLOWLIST).not.toContain("ViaBTC");
     expect(MINING_PROVIDER_ALLOWLIST).not.toContain("F2Pool");
