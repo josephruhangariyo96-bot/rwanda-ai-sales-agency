@@ -248,8 +248,7 @@ begin
   values (
     v_owner, 'crypto_harvest_hub',
     'crypto_mining_profit_withdrawal_requests', v_request_id, v_member,
-    p_source_profit_usd, p_source_profit_usd, 1500,
-    v_platform_amount,
+    p_source_profit_usd, p_source_profit_usd,
     case when v_referrer is null then 2000 else 1500 end,
     v_platform_amount, 'USD', 'pending',
     jsonb_build_object(
