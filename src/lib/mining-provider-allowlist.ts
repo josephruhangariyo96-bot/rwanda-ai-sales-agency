@@ -5,9 +5,9 @@
  * listed here. Account authentication, read-only permissions, reward verification,
  * Rwanda eligibility and legal clearance are separate release gates.
  */
-export const MINING_PROVIDER_ALLOWLIST = [
+export const MINING_PROVIDER_ALLOWLIST = Object.freeze([
   "BitFuFu",
   "Bitdeer",
   "NiceHash",
   "Mining Rig Rentals",
-] as const;
+] as const);
