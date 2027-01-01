@@ -33,7 +33,7 @@ export const MINING_PROVIDER_READINESS: Record<
   },
   NiceHash: {
     state: "not_connected",
-    reason: "No member-owned provider account is connected; read-only permission checks are preflight only.",
+    reason: "Member account is not linked; permission checks are preflight only.",
   },
   "Mining Rig Rentals": {
     state: "unavailable",
