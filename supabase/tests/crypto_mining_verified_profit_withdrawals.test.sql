@@ -1,6 +1,6 @@
 begin;
 
-select plan(16);
+select plan(18);
 
 select ok(
   to_regclass('public.crypto_mining_profit_withdrawal_requests') is not null,
@@ -64,13 +64,15 @@ select ok(
 select ok(
   position('0.05' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0
   and position('0.15' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0
+  and position('0.20' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0
   and position('0.80' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0,
-  'withdrawal split is explicitly 5% referral, 15% platform and 80% member'
+  'withdrawal split supports no-referrer 20/80 and referrer 15/5/80 allocations'
 );
 select ok(
   position('crypto_referral_attributions' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0
-  and position('owner_commission_settings' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0,
-  'withdrawal requires a valid referral attribution and configured platform owner'
+  and position('owner_commission_settings' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0
+  and position('v_referrer is null' in lower(pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure))) > 0,
+  'referral attribution is optional while platform owner configuration remains required'
 );
 select ok(
   position('wallet_conversion_quotes' in pg_get_functiondef('public.crypto_mining_submit_profit_withdrawal(uuid,numeric,text,text,text,uuid)'::regprocedure)) > 0
@@ -88,5 +90,19 @@ select ok(
   'rejection reverses pending commissions and payout completion requires evidence'
 );
 
+select ok(
+  (select is_nullable = 'YES' from information_schema.columns
+   where table_schema='public' and table_name='crypto_mining_profit_withdrawal_requests'
+     and column_name='referrer_user_id'),
+  'withdrawal request schema permits a missing referrer'
+);
+select ok(
+  position('referrer_user_id is null' in lower(pg_get_constraintdef((
+    select oid from pg_constraint
+    where conrelid='public.crypto_mining_profit_withdrawal_requests'::regclass
+      and conname='crypto_mining_profit_withdrawal_split_check'
+  )))) > 0,
+  'split constraint validates the no-referrer owner 20/member 80 case'
+);
 select * from finish();
 rollback;
