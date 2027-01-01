@@ -35,6 +35,13 @@ const initialDiagnostics: Diagnostics = {
   checkedAt: null,
 };
 
+const statusIcons = {
+  ok: CheckCircle2,
+  failed: AlertCircle,
+  checking: LoaderCircle,
+  unknown: AlertCircle,
+};
+
 function StatusRow({
   label,
   status,
@@ -44,13 +51,7 @@ function StatusRow({
   status: CheckState;
   detail: string;
 }) {
-  const iconByStatus: Record<CheckState, typeof AlertCircle> = {
-    ok: CheckCircle2,
-    failed: AlertCircle,
-    checking: LoaderCircle,
-    unknown: AlertCircle,
-  };
-  const Icon = iconByStatus[status];
+  const Icon = statusIcons[status];
   const iconClassName = [
     "mt-0.5 size-5 shrink-0",
     status === "ok"
@@ -82,10 +83,7 @@ function DiagnosticsPage() {
 
   const runChecks = useCallback(async () => {
     setResults({
-      network:
-        typeof navigator !== "undefined" && navigator.onLine
-          ? "ok"
-          : "failed",
+      network: navigator.onLine ? "ok" : "failed",
       https: window.location.protocol === "https:" ? "ok" : "failed",
       app: "checking",
       checkedAt: null,
@@ -95,12 +93,16 @@ function DiagnosticsPage() {
     const timeout = window.setTimeout(() => controller.abort(), 8000);
 
     try {
-      const response = await fetch(`/favicon.ico?network-check=${Date.now()}`, {
-        method: "HEAD",
-        cache: "no-store",
-        credentials: "omit",
-        signal: controller.signal,
-      });
+      const response = await fetch(
+        `/favicon.ico?network-check=${Date.now()}`,
+        {
+          method: "HEAD",
+          cache: "no-store",
+          credentials: "omit",
+          signal: controller.signal,
+        },
+      );
+
       setResults((current) => ({
         ...current,
         app: response.ok ? "ok" : "failed",
@@ -119,18 +121,28 @@ function DiagnosticsPage() {
 
   useEffect(() => {
     void runChecks();
-    const updateNetwork = () =>
+
+    const updateNetwork = () => {
       setResults((current) => ({
         ...current,
         network: navigator.onLine ? "ok" : "failed",
       }));
+    };
+
     window.addEventListener("online", updateNetwork);
     window.addEventListener("offline", updateNetwork);
+
     return () => {
       window.removeEventListener("online", updateNetwork);
       window.removeEventListener("offline", updateNetwork);
     };
   }, [runChecks]);
+
+  const protocol =
+    typeof window === "undefined" ? "unknown" : window.location.protocol;
+  const checkedAt = results.checkedAt
+    ? `Last checked: ${new Date(results.checkedAt).toLocaleString()}`
+    : "Checking…";
 
   return (
     <>
@@ -150,8 +162,8 @@ function DiagnosticsPage() {
               Connection checks
             </CardTitle>
             <CardDescription>
-              These checks run in your browser and do not collect passwords, tokens, or personal
-              data.
+              These checks run in your browser and do not collect passwords,
+              tokens, or personal data.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -163,9 +175,7 @@ function DiagnosticsPage() {
             <StatusRow
               label="Secure HTTPS"
               status={results.https}
-              detail={`Current page protocol: ${
-                typeof window === "undefined" ? "unknown" : window.location.protocol
-              }`}
+              detail={`Current page protocol: ${protocol}`}
             />
             <StatusRow
               label="Website response"
@@ -173,15 +183,15 @@ function DiagnosticsPage() {
               detail="A lightweight request to this website's public favicon endpoint."
             />
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <Button onClick={() => void runChecks()} variant="outline" className="gap-2">
+              <Button
+                onClick={() => void runChecks()}
+                variant="outline"
+                className="gap-2"
+              >
                 <RefreshCw className="size-4" />
                 Run checks again
               </Button>
-              <p className="text-xs text-muted-foreground">
-                {results.checkedAt
-                  ? `Last checked: ${new Date(results.checkedAt).toLocaleString()}`
-                  : "Checking…"}
-              </p>
+              <p className="text-xs text-muted-foreground">{checkedAt}</p>
             </div>
           </CardContent>
         </Card>
@@ -190,25 +200,32 @@ function DiagnosticsPage() {
           <CardHeader>
             <CardTitle>When the site does not open on mobile data</CardTitle>
             <CardDescription>
-              A DNS failure happens before this page can load, so this page cannot test or repair
-              a carrier's DNS resolver.
+              A DNS failure happens before this page can load, so this page
+              cannot test or repair a carrier's DNS resolver.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 text-sm text-muted-foreground">
-            <p>1. Try the same address on Wi-Fi and mobile data, then compare the result.</p>
-            <p>2. If available, try another trusted network or DNS resolver on your device.</p>
             <p>
-              3. Record the network name, approximate time, and exact browser error. Do not
-              share passwords or authentication codes.
+              1. Try the same address on Wi-Fi and mobile data, then compare
+              the result.
             </p>
             <p>
-              4. If this diagnostics page opens but a feature fails, report the page name and
-              the error shown; that is an application/API issue rather than a pre-load DNS
-              failure.
+              2. If available, try another trusted network or DNS resolver on
+              your device.
+            </p>
+            <p>
+              3. Record the network name, approximate time, and exact browser
+              error. Do not share passwords or authentication codes.
+            </p>
+            <p>
+              4. If this diagnostics page opens but a feature fails, report the
+              page name and the error shown; that is an application/API issue
+              rather than a pre-load DNS failure.
             </p>
             <p className="rounded-lg bg-muted p-3 text-foreground">
-              This page does not change DNS settings, contact the mobile carrier, or claim that
-              the website is reachable from every network.
+              This page does not change DNS settings, contact the mobile
+              carrier, or claim that the website is reachable from every
+              network.
             </p>
           </CardContent>
         </Card>
