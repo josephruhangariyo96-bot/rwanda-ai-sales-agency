@@ -15,6 +15,8 @@ describe("member-owned mining provider read-only permission guards", () => {
 
   it("accepts only the NiceHash VMDS permission", () => {
     expect(() => assertNiceHashReadOnlyPermissions(["VMDS"])).not.toThrow();
+    expect(() => assertNiceHashReadOnlyPermissions([" vmds "])).not.toThrow();
+    expect(() => assertNiceHashReadOnlyPermissions(["   "])).toThrow();
     expect(() => assertNiceHashReadOnlyPermissions(["VMDS", "WIFU"])).toThrow();
     expect(() => assertNiceHashReadOnlyPermissions(["VMDS", "VHOR"])).toThrow();
     expect(() => assertNiceHashReadOnlyPermissions(["VMDS", "MARI"])).toThrow();
