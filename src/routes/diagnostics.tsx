@@ -159,7 +159,7 @@ function DiagnosticsPage() {
             <StatusRow
               label="Device network"
               status={results.network}
-              detail="Uses the browser's online/offline signal. This does not guarantee internet access."
+              detail="Browser online/offline signal; internet access is not guaranteed."
             />
             <StatusRow
               label="Secure HTTPS"
@@ -222,7 +222,7 @@ export const Route = createFileRoute("/diagnostics")({
   head: () =>
     pageHead(
       "Network diagnostics",
-      "Check your device connection and Rwanda AI Sales Agency website response, with guidance for mobile-network DNS errors.",
+      "Check your device connection and website response; troubleshoot mobile DNS errors.",
       { path: "/diagnostics", noindex: true },
     ),
   component: DiagnosticsPage,
