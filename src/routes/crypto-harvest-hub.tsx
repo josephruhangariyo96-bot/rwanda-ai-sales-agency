@@ -294,7 +294,8 @@ function CryptoHarvestLanding() {
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
             Ahantu hamwe ho gusanga amakuru ya providers, free opportunities, airdrops,
-            testnets na learn-and-earn. Provider linking na payouts ntibirafungurwa muri platform.
+            testnets na learn-and-earn. Provider linking na payouts ntibirafungurwa muri
+            platform.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild>
@@ -404,8 +405,8 @@ function CryptoHarvestLanding() {
             <li>• Admin agenzura provider, contract, payment na payout evidence.</li>
           </ul>
           <p className="mt-5 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-xs leading-5 text-muted-foreground">
-            Provider directory ni amakuru gusa. Account linking, rental orders, telemetry na payouts
-            birafunze. Ntukohereze amafaranga ku muntu utazwi.
+            Provider directory ni amakuru gusa. Account linking, rental orders, telemetry
+            na payouts birafunze. Ntukohereze amafaranga ku muntu utazwi.
           </p>
           <Button asChild className="mt-4" variant="outline">
             <Link to="/crypto-contracts">
