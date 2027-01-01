@@ -53,7 +53,7 @@ export function assertNiceHashReadOnlyPermissions(
 ): void {
   const normalized = permissions.map((permission) => {
     return permission.trim().toUpperCase();
-  });
+  },);
   if (
     normalized.length === 0 ||
     !normalized.includes(NICEHASH_ALLOWED_PERMISSION) ||
