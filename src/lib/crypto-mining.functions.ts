@@ -5,13 +5,9 @@ import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseFunctionAuth } from "@/lib/supabase-function-auth";
 import { assertModuleAccess } from "@/lib/module-access";
 import { publicClient } from "@/lib/public.server";
+import { MINING_PROVIDER_ALLOWLIST } from "@/lib/mining-provider-allowlist";
 
-export const MINING_PROVIDER_ALLOWLIST = [
-  "BitFuFu",
-  "Bitdeer",
-  "NiceHash",
-  "Mining Rig Rentals",
-] as const;
+export { MINING_PROVIDER_ALLOWLIST } from "@/lib/mining-provider-allowlist";
 
 type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 async function assertAdmin(ctx: Ctx) {
