@@ -32,8 +32,8 @@ export const MINING_PROVIDER_READINESS: Record<
     reason: "A supported member-authenticated mining API contract is not confirmed.",
   },
   NiceHash: {
-    state: "connected_unverified",
-    reason: "A read-only mining-data permission may be tested; no connector is enabled.",
+    state: "not_connected",
+    reason: "No member-owned provider account is connected; read-only permission checks are preflight only.",
   },
   "Mining Rig Rentals": {
     state: "unavailable",
