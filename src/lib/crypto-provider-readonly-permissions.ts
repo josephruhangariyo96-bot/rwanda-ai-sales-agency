@@ -37,7 +37,7 @@ export const MINING_PROVIDER_READINESS: Record<
   },
   "Mining Rig Rentals": {
     state: "unavailable",
-    reason: "Read-only-only API key permissions require provider confirmation.",
+    reason: "A member-owned read-only API connector is not implemented.",
   },
 };
 
@@ -70,22 +70,22 @@ export function assertNiceHashReadOnlyPermissions(
 }
 
 /**
- * Mining Rig Rentals exposes permission flags as "yes"/"no" strings on its
- * identity endpoint. Reject any spend/control capability; missing or unknown
- * values are not proof that a key is safe.
+ * MRR API V2 documents "read", "yes", and "no" permission values.
+ * Require read access to rigs for telemetry, and explicitly deny any ability
+ * to withdraw or rent. Unknown values fail closed.
  */
 export function assertMiningRigRentalsReadOnlyPermissions(permissions: {
   withdraw: "yes" | "no";
   rent: "yes" | "no";
-  rigs: "yes" | "no";
+  rigs: "yes" | "read" | "no";
 }): void {
   if (
     permissions.withdraw !== "no" ||
     permissions.rent !== "no" ||
-    permissions.rigs !== "no"
+    permissions.rigs !== "read"
   ) {
     throw new Error(
-      "Mining Rig Rentals API key must explicitly disable withdraw, rent, and rigs permissions.",
+      "Mining Rig Rentals API key must allow read-only rigs access and disable withdraw and rent.",
     );
   }
 }
