@@ -22,35 +22,42 @@ describe("member-owned mining provider read-only permission guards", () => {
     expect(() => assertNiceHashReadOnlyPermissions([])).toThrow();
   });
 
-  it("accepts Mining Rig Rentals keys only when every spend/control flag is explicitly false", () => {
+  it("accepts Mining Rig Rentals keys only when every spend/control flag is explicitly no", () => {
     expect(() =>
       assertMiningRigRentalsReadOnlyPermissions({
-        withdraw: false,
-        rent: false,
-        rigs: false,
+        withdraw: "no",
+        rent: "no",
+        rigs: "no",
       }),
     ).not.toThrow();
 
     expect(() =>
       assertMiningRigRentalsReadOnlyPermissions({
-        withdraw: true,
-        rent: false,
-        rigs: false,
+        withdraw: "yes",
+        rent: "no",
+        rigs: "no",
       }),
     ).toThrow();
     expect(() =>
       assertMiningRigRentalsReadOnlyPermissions({
-        withdraw: false,
-        rent: true,
-        rigs: false,
+        withdraw: "no",
+        rent: "yes",
+        rigs: "no",
       }),
     ).toThrow();
     expect(() =>
       assertMiningRigRentalsReadOnlyPermissions({
-        withdraw: false,
-        rent: false,
-        rigs: true,
+        withdraw: "no",
+        rent: "no",
+        rigs: "yes",
       }),
+    ).toThrow();
+    expect(() =>
+      assertMiningRigRentalsReadOnlyPermissions({
+        withdraw: "unknown",
+        rent: "no",
+        rigs: "no",
+      } as never),
     ).toThrow();
   });
 });
