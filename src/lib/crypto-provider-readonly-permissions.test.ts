@@ -9,7 +9,7 @@ describe("member-owned mining provider read-only permission guards", () => {
   it("keeps providers unavailable until their integration gates are met", () => {
     expect(MINING_PROVIDER_READINESS.BitFuFu.state).toBe("unavailable");
     expect(MINING_PROVIDER_READINESS.Bitdeer.state).toBe("unavailable");
-    expect(MINING_PROVIDER_READINESS.NiceHash.state).toBe("connected_unverified");
+    expect(MINING_PROVIDER_READINESS.NiceHash.state).toBe("not_connected");
     expect(MINING_PROVIDER_READINESS["Mining Rig Rentals"].state).toBe("unavailable");
   });
 
