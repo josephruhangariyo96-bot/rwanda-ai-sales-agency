@@ -293,9 +293,8 @@ function CryptoHarvestLanding() {
             Crypto Harvest Hub
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
-            Ahantu hamwe ho gusanga amakuru ya providers, free opportunities, airdrops,
-            testnets na learn-and-earn. Provider linking na payouts ntibirafungurwa muri
-            platform.
+            Ahantu hamwe ho gusanga amakuru ya providers, free opportunities, airdrops, testnets na
+            learn-and-earn. Provider linking na payouts ntibirafungurwa muri platform.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild>
@@ -396,9 +395,8 @@ function CryptoHarvestLanding() {
           </p>
           <h2 className="mt-2 text-2xl font-bold">Mining Power & Equipment Rentals</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Abanyamuryango basoma amakuru ya providers n'ibisabwa. Nta rental cyangwa
-            contract purchase ikorwa muri platform kugeza integrations na legal eligibility
-            byemejwe.
+            Abanyamuryango basoma amakuru ya providers n'ibisabwa. Nta rental cyangwa contract
+            purchase ikorwa muri platform kugeza integrations na legal eligibility byemejwe.
           </p>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             <li>• Rental plans z'igihe gitandukanye n'ubunini bwa hashrate.</li>
