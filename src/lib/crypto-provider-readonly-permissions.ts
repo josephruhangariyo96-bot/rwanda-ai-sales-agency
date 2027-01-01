@@ -29,11 +29,13 @@ export const MINING_PROVIDER_READINESS: Record<
   },
   Bitdeer: {
     state: "unavailable",
-    reason: "A supported member-authenticated mining API contract is not confirmed.",
+    reason:
+      "A supported member-authenticated mining API contract is not confirmed.",
   },
   NiceHash: {
     state: "not_connected",
-    reason: "Member account is not linked; permission checks are preflight only.",
+    reason:
+      "Member account is not linked; permission checks are preflight only.",
   },
   "Mining Rig Rentals": {
     state: "unavailable",
