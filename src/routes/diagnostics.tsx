@@ -1,4 +1,4 @@
-import { createElement, useState } from "react";
+import { createElement, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,21 @@ function DiagnosticsPage() {
   const [https, setHttps] = useState("Not checked");
   const [website, setWebsite] = useState("Not checked");
   const [checking, setChecking] = useState(false);
+
+  useEffect(() => {
+    const updateNetworkStatus = () => {
+      setNetwork(navigator.onLine ? "Browser reports online" : "Browser reports offline");
+    };
+
+    window.addEventListener("online", updateNetworkStatus);
+    window.addEventListener("offline", updateNetworkStatus);
+    updateNetworkStatus();
+
+    return () => {
+      window.removeEventListener("online", updateNetworkStatus);
+      window.removeEventListener("offline", updateNetworkStatus);
+    };
+  }, []);
 
   const runChecks = async () => {
     setNetwork(navigator.onLine ? "Browser reports online" : "Browser reports offline");
