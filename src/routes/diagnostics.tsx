@@ -40,11 +40,10 @@ function DiagnosticsPage() {
 }
 
 export const Route = createFileRoute("/diagnostics")({
-  head: () =>
-    pageHead(
-      "Network diagnostics",
-      "Check your device connection and troubleshoot mobile DNS errors.",
-      { path: "/diagnostics", noindex: true },
-    ),
+  head: () => pageHead(
+    "Network diagnostics",
+    "Check your device connection and troubleshoot mobile DNS errors.",
+    { path: "/diagnostics", noindex: true },
+  ),
   component: DiagnosticsPage,
 });
