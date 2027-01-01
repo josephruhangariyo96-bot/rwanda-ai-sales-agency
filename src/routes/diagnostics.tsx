@@ -44,14 +44,13 @@ function StatusRow({
   status: CheckState;
   detail: string;
 }) {
-  const Icon =
-    status === "ok"
-      ? CheckCircle2
-      : status === "failed"
-        ? AlertCircle
-        : status === "checking"
-          ? LoaderCircle
-          : AlertCircle;
+  const iconByStatus: Record<CheckState, typeof AlertCircle> = {
+    ok: CheckCircle2,
+    failed: AlertCircle,
+    checking: LoaderCircle,
+    unknown: AlertCircle,
+  };
+  const Icon = iconByStatus[status];
   const iconClassName = [
     "mt-0.5 size-5 shrink-0",
     status === "ok"
