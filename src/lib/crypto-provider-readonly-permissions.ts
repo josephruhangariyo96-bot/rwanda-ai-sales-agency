@@ -66,22 +66,19 @@ export function assertNiceHashReadOnlyPermissions(
 }
 
 /**
- * Mining Rig Rentals exposes permission flags on its identity endpoint. Reject
- * keys with any known spend/control capability; an absent flag is not proof
- * that a key is safe, so callers must require all flags to be explicit booleans.
+ * Mining Rig Rentals exposes permission flags as "yes"/"no" strings on its
+ * identity endpoint. Reject any spend/control capability; missing or unknown
+ * values are not proof that a key is safe.
  */
 export function assertMiningRigRentalsReadOnlyPermissions(permissions: {
-  withdraw: boolean;
-  rent: boolean;
-  rigs: boolean;
+  withdraw: "yes" | "no";
+  rent: "yes" | "no";
+  rigs: "yes" | "no";
 }): void {
   if (
-    typeof permissions.withdraw !== "boolean" ||
-    typeof permissions.rent !== "boolean" ||
-    typeof permissions.rigs !== "boolean" ||
-    permissions.withdraw ||
-    permissions.rent ||
-    permissions.rigs
+    permissions.withdraw !== "no" ||
+    permissions.rent !== "no" ||
+    permissions.rigs !== "no"
   ) {
     throw new Error(
       "Mining Rig Rentals API key must explicitly disable withdraw, rent, and rigs permissions.",
