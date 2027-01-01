@@ -1,6 +1,6 @@
 begin;
 
-select plan(8);
+select plan(11);
 
 select ok(
   position(
@@ -74,6 +74,27 @@ select ok(
     'public.admin_review_crypto_mining_profit_withdrawal(uuid,text,text,text,text)'::regprocedure
   ))) > 0,
   'manual payout confirmation remains fail-closed until authenticated provider or chain evidence exists'
+);
+
+select ok(
+  position('insert into public.wallet_ledger' in lower(pg_get_functiondef(
+    'public.capture_crypto_mining_profit_owner_commission()'::regprocedure
+  ))) = 0,
+  'settlement trigger does not duplicate-credit the general wallet ledger'
+);
+
+select ok(
+  position('greatest(e.settled_member_profit_usd-coalesce(r.reserved_member_profit_usd,0),0)' in lower(
+    pg_get_viewdef('public.crypto_mining_member_profit_balances'::regclass, true)
+  )) > 0,
+  'member mining balance exposes settled profit less active withdrawal reservations'
+);
+
+select ok(
+  position('r.status in (''pending'',''approved'',''paid'')' in lower(
+    pg_get_viewdef('public.crypto_mining_member_profit_balances'::regclass, true)
+  )) > 0,
+  'pending, approved and paid withdrawals remain reserved against double spending'
 );
 
 select * from finish();
