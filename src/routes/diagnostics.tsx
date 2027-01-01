@@ -7,10 +7,41 @@ import { pageHead } from "@/lib/seo";
 function DiagnosticsPage() {
   const [network, setNetwork] = useState("Not checked");
   const [https, setHttps] = useState("Not checked");
-  const runChecks = () => {
+  const [website, setWebsite] = useState("Not checked");
+  const [checking, setChecking] = useState(false);
+
+  const runChecks = async () => {
     setNetwork(navigator.onLine ? "Browser reports online" : "Browser reports offline");
     setHttps(window.location.protocol === "https:" ? "Secure HTTPS" : "HTTPS unavailable");
+    setWebsite("Checking same-origin response…");
+    setChecking(true);
+
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch("/favicon.ico", {
+        method: "HEAD",
+        cache: "no-store",
+        credentials: "omit",
+        signal: controller.signal,
+      });
+      setWebsite(
+        response.ok
+          ? `Website response: HTTP ${response.status}`
+          : `Website responded with HTTP ${response.status}`,
+      );
+    } catch (error) {
+      setWebsite(
+        error instanceof DOMException && error.name === "AbortError"
+          ? "Website check timed out after 8 seconds"
+          : "Website response could not be reached from this page",
+      );
+    } finally {
+      window.clearTimeout(timeout);
+      setChecking(false);
+    }
   };
+
   const paragraph = (value: string) => createElement("p", null, value);
 
   return createElement(
@@ -26,7 +57,12 @@ function DiagnosticsPage() {
       createElement("h2", { className: "text-lg font-semibold" }, "Connection checks"),
       paragraph(`Network: ${network}`),
       paragraph(`Security: ${https}`),
-      createElement(Button, { onClick: runChecks, variant: "outline" }, "Run checks"),
+      paragraph(website),
+      createElement(
+        Button,
+        { onClick: runChecks, variant: "outline", disabled: checking },
+        checking ? "Checking…" : "Run checks",
+      ),
     ),
     createElement(
       "section",
