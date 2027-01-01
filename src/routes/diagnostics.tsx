@@ -28,7 +28,10 @@ function DiagnosticsPage() {
           <p>Compare the website on Wi-Fi and mobile data.</p>
           <p>Try another trusted network or DNS resolver if available.</p>
           <p>Record the network, approximate time, and exact browser error.</p>
-          <p>A DNS failure prevents this page from loading, so this page cannot test or repair a carrier DNS resolver.</p>
+          <p>
+            A DNS failure prevents this page from loading, so this page cannot
+            test or repair a carrier DNS resolver.
+          </p>
           <p>Never share passwords or authentication codes when reporting an error.</p>
         </section>
       </main>
@@ -37,6 +40,11 @@ function DiagnosticsPage() {
 }
 
 export const Route = createFileRoute("/diagnostics")({
-  head: () => pageHead("Network diagnostics", "Check your device connection and troubleshoot mobile DNS errors.", { path: "/diagnostics", noindex: true }),
+  head: () =>
+    pageHead(
+      "Network diagnostics",
+      "Check your device connection and troubleshoot mobile DNS errors.",
+      { path: "/diagnostics", noindex: true },
+    ),
   component: DiagnosticsPage,
 });
