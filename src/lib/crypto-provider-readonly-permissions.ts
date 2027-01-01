@@ -74,11 +74,13 @@ export function assertNiceHashReadOnlyPermissions(
  * Require read access to rigs for telemetry, and explicitly deny any ability
  * to withdraw or rent. Unknown values fail closed.
  */
-export function assertMiningRigRentalsReadOnlyPermissions(permissions: {
-  withdraw: "yes" | "no";
-  rent: "yes" | "no";
-  rigs: "yes" | "read" | "no";
-}): void {
+export function assertMiningRigRentalsReadOnlyPermissions(
+  permissions: {
+    withdraw: "yes" | "no";
+    rent: "yes" | "no";
+    rigs: "yes" | "read" | "no";
+  },
+): void {
   if (
     permissions.withdraw !== "no" ||
     permissions.rent !== "no" ||
