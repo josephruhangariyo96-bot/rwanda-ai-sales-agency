@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/card";
 import { pageHead } from "@/lib/seo";
 
-type CheckState = "checking" | "ok" | "failed" | "unknown";
+type CheckState = "checking" | "ok" | "failed";
 
 type Diagnostics = {
   network: CheckState;
@@ -28,7 +28,7 @@ type Diagnostics = {
   checkedAt: string | null;
 };
 
-const initialDiagnostics: Diagnostics = {
+const initialResults: Diagnostics = {
   network: "checking",
   https: "checking",
   app: "checking",
@@ -39,7 +39,6 @@ const statusIcons = {
   ok: CheckCircle2,
   failed: AlertCircle,
   checking: LoaderCircle,
-  unknown: AlertCircle,
 };
 
 function StatusRow({
@@ -52,26 +51,24 @@ function StatusRow({
   detail: string;
 }) {
   const Icon = statusIcons[status];
-  const iconClassName = [
-    "mt-0.5 size-5 shrink-0",
-    status === "ok"
-      ? "text-emerald-600"
-      : status === "failed"
-        ? "text-destructive"
-        : "text-muted-foreground",
-    status === "checking" ? "animate-spin" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
 
   return (
-    <div className="flex items-start gap-3 border-b border-border py-4 last:border-0">
-      <Icon aria-hidden="true" className={iconClassName} />
+    <div className="flex items-start gap-3 border-b py-4 last:border-0">
+      <Icon
+        aria-hidden="true"
+        className={
+          status === "checking"
+            ? "size-5 animate-spin text-muted-foreground"
+            : status === "ok"
+              ? "size-5 text-emerald-600"
+              : "size-5 text-destructive"
+        }
+      />
       <div className="min-w-0">
         <p className="font-medium">{label}</p>
         <p className="text-sm text-muted-foreground">{detail}</p>
       </div>
-      <span className="ml-auto text-xs font-semibold uppercase text-muted-foreground">
+      <span className="ml-auto text-xs uppercase text-muted-foreground">
         {status}
       </span>
     </div>
@@ -79,7 +76,7 @@ function StatusRow({
 }
 
 function DiagnosticsPage() {
-  const [results, setResults] = useState<Diagnostics>(initialDiagnostics);
+  const [results, setResults] = useState<Diagnostics>(initialResults);
 
   const runChecks = useCallback(async () => {
     setResults({
@@ -93,7 +90,7 @@ function DiagnosticsPage() {
     const timeout = window.setTimeout(() => controller.abort(), 8000);
 
     try {
-      const response = await fetch(`/favicon.ico?network-check=${Date.now()}`, {
+      const response = await fetch("/favicon.ico", {
         method: "HEAD",
         cache: "no-store",
         credentials: "omit",
@@ -138,14 +135,14 @@ function DiagnosticsPage() {
   const protocol =
     typeof window === "undefined" ? "unknown" : window.location.protocol;
   const checkedAt = results.checkedAt
-    ? `Last checked: ${new Date(results.checkedAt).toLocaleString()}`
-    : "Checking…";
+    ? new Date(results.checkedAt).toLocaleString()
+    : "Checking...";
 
   return (
     <>
       <PageHeader
-        title="Network & website diagnostics"
-        subtitle="Check this device's connection to the Rwanda AI Sales Agency website."
+        title="Network diagnostics"
+        subtitle="Check this device's connection to the website."
       />
       <main className="mx-auto max-w-3xl space-y-6 px-4 py-10">
         <Card>
@@ -159,7 +156,7 @@ function DiagnosticsPage() {
               Connection checks
             </CardTitle>
             <CardDescription>
-              These checks run in your browser and do not collect passwords,
+              Checks run in your browser. They do not collect passwords,
               tokens, or personal data.
             </CardDescription>
           </CardHeader>
@@ -167,7 +164,7 @@ function DiagnosticsPage() {
             <StatusRow
               label="Device network"
               status={results.network}
-              detail="Browser online/offline signal; internet access is not guaranteed."
+              detail="The browser online signal does not guarantee internet access."
             />
             <StatusRow
               label="Secure HTTPS"
@@ -177,7 +174,7 @@ function DiagnosticsPage() {
             <StatusRow
               label="Website response"
               status={results.app}
-              detail="A lightweight request to this website's public favicon endpoint."
+              detail="Checks this website's public favicon endpoint."
             />
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <Button
@@ -192,37 +189,28 @@ function DiagnosticsPage() {
             </div>
           </CardContent>
         </Card>
-
         <Card>
           <CardHeader>
-            <CardTitle>When the site does not open on mobile data</CardTitle>
+            <CardTitle>Mobile data troubleshooting</CardTitle>
             <CardDescription>
-              A DNS failure happens before this page can load, so this page
-              cannot test or repair a carrier's DNS resolver.
+              A DNS failure happens before this page loads. This page cannot
+              test or repair a carrier DNS resolver.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 text-sm text-muted-foreground">
+            <p>1. Compare the same address on Wi-Fi and mobile data.</p>
+            <p>2. Try another trusted network or DNS resolver if available.</p>
             <p>
-              1. Try the same address on Wi-Fi and mobile data, then compare
-              the result.
+              3. Record the network, approximate time, and exact browser error.
+              Never share passwords or authentication codes.
             </p>
             <p>
-              2. If available, try another trusted network or DNS resolver on
-              your device.
-            </p>
-            <p>
-              3. Record the network name, approximate time, and exact browser
-              error. Do not share passwords or authentication codes.
-            </p>
-            <p>
-              4. If this diagnostics page opens but a feature fails, report the
-              page name and the error shown; that is an application/API issue
-              rather than a pre-load DNS failure.
+              4. If this page opens but a feature fails, report the page name
+              and error. That may be an application or API issue.
             </p>
             <p className="rounded-lg bg-muted p-3 text-foreground">
-              This page does not change DNS settings, contact the mobile
-              carrier, or claim that the website is reachable from every
-              network.
+              This page does not change DNS settings or contact your carrier.
+              It cannot prove global website reachability.
             </p>
           </CardContent>
         </Card>
@@ -235,7 +223,7 @@ export const Route = createFileRoute("/diagnostics")({
   head: () =>
     pageHead(
       "Network diagnostics",
-      "Check your device connection and website response; troubleshoot mobile DNS errors.",
+      "Check your device connection and troubleshoot mobile DNS errors.",
       { path: "/diagnostics", noindex: true },
     ),
   component: DiagnosticsPage,
