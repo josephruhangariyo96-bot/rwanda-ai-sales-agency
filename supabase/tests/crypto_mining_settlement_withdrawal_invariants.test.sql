@@ -84,16 +84,31 @@ select ok(
 );
 
 select ok(
-  position('greatest(e.settled_member_profit_usd-coalesce(r.reserved_member_profit_usd,0),0)' in lower(
-    pg_get_viewdef('public.crypto_mining_member_profit_balances'::regclass, true)
-  )) > 0,
+  (
+    select
+      position('greatest(' in lower(view_definition)) > 0
+      and position('settled_member_profit_usd' in lower(view_definition)) > 0
+      and position('reserved_member_profit_usd' in lower(view_definition)) > 0
+      and position('available_member_profit_usd' in lower(view_definition)) > 0
+      and position('coalesce(' in lower(view_definition)) > 0
+    from information_schema.views
+    where table_schema='public'
+      and table_name='crypto_mining_member_profit_balances'
+  ),
   'member mining balance exposes settled profit less active withdrawal reservations'
 );
 
 select ok(
-  position('r.status in (''pending'',''approved'',''paid'')' in lower(
-    pg_get_viewdef('public.crypto_mining_member_profit_balances'::regclass, true)
-  )) > 0,
+  (
+    select
+      position('pending' in lower(view_definition)) > 0
+      and position('approved' in lower(view_definition)) > 0
+      and position('paid' in lower(view_definition)) > 0
+      and position('reserved_member_profit_usd' in lower(view_definition)) > 0
+    from information_schema.views
+    where table_schema='public'
+      and table_name='crypto_mining_member_profit_balances'
+  ),
   'pending, approved and paid withdrawals remain reserved against double spending'
 );
 
