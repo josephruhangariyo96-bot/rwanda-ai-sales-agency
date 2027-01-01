@@ -93,15 +93,12 @@ function DiagnosticsPage() {
     const timeout = window.setTimeout(() => controller.abort(), 8000);
 
     try {
-      const response = await fetch(
-        `/favicon.ico?network-check=${Date.now()}`,
-        {
-          method: "HEAD",
-          cache: "no-store",
-          credentials: "omit",
-          signal: controller.signal,
-        },
-      );
+      const response = await fetch(`/favicon.ico?network-check=${Date.now()}`, {
+        method: "HEAD",
+        cache: "no-store",
+        credentials: "omit",
+        signal: controller.signal,
+      });
 
       setResults((current) => ({
         ...current,
