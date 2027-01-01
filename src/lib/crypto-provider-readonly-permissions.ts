@@ -29,13 +29,11 @@ export const MINING_PROVIDER_READINESS: Record<
   },
   Bitdeer: {
     state: "unavailable",
-    reason:
-      "A supported member-authenticated mining API contract is not confirmed.",
+    reason: "A supported member-authenticated mining API contract is not confirmed.",
   },
   NiceHash: {
     state: "not_connected",
-    reason:
-      "Member account is not linked; permission checks are preflight only.",
+    reason: "Member account is not linked; permission checks are preflight only.",
   },
   "Mining Rig Rentals": {
     state: "unavailable",
@@ -50,12 +48,8 @@ const NICEHASH_FORBIDDEN_PERMISSIONS = new Set(["WIFU", "VHOR", "MARI"]);
  * Accept only the documented NiceHash mining-data permission. Unknown or
  * write/control permissions fail closed rather than being silently accepted.
  */
-export function assertNiceHashReadOnlyPermissions(
-  permissions: readonly string[],
-): void {
-  const normalized = permissions.map((permission) =>
-    permission.trim().toUpperCase(),
-  );
+export function assertNiceHashReadOnlyPermissions(permissions: readonly string[]): void {
+  const normalized = permissions.map((permission) => permission.trim().toUpperCase());
   if (
     normalized.length === 0 ||
     !normalized.includes(NICEHASH_ALLOWED_PERMISSION) ||
