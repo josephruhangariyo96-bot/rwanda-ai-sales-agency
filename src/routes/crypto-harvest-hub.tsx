@@ -294,8 +294,7 @@ function CryptoHarvestLanding() {
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
             Ahantu hamwe ho gusanga amakuru ya providers, free opportunities, airdrops,
-            testnets na learn-and-earn. Provider linking na payouts ntibirafungurwa muri
-            platform.
+            testnets na learn-and-earn. Provider linking na payouts ntibirafungurwa muri platform.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild>
