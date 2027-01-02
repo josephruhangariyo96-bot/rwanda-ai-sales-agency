@@ -48,9 +48,7 @@ const NICEHASH_FORBIDDEN_PERMISSIONS = new Set(["WIFU", "VHOR", "MARI"]);
  * Accept only the documented NiceHash mining-data permission. Unknown or
  * write/control permissions fail closed rather than being silently accepted.
  */
-export function assertNiceHashReadOnlyPermissions(
-  permissions: readonly string[],
-): void {
+export function assertNiceHashReadOnlyPermissions(permissions: readonly string[]): void {
   const normalized = permissions.map((permission) => permission.trim().toUpperCase());
   if (
     normalized.length === 0 ||
