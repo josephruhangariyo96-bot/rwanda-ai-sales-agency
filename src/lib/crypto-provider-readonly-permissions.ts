@@ -48,12 +48,8 @@ const NICEHASH_FORBIDDEN_PERMISSIONS = new Set(["WIFU", "VHOR", "MARI"]);
  * Accept only the documented NiceHash mining-data permission. Unknown or
  * write/control permissions fail closed rather than being silently accepted.
  */
-export function assertNiceHashReadOnlyPermissions(
-  permissions: readonly string[],
-): void {
-  const normalized = permissions.map((permission) =>
-    permission.trim().toUpperCase(),
-  );
+export function assertNiceHashReadOnlyPermissions(permissions: readonly string[]): void {
+  const normalized = permissions.map((permission) => permission.trim().toUpperCase());
   if (
     normalized.length === 0 ||
     !normalized.includes(NICEHASH_ALLOWED_PERMISSION) ||
@@ -74,13 +70,11 @@ export function assertNiceHashReadOnlyPermissions(
  * Require read access to rigs for telemetry, and explicitly deny any ability
  * to withdraw or rent. Unknown values fail closed.
  */
-export function assertMiningRigRentalsReadOnlyPermissions(
-  permissions: {
-    withdraw: "yes" | "no";
-    rent: "yes" | "no";
-    rigs: "yes" | "read" | "no";
-  },
-): void {
+export function assertMiningRigRentalsReadOnlyPermissions(permissions: {
+  withdraw: "yes" | "no";
+  rent: "yes" | "no";
+  rigs: "yes" | "read" | "no";
+}): void {
   if (
     permissions.withdraw !== "no" ||
     permissions.rent !== "no" ||
